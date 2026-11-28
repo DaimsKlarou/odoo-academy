@@ -1,0 +1,50 @@
+# Vision et programme
+
+## Objectif
+
+Amener un apprenant du niveau débutant au rôle de **responsable des systèmes d'information Odoo**, capable
+de mener seul un projet complet : cadrage, périmètre, paramétrage, développement sur mesure, hébergement,
+supervision, sécurité et mise en production.
+
+## Principes
+
+- **Tout dans l'application** : instance Odoo réelle par apprenant, terminal web, éditeur de code, client HTTP,
+  console navigateur relayée, faux services tiers.
+- **Apprendre en faisant** : les QCM ne servent qu'à vérifier les notions ; la progression se fait par des
+  configurations réelles, du code, des pannes à corriger et des tickets client.
+- **Correction automatique** : vérification de la base Odoo en JSON-RPC, scénarios métier rejoués, tests Odoo
+  et JS (Hoot), lint, état de l'infrastructure ; grille mentor ou IA pour les livrables écrits.
+- **Arbre de compétences** : chaque exercice validé débloque les suivants ; XP, badges, certifications par palier.
+
+## Paliers
+
+| Palier | Contenu |
+|---|---|
+| 0. Fondamentaux | Navigation, utilisateurs et droits, multi-société, paramètres, import/export |
+| 1. Modules fonctionnels | CRM/Ventes, Achats, Inventaire, Facturation/Comptabilité (SYSCOHADA), Fabrication, Projet, Point de vente, RH/Paie, Site web/eCommerce, Helpdesk, Documents/Signature |
+| 2. Flux de bout en bout | Order-to-Cash, Procure-to-Pay, Plan-to-Produce, Record-to-Report |
+| 3. Développement | ORM, vues, sécurité, rapports QWeb, crons, migrations, tests, performance ; **contrôleurs HTTP** ; **API et intégrations** (JSON-2, XML/JSON-RPC hérités, appels sortants) ; **JavaScript OWL** (composants, services, registres, patchs, tests Hoot) |
+| 4. Débogage | Tracebacks, logs, configurations cassées, droits bloquants, données incohérentes |
+| 5. Données et KPI | Statistique descriptive et probabilités appliquées ; besoins par métier (DAF/comptable, commercial, stock, achats, RH) ; tableaux de bord Odoo et SQL |
+| 6. Infra et DevOps | Linux, Docker, PostgreSQL, Nginx/TLS, Kubernetes/Helm, CI/CD, supervision, sécurité |
+| 7. Pilotage de projet SI | Cadrage, ateliers, analyse d'écarts, planning, recette, conduite du changement, go-live, hypercare |
+| 8. Projet final | Client fictif complet, de bout en bout, avec incidents injectés |
+
+## Mises en situation : tickets client
+
+Chaque cas pratique se présente comme une vraie demande de support : un ticket formulé par le client,
+un lab qui reproduit son environnement, et un livrable en trois parties (correctif, explication au client,
+test anti-régression). La correction vérifie aussi le parcours avec les droits d'un utilisateur métier.
+
+## Phases
+
+1. **MVP** : comptes, moteur de parcours, labs Odoo (Docker), terminal, éditeur, correcteurs ; palier 0 et
+   parcours Order-to-Cash (avec un contrôleur, un appel API, un widget OWL et 3 tickets client).
+2. Paliers 1 à 5, back-office formateur, passage à Kubernetes.
+3. Labs DevOps imbriqués, supervision, sécurité, projet final, certification.
+
+## Contenus sources
+
+Le programme de statistiques s'appuie sur des ouvrages de référence utilisés comme guide, **sans reproduction
+de leur texte**. Le cas « tableau de bord comptable » est reconstruit avec une société et des données fictives :
+aucune donnée client réelle dans le contenu.

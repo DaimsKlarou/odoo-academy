@@ -1,0 +1,34 @@
+# Secrets (règles 19 et 22)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Dumps et sauvegardes (règle 21)
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.backup
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# Divers
+.DS_Store
+.idea/
+.vscode/
+*.log
