@@ -42,7 +42,26 @@ ni nœuds, ni réseau, ni secrets.
 
 ## 3. Phase MVP : un seul serveur
 
-Avant Kubernetes, le MVP peut tourner sur un serveur unique avec Docker :
+### 3.1 Hébergement retenu (décision du 28/11/2026) : gratuit
+
+| Rôle | Hébergeur | Offre |
+|---|---|---|
+| PWA Next.js | Vercel | Hobby (gratuit, **usage non commercial uniquement**) |
+| API, orchestrateur, labs Odoo, PostgreSQL, Redis, supervision | Oracle Cloud | Always Free : VM `VM.Standard.A1.Flex` ARM, **2 OCPU / 12 Go**, Ubuntu 24.04, 200 Go de disque |
+| DNS, TLS de bord, anti-DDoS | Cloudflare | Gratuit |
+
+- Capacité : environ 3 Go pour la plateforme et le système, soit **6 à 8 labs Odoo simultanés**. Suffisant pour un pilote.
+- Installation du serveur : `deploy/oracle/bootstrap.sh` (durcissement SSH, fail2ban, mises à jour automatiques,
+  pare-feu 80/443, Docker). Utilisateur de déploiement : `deploy`. Clé SSH dédiée : `~/.ssh/odoo_academy_oracle`.
+- **Risques acceptés** :
+  - pas de SLA ;
+  - Oracle peut récupérer une VM gratuite inactive (CPU, réseau et mémoire sous 20 % pendant 7 jours) ;
+    passer le compte en « Pay As You Go » réduirait ce risque, à confirmer auprès d'Oracle ;
+  - architecture ARM : toutes les images Docker doivent exister en arm64 ;
+  - Vercel Hobby interdit l'usage commercial : passer en Pro (ou servir le front depuis la VM) si la formation devient payante.
+- Sur cette VM, les labs DevOps imbriqués (Docker-in-Docker, Kubernetes) ne sont pas proposés.
+
+### 3.2 Serveur unique cible quand la plateforme grandit
 
 - **Taille indicative** : 16 vCPU, 64 Go RAM, 500 Go NVMe.
 - Un lab Odoo (Odoo + PostgreSQL) consomme environ 0,8 à 1,2 Go actif. En réservant environ 10 Go pour la
