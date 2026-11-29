@@ -1,0 +1,50 @@
+id: contacts-01
+module: contacts
+niveau: debutant
+ordre: 1
+titre: Sociétés, personnes et adresses
+duree_minutes: 12
+xp: 30
+lab: contacts-deb-1
+contenu: |
+  ## Une seule fiche pour tous les tiers
+  Dans Odoo, clients, fournisseurs, prospects et employés partagent le même modèle : le **contact**
+  (`res.partner`). C'est son usage qui fait de lui un client ou un fournisseur, pas un type de fiche.
+
+  ## Société ou personne
+  - Une **société** porte le nom légal, le numéro d'identification fiscale et l'adresse du siège.
+  - Une **personne** peut être rattachée à une société via le champ *Société* : elle hérite alors de son
+    adresse et de sa position fiscale, et apparaît dans l'onglet *Contacts et adresses* de la société.
+  - Renseignez la **fonction** (ex. responsable achats) : elle aide les commerciaux et les commandes.
+
+  ## Plusieurs adresses
+  Une société peut avoir des contacts enfants de type **Adresse de facturation**, **Adresse de livraison**
+  ou **Autre adresse**. Les ventes et les achats proposent automatiquement la bonne adresse selon le type.
+
+  ## À retenir
+  - Créez d'abord la société, puis rattachez-y les personnes et les adresses.
+  - Une adresse de livraison est un contact enfant de type *Livraison*, pas une seconde société.
+questions:
+  - id: q1
+    enonce: Quel modèle Odoo stocke à la fois les clients et les fournisseurs ?
+    choix: [res.users, res.partner, res.company, sale.order]
+    reponse: 1
+    explication: Tous les tiers sont des contacts (res.partner) ; leur usage fait d'eux des clients ou des fournisseurs.
+  - id: q2
+    enonce: Un client se fait livrer dans son entrepôt de Vridi. Que créez-vous ?
+    choix:
+      - Une nouvelle société « Entrepôt Vridi »
+      - Un contact enfant de type Adresse de livraison sous la société
+      - Une étiquette « Vridi »
+      - Une note interne sur la fiche
+    reponse: 1
+    explication: Les adresses de livraison sont des contacts enfants de type Livraison, proposés automatiquement.
+  - id: q3
+    enonce: Que gagne une personne rattachée à une société ?
+    choix:
+      - Elle hérite de l'adresse et de la position fiscale de la société
+      - Elle devient automatiquement fournisseur
+      - Elle obtient un accès utilisateur à Odoo
+      - Rien, le rattachement est purement visuel
+    reponse: 0
+    explication: Le rattachement synchronise l'adresse et la fiscalité, et regroupe les contacts sous la société.

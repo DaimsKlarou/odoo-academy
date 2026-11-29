@@ -8,6 +8,7 @@ import { useSession } from "@/lib/session";
 const ITEMS: { href: string; label: string; icon: string; soon?: boolean }[] = [
   { href: "/campus", label: "Campus", icon: "◎" },
   { href: "/parcours", label: "Parcours", icon: "≡" },
+  { href: "/academie", label: "Cours", icon: "✐" },
   { href: "/labs", label: "Labs", icon: "▣" },
   { href: "/fiches", label: "Fiches", icon: "❐", soon: true },
   { href: "/entrainement", label: "Entraîn.", icon: "◇", soon: true },

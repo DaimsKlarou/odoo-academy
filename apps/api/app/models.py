@@ -172,6 +172,38 @@ class LearnerProfile(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
+class LessonProgress(Base):
+    """Leçon de l'Académie validée (70 %), par version d'Odoo de l'apprenant."""
+
+    __tablename__ = "lesson_progress"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    lesson_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    odoo_version: Mapped[str] = mapped_column(String(4), primary_key=True)
+    best_score: Mapped[int] = mapped_column(Integer, default=0)  # pourcentage
+    validated_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    xp_awarded: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class PlacementAttempt(Base):
+    """Test de niveau d'un module : 15 questions tirées au hasard, 20 minutes, 12 bonnes réponses."""
+
+    __tablename__ = "placement_attempts"
+    __table_args__ = (Index("ix_placement_user_module", "user_id", "module", "odoo_version"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    module: Mapped[str] = mapped_column(String(32))
+    odoo_version: Mapped[str] = mapped_column(String(4))
+    # [{"id": "t03", "ordre": [2, 0, 1, 3]}] : questions tirées et ordre des choix présenté
+    questions: Mapped[list] = mapped_column(JSON)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    deadline: Mapped[datetime] = mapped_column(UTCDateTime)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
+
 class DailyActivity(Base):
     __tablename__ = "daily_activity"
 

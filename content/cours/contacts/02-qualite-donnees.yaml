@@ -1,0 +1,50 @@
+id: contacts-02
+module: contacts
+niveau: debutant
+ordre: 2
+titre: Doublons, étiquettes et archivage
+duree_minutes: 12
+xp: 30
+lab: contacts-deb-1
+contenu: |
+  ## Fusionner les doublons
+  Deux fiches pour le même client dispersent l'historique (devis, factures, échanges). Sélectionnez les
+  fiches dans la liste, puis **Action › Fusionner** : l'assistant conserve une fiche de destination et y
+  rattache les documents des autres. Avant de valider, vérifiez que les informations utiles (téléphone,
+  e-mail) sont bien reprises.
+
+  ## Étiqueter
+  Les **étiquettes** (`res.partner.category`) classent les contacts : *Client grossiste*, *VIP*… Elles se
+  filtrent et se regroupent dans toutes les vues.
+
+  ## Archiver plutôt que supprimer
+  Un contact lié à des documents ne doit pas être supprimé : vous perdriez son historique, voire Odoo
+  refusera. **Archivez-le** (Action › Archiver) : il disparaît des listes et des choix, mais reste dans les
+  documents passés. Le filtre *Archivés* permet de le retrouver et de le désarchiver.
+
+  ## À retenir
+  - Fusionner sans perdre d'information, étiqueter pour piloter, archiver au lieu de supprimer.
+questions:
+  - id: q1
+    enonce: Un fournisseur n'est plus utilisé mais a des factures passées. Que faites-vous ?
+    choix: [Le supprimer, L'archiver, Le renommer « ANCIEN », Lui retirer son adresse]
+    reponse: 1
+    explication: L'archivage le retire des listes tout en conservant son historique.
+  - id: q2
+    enonce: Où se trouve la fusion de contacts ?
+    choix:
+      - Dans les paramètres généraux
+      - Action › Fusionner, après avoir sélectionné les fiches
+      - Dans le module Ventes uniquement
+      - Elle n'existe pas, il faut ressaisir
+    reponse: 1
+    explication: L'assistant de fusion se lance depuis la liste, sur les fiches sélectionnées.
+  - id: q3
+    enonce: À quoi servent les étiquettes de contact ?
+    choix:
+      - À fixer les prix de vente
+      - À classer, filtrer et regrouper les contacts
+      - À donner des droits d'accès
+      - À créer des adresses
+    reponse: 1
+    explication: Les étiquettes classent les contacts et servent dans les filtres et regroupements.

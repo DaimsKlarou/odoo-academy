@@ -1,0 +1,21 @@
+module: contacts
+niveau: debutant
+questions:
+  - {id: t01, enonce: "Quel modèle stocke clients et fournisseurs ?", choix: [res.partner, res.users, res.company, product.product], reponse: 0}
+  - {id: t02, enonce: "Comment retirer un contact inutilisé sans perdre son historique ?", choix: [Le supprimer, L'archiver, Le dupliquer, Vider son nom], reponse: 1}
+  - {id: t03, enonce: "Une adresse de livraison se crée comme…", choix: [une nouvelle société, un contact enfant de type Livraison, une étiquette, un entrepôt], reponse: 1}
+  - {id: t04, enonce: "Où lance-t-on la fusion de deux fiches ?", choix: [Action › Fusionner depuis la liste, Paramètres › Utilisateurs, Le menu Ventes, Le mode développeur uniquement], reponse: 0}
+  - {id: t05, enonce: "Une personne rattachée à une société hérite de…", choix: [ses droits d'accès, son adresse et sa position fiscale, ses factures, rien], reponse: 1}
+  - {id: t06, enonce: "Quel champ indique qu'une fiche est une société ?", choix: [is_company, active, customer_rank, ref], reponse: 0}
+  - {id: t07, enonce: "Que permet le filtre « Archivés » ?", choix: [Retrouver et désarchiver des contacts, Supprimer définitivement, Exporter les contacts, Fusionner les doublons], reponse: 0}
+  - {id: t08, enonce: "À quoi servent les étiquettes de contact ?", choix: [Classer et filtrer, Gérer les droits, Fixer les prix, Calculer la TVA], reponse: 0}
+  - {id: t09, enonce: "Pourquoi éviter les doublons ?", choix: [Ils dispersent l'historique des documents, Ils ralentissent le serveur, Ils bloquent la paie, Ils sont interdits par Odoo], reponse: 0}
+  - {id: t10, enonce: "La fonction (job position) d'un contact sert à…", choix: [Identifier son rôle chez le client, Lui donner un accès Odoo, Définir son salaire, Choisir sa devise], reponse: 0}
+  - {id: t11, enonce: "Quel type d'adresse Odoo propose-t-il sur une facture ?", choix: [Facturation, Livraison, Autre, Privée], reponse: 0}
+  - {id: t12, enonce: "Importer 500 contacts : quel outil ?", choix: [L'import CSV/Excel de la liste, La saisie manuelle uniquement, Le module Paie, Les étiquettes], reponse: 0}
+  - {id: t13, enonce: "Pour réimporter sans créer de doublons, on s'appuie sur…", choix: [les identifiants externes (colonne id), les noms en majuscules, la date de création, la couleur], reponse: 0}
+  - {id: t14, enonce: "Un contact archivé apparaît-il encore sur ses anciennes factures ?", choix: [Oui, Non, Seulement en PDF, Seulement pour l'administrateur], reponse: 0}
+  - {id: t15, enonce: "Que devient un contact fusionné (source) ?", choix: [Ses documents passent sur la fiche de destination, Il est dupliqué, Il devient une étiquette, Il reste actif en double], reponse: 0}
+  - {id: t16, enonce: "Le pays et la devise d'un contact influencent…", choix: [les positions fiscales et listes de prix proposées, ses droits d'accès, la paie, le stock], reponse: 0}
+  - {id: t17, enonce: "Qui peut-on rattacher à une société ?", choix: [Des personnes et des adresses, Uniquement des utilisateurs, Uniquement des produits, Personne], reponse: 0}
+  - {id: t18, enonce: "Pourquoi archiver plutôt que supprimer un fournisseur ?", choix: [Pour garder la traçabilité des achats passés, Pour libérer de la place, Pour changer sa devise, Pour le rendre client], reponse: 0}
