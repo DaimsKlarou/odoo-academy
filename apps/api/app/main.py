@@ -20,10 +20,11 @@ from app.academie import load_courses
 from app.config import Settings
 from app.db import make_engine, make_sessionmaker
 from app.deps import CSRF_HEADER
+from app.entretiens import load_interviews
 from app.labs import service as lab_service
 from app.labs.catalog import load_catalog
 from app.labs.docker_backend import DockerLabBackend
-from app.routers import academie, admin, auth, health, labs, me, onboarding
+from app.routers import academie, admin, auth, certificats, entretiens, health, labs, me, onboarding
 
 logger = logging.getLogger("academy")
 
@@ -78,6 +79,7 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.state.sessionmaker = make_sessionmaker(app.state.engine)
     app.state.lab_catalog = load_catalog(settings.content_dir)
     app.state.courses = load_courses(settings.content_dir)
+    app.state.interviews = load_interviews(settings.content_dir)
 
     @cache
     def _lab_backend():
@@ -124,6 +126,8 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.include_router(labs.router)
     app.include_router(onboarding.router)
     app.include_router(academie.router)
+    app.include_router(entretiens.router)
+    app.include_router(certificats.router)
     return app
 
 

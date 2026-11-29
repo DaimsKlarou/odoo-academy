@@ -1,0 +1,73 @@
+# Entretien d'embauche du grade 1 « Stagiaire Odoo » (docs/produit/mecaniques.md, section 2).
+# Entreprise, recruteur et clients sont fictifs. Les bonnes réponses ne quittent jamais le serveur.
+grade: 1
+modules_requis: [contacts]
+recruteur:
+  initiales: KY
+  nom: Mme Kouassi Yao
+  poste: Responsable de l'équipe fonctionnelle
+  entreprise: Lagune Conseil ERP (cabinet fictif, Abidjan-Plateau)
+
+technique:
+  tirage: 10
+  questions:
+    - {id: e01, enonce: "Un client est aussi fournisseur. Combien de fiches contact faut-il ?", choix: [Une seule, Deux, Trois, Aucune], reponse: 0, explication: "Un même res.partner peut être client et fournisseur."}
+    - {id: e02, enonce: "Quelle action conserve l'historique d'un contact inutilisé ?", choix: [Archiver, Supprimer, Dupliquer, Renommer], reponse: 0, explication: "L'archivage masque la fiche sans casser les documents liés."}
+    - {id: e03, enonce: "Où s'ajoute l'adresse d'un entrepôt de livraison d'un client ?", choix: [Contact enfant de type Livraison, Nouvelle société, Note interne, Étiquette], reponse: 0, explication: "Les adresses sont des contacts enfants typés."}
+    - {id: e04, enonce: "Avant de fusionner deux fiches, que vérifiez-vous ?", choix: [Que les informations utiles sont reprises sur la fiche gardée, La couleur des étiquettes, La langue de l'utilisateur, Rien], reponse: 0, explication: "La fusion garde une fiche de destination : contrôlez téléphone, e-mail, adresse."}
+    - {id: e05, enonce: "Un commercial doit voir d'un coup d'œil les grossistes. Que proposez-vous ?", choix: [Une étiquette et un filtre, Un nouveau module, Un champ texte libre, Un export Excel chaque jour], reponse: 0, explication: "Les étiquettes se filtrent et se regroupent dans toutes les vues."}
+    - {id: e06, enonce: "Une personne rattachée à une société hérite…", choix: [de son adresse et de sa position fiscale, de ses droits d'accès, de ses factures, de son mot de passe], reponse: 0}
+    - {id: e07, enonce: "Quel champ distingue une société d'une personne ?", choix: [is_company, active, ref, lang], reponse: 0}
+    - {id: e08, enonce: "Pour importer 800 contacts sans créer de doublons à la réimportation, on utilise…", choix: [la colonne id (identifiant externe), le nom en majuscules, la date du jour, l'adresse e-mail du gérant], reponse: 0}
+    - {id: e09, enonce: "Un contact archivé figure-t-il encore sur ses anciennes factures ?", choix: [Oui, Non, Seulement en PDF, Seulement pour l'administrateur], reponse: 0}
+    - {id: e10, enonce: "Où retrouve-t-on un contact archivé ?", choix: [Avec le filtre Archivés, Dans la corbeille du navigateur, Dans les journaux du serveur, Nulle part], reponse: 0}
+    - {id: e11, enonce: "Qu'est-ce qu'un utilisateur par rapport à un contact ?", choix: [Un contact qui a un accès à Odoo, Une étiquette, Un type d'adresse, Une société], reponse: 0, explication: "res.users s'appuie sur un res.partner."}
+    - {id: e12, enonce: "Le pays d'un client influence surtout…", choix: [la position fiscale proposée, la couleur de la fiche, ses droits d'accès, son stock], reponse: 0}
+    - {id: e13, enonce: "Un client demande de supprimer un contact lié à des factures. Votre réponse ?", choix: [Proposer l'archivage et expliquer pourquoi, Supprimer en base de données, Refuser sans explication, Vider ses informations], reponse: 0}
+    - {id: e14, enonce: "Quel type d'adresse Odoo propose-t-il sur une facture client ?", choix: [Facturation, Livraison, Autre, Aucune], reponse: 0}
+    - {id: e15, enonce: "Que devient la fiche source après une fusion ?", choix: [Ses documents passent sur la fiche de destination, Elle reste active en double, Elle devient une étiquette, Elle est copiée], reponse: 0}
+    - {id: e16, enonce: "La fonction d'un contact (ex. responsable achats) sert à…", choix: [identifier son rôle chez le client, lui donner un accès, calculer sa remise, définir sa devise], reponse: 0}
+
+pratique:
+  lab: contacts-deb-1
+  minutes: 30
+
+situation:
+  client: Quincaillerie Les Deux Plateaux (client fictif)
+  interlocuteur: M. Serge Aka, directeur commercial
+  ticket: |
+    Bonjour,
+    Nous venons de reprendre la société « Bâtir Cocody » : ses 40 clients doivent entrer dans notre Odoo.
+    Certains sont déjà chez nous sous un nom légèrement différent. Notre comptable veut aussi que les
+    factures partent à l'adresse du service comptable de chaque client, et non à son siège.
+    Enfin, deux de nos commerciaux ont quitté l'entreprise : leurs fiches contact traînent encore.
+    Que nous conseillez-vous ?
+  questions:
+    - {id: s1, enonce: "Comment faites-vous entrer les 40 clients ?", choix: [Import CSV/Excel avec identifiants externes, Saisie manuelle fiche par fiche, Copie de la base de Bâtir Cocody, Création d'une nouvelle société Odoo], reponse: 0, explication: "L'import avec la colonne id permet de réimporter sans doublon."}
+    - {id: s2, enonce: "Des clients existent déjà sous un nom proche. Que faites-vous ?", choix: [Repérer les doublons puis les fusionner en vérifiant les informations, Supprimer les anciennes fiches, Garder les deux fiches, Renommer les nouvelles en « BIS »], reponse: 0}
+    - {id: s3, enonce: "Où enregistrer l'adresse du service comptable ?", choix: [Contact enfant de type Facturation, Champ Notes de la société, Nouvelle société « Service comptable », Étiquette « Compta »], reponse: 0}
+    - {id: s4, enonce: "Que faire des fiches des deux commerciaux partis ?", choix: [Les archiver (et désactiver leur accès utilisateur s'ils en ont un), Les supprimer, Changer leur nom, Les laisser telles quelles], reponse: 0}
+    - {id: s5, enonce: "Comment le directeur commercial retrouvera-t-il les clients venus de Bâtir Cocody ?", choix: [Une étiquette « Ex-Bâtir Cocody » posée à l'import, Un nouveau menu développé sur mesure, Une note sur chaque devis, Il ne peut pas], reponse: 0}
+
+oral:
+  questions:
+    - id: o1
+      enonce: "Un client veut supprimer un fournisseur avec lequel il ne travaille plus. Que lui répondez-vous, et pourquoi ?"
+      # Chaque groupe de mots-clés vaut un point ; un seul mot du groupe suffit (sans accents ni majuscules).
+      mots_cles:
+        - [archiv]
+        - [historique, tracabilite, factures, documents]
+        - [supprim, perdre, perte]
+    - id: o2
+      enonce: "Expliquez à un nouveau commercial la différence entre une société, une personne et une adresse dans Odoo."
+      mots_cles:
+        - [societe, entreprise]
+        - [personne, individu, employe, interlocuteur]
+        - [adresse, livraison, facturation]
+        - [rattach, enfant, lie, parent]
+    - id: o3
+      enonce: "Comment vous assurez-vous qu'un import de contacts n'a pas créé de doublons ?"
+      mots_cles:
+        - [identifiant externe, colonne id, external id, xml id]
+        - [doublon, fusion, fusionn]
+        - [verifi, control, test, echantillon]

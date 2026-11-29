@@ -17,6 +17,44 @@ type Progression = {
   streak: { current: number; best: number };
 };
 
+type InterviewOverview = {
+  cible: {
+    title: string;
+    contenu_disponible: boolean;
+    conditions_ok: boolean;
+    cooldown_until: string | null;
+    en_cours: string | null;
+  } | null;
+};
+
+function InterviewCard({ interview }: { interview: InterviewOverview }) {
+  const cible = interview.cible;
+  if (!cible || !cible.contenu_disponible) return null;
+  const ready = cible.conditions_ok && !cible.cooldown_until;
+  const status = cible.en_cours
+    ? "Entretien en cours : reprenez-le avant la fin du temps."
+    : cible.cooldown_until
+      ? `Prochaine tentative le ${new Date(cible.cooldown_until).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}.`
+      : ready
+        ? "Vous remplissez les conditions : l'entretien est disponible."
+        : "Validez les conditions d'accès pour passer l'entretien.";
+  return (
+    <Link
+      href="/entretien"
+      className={`panel mt-6 flex flex-wrap items-center justify-between gap-3 p-4 ${ready || cible.en_cours ? "border-brand" : ""}`}
+    >
+      <span>
+        <span className="label">Entretien d&apos;embauche</span>
+        <span className="mt-1 block font-medium">Devenir {cible.title}</span>
+        <span className="block text-sm text-muted">{status}</span>
+      </span>
+      <span className={ready || cible.en_cours ? "btn-primary" : "btn-secondary"}>
+        {cible.en_cours ? "Reprendre" : ready ? "Passer l'entretien" : "Voir les conditions"}
+      </span>
+    </Link>
+  );
+}
+
 const WIDTHS = ["w-0", "w-1/12", "w-2/12", "w-3/12", "w-4/12", "w-5/12", "w-6/12", "w-7/12", "w-8/12", "w-9/12",
   "w-10/12", "w-11/12", "w-full"]; // prettier-ignore
 
@@ -36,15 +74,19 @@ function Dashboard() {
   const [labs, setLabs] = useState<Lab[]>([]);
   const [current, setCurrent] = useState<LabSession | null>(null);
   const [noProfile, setNoProfile] = useState(false);
+  const [interview, setInterview] = useState<InterviewOverview | null>(null);
+  const [certificates, setCertificates] = useState<{ numero: string; grade_titre: string }[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [prog, path, catalog, session] = await Promise.allSettled([
+      const [prog, path, catalog, session, entretien, certs] = await Promise.allSettled([
         api<Progression>("/me/progression"),
         api<Parcours>("/me/parcours"),
         api<Lab[]>("/labs"),
         api<LabSession>("/labs/sessions/current"),
+        api<InterviewOverview>("/entretiens"),
+        api<{ numero: string; grade_titre: string }[]>("/certificats"),
       ]);
       if (cancelled) return;
       if (prog.status === "fulfilled") setProgression(prog.value);
@@ -52,6 +94,8 @@ function Dashboard() {
       else if (path.reason instanceof ApiError && path.reason.status === 404) setNoProfile(true);
       if (catalog.status === "fulfilled") setLabs(catalog.value);
       if (session.status === "fulfilled" && session.value.claimed) setCurrent(session.value);
+      if (entretien.status === "fulfilled") setInterview(entretien.value);
+      if (certs.status === "fulfilled") setCertificates(certs.value);
     })();
     return () => {
       cancelled = true;
@@ -130,6 +174,21 @@ function Dashboard() {
           <p className="mt-2 text-sm text-muted">Record : {progression?.streak.best ?? 0} jours</p>
         </section>
       </div>
+
+      {interview && <InterviewCard interview={interview} />}
+      {certificates.length > 0 && (
+        <p className="mt-3 text-sm text-muted">
+          Certificats :{" "}
+          {certificates.map((c, i) => (
+            <span key={c.numero}>
+              {i > 0 && " · "}
+              <Link href={`/certificats/${c.numero}`} className="text-brand underline">
+                {c.grade_titre}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
 
       <section className="mt-8">
         <div className="flex items-center justify-between">

@@ -212,3 +212,44 @@ class DailyActivity(Base):
     active_seconds: Mapped[int] = mapped_column(Integer, default=0)
     goal_seconds: Mapped[int] = mapped_column(Integer)
     goal_met: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class InterviewAttempt(Base):
+    """Entretien d'embauche pour un grade : 4 épreuves, 70 % de moyenne et 50 % par épreuve, 48 h après un échec."""
+
+    __tablename__ = "interview_attempts"
+    __table_args__ = (Index("ix_interview_user_grade", "user_id", "grade", "odoo_version"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    grade: Mapped[int] = mapped_column(Integer)
+    odoo_version: Mapped[str] = mapped_column(String(4))
+    # {"technique": [{"id": "e04", "ordre": [2, 0, 1, 3]}], "situation": [...]} : questions et ordre des choix
+    questions: Mapped[dict] = mapped_column(JSON)
+    # {"technique": 80, "pratique": 100, ...} et le détail présenté dans le rapport final
+    scores: Mapped[dict] = mapped_column(JSON, default=dict)
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    deadline: Mapped[datetime] = mapped_column(UTCDateTime)
+    practical_started_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    practical_deadline: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    total: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
+
+class Certificate(Base):
+    """Certificat de grade, vérifiable publiquement par son numéro (nom, grade, version, date, mention)."""
+
+    __tablename__ = "certificates"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    number: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    interview_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("interview_attempts.id", ondelete="CASCADE"))
+    grade: Mapped[int] = mapped_column(Integer)
+    odoo_version: Mapped[str] = mapped_column(String(4))
+    holder_name: Mapped[str] = mapped_column(String(80))  # nom au jour de la délivrance
+    score: Mapped[int] = mapped_column(Integer)
+    mention: Mapped[str] = mapped_column(String(20))
+    issued_at: Mapped[datetime] = mapped_column(UTCDateTime)

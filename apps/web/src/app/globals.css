@@ -116,3 +116,15 @@ h3,
     @apply font-condensed text-xs font-semibold tracking-wide text-muted uppercase;
   }
 }
+
+/* Impression (certificat en PDF) : seul le contenu de la page est imprimé. */
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
