@@ -1,0 +1,17 @@
+# Fiche de révision du grade 1 (l'essentiel attendu à l'entretien Stagiaire Odoo).
+grade: 1
+titre: Stagiaire Odoo — l'essentiel
+contenu: |
+  ## Contacts (res.partner)
+  - Un seul modèle pour clients, fournisseurs, prospects : c'est l'usage qui fait le rôle.
+  - `is_company` distingue société et personne ; une personne rattachée hérite de l'adresse et de la position fiscale.
+  - Adresses : contacts enfants typés **Facturation**, **Livraison**, **Autre**.
+
+  ## Qualité des données
+  - **Fusionner** (Action › Fusionner) : une fiche de destination garde les documents des autres.
+  - **Étiqueter** pour filtrer et regrouper ; **archiver** au lieu de supprimer (historique conservé).
+  - Import : colonne `id` (identifiant externe) pour réimporter sans doublons.
+
+  ## À l'entretien
+  - Expliquez *pourquoi* : traçabilité, historique, cohérence fiscale.
+  - Employez les termes d'Odoo : fiche, contact enfant, étiquette, archivage, identifiant externe.

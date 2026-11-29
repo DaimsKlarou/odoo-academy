@@ -31,6 +31,11 @@ class LoginIn(StrictModel):
 class PreferencesIn(StrictModel):
     daily_goal_minutes: int | None = Field(default=None, ge=MIN_DAILY_GOAL_MINUTES, le=MAX_DAILY_GOAL_MINUTES)
     timezone: str | None = None
+    theme: Literal["system", "light", "dark"] | None = None
+    reminder_hour: int | None = Field(default=None, ge=-1, le=23)  # -1 : pas de rappel
+    reduced_motion: bool | None = None
+    pseudo: str | None = Field(default=None, min_length=3, max_length=24, pattern=r"^[A-Za-z0-9_.-]+$")
+    leaderboard_opt_in: bool | None = None
 
     @field_validator("timezone")
     @classmethod
@@ -57,6 +62,13 @@ class UserOut(BaseModel):
     role: str
     timezone: str
     daily_goal_minutes: int
+    grade_level: int = 0
+    xp: int = 0
+    pseudo: str | None = None
+    leaderboard_opt_in: bool = False
+    theme: str = "system"
+    reminder_hour: int | None = None
+    reduced_motion: bool = False
 
 
 class SessionOut(BaseModel):

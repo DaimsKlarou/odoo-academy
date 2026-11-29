@@ -78,7 +78,21 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
 
 // --- Types des réponses de l'API ------------------------------------------------------------------------
 
-export type User = { id: string; email: string; display_name: string; role: string };
+export type User = {
+  id: string;
+  email: string;
+  display_name: string;
+  role: string;
+  timezone: string;
+  daily_goal_minutes: number;
+  grade_level: number;
+  xp: number;
+  pseudo: string | null;
+  leaderboard_opt_in: boolean;
+  theme: "system" | "light" | "dark";
+  reminder_hour: number | null;
+  reduced_motion: boolean;
+};
 
 export type Ticket = {
   client: string;

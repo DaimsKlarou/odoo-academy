@@ -9,6 +9,7 @@ type SessionState = {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, displayName: string) => Promise<void>;
   logout: () => Promise<void>;
+  setUser: (user: User) => void;
 };
 
 const SessionContext = createContext<SessionState | null>(null);
@@ -31,6 +32,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       }
     })();
   }, []);
+
+  // Thème et animations choisis dans les réglages (le CSS lit data-theme et data-motion).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (user && user.theme !== "system") root.dataset.theme = user.theme;
+    else delete root.dataset.theme;
+    if (user?.reduced_motion) root.dataset.motion = "reduite";
+    else delete root.dataset.motion;
+  }, [user]);
 
   const login = useCallback(async (email: string, password: string) => {
     const session = await api<{ user: User; csrf_token: string }>("/auth/login", {
@@ -58,7 +68,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout, setUser }),
+    [user, loading, login, register, logout],
+  );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

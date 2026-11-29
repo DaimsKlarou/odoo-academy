@@ -1,0 +1,150 @@
+"use client";
+
+import { useState } from "react";
+import { RequireAuth } from "@/components/require-auth";
+import { ApiError, api, type User } from "@/lib/api";
+import { useSession } from "@/lib/session";
+
+function Settings() {
+  const { user, setUser } = useSession();
+  const [message, setMessage] = useState<string | null>(null);
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [pwMessage, setPwMessage] = useState<string | null>(null);
+  const [pseudo, setPseudo] = useState(user?.pseudo ?? "");
+  if (!user) return null;
+
+  async function save(changes: Partial<User>) {
+    setMessage(null);
+    try {
+      setUser(await api<User>("/me/preferences", { method: "PATCH", body: changes }));
+      setMessage("Réglage enregistré.");
+    } catch (e) {
+      setMessage(e instanceof ApiError ? e.message : "Enregistrement impossible.");
+    }
+  }
+
+  async function changePassword() {
+    setPwMessage(null);
+    try {
+      await api("/me/mot-de-passe", { method: "POST", body: { current_password: current, new_password: next } });
+      setCurrent("");
+      setNext("");
+      setPwMessage("Mot de passe changé. Vos autres appareils devront se reconnecter.");
+    } catch (e) {
+      setPwMessage(e instanceof ApiError ? e.message : "Changement impossible.");
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-8">
+      <p className="label">Réglages</p>
+      <h1 className="mt-1 text-2xl font-semibold">Préférences</h1>
+      {message && <p className="mt-3 text-sm text-muted" role="status">{message}</p>}
+
+      <section className="panel mt-6 space-y-4 p-5">
+        <label className="block text-sm">
+          Thème
+          <select className="field" value={user.theme} onChange={(e) => save({ theme: e.target.value as User["theme"] })}>
+            <option value="system">Système</option>
+            <option value="light">Clair</option>
+            <option value="dark">Sombre</option>
+          </select>
+        </label>
+        <label className="block text-sm">
+          Objectif quotidien (minutes)
+          <select
+            className="field"
+            value={user.daily_goal_minutes}
+            onChange={(e) => save({ daily_goal_minutes: Number(e.target.value) })}
+          >
+            {[15, 30, 45, 60, 90, 120].map((m) => (
+              <option key={m} value={m}>
+                {m} min
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          Heure du rappel quotidien
+          <select
+            className="field"
+            value={user.reminder_hour ?? -1}
+            onChange={(e) => save({ reminder_hour: Number(e.target.value) })}
+          >
+            <option value={-1}>Pas de rappel</option>
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>
+                {String(h).padStart(2, "0")} h
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={user.reduced_motion} onChange={(e) => save({ reduced_motion: e.target.checked })} />
+          Réduire les animations
+        </label>
+      </section>
+
+      <section className="panel mt-6 space-y-4 p-5">
+        <h2 className="font-semibold">Classement</h2>
+        <label className="block text-sm">
+          Pseudo (visible des autres apprenants, jamais votre nom)
+          <span className="mt-1 flex gap-2">
+            <input
+              className="field"
+              value={pseudo}
+              maxLength={24}
+              pattern="[A-Za-z0-9_.\-]{3,24}"
+              onChange={(e) => setPseudo(e.target.value)}
+            />
+            <button type="button" className="btn-secondary" disabled={pseudo.length < 3} onClick={() => save({ pseudo })}>
+              Enregistrer
+            </button>
+          </span>
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={user.leaderboard_opt_in}
+            onChange={(e) => save({ leaderboard_opt_in: e.target.checked })}
+          />
+          Participer au classement
+        </label>
+      </section>
+
+      <section className="panel mt-6 space-y-3 p-5">
+        <h2 className="font-semibold">Mot de passe</h2>
+        <input
+          className="field"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Mot de passe actuel"
+          value={current}
+          onChange={(e) => setCurrent(e.target.value)}
+        />
+        <input
+          className="field"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Nouveau mot de passe (12 caractères minimum)"
+          minLength={12}
+          value={next}
+          onChange={(e) => setNext(e.target.value)}
+        />
+        <button type="button" className="btn-primary" disabled={!current || next.length < 12} onClick={changePassword}>
+          Changer le mot de passe
+        </button>
+        {pwMessage && <p className="text-sm text-muted">{pwMessage}</p>}
+      </section>
+    </div>
+  );
+}
+
+export default function ReglagesPage() {
+  return (
+    <RequireAuth>
+      <Settings />
+    </RequireAuth>
+  );
+}

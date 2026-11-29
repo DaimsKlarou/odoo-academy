@@ -1,16 +1,17 @@
 """Administration des comptes (règle 4 : rôles vérifiés côté serveur)."""
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import audit
 from app.db import get_db
 from app.deps import get_now, require_csrf, require_role
-from app.models import Role, User
+from app.domain.grades import grade_for_level
+from app.models import Certificate, InterviewAttempt, LabSession, Role, User
 from app.schemas import RoleIn, UserOut
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -49,3 +50,50 @@ def change_role(
     )
     db.commit()
     return target
+
+
+@router.get("/suivi")
+def learners_tracking(
+    _staff: User = Depends(require_role(Role.ADMIN, Role.FORMATEUR, Role.MENTOR)),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
+) -> dict:
+    """Suivi des apprenants : grade, XP, série, dernière activité, labs résolus, entretiens."""
+    labs_done = dict(
+        db.execute(
+            select(LabSession.user_id, func.count(func.distinct(LabSession.lab_id)))
+            .where(LabSession.completed_at.is_not(None))
+            .group_by(LabSession.user_id)
+        ).all()
+    )
+    interviews = dict(
+        db.execute(select(InterviewAttempt.user_id, func.count()).group_by(InterviewAttempt.user_id)).all()
+    )
+    learners = list(db.scalars(select(User).where(User.role == Role.APPRENANT).order_by(User.xp.desc()).limit(500)))
+    week_ago = now - timedelta(days=7)
+    return {
+        "totaux": {
+            "apprenants": len(learners),
+            "actifs_7_jours": sum(1 for u in learners if u.last_heartbeat_at and u.last_heartbeat_at >= week_ago),
+            "certificats": db.scalar(select(func.count()).select_from(Certificate)) or 0,
+            "labs_en_cours": db.scalar(
+                select(func.count()).select_from(LabSession).where(LabSession.status == "running")
+            )
+            or 0,
+        },
+        "apprenants": [
+            {
+                "id": u.id,
+                "nom": u.display_name,
+                "email": u.email,
+                "grade": grade_for_level(u.grade_level).title,
+                "xp": u.xp,
+                "serie": u.streak_current,
+                "derniere_activite": u.last_heartbeat_at,
+                "labs_resolus": labs_done.get(u.id, 0),
+                "entretiens": interviews.get(u.id, 0),
+                "actif": u.is_active,
+            }
+            for u in learners
+        ],
+    }

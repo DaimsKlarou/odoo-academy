@@ -19,6 +19,11 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-3">
       <span className="hidden text-muted sm:inline">{user.display_name}</span>
+      {user.role !== "apprenant" && (
+        <Link href="/admin" className="text-muted hover:text-foreground">
+          Console
+        </Link>
+      )}
       <button
         type="button"
         onClick={async () => {

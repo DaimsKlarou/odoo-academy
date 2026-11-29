@@ -128,3 +128,11 @@ h3,
     background: #fff;
   }
 }
+
+/* Réglage « réduire les animations » (ou préférence du système). */
+:root[data-motion="reduite"] *,
+:root[data-motion="reduite"] *::before,
+:root[data-motion="reduite"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}

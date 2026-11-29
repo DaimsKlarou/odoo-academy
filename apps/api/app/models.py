@@ -13,8 +13,10 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Text,
     TypeDecorator,
     Uuid,
+    false,
     true,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -73,6 +75,13 @@ class User(Base):
     streak_best: Mapped[int] = mapped_column(Integer, default=0)
     last_goal_day: Mapped[date | None] = mapped_column(Date, nullable=True)
     freeze_used_week: Mapped[str | None] = mapped_column(String(8), nullable=True)
+
+    # Réglages et classement (docs/produit/mecaniques.md, sections 10 et 11)
+    pseudo: Mapped[str | None] = mapped_column(String(24), unique=True, nullable=True)
+    leaderboard_opt_in: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    theme: Mapped[str] = mapped_column(String(8), default="system", server_default="system")
+    reminder_hour: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reduced_motion: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class RefreshToken(Base):
@@ -253,3 +262,43 @@ class Certificate(Base):
     score: Mapped[int] = mapped_column(Integer)
     mention: Mapped[str] = mapped_column(String(20))
     issued_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Note(Base):
+    """Bloc-notes personnel (Markdown), exportable."""
+
+    __tablename__ = "notes"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class ChatMessage(Base):
+    """Discussion communautaire par grade, modérée (messages masqués par un mentor ou un admin)."""
+
+    __tablename__ = "chat_messages"
+    __table_args__ = (Index("ix_chat_room_at", "room", "created_at"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    room: Mapped[int] = mapped_column(Integer)  # grade de l'espace de discussion
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    body: Mapped[str] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class PasswordReset(Base):
+    """Lien de réinitialisation du mot de passe : jeton haché, usage unique, 30 minutes."""
+
+    __tablename__ = "password_resets"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)

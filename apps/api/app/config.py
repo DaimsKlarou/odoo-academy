@@ -58,6 +58,13 @@ class Settings(BaseSettings):
         "http://academy.localhost:3000",
         "http://academy.localhost:3100",
     ]
+    # E-mails (réinitialisation du mot de passe, rappels). Sans SMTP, les e-mails sont écrits dans le journal.
+    public_url: str = "http://academy.localhost:3100"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    mail_from: str = "Odoo Academy <no-reply@academy.localhost>"
     labs_max_active: int = 3  # 8 Go de RAM en local ; à relever sur la VM
     labs_memory: str = "1200m"
     labs_cpus: float = 1.0

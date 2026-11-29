@@ -50,6 +50,11 @@ function LoginForm() {
       <button type="submit" disabled={pending} className="btn-primary w-full">
         {pending ? "Connexion…" : "Se connecter"}
       </button>
+      <p className="text-center text-sm">
+        <Link href="/mot-de-passe-oublie" className="text-muted underline hover:text-foreground">
+          Mot de passe oublié ?
+        </Link>
+      </p>
       <p className="text-center text-sm text-muted">
         Pas encore de compte ?{" "}
         <Link href={`/inscription?suite=${encodeURIComponent(next)}`} className="text-brand underline">

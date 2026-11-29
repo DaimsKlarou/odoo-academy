@@ -5,17 +5,19 @@ import { usePathname } from "next/navigation";
 import { useSession } from "@/lib/session";
 
 /** Rail de navigation du « plan de travail » (à gauche ; barre en bas sur mobile). */
-const ITEMS: { href: string; label: string; icon: string; soon?: boolean }[] = [
+const ITEMS: { href: string; label: string; icon: string; soon?: boolean; desktop?: boolean }[] = [
   { href: "/campus", label: "Campus", icon: "◎" },
   { href: "/parcours", label: "Parcours", icon: "≡" },
   { href: "/academie", label: "Cours", icon: "✐" },
   { href: "/labs", label: "Labs", icon: "▣" },
-  { href: "/fiches", label: "Fiches", icon: "❐", soon: true },
-  { href: "/entrainement", label: "Entraîn.", icon: "◇", soon: true },
-  { href: "/notes", label: "Notes", icon: "✎", soon: true },
-  { href: "/vitrine", label: "Vitrine", icon: "✦", soon: true },
-  { href: "/classement", label: "Classement", icon: "▤", soon: true },
-  { href: "/bienvenue", label: "Profil", icon: "◉" },
+  { href: "/fiches", label: "Fiches", icon: "❐", desktop: true },
+  { href: "/entrainement", label: "Entraîn.", icon: "◇", desktop: true },
+  { href: "/notes", label: "Notes", icon: "✎", desktop: true },
+  { href: "/ville", label: "Ville", icon: "⌂", desktop: true },
+  { href: "/vitrine", label: "Vitrine", icon: "✦" },
+  { href: "/classement", label: "Classement", icon: "▤", desktop: true },
+  { href: "/discussion", label: "Discussion", icon: "☏", desktop: true },
+  { href: "/reglages", label: "Réglages", icon: "⚙" },
 ];
 
 export function Rail() {
@@ -32,7 +34,7 @@ export function Rail() {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
         const className = `flex-col items-center gap-0.5 px-1 py-2 text-[11px] font-condensed md:mx-2 md:rounded-lg ${
           active ? "text-brand md:bg-brand/10" : "text-muted hover:text-foreground"
-        } ${item.soon ? "hidden md:flex" : "flex"}`;
+        } ${item.soon || item.desktop ? "hidden md:flex" : "flex"}`;
         if (item.soon) {
           return (
             <span key={item.href} className={`${className} cursor-not-allowed opacity-50`} title="Bientôt disponible">
