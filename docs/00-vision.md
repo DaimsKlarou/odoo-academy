@@ -6,6 +6,19 @@ Amener un apprenant du niveau débutant au rôle de **responsable des systèmes 
 de mener seul un projet complet : cadrage, périmètre, paramétrage, développement sur mesure, hébergement,
 supervision, sécurité et mise en production.
 
+À la fin du parcours, l'apprenant est à la fois :
+- un **développeur Odoo confirmé** ;
+- un **informaticien complet**, qui maîtrise les technologies sur lesquelles repose Odoo (Python, HTTP et API,
+  ORM, PostgreSQL, Linux, Docker, Kubernetes) au-delà de leur seul usage dans Odoo ;
+- un **conseiller lucide**, qui connaît les enjeux et les limites d'Odoo et sait proposer au client la meilleure
+  solution, même quand ce n'est pas du développement.
+
+## Documents produit
+
+- [Mécaniques : grades, entretiens, tickets, carte des clients, vitrine](produit/mecaniques.md)
+- [Notifications, objectif quotidien de 30 min et progression réelle](produit/notifications-progression.md)
+- [Parcours Fondations techniques](../content/00-fondations/README.md)
+
 ## Principes
 
 - **Tout dans l'application** : instance Odoo réelle par apprenant, terminal web, éditeur de code, client HTTP,
@@ -15,6 +28,24 @@ supervision, sécurité et mise en production.
 - **Correction automatique** : vérification de la base Odoo en JSON-RPC, scénarios métier rejoués, tests Odoo
   et JS (Hoot), lint, état de l'infrastructure ; grille mentor ou IA pour les livrables écrits.
 - **Arbre de compétences** : chaque exercice validé débloque les suivants ; XP, badges, certifications par palier.
+
+## Carrière en 7 grades
+
+La progression suit une carrière : Stagiaire Odoo → Consultant fonctionnel junior → Développeur Odoo junior →
+Consultant-développeur confirmé → Expert technique → Ingénieur DevOps Odoo → Responsable SI / architecte Odoo.
+Chaque grade s'obtient par l'XP gagnée sur du travail validé **et** un entretien d'embauche, et donne un
+certificat vérifiable. Détails dans [mecaniques.md](produit/mecaniques.md).
+
+## Fondations techniques (en parallèle des paliers)
+
+| Parcours | Contenu |
+|---|---|
+| F1. Architecture d'Odoo | Serveur, modules et registre, couche HTTP, workers, crons, bus, multi-base |
+| F2. Python | Le langage en profondeur (GIL, MRO, décorateurs, générateurs, tests, performance) et son usage dans Odoo |
+| F3. HTTP et conception d'API | REST, sécurité, OpenAPI, API d'Odoo (JSON-2), concevoir une API au-dessus d'Odoo |
+| F4. ORM | Recordsets, prefetch, problème N+1, écritures en lot, SQL brut sûr, mesure des performances |
+| F5. PostgreSQL | Transactions et MVCC, index, `EXPLAIN ANALYZE`, entretien, sauvegardes et reprise |
+| F6. Enjeux et limites d'Odoo | Coût du sur-mesure, limites techniques, intégrer ou remplacer, conseiller et savoir dire non |
 
 ## Paliers
 

@@ -159,7 +159,22 @@ Légende des composants : `WEB` = PWA Next.js · `API` = FastAPI · `LAB` = cont
 
 ---
 
-## G. Spécifique aux labs (au-delà de la vidéo)
+## G. Notifications et suivi d'activité
+
+Complète les règles 18, 19 et 26 pour la fonctionnalité décrite dans `docs/produit/notifications-progression.md`.
+
+- **N1. Clés VAPID** : la clé privée Web Push est un secret serveur (coffre de secrets, rotation documentée) ;
+  seule la clé publique est exposée au navigateur.
+- **N2. Consentement** : push et e-mails de rappel uniquement après consentement explicite, révocable à tout
+  moment dans les réglages ; lien de désinscription dans chaque e-mail.
+- **N3. Données minimales** : les pulsations d'activité ne contiennent que la source et l'horodatage, jamais le
+  contenu tapé ; les abonnements push sont supprimés à la désinscription ou à la suppression du compte.
+- **N4. Anti-triche** : le temps actif est crédité côté serveur, au plus 30 s par pulsation, pulsations en
+  double ignorées (règle 10).
+- **Vérif.** : test — un abonnement push supprimé ne reçoit plus rien ; 4 onglets ouverts ne créditent pas
+  plus de temps qu'un seul.
+
+## H. Spécifique aux labs (au-delà de la vidéo)
 
 Les labs exécutent du code écrit par les apprenants et ouvrent un terminal : c'est le risque principal de la plateforme.
 Ces règles complètent les 27 précédentes et sont détaillées dans `docs/infra/serveurs.md`.
