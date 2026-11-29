@@ -4,6 +4,7 @@ niveau: debutant
 titre: Cycle de vente complet et ses flux inverses
 xp: 400
 odoo_modules: [l10n_ci, sale_management]
+versions: [17, 18, 19]
 
 ticket:
   client: Matériaux Cocody SARL

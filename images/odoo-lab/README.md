@@ -16,10 +16,17 @@ Déclarer les plugins Docker dans `~/.docker/config.json` : `"cliPluginsExtraDir
 
 ## 2. Construire l'image
 
+Une image par version enseignée (17, 18, 19) :
+
 ```bash
-bash images/odoo-lab/prepare-src.sh <sources Odoo 19 Enterprise> <dossier de travail hors dépôt>
-docker buildx build --load -t academy/odoo-lab:19e --build-context odoo_src=<dossier de travail> images/odoo-lab
+bash images/odoo-lab/prepare-src.sh <sources Odoo <V> Enterprise> <dossier de travail hors dépôt>
+docker buildx build --load --build-arg ODOO_VERSION=<V> -t academy/odoo-lab:<V>e \
+  --build-context odoo_src=<dossier de travail> images/odoo-lab
+docker builder prune -f   # libère le cache de construction (plusieurs Go)
 ```
+
+Sources utilisées en local : 17 → `work/odoo17/addons_enterprise`, 18 → `work/odoo18/odoo-18.0+e.20260713`,
+19 → `work/odoo19/odoo_19_enterprise_last_version_12_07_2026`. Compter ~3,5 Go par image.
 
 `prepare-src.sh` allège les sources (2 Go → ~460 Mo) : français uniquement, localisations Côte d'Ivoire,
 SYSCOHADA et France, sans les tests internes d'Odoo.

@@ -17,6 +17,7 @@ MODULES = (
     "employes", "conges", "presence", "recrutement", "paie", "siteweb",
 )  # fmt: skip
 NIVEAUX = {"deb": "debutant", "int": "intermediaire", "ava": "avance"}
+ODOO_VERSIONS = ("17", "18", "19")
 
 
 @dataclass(frozen=True)
@@ -41,14 +42,22 @@ class LabDefinition:
     objectifs: tuple[str, ...]
     directory: Path
     api_key_users: tuple[str, ...] = field(default_factory=tuple)
+    versions: tuple[str, ...] = ODOO_VERSIONS
 
-    @property
-    def template_name(self) -> str:
-        """Nom de la base modèle : change dès que les modules ou le script d'initialisation changent."""
+    def file_for(self, stem: str, version: str) -> Path:
+        """Fichier propre à une version s'il existe (ex. check.17.py), sinon le fichier commun (check.py)."""
+        specific = self.directory / f"{stem}.{version}.py"
+        return specific if specific.is_file() else self.directory / f"{stem}.py"
+
+    def template_name(self, version: str) -> str:
+        """Nom de la base modèle : change avec la version, les modules ou le script d'initialisation."""
         digest = hashlib.sha256()
         digest.update(",".join(self.odoo_modules).encode())
-        digest.update((self.directory / "seed.py").read_bytes())
-        return f"tpl_{self.id.replace('-', '_')}_{digest.hexdigest()[:8]}"
+        digest.update(self.file_for("seed", version).read_bytes())
+        return f"{self.template_prefix(version)}{digest.hexdigest()[:8]}"
+
+    def template_prefix(self, version: str) -> str:
+        return f"tpl_{self.id.replace('-', '_')}_v{version}_"
 
 
 def _load(path: Path) -> LabDefinition:
@@ -64,6 +73,9 @@ def _load(path: Path) -> LabDefinition:
     for required in ("seed.py", "check.py"):
         if not (path.parent / required).is_file():
             raise ValueError(f"{path.parent}: fichier {required} manquant")
+    versions = tuple(str(v) for v in raw.get("versions", ODOO_VERSIONS))
+    if not versions or any(v not in ODOO_VERSIONS for v in versions):
+        raise ValueError(f"{path}: versions d'Odoo invalides {versions} (attendu : {', '.join(ODOO_VERSIONS)})")
     ticket = raw["ticket"]
     return LabDefinition(
         id=lab_id,
@@ -83,6 +95,7 @@ def _load(path: Path) -> LabDefinition:
         objectifs=tuple(raw.get("objectifs", [])),
         directory=path.parent,
         api_key_users=tuple(raw.get("api_key_users", [])),
+        versions=versions,
     )
 
 

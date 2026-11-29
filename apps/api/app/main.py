@@ -22,7 +22,7 @@ from app.deps import CSRF_HEADER
 from app.labs import service as lab_service
 from app.labs.catalog import load_catalog
 from app.labs.docker_backend import DockerLabBackend
-from app.routers import admin, auth, health, labs, me
+from app.routers import admin, auth, health, labs, me, onboarding
 
 logger = logging.getLogger("academy")
 
@@ -120,6 +120,7 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.include_router(me.router)
     app.include_router(admin.router)
     app.include_router(labs.router)
+    app.include_router(onboarding.router)
     return app
 
 

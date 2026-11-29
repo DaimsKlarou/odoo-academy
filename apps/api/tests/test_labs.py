@@ -28,6 +28,7 @@ niveau: debutant
 titre: Lab de test
 xp: 300
 odoo_modules: [contacts]
+versions: [17, 19]
 ticket:
   client: Client fictif
   commune: Plateau
@@ -62,12 +63,17 @@ class FakeBackend:
         self.started: list[str] = []
         self.stopped: list[str] = []
         self.checked_alive: list[str] = []
+        self.versions_started: list[str] = []
 
     def ensure_running(self, name):
         self.checked_alive.append(name)
         return self.state.alive
 
-    def start(self, lab, name):
+    def start(self, lab, name, version, on_phase=None):
+        self.versions_started.append(version)
+        for phase in ("copie", "personnalisation", "demarrage"):
+            if on_phase:
+                on_phase(phase)
         if self.state.fail_start:
             raise RuntimeError("Docker indisponible")
         self.started.append(name)
@@ -80,7 +86,10 @@ class FakeBackend:
     def stop(self, name):
         self.stopped.append(name)
 
-    def client(self, name, api_key):
+    def logs(self, name, lines=200):
+        return [f"INFO {name} odoo.service.server: HTTP service running"]
+
+    def client(self, name, api_key, version="19", login="consultant"):
         return FakeClient(solved=self.state.solved, crash=self.state.crash)
 
 
@@ -123,7 +132,9 @@ def test_repository_catalog_is_valid():
     assert "contacts-deb-1" in catalog
     lab = catalog["contacts-deb-1"]
     assert lab.module == "contacts" and lab.niveau == "debutant"
-    assert lab.template_name.startswith("tpl_contacts_deb_1_")
+    assert lab.versions == ("17", "18", "19")
+    assert lab.template_name("17").startswith("tpl_contacts_deb_1_v17_")
+    assert lab.template_name("17") != lab.template_name("19")
 
 
 def test_catalog_rejects_a_lab_outside_its_module(content_dir):
@@ -379,3 +390,145 @@ def test_docker_contacts_lab_end_to_end(app, settings, clock):
     assert not backend._database_exists(name)
     assert backend._psql(f"SELECT count(*) FROM pg_roles WHERE rolname = '{name}'") == "0"  # noqa: S608
     assert not backend.docker.containers.list(all=True, filters={"name": f"^{name}$"})
+
+
+# --- Versions d'Odoo ------------------------------------------------------------------------------------------
+
+PROFILE = {
+    "version": "17",
+    "objectif": "certification",
+    "poste": "consultant",
+    "niveaux": {"odoo": "debutant", "python": "aucun", "sql": "aucun", "linux": "aucun"},
+    "modules_prioritaires": ["ventes"],
+    "secteur": "distribution",
+    "minutes_par_jour": 45,
+}
+
+
+def _set_version(client, csrf, version):
+    response = client.put("/me/profile", json={**PROFILE, "version": version}, headers={"X-CSRF-Token": csrf})
+    assert response.status_code == 200, response.text
+
+
+def test_lab_runs_on_the_learner_version(labs_client, make_user, backend, db):
+    make_user()
+    csrf = login(labs_client)
+    _set_version(labs_client, csrf, "17")
+    session = _start(labs_client, csrf).json()
+    assert session["odoo_version"] == "17"
+    assert backend.versions_started == ["17"]
+
+
+def test_catalog_hides_labs_of_other_versions(labs_client, make_user):
+    make_user()
+    csrf = login(labs_client)
+    _set_version(labs_client, csrf, "18")  # le lab de test n'existe qu'en 17 et 19
+    assert labs_client.get("/labs").json() == []
+    assert _start(labs_client, csrf).status_code == 404
+    _set_version(labs_client, csrf, "19")
+    assert [lab["id"] for lab in labs_client.get("/labs").json()] == ["contacts-deb-9"]
+
+
+def test_without_profile_the_latest_version_is_used(labs_client, make_user, backend):
+    make_user()
+    _start(labs_client, login(labs_client))
+    assert backend.versions_started == ["19"]
+
+
+def test_xp_is_earned_once_per_version(labs_client, make_user, backend, db):
+    user = make_user()
+    csrf = login(labs_client)
+    backend.state.solved = True
+    for version in ("17", "19"):
+        _set_version(labs_client, csrf, version)
+        session_id = _start(labs_client, csrf).json()["id"]
+        assert _check(labs_client, csrf, session_id).json()["xp_awarded"] == 345
+        labs_client.delete(f"/labs/sessions/{session_id}", headers={"X-CSRF-Token": csrf})
+    db.refresh(user)
+    assert user.xp == 690  # le même lab, réussi en 17 puis en 19
+
+
+# --- Préchargement --------------------------------------------------------------------------------------------
+
+
+def _prepare(client, csrf, lab_id="contacts-deb-9"):
+    return client.post(f"/labs/{lab_id}/prepare", headers={"X-CSRF-Token": csrf})
+
+
+def test_prepared_lab_is_claimed_instantly_on_start(labs_client, make_user, backend, clock):
+    make_user()
+    csrf = login(labs_client)
+    prepared = _prepare(labs_client, csrf)
+    assert prepared.status_code == 202
+    assert prepared.json()["claimed"] is False
+    current = labs_client.get("/labs/sessions/current").json()
+    assert current["status"] == "running" and current["phase"] == "pret"
+
+    clock.advance(minutes=5)  # l'apprenant lit le ticket
+    started = _start(labs_client, csrf)
+    assert started.status_code == 202
+    body = started.json()
+    assert body["claimed"] is True and body["status"] == "running"  # accès immédiat
+    assert body["id"] == prepared.json()["id"]
+    assert len(backend.started) == 1  # aucun second démarrage
+    assert body["created_at"].startswith("2026-11-30T10:05")  # le SLA démarre à l'ouverture, pas à la préparation
+
+
+def test_preparing_twice_does_not_start_twice(labs_client, make_user, backend):
+    make_user()
+    csrf = login(labs_client)
+    first = _prepare(labs_client, csrf).json()
+    second = _prepare(labs_client, csrf).json()
+    assert first["id"] == second["id"]
+    assert len(backend.started) == 1
+
+
+def test_unclaimed_lab_is_released_after_ten_minutes(labs_client, make_user, backend, clock):
+    make_user()
+    csrf = login(labs_client)
+    _prepare(labs_client, csrf)
+    clock.advance(minutes=11)
+    csrf = labs_client.post("/auth/refresh", headers={"X-CSRF-Token": csrf}).json()["csrf_token"]
+    assert labs_client.get("/labs/sessions/current").status_code == 404
+    assert len(backend.stopped) == 1
+
+
+def test_preparation_never_interrupts_an_open_lab(labs_client, make_user, backend, content_dir):
+    make_user()
+    csrf = login(labs_client)
+    _start(labs_client, csrf)  # lab ouvert, en cours
+    other = content_dir / "labs" / "contacts-deb-8"
+    other.mkdir()
+    for name in ("lab.yaml", "seed.py", "check.py"):
+        text = (content_dir / "labs" / "contacts-deb-9" / name).read_text(encoding="utf-8")
+        (other / name).write_text(text.replace("contacts-deb-9", "contacts-deb-8"), encoding="utf-8")
+    labs_client.app.state.lab_catalog = load_catalog(content_dir)
+    assert _prepare(labs_client, csrf, "contacts-deb-8").status_code == 204
+    assert backend.stopped == []
+
+
+def test_completed_lab_makes_way_for_the_next_one(labs_client, make_user, backend, content_dir):
+    make_user()
+    csrf = login(labs_client)
+    session_id = _start(labs_client, csrf).json()["id"]
+    backend.state.solved = True
+    assert _check(labs_client, csrf, session_id).json()["passed"] is True
+    other = content_dir / "labs" / "contacts-deb-8"
+    other.mkdir()
+    for name in ("lab.yaml", "seed.py", "check.py"):
+        text = (content_dir / "labs" / "contacts-deb-9" / name).read_text(encoding="utf-8")
+        (other / name).write_text(text.replace("contacts-deb-9", "contacts-deb-8"), encoding="utf-8")
+    labs_client.app.state.lab_catalog = load_catalog(content_dir)
+    assert _prepare(labs_client, csrf, "contacts-deb-8").status_code == 202  # le lab réussi laisse sa place
+    assert len(backend.stopped) == 1
+
+
+def test_lab_logs_are_private(labs_client, make_user):
+    make_user()
+    session_id = _start(labs_client, login(labs_client)).json()["id"]
+    lines = labs_client.get(f"/labs/sessions/{session_id}/logs").json()["lines"]
+    assert lines and "HTTP service running" in lines[0]
+    labs_client.cookies.clear()
+    make_user(email="autre@academy-demo.ci")
+    login(labs_client, "autre@academy-demo.ci")
+    assert labs_client.get(f"/labs/sessions/{session_id}/logs").status_code == 404

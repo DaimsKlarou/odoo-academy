@@ -11,9 +11,10 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.db import get_db
 from app.deps import get_current_user, get_now, get_settings, require_csrf
+from app.domain.parcours import LATEST_VERSION
 from app.labs import crypto, service
 from app.labs.catalog import LabDefinition
-from app.models import LabAttempt, LabSession, LabStatus, User
+from app.models import LabAttempt, LabSession, LabStatus, LearnerProfile, User
 
 router = APIRouter(prefix="/labs", tags=["labs"])
 
@@ -35,6 +36,7 @@ class LabOut(BaseModel):
     xp: int
     ticket: TicketOut
     objectifs: list[str]
+    versions: list[str]
 
 
 class ConsultantOut(BaseModel):
@@ -58,7 +60,10 @@ class AttemptOut(BaseModel):
 class LabSessionOut(BaseModel):
     id: uuid.UUID
     lab_id: str
+    odoo_version: str
     status: str
+    phase: str | None
+    claimed: bool
     url: str | None
     consultant: ConsultantOut | None
     error: str | None
@@ -86,8 +91,14 @@ def _backend(request: Request):
 def _lab_out(lab: LabDefinition) -> LabOut:
     return LabOut(
         id=lab.id, module=lab.module, niveau=lab.niveau, titre=lab.titre, xp=lab.xp,
-        ticket=TicketOut(**lab.ticket.__dict__), objectifs=list(lab.objectifs),
+        ticket=TicketOut(**lab.ticket.__dict__), objectifs=list(lab.objectifs), versions=list(lab.versions),
     )  # fmt: skip
+
+
+def user_version(db: Session, user: User) -> str:
+    """Version d'Odoo choisie dans le questionnaire d'orientation (la plus récente à défaut)."""
+    profile = db.get(LearnerProfile, user.id)
+    return profile.odoo_version if profile else LATEST_VERSION
 
 
 def _session_out(db: Session, settings: Settings, session: LabSession) -> LabSessionOut:
@@ -98,7 +109,10 @@ def _session_out(db: Session, settings: Settings, session: LabSession) -> LabSes
     return LabSessionOut(
         id=session.id,
         lab_id=session.lab_id,
+        odoo_version=session.odoo_version,
         status=session.status,
+        phase=session.phase,
+        claimed=session.claimed,
         url=session.url if session.status == LabStatus.RUNNING else None,
         consultant=ConsultantOut(**secrets["consultant"]) if "consultant" in secrets else None,
         error=session.error,
@@ -121,10 +135,17 @@ def _own_session(db: Session, session_id: uuid.UUID, user: User) -> LabSession:
 @router.get("", response_model=list[LabOut])
 def list_labs(
     module: str | None = None,
-    _user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
     catalog: dict[str, LabDefinition] = Depends(_catalog),
 ) -> list[LabOut]:
-    return [_lab_out(lab) for lab in catalog.values() if module is None or lab.module == module]
+    """Labs de la version d'Odoo de l'apprenant uniquement (un lab Odoo 17 n'est pas proposé en 19)."""
+    version = user_version(db, user)
+    return [
+        _lab_out(lab)
+        for lab in catalog.values()
+        if version in lab.versions and (module is None or lab.module == module)
+    ]
 
 
 @router.post(
@@ -144,12 +165,17 @@ def start_lab(
     catalog: dict[str, LabDefinition] = Depends(_catalog),
 ) -> LabSessionOut:
     lab = catalog.get(lab_id)
-    if lab is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lab introuvable")
+    version = user_version(db, user)
+    if lab is None or version not in lab.versions:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Lab introuvable en Odoo {version}")
     backend = _backend(request)
     service.reap(db, backend, settings, now)
+    prepared = service.active_session(db, user.id)
+    if prepared is not None and not prepared.claimed and prepared.lab_id == lab.id and prepared.odoo_version == version:
+        # Le lab a été préparé pendant la lecture du ticket : accès immédiat (ou presque).
+        return _session_out(db, settings, service.claim_session(db, settings, prepared, now))
     try:
-        session = service.create_session(db, settings, user, lab, now)
+        session = service.create_session(db, settings, user, lab, now, version, backend=backend)
     except service.LabAlreadyActiveError as exc:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Vous avez déjà un lab en cours : arrêtez-le avant d'en démarrer un autre."
@@ -160,6 +186,36 @@ def start_lab(
         ) from exc
     background.add_task(service.run_start, request.app.state.sessionmaker, settings, backend, lab, session.id)
     return _session_out(db, settings, session)
+
+
+@router.post("/{lab_id}/prepare", dependencies=[Depends(require_csrf)])
+def prepare_lab(
+    lab_id: str,
+    request: Request,
+    background: BackgroundTasks,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    now: datetime = Depends(get_now),
+    catalog: dict[str, LabDefinition] = Depends(_catalog),
+) -> Response:
+    """Préchargement : appelé quand l'apprenant ouvre la page d'un lab, pendant qu'il lit le ticket.
+
+    Renvoie 202 et la session préparée, ou 204 si rien n'est préparé (autre lab ouvert, capacité atteinte).
+    """
+    lab = catalog.get(lab_id)
+    version = user_version(db, user)
+    if lab is None or version not in lab.versions:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Lab introuvable en Odoo {version}")
+    backend = _backend(request)
+    service.reap(db, backend, settings, now)
+    session = service.prepare_session(db, settings, backend, user, lab, now, version)
+    if session is None:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    if session.status == LabStatus.STARTING:  # run_start ignore une session déjà prise en charge
+        background.add_task(service.run_start, request.app.state.sessionmaker, settings, backend, lab, session.id)
+    body = _session_out(db, settings, session).model_dump_json()
+    return Response(body, status_code=status.HTTP_202_ACCEPTED, media_type="application/json")
 
 
 @router.get("/sessions/current", response_model=LabSessionOut)
@@ -198,6 +254,21 @@ def check_lab(
         raise HTTPException(status.HTTP_409_CONFLICT, session.error or "Le lab s'est arrêté")
     passed, results, awarded = service.check_session(db, settings, backend, catalog[session.lab_id], session, user, now)
     return CheckResponse(passed=passed, results=[CheckOut(**r.as_dict()) for r in results], xp_awarded=awarded)
+
+
+@router.get("/sessions/{session_id}/logs")
+def lab_logs(
+    session_id: uuid.UUID,
+    request: Request,
+    lines: int = 200,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Journal du serveur Odoo du lab, affiché dans le terminal du poste de travail."""
+    session = _own_session(db, session_id, user)
+    if session.status != LabStatus.RUNNING:
+        return {"lines": []}
+    return {"lines": _backend(request).logs(session.name, max(1, min(lines, 500)))}
 
 
 @router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_csrf)])

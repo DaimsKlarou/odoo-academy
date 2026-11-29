@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Protocol
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import Settings
@@ -23,10 +23,10 @@ SLA_BONUS = 0.15  # docs/produit/mecaniques.md, §4 : +15 % si le ticket est ré
 
 
 class LabBackend(Protocol):
-    def start(self, lab: LabDefinition, name: str): ...
+    def start(self, lab: LabDefinition, name: str, version: str, on_phase=None): ...
     def stop(self, name: str) -> None: ...
     def ensure_running(self, name: str) -> bool: ...
-    def client(self, name: str, api_key: str) -> OdooClient: ...
+    def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant") -> OdooClient: ...
 
 
 class LabCapacityError(Exception):
@@ -46,18 +46,36 @@ def active_session(db: Session, user_id: uuid.UUID) -> LabSession | None:
     )
 
 
-def create_session(db: Session, settings: Settings, user: User, lab: LabDefinition, now: datetime) -> LabSession:
+def _releasable(session: LabSession) -> bool:
+    """Un lab préparé jamais ouvert, ou un lab déjà réussi, peut laisser sa place à un autre."""
+    return not session.claimed or session.completed_at is not None
+
+
+def create_session(
+    db: Session,
+    settings: Settings,
+    user: User,
+    lab: LabDefinition,
+    now: datetime,
+    version: str = "19",
+    claimed: bool = True,
+    backend: LabBackend | None = None,
+) -> LabSession:
     """Réserve une session (statut « starting ») ; le démarrage réel se fait en arrière-plan."""
     existing = active_session(db, user.id)
     if existing is not None:
-        raise LabAlreadyActiveError(existing)
+        if backend is None or not _releasable(existing):
+            raise LabAlreadyActiveError(existing)
+        stop_session(db, backend, existing)  # lab préparé ou réussi : il laisse sa place
     active_count = db.scalar(select(func.count()).select_from(LabSession).where(LabSession.status.in_(ACTIVE)))
     if active_count >= settings.labs_max_active:
         raise LabCapacityError()
     session = LabSession(
         user_id=user.id,
         lab_id=lab.id,
+        odoo_version=version,
         status=LabStatus.STARTING,
+        claimed=claimed,
         name=f"lab_{secrets.token_hex(5)}",
         created_at=now,
         expires_at=now + timedelta(minutes=settings.labs_ttl_minutes),
@@ -73,11 +91,26 @@ def run_start(
 ) -> None:
     """Tâche d'arrière-plan : démarre le lab et enregistre son adresse et ses secrets (chiffrés)."""
     with factory() as db:
-        session = db.get(LabSession, session_id)
-        if session is None or session.status != LabStatus.STARTING:
+        # Prise en charge exclusive : si deux préparations se croisent, une seule tâche démarre le lab.
+        taken = db.execute(
+            update(LabSession)
+            .where(LabSession.id == session_id, LabSession.status == LabStatus.STARTING, LabSession.phase.is_(None))
+            .values(phase="file")
+        )
+        db.commit()
+        if taken.rowcount != 1:
             return
+        session = db.get(LabSession, session_id)
+        session_id_value = session.id
+
+        def on_phase(phase: str) -> None:
+            # Session courte et dédiée : l'étape est visible immédiatement par l'apprenant (sondage du front).
+            with factory() as progress:
+                progress.execute(update(LabSession).where(LabSession.id == session_id_value).values(phase=phase))
+                progress.commit()
+
         try:
-            started = backend.start(lab, session.name)
+            started = backend.start(lab, session.name, session.odoo_version, on_phase=on_phase)
         except Exception:
             logger.exception("Échec du démarrage du lab %s (%s)", lab.id, session.name)
             session.status = LabStatus.FAILED
@@ -85,7 +118,9 @@ def run_start(
             db.commit()
             _safe_stop(backend, session.name)
             return
+        db.refresh(session)
         session.status = LabStatus.RUNNING
+        session.phase = "pret"
         session.url = started.url
         session.secrets = crypto.encrypt(settings.secret_key, started.secrets)
         db.commit()
@@ -116,10 +151,13 @@ def check_session(
 ) -> tuple[bool, list[CheckResult], int]:
     """Lance la correction. L'XP n'est attribuée qu'une fois par lab et par apprenant (règle 10)."""
     keys = crypto.decrypt(settings.secret_key, session.secrets).get("api_keys", {})
-    admin = backend.client(session.name, keys["__admin__"])
-    users = {login: backend.client(session.name, key) for login, key in keys.items() if login != "__admin__"}
+    version = session.odoo_version
+    admin = backend.client(session.name, keys["__admin__"], version)
+    users = {
+        login: backend.client(session.name, key, version, login) for login, key in keys.items() if login != "__admin__"
+    }
     try:
-        results = run_checks(lab, GradingContext(admin, users))
+        results = run_checks(lab, GradingContext(admin, users), version)
     finally:
         for client in (admin, *users.values()):
             client.close()
@@ -134,7 +172,12 @@ def check_session(
         already_rewarded = db.scalar(
             select(func.count())
             .select_from(LabSession)
-            .where(LabSession.user_id == user.id, LabSession.lab_id == lab.id, LabSession.xp_awarded > 0)
+            .where(
+                LabSession.user_id == user.id,
+                LabSession.lab_id == lab.id,
+                LabSession.odoo_version == session.odoo_version,  # XP gagnée une fois par lab ET par version
+                LabSession.xp_awarded > 0,
+            )
         )
         if not already_rewarded:
             within_sla = now - session.created_at <= timedelta(minutes=lab.ticket.sla_minutes)
@@ -146,12 +189,15 @@ def check_session(
 
 
 def reap(db: Session, backend: LabBackend, settings: Settings, now: datetime) -> int:
-    """Arrête les labs expirés (durée de vie) ou inactifs (règle L3). Renvoie le nombre de labs arrêtés."""
+    """Arrête les labs expirés, inactifs (règle L3) ou préparés mais jamais ouverts."""
     idle_limit = now - timedelta(minutes=settings.labs_idle_minutes)
+    prepared_limit = now - timedelta(minutes=settings.labs_prepared_minutes)
     stale = db.scalars(
         select(LabSession).where(
             LabSession.status.in_(ACTIVE),
-            (LabSession.expires_at <= now) | (LabSession.last_activity_at <= idle_limit),
+            (LabSession.expires_at <= now)
+            | (LabSession.last_activity_at <= idle_limit)
+            | (LabSession.claimed.is_(False) & (LabSession.created_at <= prepared_limit)),
         )
     ).all()
     for session in stale:
@@ -182,3 +228,30 @@ def reconcile(db: Session, backend: LabBackend) -> int:
     """Au démarrage de l'API : aligne toutes les sessions « running » sur l'état réel de Docker."""
     sessions = db.scalars(select(LabSession).where(LabSession.status == LabStatus.RUNNING)).all()
     return sum(0 if ensure_alive(db, backend, session) else 1 for session in sessions)
+
+
+def prepare_session(
+    db: Session, settings: Settings, backend: LabBackend, user: User, lab: LabDefinition, now: datetime, version: str
+) -> LabSession | None:
+    """Prépare le lab en arrière-plan pendant que l'apprenant lit le ticket (sans le lui attribuer).
+
+    Renvoie la session préparée (nouvelle ou existante), ou None si l'apprenant a déjà un autre lab ouvert en
+    cours ou si la capacité est atteinte : la préparation est un bonus, jamais un blocage.
+    """
+    existing = active_session(db, user.id)
+    if existing is not None and existing.lab_id == lab.id and existing.odoo_version == version:
+        return existing
+    try:
+        return create_session(db, settings, user, lab, now, version, claimed=False, backend=backend)
+    except (LabAlreadyActiveError, LabCapacityError):
+        return None
+
+
+def claim_session(db: Session, settings: Settings, session: LabSession, now: datetime) -> LabSession:
+    """L'apprenant ouvre le lab préparé : le chronomètre du SLA et la durée de vie démarrent maintenant."""
+    session.claimed = True
+    session.created_at = now
+    session.expires_at = now + timedelta(minutes=settings.labs_ttl_minutes)
+    session.last_activity_at = now
+    db.commit()
+    return session

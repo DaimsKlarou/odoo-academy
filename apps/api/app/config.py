@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     env: Literal["dev", "test", "staging", "prod"] = "dev"
     secret_key: str = Field(min_length=32)
     database_url: str = "postgresql+psycopg://academy:academy@localhost:5432/academy"
-    allowed_origins: list[str] = ["http://localhost:3000"]
+    allowed_origins: list[str] = ["http://localhost:3000", "http://academy.localhost:3000"]
 
     access_token_minutes: int = 15
     refresh_token_days: int = 30
@@ -31,7 +31,12 @@ class Settings(BaseSettings):
     # --- Labs (voir docs/infra/serveurs.md et deploy/labs/) ---
     content_dir: Path = Path(__file__).resolve().parents[3] / "content"
     docker_host: str | None = None  # ex. unix:///Users/<moi>/.colima/default/docker.sock ; sinon DOCKER_HOST
-    labs_image: str = "academy/odoo-lab:19e"
+    # Une image privée Odoo Enterprise par version enseignée (images/odoo-lab/README.md).
+    labs_images: dict[str, str] = {
+        "17": "academy/odoo-lab:17e",
+        "18": "academy/odoo-lab:18e",
+        "19": "academy/odoo-lab:19e",
+    }
     labs_network: str = "academy-labs"
     labs_db_container: str = "academy-labs-db"
     labs_db_admin: str = "labadmin"
@@ -39,9 +44,20 @@ class Settings(BaseSettings):
     labs_proxy_admin_url: str = "http://127.0.0.1:2019"
     # Adresse par laquelle l'API joint les labs (le proxy), et adresse publique donnée à l'apprenant.
     labs_proxy_url: str = "http://127.0.0.1:8090"
-    labs_public_url_template: str = "http://{name}.labs.localhost:8090"
+    # Les labs partagent le domaine de la plateforme (même « site ») : les cookies d'Odoo fonctionnent dans le
+    # cadre du poste de travail. Local : plateforme sur academy.localhost:3100, labs sur *.labs.academy.localhost.
+    labs_domain: str = "labs.academy.localhost"
+    labs_public_url_template: str = "http://{name}.labs.academy.localhost:8090"
     labs_ttl_minutes: int = 180
     labs_idle_minutes: int = 30
+    labs_prepared_minutes: int = 10  # lab préparé mais jamais ouvert : libéré après ce délai
+    # Origines autorisées à intégrer l'Odoo des labs dans un cadre (poste de travail Mission).
+    labs_frame_ancestors: list[str] = [
+        "http://localhost:3000",
+        "http://localhost:3100",
+        "http://academy.localhost:3000",
+        "http://academy.localhost:3100",
+    ]
     labs_max_active: int = 3  # 8 Go de RAM en local ; à relever sur la VM
     labs_memory: str = "1200m"
     labs_cpus: float = 1.0

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { LabLoader } from "@/components/lab-loader";
+import { LabTerminal } from "@/components/lab-terminal";
 import { RequireAuth } from "@/components/require-auth";
 import { api, ApiError, type CheckResponse, type CheckResult, type Lab, type LabSession } from "@/lib/api";
 import { moduleLabel, NIVEAUX } from "@/lib/modules";
@@ -84,6 +86,14 @@ function LabDetail({ id }: { id: string }) {
       } catch {
         if (!cancelled) setError("Impossible de charger ce lab.");
       }
+      if (cancelled) return;
+      // Préchargement : le lab se prépare pendant la lecture du ticket (204 si un autre lab est ouvert).
+      try {
+        const prepared = await api<LabSession | undefined>(`/labs/${id}/prepare`, { method: "POST" });
+        if (!cancelled && prepared) setSession(prepared);
+      } catch {
+        // Le préchargement est un bonus : en cas d'échec, le bouton « Démarrer » fonctionne normalement.
+      }
       if (!cancelled) await loadSession();
     })();
     return () => {
@@ -95,7 +105,7 @@ function LabDetail({ id }: { id: string }) {
   // compte comme une activité et évite l'arrêt automatique du lab).
   useEffect(() => {
     if (!session || session.lab_id !== id) return;
-    const delay = session.status === "starting" ? 3000 : session.status === "running" ? 60000 : null;
+    const delay = session.status === "starting" ? 2000 : session.status === "running" ? 60000 : null;
     if (delay === null) return;
     const timer = setInterval(loadSession, delay);
     return () => clearInterval(timer);
@@ -127,116 +137,149 @@ function LabDetail({ id }: { id: string }) {
   if (!lab) return <p className="px-4 py-16 text-center text-sm text-muted">Chargement…</p>;
 
   const mine = session && session.lab_id === id ? session : null;
-  const otherLab = session && session.lab_id !== id ? session : null;
+  const otherLab = session && session.lab_id !== id && session.claimed ? session : null;
+  const opened = mine?.claimed ? mine : null; // lab préparé en arrière-plan : pas encore « ouvert »
   const results = check?.results ?? mine?.last_attempt?.results ?? null;
 
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <Link href="/labs" className="text-sm text-muted hover:text-foreground">
-        ← Tous les labs
-      </Link>
-      <p className="mt-4 text-sm font-medium text-brand">
-        {moduleLabel(lab.module)} · {NIVEAUX[lab.niveau] ?? lab.niveau}
-      </p>
-      <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{lab.titre}</h1>
+  const working = opened?.status === "running" && opened.url && opened.consultant ? opened : null;
 
-      <article className="mt-6 rounded-xl border border-border bg-surface p-5">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className={`rounded-full px-2 py-0.5 font-semibold ${PRIORITY_STYLE[lab.ticket.priorite]}`}>
-            {lab.ticket.priorite}
-          </span>
-          <span className="text-muted">SLA {lab.ticket.sla_minutes} min</span>
-          <span className="text-muted">· {lab.xp} XP</span>
-        </div>
-        <p className="mt-3 font-medium">
-          {lab.ticket.client} <span className="font-normal text-muted">· {lab.ticket.commune}</span>
+  const startArea = (
+    <div className="mt-6">
+      {otherLab && (
+        <p className="text-sm text-muted">
+          Vous avez déjà un lab en cours.{" "}
+          <Link href={`/labs/${otherLab.lab_id}`} className="text-brand underline">
+            Le reprendre ou l&apos;arrêter
+          </Link>{" "}
+          avant d&apos;en démarrer un autre.
         </p>
-        <p className="text-sm text-muted">{lab.ticket.interlocuteur}</p>
-        <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{lab.ticket.message}</p>
-      </article>
-
-      <section className="mt-6">
-        <h2 className="font-semibold">Objectifs</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-          {lab.objectifs.map((objectif) => (
-            <li key={objectif}>{objectif}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-8 rounded-xl border border-border bg-surface p-5">
-        <h2 className="font-semibold">Votre instance Odoo</h2>
-
-        {otherLab && (
-          <p className="mt-3 text-sm text-muted">
-            Vous avez déjà un lab en cours.{" "}
-            <Link href={`/labs/${otherLab.lab_id}`} className="text-brand underline">
-              Le reprendre ou l&apos;arrêter
-            </Link>{" "}
-            avant d&apos;en démarrer un autre.
+      )}
+      {!opened && !otherLab && (
+        <>
+          <p className="text-sm text-muted">
+            Une instance Odoo {mine?.odoo_version ?? ""} dans l&apos;état du client est créée pour vous. Elle
+            s&apos;arrête après 30 minutes sans activité.
           </p>
-        )}
-
-        {!mine && !otherLab && (
-          <div className="mt-3">
-            <p className="text-sm text-muted">
-              Une instance Odoo 19 dans l&apos;état du client est créée pour vous. Elle s&apos;arrête après 30 minutes
-              sans activité.
-            </p>
-            <button type="button" className="btn-primary mt-4" disabled={busy !== null} onClick={() => run("start")}>
-              {busy === "start" ? "Démarrage…" : "Démarrer le lab"}
-            </button>
-          </div>
-        )}
-
-        {mine?.status === "starting" && (
-          <p className="mt-3 text-sm text-muted" aria-live="polite">
-            Préparation de votre instance Odoo… (environ 30 secondes)
-          </p>
-        )}
-
-        {mine?.status === "failed" && <p className="mt-3 text-sm text-red-700">{mine.error}</p>}
-
-        {mine?.status === "running" && mine.url && mine.consultant && (
-          <div className="mt-4 space-y-4">
-            <div className="space-y-2">
-              <CopyField label="Identifiant" value={mine.consultant.login} />
-              <CopyField label="Mot de passe" value={mine.consultant.password} />
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <a href={mine.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                Ouvrir mon Odoo ↗
-              </a>
-              <button type="button" className="btn-secondary" disabled={busy !== null} onClick={() => run("check")}>
-                {busy === "check" ? "Vérification…" : "Vérifier mon travail"}
-              </button>
-              <button type="button" className="btn-secondary" disabled={busy !== null} onClick={() => run("stop")}>
-                {busy === "stop" ? "Arrêt…" : "Arrêter le lab"}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {error && (
-          <p role="alert" className="mt-4 text-sm text-red-700 dark:text-red-300">
-            {error}
-          </p>
-        )}
-      </section>
-
-      {results && (
-        <section className="mt-8">
-          <h2 className="font-semibold">Résultat de la vérification</h2>
-          {check?.passed && (
-            <p className="mt-3 rounded-md bg-green-600/10 px-3 py-2 text-sm font-medium text-green-800 dark:text-green-300">
-              Ticket résolu{check.xp_awarded > 0 ? ` : +${check.xp_awarded} XP` : " (XP déjà obtenue pour ce lab)"}.
+          <button type="button" className="btn-primary mt-4" disabled={busy !== null} onClick={() => run("start")}>
+            {busy === "start" ? "Démarrage…" : "Démarrer le lab"}
+          </button>
+          {mine && !mine.claimed && (
+            <p className="mt-2 text-xs text-muted" aria-live="polite">
+              {mine.status === "running"
+                ? "✓ Votre instance est déjà prête : l'accès sera immédiat."
+                : "Votre instance se prépare en arrière-plan pendant que vous lisez le ticket."}
             </p>
           )}
-          <div className="mt-3">
-            <Results results={results} />
-          </div>
-        </section>
+        </>
       )}
+      {opened?.status === "starting" && (
+        <LabLoader phase={opened.phase} since={new Date(opened.created_at).getTime()} />
+      )}
+      {mine?.status === "failed" && <p className="mt-3 text-sm text-bad">{mine.error}</p>}
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-[calc(100vh-57px)] flex-col">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        {/* Scène : l'Odoo du lab */}
+        <section className="flex min-w-0 flex-1 flex-col">
+          {working ? (
+            <>
+              <div className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2 text-xs">
+                <span className="font-mono text-muted">
+                  Odoo {working.odoo_version} · {working.url?.replace(/^https?:\/\//, "")}
+                </span>
+                <a href={working.url ?? "#"} target="_blank" rel="noopener noreferrer" className="text-brand underline">
+                  Ouvrir dans un onglet ↗
+                </a>
+              </div>
+              <iframe
+                src={working.url ?? undefined}
+                title="Odoo du lab"
+                className="min-h-[60vh] w-full flex-1 border-0 bg-white"
+              />
+            </>
+          ) : (
+            <div className="mx-auto w-full max-w-2xl px-4 py-10">
+              <Link href="/labs" className="text-sm text-muted hover:text-foreground">
+                ← Tous les labs
+              </Link>
+              <p className="label mt-4">
+                {moduleLabel(lab.module)} · {NIVEAUX[lab.niveau] ?? lab.niveau}
+              </p>
+              <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{lab.titre}</h1>
+              <p className="mt-3 text-muted">
+                Lisez le ticket et les objectifs : votre instance se prépare pendant ce temps.
+              </p>
+              {startArea}
+            </div>
+          )}
+        </section>
+
+        {/* Panneau de mission */}
+        <aside className="w-full shrink-0 overflow-y-auto border-border bg-surface p-5 lg:w-[384px] lg:border-l">
+          <p className="label">Mission{mine ? ` · Odoo ${mine.odoo_version}` : ""}</p>
+          <h2 className="mt-1 text-lg font-semibold">{lab.titre}</h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span className={`rounded-full px-2 py-0.5 font-semibold ${PRIORITY_STYLE[lab.ticket.priorite]}`}>
+              {lab.ticket.priorite}
+            </span>
+            <span className="text-muted">SLA {lab.ticket.sla_minutes} min · {lab.xp} XP</span>
+          </div>
+          <p className="mt-4 font-medium">
+            {lab.ticket.client} <span className="font-normal text-muted">· {lab.ticket.commune}</span>
+          </p>
+          <p className="text-sm text-muted">{lab.ticket.interlocuteur}</p>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{lab.ticket.message}</p>
+
+          <p className="label mt-6">Objectifs</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+            {lab.objectifs.map((objectif) => (
+              <li key={objectif}>{objectif}</li>
+            ))}
+          </ul>
+
+          {working?.consultant && (
+            <div className="mt-6 space-y-2">
+              <p className="label">Accès consultant</p>
+              <CopyField label="Identifiant" value={working.consultant.login} />
+              <CopyField label="Mot de passe" value={working.consultant.password} />
+              <div className="flex flex-wrap gap-2 pt-2">
+                <button type="button" className="btn-primary" disabled={busy !== null} onClick={() => run("check")}>
+                  {busy === "check" ? "Vérification…" : "Vérifier mon travail"}
+                </button>
+                <button type="button" className="btn-secondary" disabled={busy !== null} onClick={() => run("stop")}>
+                  {busy === "stop" ? "Arrêt…" : "Arrêter"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="mt-4 text-sm text-bad">
+              {error}
+            </p>
+          )}
+
+          {results && (
+            <section className="mt-6">
+              <p className="label">Vérification</p>
+              {check?.passed && (
+                <p className="mt-2 rounded-lg bg-ok/10 px-3 py-2 text-sm font-medium text-ok">
+                  Ticket résolu{check.xp_awarded > 0 ? ` : +${check.xp_awarded} XP` : " (XP déjà obtenue pour ce lab)"}.
+                </p>
+              )}
+              <div className="mt-2">
+                <Results results={results} />
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
+
+      {/* Terminal : journal du serveur Odoo du lab */}
+      {working && <LabTerminal sessionId={working.id} />}
     </div>
   );
 }

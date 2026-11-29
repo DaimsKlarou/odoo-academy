@@ -15,6 +15,7 @@ from sqlalchemy import (
     String,
     TypeDecorator,
     Uuid,
+    true,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -124,7 +125,12 @@ class LabSession(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     lab_id: Mapped[str] = mapped_column(String(64), index=True)
+    odoo_version: Mapped[str] = mapped_column(String(4), default="19", server_default="19")
     status: Mapped[str] = mapped_column(String(16), default=LabStatus.STARTING)
+    # Étape du démarrage affichée à l'apprenant : modele, copie, personnalisation, demarrage, pret.
+    phase: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # False : lab préparé en arrière-plan pendant que l'apprenant lit le ticket, pas encore ouvert.
+    claimed: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     name: Mapped[str] = mapped_column(String(32), unique=True)  # lab_<court> : base, rôle et conteneur
     url: Mapped[str | None] = mapped_column(String(255), nullable=True)
     # Identifiants du consultant et clés API JSON-2, chiffrés (Fernet) : jamais stockés en clair.
@@ -147,6 +153,23 @@ class LabAttempt(Base):
     at: Mapped[datetime] = mapped_column(UTCDateTime)
     passed: Mapped[bool] = mapped_column(Boolean)
     results: Mapped[list] = mapped_column(JSON)
+
+
+class LearnerProfile(Base):
+    """Réponses au questionnaire d'orientation (docs/produit/orientation.md)."""
+
+    __tablename__ = "learner_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    odoo_version: Mapped[str] = mapped_column(String(4))
+    version_choice: Mapped[str] = mapped_column(String(8))  # "17", "18", "19" ou "inconnue"
+    objectif: Mapped[str] = mapped_column(String(32))
+    poste: Mapped[str] = mapped_column(String(32))
+    niveaux: Mapped[dict] = mapped_column(JSON)
+    modules_prioritaires: Mapped[list] = mapped_column(JSON)
+    secteur: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
 class DailyActivity(Base):

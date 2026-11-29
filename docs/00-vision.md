@@ -19,6 +19,7 @@ supervision, sécurité et mise en production.
 - [Notifications, objectif quotidien de 30 min et progression réelle](produit/notifications-progression.md)
 - [Parcours Fondations techniques](../content/00-fondations/README.md)
 - [Programme des 13 modules fonctionnels (un lab appartient à un seul module)](programme/modules-fonctionnels.md)
+- [Orientation et versions d'Odoo 17, 18 et 19 (questionnaire, parcours, labs par version)](produit/orientation.md)
 
 ## Principes
 

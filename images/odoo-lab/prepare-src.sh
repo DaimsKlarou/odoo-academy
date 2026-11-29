@@ -11,10 +11,11 @@
 #   - tests internes d'Odoo et fichiers compilés exclus.
 set -euo pipefail
 
-SRC=${1:?"chemin des sources Odoo 19 Enterprise (dossier contenant odoo/)"}
+SRC=${1:?"chemin des sources Odoo Enterprise 17, 18 ou 19 (dossier contenant odoo/)"}
 OUT=${2:?"dossier de sortie"}
 [ -f "$SRC/odoo/release.py" ] || { echo "Sources Odoo introuvables dans $SRC" >&2; exit 1; }
-grep -q "version_info = (19," "$SRC/odoo/release.py" || { echo "Ce ne sont pas des sources Odoo 19" >&2; exit 1; }
+grep -qE "version_info = \((17|18|19)," "$SRC/odoo/release.py" || { echo "Seules les versions 17, 18 et 19 sont prises en charge" >&2; exit 1; }
+[ -d "$SRC/odoo/addons/account_accountant" ] || { echo "Ce ne sont pas des sources Enterprise (account_accountant absent)" >&2; exit 1; }
 
 mkdir -p "$OUT"
 rsync -a --delete --delete-excluded \

@@ -41,18 +41,17 @@ class GradingContext:
 Check = tuple[str, str, Callable[[GradingContext], tuple[bool, str]]]
 
 
-def load_checks(lab: LabDefinition) -> list[Check]:
-    spec = importlib.util.spec_from_file_location(
-        f"academy_lab_check_{lab.id.replace('-', '_')}", lab.directory / "check.py"
-    )
+def load_checks(lab: LabDefinition, version: str = "19") -> list[Check]:
+    path = lab.file_for("check", version)  # check.17.py s'il existe, sinon check.py
+    spec = importlib.util.spec_from_file_location(f"academy_lab_check_{lab.id.replace('-', '_')}_{version}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return list(module.CHECKS)
 
 
-def run_checks(lab: LabDefinition, context: GradingContext) -> list[CheckResult]:
+def run_checks(lab: LabDefinition, context: GradingContext, version: str = "19") -> list[CheckResult]:
     results = []
-    for code, label, check in load_checks(lab):
+    for code, label, check in load_checks(lab, version):
         try:
             passed, detail = check(context)
         except Exception:

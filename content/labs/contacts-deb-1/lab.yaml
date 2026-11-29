@@ -4,6 +4,7 @@ niveau: debutant
 titre: Organiser le carnet d'adresses d'un distributeur
 xp: 300
 odoo_modules: [contacts]
+versions: [17, 18, 19]
 
 ticket:
   client: Distribution Treichville SARL

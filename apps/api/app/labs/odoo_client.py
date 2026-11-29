@@ -46,3 +46,51 @@ class OdooClient:
 
     def close(self) -> None:
         self._http.close()
+
+
+class JsonRpcClient:
+    """Client JSON-RPC pour Odoo 17 et 18 (l'API JSON-2 n'existe qu'à partir d'Odoo 19).
+
+    Même interface que OdooClient : les correcteurs (check.py) sont identiques d'une version à l'autre.
+    La clé API sert de mot de passe (execute_kw), comme le permet Odoo depuis la version 14.
+    """
+
+    def __init__(self, base_url: str, host: str, database: str, login: str, api_key: str, timeout: float = 30.0):
+        self._http = httpx.Client(base_url=base_url, headers={"Host": host}, timeout=timeout)
+        self._database = database
+        self._api_key = api_key
+        self._uid = self._rpc("common", "authenticate", [database, login, api_key, {}])
+        if not self._uid:
+            raise OdooError(401, "Clé API refusée par le lab")
+
+    def _rpc(self, service: str, method: str, args: list) -> Any:
+        payload = {"jsonrpc": "2.0", "method": "call", "params": {"service": service, "method": method, "args": args}}
+        response = self._http.post("/jsonrpc", json=payload)
+        if response.status_code >= 400:
+            raise OdooError(response.status_code, response.text[:300])
+        body = response.json()
+        if "error" in body:
+            data = body["error"].get("data") or {}
+            raise OdooError(500, str(data.get("message") or body["error"].get("message"))[:300])
+        return body.get("result")
+
+    def call(self, model: str, method: str, ids: list[int] | None = None, **kwargs: Any) -> Any:
+        args = [ids] if ids else []
+        if method == "create" and "vals_list" in kwargs:
+            # En JSON-RPC (17, 18), Odoo attend les valeurs de create en argument positionnel.
+            args = [kwargs.pop("vals_list")]
+        elif method == "write" and "vals" in kwargs:
+            # Le nom du paramètre de write varie selon les modèles (vals, values) : positionnel aussi.
+            args = [ids, kwargs.pop("vals")]
+        return self._rpc(
+            "object", "execute_kw", [self._database, self._uid, self._api_key, model, method, args, kwargs]
+        )
+
+    def search_read(self, model: str, domain: list, fields: list[str], **kwargs: Any) -> list[dict]:
+        return self.call(model, "search_read", domain=domain, fields=fields, **kwargs)
+
+    def search_count(self, model: str, domain: list, **kwargs: Any) -> int:
+        return self.call(model, "search_count", domain=domain, **kwargs)
+
+    def close(self) -> None:
+        self._http.close()

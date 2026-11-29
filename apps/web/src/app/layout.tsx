@@ -1,17 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Rail } from "@/components/rail";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { UserMenu } from "@/components/user-menu";
 import { SessionProvider } from "@/lib/session";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Polices de la charte : texte, titres et libellés, code et terminal.
+const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
+const plexCondensed = IBM_Plex_Sans_Condensed({
+  variable: "--font-plex-condensed",
   subsets: ["latin"],
+  weight: ["500", "600"],
 });
+const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   title: { default: "Odoo Academy", template: "%s · Odoo Academy" },
@@ -24,8 +28,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0f4c5c" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1f26" },
+    { media: "(prefers-color-scheme: light)", color: "#e6ebf0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1218" },
   ],
 };
 
@@ -36,7 +40,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
         <SessionProvider>
@@ -70,7 +74,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             </nav>
           </header>
-          <main className="flex-1">{children}</main>
+          <div className="flex flex-1">
+            <Rail />
+            <main className="min-w-0 flex-1 pb-16 md:pb-0">{children}</main>
+          </div>
           <footer className="border-t border-border px-4 py-6 text-center text-xs text-muted">
             Odoo Academy · plateforme de formation indépendante, non affiliée à
             Odoo S.A.

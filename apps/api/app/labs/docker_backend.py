@@ -3,19 +3,20 @@
 Pour chaque session :
 - une base PostgreSQL clonée depuis la base modèle du lab, avec un rôle PostgreSQL qui ne voit que sa base (L4) ;
 - un conteneur Odoo limité en CPU, mémoire et processus, sur le réseau interne sans Internet (L1, L2, L3) ;
-- une route sur le proxy : http://<session>.labs.localhost:8090 en local.
+- une route sur le proxy : http://<session>.<labs_domain>:8090 en local (labs.academy.localhost).
 La base PostgreSQL des labs n'est pas exposée : les commandes SQL passent par `docker exec`.
 """
 
+import base64
 import contextlib
-import json
+import hashlib
 import logging
+import os
 import re
 import secrets
 import threading
 import time
 from dataclasses import dataclass
-from pathlib import Path
 
 import docker
 import httpx
@@ -23,11 +24,35 @@ from docker.errors import NotFound
 
 from app.config import Settings
 from app.labs.catalog import LabDefinition
-from app.labs.odoo_client import OdooClient
+from app.labs.odoo_client import JsonRpcClient, OdooClient
 
 logger = logging.getLogger("academy.labs")
 
-SCRIPTS_DIR = Path(__file__).parent / "scripts"
+# Formats de hachage d'Odoo (res_users.py : MIN_ROUNDS, KEY_CRYPT_CONTEXT, API_KEY_SIZE, INDEX_SIZE).
+PASSWORD_ROUNDS = 600_000
+API_KEY_ROUNDS = 6_000
+API_KEY_SIZE = 20
+API_KEY_INDEX_SIZE = 8
+LOGIN_PATTERN = re.compile(r"^[a-z0-9._@-]+$")
+
+
+def _ab64(raw: bytes) -> str:
+    """Base64 « adaptée » de passlib : sans « = » final, « + » remplacé par « . »."""
+    return base64.b64encode(raw).decode().rstrip("=").replace("+", ".")
+
+
+def odoo_hash(secret: str, rounds: int) -> str:
+    """Hachage au format passlib pbkdf2_sha512, celui qu'Odoo vérifie pour les mots de passe et les clés API."""
+    salt = os.urandom(16)
+    digest = hashlib.pbkdf2_hmac("sha512", secret.encode(), salt, rounds)
+    return f"$pbkdf2-sha512${rounds}${_ab64(salt)}${_ab64(digest)}"
+
+
+def without_demo_flag(version: str) -> str:
+    # Odoo 17 et 18 : l'option attend une valeur (sinon elle avale l'option suivante, ex. --stop-after-init).
+    return "--without-demo" if version == "19" else "--without-demo=all"
+
+
 NAME_PATTERN = re.compile(r"^(lab|tpl)_[a-z0-9_]+$")
 LABEL = "academy.lab"
 
@@ -67,9 +92,9 @@ class StartedLab:
     secrets: dict
 
 
-def host_for(name: str) -> str:
+def host_for(name: str, domain: str = "labs.academy.localhost") -> str:
     # Les noms d'hôte n'acceptent pas le caractère « _ ».
-    return f"{name.replace('_', '-')}.labs.localhost"
+    return f"{name.replace('_', '-')}.{domain}"
 
 
 class DockerLabBackend:
@@ -118,11 +143,19 @@ class DockerLabBackend:
 
     # --- Conteneurs Odoo -----------------------------------------------------------------------------------
 
-    def _run_odoo_once(self, args: str, env: dict[str, str], mounts: dict[str, dict] | None = None) -> str:
+    def image_for(self, version: str) -> str:
+        try:
+            return self.settings.labs_images[version]
+        except KeyError as exc:
+            raise LabError(f"Aucune image de lab pour Odoo {version}") from exc
+
+    def _run_odoo_once(
+        self, version: str, args: str, env: dict[str, str], mounts: dict[str, dict] | None = None
+    ) -> str:
         """Lance une commande Odoo dans un conteneur éphémère et renvoie sa sortie."""
         command = f'odoo {args} --db_host="$HOST" --db_user="$USER" --db_password="$PASSWORD"'
         container = self.docker.containers.run(
-            self.settings.labs_image,
+            self.image_for(version),
             entrypoint=["/bin/sh", "-c"],
             command=[command],
             environment={"HOST": self.settings.labs_db_container, **env},
@@ -135,7 +168,8 @@ class DockerLabBackend:
             status = container.wait(timeout=900)
             output = container.logs().decode(errors="replace")
         finally:
-            container.remove(force=True)
+            # v=True : supprime aussi le volume anonyme /var/lib/odoo déclaré par l'image (sinon il s'accumule).
+            container.remove(force=True, v=True)
         if status.get("StatusCode") != 0:
             raise LabError(f"Commande Odoo en échec ({args.split()[0]}) : {output[-800:]}")
         return output
@@ -147,32 +181,37 @@ class DockerLabBackend:
         with self._locks_guard:
             return self._template_locks.setdefault(lab_id, threading.Lock())
 
-    def ensure_template(self, lab: LabDefinition) -> str:
-        """Construit la base modèle du lab (modules installés + état initial du client) si elle manque."""
-        template = lab.template_name
-        with self._template_lock(lab.id):
+    def ensure_template(self, lab: LabDefinition, version: str) -> str:
+        """Construit la base modèle du lab pour une version d'Odoo (modules + état initial du client)."""
+        if version not in lab.versions:
+            raise LabError(f"Le lab {lab.id} n'existe pas en Odoo {version}")
+        template = lab.template_name(version)
+        with self._template_lock(f"{lab.id}-{version}"):
             if self._database_exists(template):
                 return template
             build = f"{template}_build"
             self._psql(f'DROP DATABASE IF EXISTS "{build}" WITH (FORCE)')
             logger.info("Construction de la base modèle %s", template)
             self._run_odoo_once(
-                f"-d {build} -i {','.join(lab.odoo_modules)} --without-demo --stop-after-init --log-level=warn",
+                version,
+                f"-d {build} -i {','.join(lab.odoo_modules)} {without_demo_flag(version)} --stop-after-init "
+                "--log-level=warn",
                 self._admin_env(),
             )
             self._run_odoo_once(
-                f"shell -d {build} --no-http --log-level=warn < /lab/seed.py",
+                version,
+                f"shell -d {build} --no-http --log-level=warn < /lab/{lab.file_for('seed', version).name}",
                 self._admin_env(),
                 {str(lab.directory): {"bind": "/lab", "mode": "ro"}},
             )
             self._psql(f'ALTER DATABASE "{build}" RENAME TO "{template}"')
             self._psql(f'ALTER DATABASE "{template}" WITH IS_TEMPLATE true')
             self._psql(f'REVOKE CONNECT ON DATABASE "{template}" FROM PUBLIC')
-            self._drop_old_templates(lab, keep=template)
+            self._drop_old_templates(lab, version, keep=template)
             return template
 
-    def _drop_old_templates(self, lab: LabDefinition, keep: str) -> None:
-        prefix = f"tpl_{lab.id.replace('-', '_')}_"
+    def _drop_old_templates(self, lab: LabDefinition, version: str, keep: str) -> None:
+        prefix = lab.template_prefix(version)
         self._check_name(prefix + "x")
         self._check_name(keep)
         # Expression régulière stricte (avec LIKE, « _ » serait un joker). Noms validés par NAME_PATTERN :
@@ -187,30 +226,40 @@ class DockerLabBackend:
 
     # --- Cycle de vie d'une session ------------------------------------------------------------------------
 
-    def start(self, lab: LabDefinition, name: str) -> StartedLab:
+    def start(self, lab: LabDefinition, name: str, version: str, on_phase=None) -> StartedLab:
+        """Démarre une session. `on_phase(phase)` signale l'étape en cours (affichée à l'apprenant)."""
         self._check_name(name)
         self._harden_cluster()
-        template = self.ensure_template(lab)
+        timings: dict[str, float] = {}
+        clock = time.monotonic()
+
+        def phase(label: str) -> None:
+            nonlocal clock
+            now = time.monotonic()
+            timings[label] = now
+            if on_phase:
+                on_phase(label)
+            clock = now
+
+        if not self._database_exists(lab.template_name(version)):
+            phase("modele")  # première utilisation de cette version du lab : plusieurs minutes
+        template = self.ensure_template(lab, version)
+
+        phase("copie")
         role_password = secrets.token_urlsafe(24)  # caractères [A-Za-z0-9_-] : sûrs entre apostrophes
         self._psql(f"CREATE ROLE \"{name}\" LOGIN PASSWORD '{role_password}' NOSUPERUSER NOCREATEDB NOCREATEROLE")
         self._psql(f'CREATE DATABASE "{name}" WITH TEMPLATE "{template}" OWNER "{name}"')
         self._psql(f'REVOKE CONNECT ON DATABASE "{name}" FROM PUBLIC')
         self._psql(OWNERSHIP_SQL.format(role=name), database=name)
 
-        lab_env = {"USER": name, "PASSWORD": role_password}
+        phase("personnalisation")
         consultant_password = secrets.token_urlsafe(12)
-        output = self._run_odoo_once(
-            f"shell -d {name} --no-http --log-level=warn < /academy/personalize.py",
-            {**lab_env, "LAB_CONSULTANT_PASSWORD": consultant_password, "LAB_KEY_USERS": ",".join(lab.api_key_users)},
-            {str(SCRIPTS_DIR): {"bind": "/academy", "mode": "ro"}},
-        )
-        marker = next((line for line in output.splitlines() if line.startswith("ACADEMY_RESULT:")), None)
-        if marker is None:
-            raise LabError(f"Personnalisation du lab sans résultat : {output[-500:]}")
-        api_keys = json.loads(marker.removeprefix("ACADEMY_RESULT:"))["api_keys"]
+        api_keys = self._personalize(lab, name, version, consultant_password)
 
+        phase("demarrage")
+        lab_env = {"USER": name, "PASSWORD": role_password}
         self.docker.containers.run(
-            self.settings.labs_image,
+            self.image_for(version),
             name=name,
             entrypoint=["/bin/sh", "-c"],
             command=[
@@ -230,13 +279,63 @@ class DockerLabBackend:
             detach=True,
         )
         self.sync_proxy()
-        host = host_for(name)
+        host = host_for(name, self.settings.labs_domain)
         self._wait_ready(host)
+        phase("pret")
+        steps = list(timings.items())
+        logger.info(
+            "Lab %s (%s, Odoo %s) prêt : %s",
+            name,
+            lab.id,
+            version,
+            ", ".join(f"{label} {steps[i + 1][1] - at:.1f} s" for i, (label, at) in enumerate(steps[:-1])),
+        )
         return StartedLab(
             url=self.settings.labs_public_url_template.format(name=name.replace("_", "-")),
             host=host,
             secrets={"consultant": {"login": "consultant", "password": consultant_password}, "api_keys": api_keys},
         )
+
+    def _personalize(self, lab: LabDefinition, name: str, version: str, consultant_password: str) -> dict[str, str]:
+        """Rend la session unique (mot de passe du consultant, clés API du correcteur) par SQL direct.
+
+        Évite de démarrer un Odoo complet pour quelques écritures (10 à 15 s gagnées). Les hachages suivent le
+        format d'Odoo (passlib pbkdf2_sha512) : vérifié dans odoo/addons/base/models/res_users.py (17, 18, 19).
+        """
+        admin_id = self._psql(
+            "SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'user_admin'", database=name
+        )
+        # Toutes les valeurs ci-dessous sont produites par l'API (entiers, hachages, clés hexadécimales) :
+        # aucune donnée de l'apprenant n'entre dans ces requêtes.
+        statements = [
+            f"UPDATE res_users SET login = 'consultant', "  # noqa: S608
+            f"password = '{odoo_hash(consultant_password, PASSWORD_ROUNDS)}' WHERE id = {int(admin_id)}"
+        ]
+        keys: dict[str, str] = {}
+        targets = [("__admin__", int(admin_id))]
+        for login in lab.api_key_users:
+            if not LOGIN_PATTERN.match(login):
+                raise LabError(f"Identifiant d'utilisateur invalide dans le lab : {login!r}")
+            user_id = self._psql(f"SELECT id FROM res_users WHERE login = '{login}'", database=name)  # noqa: S608
+            if not user_id:
+                raise LabError(f"Utilisateur {login} absent de la base du lab")
+            targets.append((login, int(user_id)))
+        for label, user_id in targets:
+            key = os.urandom(API_KEY_SIZE).hex()
+            keys[label] = key
+            hashed = odoo_hash(key, API_KEY_ROUNDS)
+            # Odoo 17 n'a pas de date d'expiration sur les clés API ; 18 et 19 en ont une.
+            if version == "17":
+                columns, values = "name, user_id, scope, key, index", f"'Correcteur Academy', {user_id}, NULL"
+            else:
+                columns = "name, user_id, scope, expiration_date, key, index"
+                values = f"'Correcteur Academy', {user_id}, NULL, now() + interval '1 day'"
+            statements.append(
+                f"INSERT INTO res_users_apikeys ({columns}) "  # noqa: S608
+                f"VALUES ({values}, '{hashed}', '{key[:API_KEY_INDEX_SIZE]}')"
+            )
+        self._psql("; ".join(statements), database=name)
+        return keys
 
     def _wait_ready(self, host: str, timeout: float = 120) -> None:
         deadline = time.monotonic() + timeout
@@ -269,7 +368,7 @@ class DockerLabBackend:
         container.start()
         self.sync_proxy()
         try:
-            self._wait_ready(host_for(name), timeout=90)
+            self._wait_ready(host_for(name, self.settings.labs_domain), timeout=90)
         except LabError:
             return False
         return True
@@ -277,7 +376,7 @@ class DockerLabBackend:
     def stop(self, name: str) -> None:
         self._check_name(name)
         with contextlib.suppress(NotFound):
-            self.docker.containers.get(name).remove(force=True)
+            self.docker.containers.get(name).remove(force=True, v=True)
         self.sync_proxy()
         self._psql(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
         self._psql(f'DROP ROLE IF EXISTS "{name}"')
@@ -286,8 +385,23 @@ class DockerLabBackend:
         """Recharge la configuration du proxy à partir des conteneurs de labs en cours d'exécution."""
         routes = [
             {
-                "match": [{"host": [host_for(c.labels[LABEL])]}],
-                "handle": [{"handler": "reverse_proxy", "upstreams": [{"dial": f"{c.labels[LABEL]}:8069"}]}],
+                "match": [{"host": [host_for(c.labels[LABEL], self.settings.labs_domain)]}],
+                "handle": [
+                    {
+                        # Odoo interdit son intégration dans un cadre : on l'autorise uniquement pour la plateforme.
+                        "handler": "headers",
+                        "response": {
+                            "deferred": True,
+                            "delete": ["X-Frame-Options"],
+                            "set": {
+                                "Content-Security-Policy": [
+                                    "frame-ancestors " + " ".join(self.settings.labs_frame_ancestors)
+                                ]
+                            },
+                        },
+                    },
+                    {"handler": "reverse_proxy", "upstreams": [{"dial": f"{c.labels[LABEL]}:8069"}]},
+                ],
                 "terminal": True,
             }
             for c in self.docker.containers.list(filters={"label": LABEL})
@@ -307,5 +421,19 @@ class DockerLabBackend:
         if response.status_code >= 400:
             raise LabError(f"Mise à jour du proxy refusée : {response.text[:300]}")
 
-    def client(self, name: str, api_key: str) -> OdooClient:
-        return OdooClient(self.settings.labs_proxy_url, host_for(name), api_key)
+    def logs(self, name: str, lines: int = 200) -> list[str]:
+        """Dernières lignes du journal du serveur Odoo du lab (terminal du poste de travail)."""
+        self._check_name(name)
+        try:
+            raw = self.docker.containers.get(name).logs(tail=lines).decode(errors="replace")
+        except NotFound:
+            return []
+        return raw.splitlines()[-lines:]
+
+    def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant"):
+        """Accès du correcteur au lab : JSON-2 en Odoo 19, JSON-RPC en 17 et 18 (même interface)."""
+        if version == "19":
+            return OdooClient(self.settings.labs_proxy_url, host_for(name, self.settings.labs_domain), api_key)
+        return JsonRpcClient(
+            self.settings.labs_proxy_url, host_for(name, self.settings.labs_domain), name, login, api_key
+        )

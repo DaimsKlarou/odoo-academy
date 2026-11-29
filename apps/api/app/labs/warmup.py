@@ -21,9 +21,10 @@ def main(lab_ids: list[str]) -> int:
     catalog = load_catalog(settings.content_dir)
     backend = DockerLabBackend(settings)
     for lab_id in lab_ids or list(catalog):
-        start = time.monotonic()
-        template = backend.ensure_template(catalog[lab_id])
-        logging.info("%s prêt (%s) en %.0f s", lab_id, template, time.monotonic() - start)
+        for version in catalog[lab_id].versions:
+            start = time.monotonic()
+            template = backend.ensure_template(catalog[lab_id], version)
+            logging.info("%s · Odoo %s prêt (%s) en %.0f s", lab_id, version, template, time.monotonic() - start)
     return 0
 
 

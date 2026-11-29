@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
 function safeNext(value: string | null): string {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/labs";
+  return value && value.startsWith("/") && !value.startsWith("//") && value !== "/labs" ? value : "/bienvenue";
 }
 
 function RegisterForm() {

@@ -1,31 +1,53 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
-import { api, ApiError, type Lab, type LabSession } from "@/lib/api";
+import { api, ApiError, type Lab, type LabSession, type Profile } from "@/lib/api";
 import { MODULES, NIVEAUX } from "@/lib/modules";
 
 function Catalogue() {
   const [labs, setLabs] = useState<Lab[] | null>(null);
   const [current, setCurrent] = useState<LabSession | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [version, setVersion] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
+    // Sans questionnaire d'orientation, on ne sait pas sur quelle version d'Odoo former l'apprenant.
+    api<Profile>("/me/profile").then(
+      (profile) => setVersion(profile.odoo_version ?? null),
+      (err) => {
+        if (err instanceof ApiError && err.status === 404) router.replace("/bienvenue");
+      },
+    );
     api<Lab[]>("/labs").then(setLabs, () => setError("Impossible de charger les labs pour l'instant."));
     api<LabSession>("/labs/sessions/current").then(setCurrent, (err) => {
       if (!(err instanceof ApiError && err.status === 404)) setError("Impossible de vérifier votre lab en cours.");
     });
-  }, []);
+  }, [router]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <h1 className="text-2xl font-semibold sm:text-3xl">Labs</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold sm:text-3xl">Labs</h1>
+        {version && (
+          <span className="flex items-center gap-3 text-sm">
+            <span className="rounded-full bg-brand px-3 py-1 font-medium text-white dark:text-background">
+              Odoo {version}
+            </span>
+            <Link href="/bienvenue" className="text-brand underline">
+              Changer de version
+            </Link>
+          </span>
+        )}
+      </div>
       <p className="mt-2 text-muted">
         Chaque lab est un ticket client à résoudre sur votre propre instance Odoo. Un lab appartient à un seul module.
       </p>
 
-      {current && (
+      {current?.claimed && (
         <Link
           href={`/labs/${current.lab_id}`}
           className="mt-6 flex items-center justify-between rounded-xl border border-brand bg-brand/5 p-4"
@@ -48,7 +70,7 @@ function Catalogue() {
         MODULES.map((module) => {
           const moduleLabs = labs.filter((lab) => lab.module === module.code);
           return (
-            <section key={module.code} className="mt-10">
+            <section key={module.code} id={module.code} className="mt-10 scroll-mt-20">
               <h2 className="text-lg font-semibold">{module.label}</h2>
               {moduleLabs.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">Labs en préparation.</p>

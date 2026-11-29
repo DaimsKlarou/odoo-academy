@@ -22,7 +22,7 @@ export function setCsrfToken(token: string | null) {
   csrfToken = token;
 }
 
-type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
+type Options = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
 
 function send(path: string, { method = "GET", body }: Options): Promise<Response> {
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -97,6 +97,7 @@ export type Lab = {
   xp: number;
   ticket: Ticket;
   objectifs: string[];
+  versions: string[];
 };
 
 export type CheckResult = { code: string; label: string; passed: boolean; detail: string };
@@ -104,7 +105,10 @@ export type CheckResult = { code: string; label: string; passed: boolean; detail
 export type LabSession = {
   id: string;
   lab_id: string;
+  odoo_version: string;
   status: "starting" | "running" | "stopped" | "failed";
+  phase: string | null;
+  claimed: boolean;
   url: string | null;
   consultant: { login: string; password: string } | null;
   error: string | null;
@@ -116,3 +120,29 @@ export type LabSession = {
 };
 
 export type CheckResponse = { passed: boolean; results: CheckResult[]; xp_awarded: number };
+
+// --- Orientation ------------------------------------------------------------------------------------------
+
+export type Niveau = "aucun" | "debutant" | "intermediaire" | "avance";
+
+export type Profile = {
+  version: "17" | "18" | "19" | "inconnue";
+  odoo_version?: "17" | "18" | "19";
+  objectif: "certification" | "nouveau_metier" | "poste_actuel" | "projet_entreprise";
+  poste: "consultant" | "developpeur" | "devops" | "responsable_si";
+  niveaux: { odoo: Niveau; python: Niveau; sql: Niveau; linux: Niveau };
+  modules_prioritaires: string[];
+  secteur: "distribution" | "industrie" | "btp" | "services" | "commerce_en_ligne" | "autre";
+  minutes_par_jour: number;
+};
+
+export type Parcours = {
+  odoo_version: string;
+  raison_version: string;
+  poste: string;
+  grade_cible: number;
+  grade_cible_titre: string;
+  modules: { code: string; label: string; raison: string }[];
+  fondations: { code: string; titre: string }[];
+  conseils: string[];
+};

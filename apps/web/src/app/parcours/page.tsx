@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ParcoursPersonnel } from "@/components/parcours-personnel";
 import { PALIERS } from "@/lib/paliers";
 
 export const metadata: Metadata = { title: "Parcours" };
@@ -8,11 +9,14 @@ export default function ParcoursPage() {
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-2xl font-semibold sm:text-3xl">Votre parcours</h1>
       <p className="mt-3 text-muted">
-        Chaque palier se débloque quand les exercices du précédent sont validés. Les comptes apprenants et le suivi de
-        progression arrivent avec l&apos;API.
+        Chaque palier se débloque quand les exercices du précédent sont validés. Connecté, vous voyez ici le parcours
+        construit à partir de vos réponses au questionnaire d&apos;orientation.
       </p>
 
-      <ol className="relative mt-10 border-l-2 border-border pl-8">
+      <ParcoursPersonnel />
+
+      <h2 className="mt-12 text-lg font-semibold">Le programme complet</h2>
+      <ol className="relative mt-6 border-l-2 border-border pl-8">
         {PALIERS.map((palier, index) => {
           const ouvert = index === 0;
           return (
