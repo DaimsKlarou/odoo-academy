@@ -1,0 +1,117 @@
+"""Modèles SQLAlchemy de la plateforme."""
+
+import uuid
+from datetime import UTC, date, datetime
+from enum import StrEnum
+
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    TypeDecorator,
+    Uuid,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class UTCDateTime(TypeDecorator):
+    """Datetime toujours en UTC : stocké sans fuseau, relu avec tzinfo=UTC (identique sur PostgreSQL et SQLite)."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            raise ValueError("Datetime sans fuseau horaire refusé : utiliser datetime.now(UTC)")
+        return value.astimezone(UTC).replace(tzinfo=None)
+
+    def process_result_value(self, value, dialect):
+        return value.replace(tzinfo=UTC) if value is not None else None
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Role(StrEnum):
+    APPRENANT = "apprenant"
+    MENTOR = "mentor"
+    FORMATEUR = "formateur"
+    ADMIN = "admin"
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    display_name: Mapped[str] = mapped_column(String(80))
+    role: Mapped[str] = mapped_column(String(20), default=Role.APPRENANT)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+    # Préférences
+    timezone: Mapped[str] = mapped_column(String(64), default="Africa/Abidjan")
+    daily_goal_minutes: Mapped[int] = mapped_column(Integer, default=30)
+
+    # Progression : modifiée uniquement par le serveur (règle 10)
+    xp: Mapped[int] = mapped_column(Integer, default=0)
+    grade_level: Mapped[int] = mapped_column(Integer, default=0)
+
+    # Temps actif et série
+    last_heartbeat_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    streak_current: Mapped[int] = mapped_column(Integer, default=0)
+    streak_best: Mapped[int] = mapped_column(Integer, default=0)
+    last_goal_day: Mapped[date | None] = mapped_column(Date, nullable=True)
+    freeze_used_week: Mapped[str | None] = mapped_column(String(8), nullable=True)
+
+
+class RefreshToken(Base):
+    """Jeton de rafraîchissement opaque, stocké haché, à usage unique (rotation).
+
+    Tous les jetons issus d'une même connexion partagent une `family_id` : si un jeton déjà utilisé est
+    présenté à nouveau (vol probable), toute la famille est révoquée.
+    """
+
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class AuditEvent(Base):
+    """Journal des événements de sécurité (règle 26). Sert aussi au comptage des échecs de connexion."""
+
+    __tablename__ = "audit_events"
+    __table_args__ = (Index("ix_audit_events_event_at", "event", "at"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    at: Mapped[datetime] = mapped_column(UTCDateTime)
+    event: Mapped[str] = mapped_column(String(40))
+    user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
+    # Empreinte SHA-256 de l'e-mail saisi : permet de compter les échecs sans stocker d'adresses inconnues.
+    subject: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    ip: Mapped[str | None] = mapped_column(String(45), nullable=True, index=True)
+    detail: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class DailyActivity(Base):
+    __tablename__ = "daily_activity"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    active_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    goal_seconds: Mapped[int] = mapped_column(Integer)
+    goal_met: Mapped[bool] = mapped_column(Boolean, default=False)

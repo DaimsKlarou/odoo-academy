@@ -1,0 +1,108 @@
+"""Schémas d'entrée et de sortie. Entrées strictes : tout champ inconnu est refusé (règle 7)."""
+
+import uuid
+from datetime import date
+from typing import Literal
+from zoneinfo import available_timezones
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+from app.domain.activity import MAX_DAILY_GOAL_MINUTES, MIN_DAILY_GOAL_MINUTES
+from app.models import Role
+
+_TIMEZONES = available_timezones()
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class RegisterIn(StrictModel):
+    email: EmailStr
+    password: str = Field(min_length=12, max_length=128)
+    display_name: str = Field(min_length=2, max_length=80)
+
+
+class LoginIn(StrictModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+
+class PreferencesIn(StrictModel):
+    daily_goal_minutes: int | None = Field(default=None, ge=MIN_DAILY_GOAL_MINUTES, le=MAX_DAILY_GOAL_MINUTES)
+    timezone: str | None = None
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_timezone(cls, value: str | None) -> str | None:
+        if value is not None and value not in _TIMEZONES:
+            raise ValueError("Fuseau horaire inconnu")
+        return value
+
+
+class RoleIn(StrictModel):
+    role: Role
+
+
+class HeartbeatIn(StrictModel):
+    source: Literal["lecon", "lab", "editeur", "terminal", "revision", "entrainement"]
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    email: str
+    display_name: str
+    role: str
+    timezone: str
+    daily_goal_minutes: int
+
+
+class SessionOut(BaseModel):
+    user: UserOut
+    csrf_token: str
+
+
+class CsrfOut(BaseModel):
+    csrf_token: str
+
+
+class GradeOut(BaseModel):
+    level: int
+    title: str
+    xp_required: int
+
+
+class TodayOut(BaseModel):
+    day: date
+    active_seconds: int
+    goal_seconds: int
+    goal_met: bool
+
+
+class StreakOut(BaseModel):
+    current: int
+    best: int
+
+
+class ProgressionOut(BaseModel):
+    xp: int
+    grade: GradeOut
+    next_grade: GradeOut | None
+    xp_to_next_grade: int | None
+    xp_condition_met: bool
+    today: TodayOut
+    streak: StreakOut
+
+
+class HeartbeatOut(BaseModel):
+    credited_seconds: int
+    today: TodayOut
+    streak: StreakOut
+
+
+class ActivityDayOut(BaseModel):
+    day: date
+    active_seconds: int
+    goal_met: bool

@@ -19,7 +19,7 @@ avec terminal, éditeur de code et correction automatique.
 
 ```
 apps/web/               PWA Next.js (parcours, labs, terminal, éditeur, back-office)
-apps/api/               API FastAPI (auth, progression, correction, WebSocket terminal)
+apps/api/               API FastAPI (auth, progression, temps actif ; à venir : correction, terminal) — voir apps/api/README.md
 services/orchestrator/  Création et arrêt des labs (Docker, puis Kubernetes)
 services/mock-thirdparty/  Faux services tiers pour les exercices d'API
 images/odoo-lab/        Images Odoo 19 des labs
