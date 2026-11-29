@@ -8,6 +8,7 @@ En production (derrière le reverse proxy) :
 
 import logging
 import uuid
+from functools import cache
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,7 +17,9 @@ from fastapi.responses import JSONResponse
 from app.config import Settings
 from app.db import make_engine, make_sessionmaker
 from app.deps import CSRF_HEADER
-from app.routers import admin, auth, health, me
+from app.labs.catalog import load_catalog
+from app.labs.docker_backend import DockerLabBackend
+from app.routers import admin, auth, health, labs, me
 
 logger = logging.getLogger("academy")
 
@@ -37,7 +40,7 @@ DOCS_CSP = (
 )
 
 
-def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
+def create_app(settings: Settings | None = None, engine=None, lab_backend=None) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(
         title="Odoo Academy API",
@@ -51,6 +54,14 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine or make_engine(settings.database_url)
     app.state.sessionmaker = make_sessionmaker(app.state.engine)
+    app.state.lab_catalog = load_catalog(settings.content_dir)
+
+    @cache
+    def _lab_backend():
+        # Créé au premier usage : l'API démarre même si Docker n'est pas disponible.
+        return lab_backend or DockerLabBackend(settings)
+
+    app.state.lab_backend = _lab_backend
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
@@ -87,6 +98,7 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(me.router)
     app.include_router(admin.router)
+    app.include_router(labs.router)
     return app
 
 

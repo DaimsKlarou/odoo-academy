@@ -1,0 +1,30 @@
+id: contacts-deb-1
+module: contacts
+niveau: debutant
+titre: Organiser le carnet d'adresses d'un distributeur
+xp: 300
+odoo_modules: [contacts]
+
+ticket:
+  client: Distribution Treichville SARL
+  commune: Treichville
+  interlocuteur: Mme Awa Traoré, gérante
+  priorite: P3
+  sla_minutes: 40
+  message: |
+    Bonjour,
+    Notre carnet d'adresses est en désordre et nos commerciaux s'y perdent :
+    - « Lagune Matériaux » apparaît deux fois, avec des informations différentes sur chaque fiche ;
+    - M. Ibrahim Koné est notre responsable achats chez Koné & Fils, mais sa fiche n'est rattachée à rien ;
+    - Koné & Fils se fait livrer à son entrepôt de Vridi, et non à son siège : il faut que cette adresse
+      existe pour nos livraisons ;
+    - nous voulons repérer d'un coup d'œil nos clients grossistes (Koné & Fils et Lagune Matériaux) ;
+    - nous ne travaillons plus avec « Ancien Fournisseur Plateau », mais nous devons garder son historique.
+    Pouvez-vous remettre de l'ordre ?
+
+objectifs:
+  - Fusionner les deux fiches de Lagune Matériaux sans perdre d'information
+  - Rattacher Ibrahim Koné à Koné & Fils avec sa fonction
+  - Créer l'adresse de livraison de l'entrepôt de Vridi
+  - Créer l'étiquette « Client grossiste » et l'appliquer aux bons clients
+  - Retirer l'ancien fournisseur de la liste sans perdre son historique

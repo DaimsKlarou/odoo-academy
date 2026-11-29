@@ -1,0 +1,32 @@
+id: ventes-deb-1
+module: ventes
+niveau: debutant
+titre: Cycle de vente complet et ses flux inverses
+xp: 400
+odoo_modules: [l10n_ci, sale_management]
+
+ticket:
+  client: Matériaux Cocody SARL
+  commune: Cocody
+  interlocuteur: M. Serge Yao, directeur commercial
+  priorite: P2
+  sla_minutes: 45
+  message: |
+    Bonjour,
+    Nous démarrons sur Odoo et nous voulons traiter correctement notre première grosse commande :
+    - BTP Cocody SARL nous commande 100 sacs de ciment CPJ 45 et 50 barres de fer à béton 10 mm.
+      Il faut enregistrer la commande et la facturer.
+    - À la livraison, 20 sacs étaient abîmés : le client les a rendus. Il ne doit pas payer ces 20 sacs,
+      et la commande doit refléter ce qu'il a réellement gardé.
+    - Le client vient de régler le solde par virement : la facture doit apparaître comme payée.
+    - Enfin, la Quincaillerie Adjamé a refusé le devis qu'on lui avait préparé. Nous voulons garder
+      une trace de ce devis refusé.
+    Merci de faire le nécessaire.
+
+objectifs:
+  - Enregistrer et confirmer la commande de BTP Cocody SARL
+  - Facturer la commande
+  - Établir un avoir pour les 20 sacs rendus, rattaché à la facture
+  - Ajuster la commande pour qu'elle ne reste pas « à facturer »
+  - Enregistrer le paiement du solde
+  - Annuler (sans supprimer) le devis refusé de la Quincaillerie Adjamé

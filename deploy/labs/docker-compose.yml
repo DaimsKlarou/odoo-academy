@@ -1,0 +1,54 @@
+# Infrastructure des labs : PostgreSQL dédié et proxy d'accès aux instances Odoo des apprenants.
+# Les conteneurs Odoo des sessions sont créés et détruits par l'API (app/labs/docker_backend.py).
+#
+# Démarrage (depuis la racine du dépôt) :
+#   docker compose -f deploy/labs/docker-compose.yml --env-file apps/api/.env up -d
+#
+# Réseaux :
+#   - academy-labs : INTERNE, sans accès à Internet (règle L2). Base, proxy et labs Odoo.
+#   - academy-labs-edge : relie uniquement le proxy à la machine hôte.
+name: academy-labs
+
+services:
+  db:
+    image: postgres:17
+    container_name: academy-labs-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: labadmin
+      POSTGRES_PASSWORD: ${ACADEMY_LABS_DB_PASSWORD:?ACADEMY_LABS_DB_PASSWORD manquant dans apps/api/.env}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [labs]
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "labadmin"]
+      interval: 5s
+      retries: 10
+
+  proxy:
+    image: caddy:2
+    container_name: academy-labs-proxy
+    restart: unless-stopped
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [labs, edge]
+    ports:
+      # Accès des apprenants aux labs : http://<session>.labs.localhost:8090 (local uniquement).
+      - "127.0.0.1:8090:80"
+      # API d'administration de Caddy, utilisée par l'API Academy pour ajouter et retirer les routes.
+      - "127.0.0.1:2019:2019"
+    mem_limit: 128m
+
+networks:
+  labs:
+    name: academy-labs
+    internal: true
+  edge:
+    name: academy-labs-edge
+
+volumes:
+  pgdata:
+    name: academy-labs-pgdata

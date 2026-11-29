@@ -18,6 +18,7 @@ supervision, sécurité et mise en production.
 - [Mécaniques : grades, entretiens, tickets, carte des clients, vitrine](produit/mecaniques.md)
 - [Notifications, objectif quotidien de 30 min et progression réelle](produit/notifications-progression.md)
 - [Parcours Fondations techniques](../content/00-fondations/README.md)
+- [Programme des 13 modules fonctionnels (un lab appartient à un seul module)](programme/modules-fonctionnels.md)
 
 ## Principes
 

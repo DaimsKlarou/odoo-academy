@@ -4,6 +4,7 @@ Aucun secret n'a de valeur par défaut : l'API refuse de démarrer sans ACADEMY_
 """
 
 from functools import cached_property
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -26,6 +27,24 @@ class Settings(BaseSettings):
     login_max_failures: int = 5
     login_window_minutes: int = 15
     register_max_per_hour: int = 10
+
+    # --- Labs (voir docs/infra/serveurs.md et deploy/labs/) ---
+    content_dir: Path = Path(__file__).resolve().parents[3] / "content"
+    docker_host: str | None = None  # ex. unix:///Users/<moi>/.colima/default/docker.sock ; sinon DOCKER_HOST
+    labs_image: str = "academy/odoo-lab:19e"
+    labs_network: str = "academy-labs"
+    labs_db_container: str = "academy-labs-db"
+    labs_db_admin: str = "labadmin"
+    labs_db_password: str | None = None
+    labs_proxy_admin_url: str = "http://127.0.0.1:2019"
+    # Adresse par laquelle l'API joint les labs (le proxy), et adresse publique donnée à l'apprenant.
+    labs_proxy_url: str = "http://127.0.0.1:8090"
+    labs_public_url_template: str = "http://{name}.labs.localhost:8090"
+    labs_ttl_minutes: int = 180
+    labs_idle_minutes: int = 30
+    labs_max_active: int = 3  # 8 Go de RAM en local ; à relever sur la VM
+    labs_memory: str = "1200m"
+    labs_cpus: float = 1.0
 
     @property
     def is_production(self) -> bool:

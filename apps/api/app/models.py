@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     Date,
     DateTime,
@@ -105,6 +106,47 @@ class AuditEvent(Base):
     subject: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     ip: Mapped[str | None] = mapped_column(String(45), nullable=True, index=True)
     detail: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class LabStatus(StrEnum):
+    STARTING = "starting"
+    RUNNING = "running"
+    STOPPED = "stopped"
+    FAILED = "failed"
+
+
+class LabSession(Base):
+    """Une instance Odoo d'apprenant pour un lab (docs/infra/serveurs.md, section 4)."""
+
+    __tablename__ = "lab_sessions"
+    __table_args__ = (Index("ix_lab_sessions_user_status", "user_id", "status"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    lab_id: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(16), default=LabStatus.STARTING)
+    name: Mapped[str] = mapped_column(String(32), unique=True)  # lab_<court> : base, rôle et conteneur
+    url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Identifiants du consultant et clés API JSON-2, chiffrés (Fernet) : jamais stockés en clair.
+    secrets: Mapped[str | None] = mapped_column(String(4000), nullable=True)
+    error: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    last_activity_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    xp_awarded: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class LabAttempt(Base):
+    """Une correction demandée par l'apprenant, avec le résultat de chaque vérification."""
+
+    __tablename__ = "lab_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("lab_sessions.id", ondelete="CASCADE"), index=True)
+    at: Mapped[datetime] = mapped_column(UTCDateTime)
+    passed: Mapped[bool] = mapped_column(Boolean)
+    results: Mapped[list] = mapped_column(JSON)
 
 
 class DailyActivity(Base):

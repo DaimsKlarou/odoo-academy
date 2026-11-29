@@ -39,6 +39,19 @@ Les tests utilisent SQLite en mémoire et une horloge simulée (expiration des j
 | GET | `/admin/users` | Liste des comptes (admin, formateur) | — |
 | PATCH | `/admin/users/{id}/role` | Changement de rôle (admin, journalisé) | ✔ |
 
+### Labs
+
+| Méthode | Route | Rôle | CSRF |
+|---|---|---|---|
+| GET | `/labs?module=ventes` | Catalogue des labs d'un module | — |
+| POST | `/labs/{id}/sessions` | Démarre un lab en arrière-plan (un seul actif par apprenant) | ✔ |
+| GET | `/labs/sessions/current` | Lab en cours : statut, adresse, identifiants du consultant, dernière correction | — |
+| POST | `/labs/sessions/{id}/check` | Correction automatique ; XP attribuée une seule fois, bonus de 15 % dans le SLA | ✔ |
+| DELETE | `/labs/sessions/{id}` | Arrête le lab et supprime sa base | ✔ |
+
+Infrastructure, image et création de labs : [images/odoo-lab/README.md](../../images/odoo-lab/README.md).
+Test réel de bout en bout : `ACADEMY_DOCKER_TESTS=1 uv run pytest tests/test_labs.py -k docker`.
+
 ## Sécurité (renvoi au référentiel `docs/securite/regles-securite.md`)
 
 - Mots de passe en Argon2id, vérification à coût constant pour les comptes inconnus (règle 2).

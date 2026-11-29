@@ -1,0 +1,9 @@
+# Configuration initiale du proxy des labs. Les routes vers chaque lab sont ensuite chargées
+# dynamiquement par l'API Academy via l'API d'administration de Caddy (POST /load).
+{
+	admin 0.0.0.0:2019
+}
+
+:80 {
+	respond "Ce lab est introuvable ou arrêté." 404
+}
