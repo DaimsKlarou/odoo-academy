@@ -1,0 +1,118 @@
+/**
+ * Client de l'API Odoo Academy, servie sous /backend (même origine : cookies de session HttpOnly).
+ *
+ * - Le jeton CSRF est gardé en mémoire uniquement (jamais dans localStorage) et envoyé dans X-CSRF-Token
+ *   pour toute requête qui modifie des données (règle 16).
+ * - Sur une réponse 401, la session est rafraîchie une fois puis la requête est rejouée.
+ */
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+let csrfToken: string | null = null;
+let refreshing: Promise<boolean> | null = null;
+
+export function setCsrfToken(token: string | null) {
+  csrfToken = token;
+}
+
+type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
+
+function send(path: string, { method = "GET", body }: Options): Promise<Response> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
+  return fetch(`/backend${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: "same-origin",
+    cache: "no-store",
+  });
+}
+
+async function errorMessage(response: Response): Promise<string> {
+  try {
+    const data = await response.json();
+    if (typeof data.detail === "string") return data.detail;
+    if (Array.isArray(data.detail)) return "Certaines informations saisies ne sont pas valides.";
+  } catch {
+    // réponse sans corps JSON
+  }
+  return response.status >= 500 ? "Le service est momentanément indisponible." : "La demande a échoué.";
+}
+
+/** Rafraîchit la session (jeton d'accès de 15 min). Un seul rafraîchissement à la fois. */
+export function refreshSession(): Promise<boolean> {
+  refreshing ??= (async () => {
+    if (!csrfToken) {
+      const recovered = await send("/auth/csrf", {});
+      if (!recovered.ok) return false;
+      csrfToken = (await recovered.json()).csrf_token;
+    }
+    const response = await send("/auth/refresh", { method: "POST" });
+    if (!response.ok) return false;
+    csrfToken = (await response.json()).csrf_token;
+    return true;
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+export async function api<T>(path: string, options: Options = {}): Promise<T> {
+  let response = await send(path, options);
+  if (response.status === 401 && !path.startsWith("/auth/") && (await refreshSession())) {
+    response = await send(path, options);
+  }
+  if (!response.ok) throw new ApiError(response.status, await errorMessage(response));
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+// --- Types des réponses de l'API ------------------------------------------------------------------------
+
+export type User = { id: string; email: string; display_name: string; role: string };
+
+export type Ticket = {
+  client: string;
+  commune: string;
+  interlocuteur: string;
+  priorite: "P1" | "P2" | "P3";
+  sla_minutes: number;
+  message: string;
+};
+
+export type Lab = {
+  id: string;
+  module: string;
+  niveau: string;
+  titre: string;
+  xp: number;
+  ticket: Ticket;
+  objectifs: string[];
+};
+
+export type CheckResult = { code: string; label: string; passed: boolean; detail: string };
+
+export type LabSession = {
+  id: string;
+  lab_id: string;
+  status: "starting" | "running" | "stopped" | "failed";
+  url: string | null;
+  consultant: { login: string; password: string } | null;
+  error: string | null;
+  created_at: string;
+  expires_at: string;
+  completed_at: string | null;
+  xp_awarded: number;
+  last_attempt: { at: string; passed: boolean; results: CheckResult[] } | null;
+};
+
+export type CheckResponse = { passed: boolean; results: CheckResult[]; xp_awarded: number };

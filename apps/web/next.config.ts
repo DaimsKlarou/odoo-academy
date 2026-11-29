@@ -44,6 +44,12 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    // L'API est servie sous /backend, sur la même origine que le front : les cookies de session
+    // (SameSite=Lax, HttpOnly) fonctionnent sans configuration entre domaines.
+    const api = process.env.ACADEMY_API_URL ?? "http://localhost:8100";
+    return [{ source: "/backend/:path*", destination: `${api}/:path*` }];
+  },
 };
 
 export default nextConfig;

@@ -8,15 +8,18 @@ En production (derrière le reverse proxy) :
 
 import logging
 import uuid
+from contextlib import asynccontextmanager
 from functools import cache
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
 from app.db import make_engine, make_sessionmaker
 from app.deps import CSRF_HEADER
+from app.labs import service as lab_service
 from app.labs.catalog import load_catalog
 from app.labs.docker_backend import DockerLabBackend
 from app.routers import admin, auth, health, labs, me
@@ -40,11 +43,29 @@ DOCS_CSP = (
 )
 
 
+def _reconcile_labs(app: FastAPI) -> None:
+    """Après un redémarrage (API, Docker ou VM) : relance les labs encore utiles, clôt les labs perdus."""
+    try:
+        with app.state.sessionmaker() as db:
+            lost = lab_service.reconcile(db, app.state.lab_backend())
+        if lost:
+            logger.warning("%d session(s) de lab perdue(s) close(s) au démarrage", lost)
+    except Exception:
+        logger.exception("Réconciliation des labs impossible au démarrage (Docker injoignable ?)")
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    await run_in_threadpool(_reconcile_labs, app)
+    yield
+
+
 def create_app(settings: Settings | None = None, engine=None, lab_backend=None) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(
         title="Odoo Academy API",
         version="0.1.0",
+        lifespan=_lifespan,
         debug=False,  # jamais de trace renvoyée au client (règle 20)
         # Documentation interactive seulement hors production.
         openapi_url=None if settings.is_production else "/openapi.json",

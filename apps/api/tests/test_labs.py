@@ -58,9 +58,14 @@ class FakeClient(SimpleNamespace):
 
 class FakeBackend:
     def __init__(self):
-        self.state = SimpleNamespace(solved=False, crash=False, fail_start=False)
+        self.state = SimpleNamespace(solved=False, crash=False, fail_start=False, alive=True)
         self.started: list[str] = []
         self.stopped: list[str] = []
+        self.checked_alive: list[str] = []
+
+    def ensure_running(self, name):
+        self.checked_alive.append(name)
+        return self.state.alive
 
     def start(self, lab, name):
         if self.state.fail_start:
@@ -207,6 +212,40 @@ def test_idle_labs_are_stopped(labs_client, make_user, backend, clock):
     assert len(backend.stopped) == 1
 
 
+def test_lost_lab_is_closed_instead_of_showing_a_dead_link(labs_client, make_user, backend, db):
+    """Docker redémarré et lab irrécupérable : la session est close, l'apprenant peut en démarrer un autre."""
+    make_user()
+    csrf = login(labs_client)
+    session_id = _start(labs_client, csrf).json()["id"]
+    backend.state.alive = False
+    assert labs_client.get("/labs/sessions/current").status_code == 404
+    session = db.get(LabSession, uuid.UUID(session_id))
+    db.refresh(session)
+    assert session.status == "stopped" and "inattendue" in session.error
+    assert _check(labs_client, csrf, session_id).status_code == 409
+    backend.state.alive = True
+    assert _start(labs_client, csrf).status_code == 202  # nouveau lab possible
+
+
+def test_restarted_lab_is_kept(labs_client, make_user, backend):
+    make_user()
+    csrf = login(labs_client)
+    session_id = _start(labs_client, csrf).json()["id"]
+    assert labs_client.get("/labs/sessions/current").json()["status"] == "running"
+    assert backend.checked_alive  # l'état réel du conteneur a été vérifié
+    assert _check(labs_client, csrf, session_id).status_code == 200
+
+
+def test_reconcile_closes_lost_labs_at_startup(labs_client, make_user, backend, db):
+    from app.labs import service
+
+    make_user()
+    _start(labs_client, login(labs_client))
+    backend.state.alive = False
+    assert service.reconcile(db, backend) == 1
+    assert db.scalar(select(LabSession)).status == "stopped"
+
+
 # --- Correction et XP -----------------------------------------------------------------------------------------
 
 
@@ -335,4 +374,8 @@ def test_docker_contacts_lab_end_to_end(app, settings, clock):
         assert result["xp_awarded"] == 345
     finally:
         assert client.delete(f"/labs/sessions/{session_id}", headers={"X-CSRF-Token": csrf}).status_code == 204
-    assert backend._psql("SELECT count(*) FROM pg_database WHERE datname LIKE 'lab_%'") == "0"
+    # Seules la base, le rôle et le conteneur de CETTE session doivent avoir disparu (d'autres labs peuvent
+    # tourner en même temps).
+    assert not backend._database_exists(name)
+    assert backend._psql(f"SELECT count(*) FROM pg_roles WHERE rolname = '{name}'") == "0"  # noqa: S608
+    assert not backend.docker.containers.list(all=True, filters={"name": f"^{name}$"})

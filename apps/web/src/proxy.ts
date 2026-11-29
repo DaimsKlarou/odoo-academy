@@ -45,8 +45,9 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Tout sauf les routes d'API, les fichiers statiques et le service worker.
-      source: "/((?!api|_next/static|_next/image|favicon.ico|sw.js|icons/).*)",
+      // Tout sauf les routes d'API (dont /backend, réécrit vers l'API FastAPI), les fichiers statiques
+      // et le service worker.
+      source: "/((?!api|backend|_next/static|_next/image|favicon.ico|sw.js|icons/).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

@@ -170,9 +170,10 @@ def current_session(
     settings: Settings = Depends(get_settings),
     now: datetime = Depends(get_now),
 ) -> LabSessionOut:
-    service.reap(db, _backend(request), settings, now)
+    backend = _backend(request)
+    service.reap(db, backend, settings, now)
     session = service.active_session(db, user.id)
-    if session is None:
+    if session is None or not service.ensure_alive(db, backend, session):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Aucun lab en cours")
     session.last_activity_at = now  # la page du lab ouverte compte comme une activité
     db.commit()
@@ -192,9 +193,10 @@ def check_lab(
     session = _own_session(db, session_id, user)
     if session.status != LabStatus.RUNNING:
         raise HTTPException(status.HTTP_409_CONFLICT, "Le lab n'est pas démarré")
-    passed, results, awarded = service.check_session(
-        db, settings, _backend(request), catalog[session.lab_id], session, user, now
-    )
+    backend = _backend(request)
+    if not service.ensure_alive(db, backend, session):
+        raise HTTPException(status.HTTP_409_CONFLICT, session.error or "Le lab s'est arrêté")
+    passed, results, awarded = service.check_session(db, settings, backend, catalog[session.lab_id], session, user, now)
     return CheckResponse(passed=passed, results=[CheckOut(**r.as_dict()) for r in results], xp_awarded=awarded)
 
 

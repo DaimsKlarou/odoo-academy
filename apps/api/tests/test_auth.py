@@ -143,3 +143,26 @@ def test_disabled_account_loses_access_immediately(client, make_user, db):
     user.is_active = False
     db.commit()
     assert client.get("/me").status_code == 401
+
+
+def test_csrf_recovery_works_after_access_token_expiry(client, make_user, clock):
+    """Page rechargée après 20 min : le front récupère le jeton CSRF puis rafraîchit la session."""
+    make_user()
+    csrf = login(client)
+    clock.advance(minutes=20)
+    assert client.get("/me").status_code == 401
+    recovered = client.get("/auth/csrf")
+    assert recovered.status_code == 200
+    assert recovered.json()["csrf_token"] == csrf
+    assert client.post("/auth/refresh", headers={"X-CSRF-Token": csrf}).status_code == 200
+    assert client.get("/me").status_code == 200
+
+
+def test_csrf_recovery_is_refused_after_logout(client, make_user):
+    make_user()
+    csrf = login(client)
+    refresh_cookie, csrf_cookie = client.cookies.get("__Host-refresh"), client.cookies.get("__Host-csrf")
+    client.post("/auth/logout", headers={"X-CSRF-Token": csrf})
+    client.cookies.set("__Host-refresh", refresh_cookie)
+    client.cookies.set("__Host-csrf", csrf_cookie)
+    assert client.get("/auth/csrf").status_code == 401

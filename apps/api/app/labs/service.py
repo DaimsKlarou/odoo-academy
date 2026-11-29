@@ -25,6 +25,7 @@ SLA_BONUS = 0.15  # docs/produit/mecaniques.md, §4 : +15 % si le ticket est ré
 class LabBackend(Protocol):
     def start(self, lab: LabDefinition, name: str): ...
     def stop(self, name: str) -> None: ...
+    def ensure_running(self, name: str) -> bool: ...
     def client(self, name: str, api_key: str) -> OdooClient: ...
 
 
@@ -156,3 +157,28 @@ def reap(db: Session, backend: LabBackend, settings: Settings, now: datetime) ->
     for session in stale:
         stop_session(db, backend, session)
     return len(stale)
+
+
+def ensure_alive(db: Session, backend: LabBackend, session: LabSession) -> bool:
+    """Vérifie qu'un lab « running » tourne réellement ; le relance si possible, sinon clôt la session.
+
+    Cas couverts : redémarrage de Docker ou de la VM (conteneur arrêté, routes du proxy perdues).
+    """
+    if session.status != LabStatus.RUNNING:
+        return True
+    try:
+        alive = backend.ensure_running(session.name)
+    except Exception:
+        logger.exception("Vérification du lab %s impossible", session.name)
+        return True  # Docker momentanément injoignable : on ne clôt pas la session de l'apprenant
+    if not alive:
+        logger.warning("Lab %s perdu (conteneur ou base disparus) : session close", session.name)
+        session.error = "Votre lab s'est arrêté de façon inattendue. Vous pouvez en démarrer un nouveau."
+        stop_session(db, backend, session)
+    return alive
+
+
+def reconcile(db: Session, backend: LabBackend) -> int:
+    """Au démarrage de l'API : aligne toutes les sessions « running » sur l'état réel de Docker."""
+    sessions = db.scalars(select(LabSession).where(LabSession.status == LabStatus.RUNNING)).all()
+    return sum(0 if ensure_alive(db, backend, session) else 1 for session in sessions)

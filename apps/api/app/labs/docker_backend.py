@@ -175,9 +175,10 @@ class DockerLabBackend:
         prefix = f"tpl_{lab.id.replace('-', '_')}_"
         self._check_name(prefix + "x")
         self._check_name(keep)
-        # Noms validés juste au-dessus par NAME_PATTERN : aucune donnée de l'apprenant dans cette requête.
+        # Expression régulière stricte (avec LIKE, « _ » serait un joker). Noms validés par NAME_PATTERN :
+        # aucune donnée de l'apprenant dans cette requête.
         names = self._psql(
-            f"SELECT datname FROM pg_database WHERE datname LIKE '{prefix}%' AND datname <> '{keep}'"  # noqa: S608
+            f"SELECT datname FROM pg_database WHERE datname ~ '^{prefix}[0-9a-f]{{8}}$' AND datname <> '{keep}'"  # noqa: S608
         )
         for old in filter(None, names.splitlines()):
             self._check_name(old)
@@ -219,6 +220,8 @@ class DockerLabBackend:
             environment={"HOST": self.settings.labs_db_container, **lab_env},
             network=self.settings.labs_network,
             labels={LABEL: name},
+            # Redémarre avec Docker (mise en veille, redémarrage de la VM) : le travail de l'apprenant est conservé.
+            restart_policy={"Name": "unless-stopped"},
             mem_limit=self.settings.labs_memory,
             nano_cpus=int(self.settings.labs_cpus * 1e9),
             pids_limit=512,
@@ -246,6 +249,30 @@ class DockerLabBackend:
                 pass
             time.sleep(2)
         raise LabError(f"Le lab {host} n'a pas répondu dans les temps")
+
+    def ensure_running(self, name: str) -> bool:
+        """Vérifie qu'un lab tourne et le relance si son conteneur s'est arrêté (redémarrage de Docker).
+
+        Renvoie False si le lab ne peut pas être récupéré (conteneur ou base disparus) : la session doit
+        alors être close. Le proxy est rechargé, car il perd ses routes quand il redémarre.
+        """
+        self._check_name(name)
+        try:
+            container = self.docker.containers.get(name)
+        except NotFound:
+            return False
+        if container.status == "running":
+            self.sync_proxy()
+            return True
+        if not self._database_exists(name):
+            return False
+        container.start()
+        self.sync_proxy()
+        try:
+            self._wait_ready(host_for(name), timeout=90)
+        except LabError:
+            return False
+        return True
 
     def stop(self, name: str) -> None:
         self._check_name(name)

@@ -1,0 +1,91 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { RequireAuth } from "@/components/require-auth";
+import { api, ApiError, type Lab, type LabSession } from "@/lib/api";
+import { MODULES, NIVEAUX } from "@/lib/modules";
+
+function Catalogue() {
+  const [labs, setLabs] = useState<Lab[] | null>(null);
+  const [current, setCurrent] = useState<LabSession | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<Lab[]>("/labs").then(setLabs, () => setError("Impossible de charger les labs pour l'instant."));
+    api<LabSession>("/labs/sessions/current").then(setCurrent, (err) => {
+      if (!(err instanceof ApiError && err.status === 404)) setError("Impossible de vérifier votre lab en cours.");
+    });
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-12">
+      <h1 className="text-2xl font-semibold sm:text-3xl">Labs</h1>
+      <p className="mt-2 text-muted">
+        Chaque lab est un ticket client à résoudre sur votre propre instance Odoo. Un lab appartient à un seul module.
+      </p>
+
+      {current && (
+        <Link
+          href={`/labs/${current.lab_id}`}
+          className="mt-6 flex items-center justify-between rounded-xl border border-brand bg-brand/5 p-4"
+        >
+          <span>
+            <span className="font-medium">Lab en cours</span>
+            <span className="ml-2 text-sm text-muted">{current.status === "running" ? "prêt" : "en démarrage"}</span>
+          </span>
+          <span className="text-sm font-medium text-brand">Reprendre →</span>
+        </Link>
+      )}
+      {error && (
+        <p role="alert" className="mt-6 text-sm text-red-700 dark:text-red-300">
+          {error}
+        </p>
+      )}
+      {!labs && !error && <p className="mt-10 text-sm text-muted">Chargement…</p>}
+
+      {labs &&
+        MODULES.map((module) => {
+          const moduleLabs = labs.filter((lab) => lab.module === module.code);
+          return (
+            <section key={module.code} className="mt-10">
+              <h2 className="text-lg font-semibold">{module.label}</h2>
+              {moduleLabs.length === 0 ? (
+                <p className="mt-2 text-sm text-muted">Labs en préparation.</p>
+              ) : (
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {moduleLabs.map((lab) => (
+                    <li key={lab.id}>
+                      <Link
+                        href={`/labs/${lab.id}`}
+                        className="block h-full rounded-xl border border-border bg-surface p-4 hover:border-brand"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="rounded-full bg-brand/10 px-2 py-0.5 font-medium text-brand">
+                            {NIVEAUX[lab.niveau] ?? lab.niveau}
+                          </span>
+                          <span className="text-muted">
+                            {lab.ticket.priorite} · {lab.xp} XP
+                          </span>
+                        </div>
+                        <h3 className="mt-2 font-medium">{lab.titre}</h3>
+                        <p className="mt-1 text-sm text-muted">{lab.ticket.client}</p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+    </div>
+  );
+}
+
+export default function LabsPage() {
+  return (
+    <RequireAuth>
+      <Catalogue />
+    </RequireAuth>
+  );
+}

@@ -23,7 +23,6 @@ from app.deps import (
     CSRF_COOKIE,
     REFRESH_COOKIE,
     cookie_name,
-    get_current_user,
     get_now,
     get_settings,
     require_csrf,
@@ -35,6 +34,7 @@ from app.security import (
     hash_password,
     new_opaque_token,
     password_needs_rehash,
+    read_access_token,
     sha256_hex,
     verify_password,
 )
@@ -225,12 +225,29 @@ def logout(
 @router.get("/csrf", response_model=CsrfOut)
 def csrf(
     request: Request,
-    _user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    now: datetime = Depends(get_now),
 ) -> CsrfOut:
-    """Redonne le jeton CSRF au front après un rechargement de page (la réponse n'est lisible que par
-    les origines autorisées par CORS)."""
+    """Redonne le jeton CSRF au front après un rechargement de page.
+
+    Accepté avec un jeton d'accès valide ou une session de rafraîchissement valide : sans cela, une page
+    rechargée après l'expiration du jeton d'accès ne pourrait plus rafraîchir la session (le rafraîchissement
+    exige le jeton CSRF). La réponse n'est lisible que par les origines autorisées par CORS (règle 17).
+    """
+    unauthorized = HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expirée")
     value = request.cookies.get(cookie_name(settings, CSRF_COOKIE))
     if not value:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expirée")
+        raise unauthorized
+    access = request.cookies.get(cookie_name(settings, ACCESS_COOKIE))
+    if access and read_access_token(access, settings.secret_key, now):
+        return CsrfOut(csrf_token=value)
+    refresh_value = request.cookies.get(cookie_name(settings, REFRESH_COOKIE))
+    token = (
+        db.scalar(select(RefreshToken).where(RefreshToken.token_hash == sha256_hex(refresh_value)))
+        if refresh_value
+        else None
+    )
+    if token is None or token.revoked_at is not None or token.expires_at <= now:
+        raise unauthorized
     return CsrfOut(csrf_token=value)
