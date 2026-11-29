@@ -1,0 +1,31 @@
+id: v02-m01
+ville: 2
+titre: Le ciment retourné reste en vente
+niveau: intermediaire
+profil: gestion
+versions: [19]
+points: 110
+temps_reference_minutes: 30
+detail: 1          # 1 = symptôme et modules indiqués
+problemes: 2
+ticket:
+  client: Chantiers Marcory SARL
+  commune: Marcory
+  interlocuteur: Mme Aïcha Kouamé, responsable des achats
+  priorite: P3
+  message: |
+    Bonjour,
+    Nous avons rapporté 10 sacs de ciment durcis par l'humidité lors de notre dernière livraison. Le retour a été
+    enregistré dans le stock, mais ces sacs apparaissent maintenant comme disponibles à la vente : un autre client
+    risque de les recevoir. Par ailleurs, un avoir a été saisi pour ce retour, mais la commande semble ignorer
+    qu'une partie a été reprise. Pouvez-vous vérifier les ventes, le stock et la facturation, et régulariser ?
+indices:
+  - "Ouvrez le transfert de retour : dans quel emplacement les sacs sont-ils rentrés ? Est-ce un emplacement vendable ?"
+  - "Les sacs abîmés doivent sortir du stock disponible : mise au rebut ou transfert vers un emplacement de quarantaine hors du stock vendable."
+  - "Regardez l'avoir : est-il rattaché à la facture d'origine ? Sinon la quantité facturée de la commande ne change pas ; recréez-le avec le bouton Avoir de la facture."
+explication: |
+  Deux causes indépendantes. (1) Le retour de 10 sacs a remis la marchandise dans l'emplacement d'origine (WH/Stock),
+  donc des sacs inutilisables sont redevenus vendables. Correction : mettre ces sacs au rebut (ou les déplacer vers
+  un emplacement de quarantaine hors du stock vendable). (2) L'avoir a été saisi à la main, sans lien avec la facture
+  d'origine : les lignes de la commande gardent 40 sacs facturés. Correction : annuler cet avoir isolé et le recréer
+  par le bouton Avoir de la facture (10 sacs, 65 000 F HT), de sorte que la commande n'ait plus que 30 sacs facturés.

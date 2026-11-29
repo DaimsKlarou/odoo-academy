@@ -1,0 +1,93 @@
+id: architecture-01
+module: architecture
+niveau: debutant
+ordre: 1
+titre: "Vue d'ensemble : du clic à la base de données"
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Trois tiers et un filestore
+  Odoo est une application web en **trois tiers** :
+  - le **client web**, écrit en JavaScript avec le framework **OWL**, qui tourne dans le navigateur ;
+  - le **serveur Python** (`odoo-bin`), qui contient toute la logique métier et l'ORM ;
+  - la base **PostgreSQL**, qui stocke toutes les données structurées.
+
+  À côté de la base, le **filestore** est un dossier du serveur qui contient les pièces jointes
+  (PDF, images, documents). Une sauvegarde complète comprend donc **la base et le filestore**.
+
+  ## Le trajet d'un clic
+  Quand un utilisateur ouvre une commande de vente :
+  - le navigateur envoie une **requête HTTP** (JSON) au serveur ;
+  - le serveur **route** l'URL vers un **contrôleur** Python ;
+  - le contrôleur appelle l'**ORM**, par exemple `web_read` sur `sale.order` ;
+  - l'ORM vérifie les **droits** et traduit l'appel en **SQL** envoyé à PostgreSQL ;
+  - la réponse revient en **JSON** et OWL **affiche** le formulaire.
+
+  Pour observer ce trajet, lancez le serveur avec `--log-level=debug_sql` : chaque requête SQL apparaît
+  dans les logs.
+
+  ## Modules et addons
+  Tout, dans Odoo, est un **module** (aussi appelé *addon*) : Ventes, Stock, Comptabilité, et vos
+  développements sur mesure. Le serveur cherche les modules dans les dossiers listés par l'option
+  `addons_path`. Un module sur mesure ne modifie jamais le code d'Odoo : il **l'étend**.
+
+  ## Community et Enterprise
+  - **Community** : le cœur open source (licence LGPLv3), dont l'ORM, les ventes, le stock, la facturation.
+  - **Enterprise** : des modules supplémentaires sous licence propriétaire (comptabilité complète,
+    studio, paie, documents…), ajoutés dans l'`addons_path` par-dessus la Community.
+  - Odoo Online, Odoo.sh ou hébergement propre changent ce que vous pouvez installer.
+
+  ## Les versions 17, 18 et 19
+  Une version majeure sort chaque année (17 en 2023, 18 en 2024, 19 en 2025). Le code d'un module doit
+  être adapté à chaque montée de version : vous rencontrerez les trois chez les clients.
+
+  ## À retenir
+  - Navigateur (OWL) → serveur Python (contrôleur, ORM) → PostgreSQL, puis retour en JSON.
+  - Une sauvegarde = base + filestore.
+  - On étend Odoo par des modules, sans toucher à son code source.
+questions:
+  - id: q1
+    enonce: "Quels sont les trois tiers de l'architecture d'Odoo ?"
+    choix:
+      - "Client web OWL, serveur Python, PostgreSQL"
+      - "Navigateur, Apache, MySQL"
+      - "Client lourd, serveur Java, Oracle"
+      - "Client web React, serveur Node.js, MongoDB"
+    reponse: 0
+    explication: "Odoo combine un client OWL, un serveur Python qui porte la logique et l'ORM, et PostgreSQL."
+  - id: q2
+    enonce: "Où sont stockées les pièces jointes (PDF, images) par défaut ?"
+    choix:
+      - "Dans le code du module"
+      - "Dans le filestore, un dossier du serveur"
+      - "Dans le navigateur de l'utilisateur"
+      - "Dans le fichier de configuration"
+    reponse: 1
+    explication: "Le contenu des pièces jointes est dans le filestore ; la base ne garde que leurs métadonnées."
+  - id: q3
+    enonce: "Quelle option de log permet de voir les requêtes SQL envoyées à PostgreSQL ?"
+    choix:
+      - "--log-level=warn"
+      - "--dev=xml"
+      - "--log-level=debug_sql"
+      - "--sql=true"
+    reponse: 2
+    explication: "--log-level=debug_sql affiche chaque requête SQL exécutée par l'ORM."
+  - id: q4
+    enonce: "Qui vérifie les droits d'accès quand on ouvre une commande ?"
+    choix:
+      - "Le navigateur"
+      - "PostgreSQL uniquement"
+      - "Le proxy web"
+      - "L'ORM côté serveur"
+    reponse: 3
+    explication: "L'ORM applique les droits d'accès et les règles d'enregistrement avant de produire le SQL."
+  - id: q5
+    enonce: "Que contient l'édition Enterprise par rapport à la Community ?"
+    choix:
+      - "Des modules supplémentaires sous licence propriétaire"
+      - "Un ORM différent"
+      - "Une autre base de données"
+      - "Rien, seul le logo change"
+    reponse: 0
+    explication: "Enterprise ajoute des modules par-dessus la Community, avec le même ORM et la même base."

@@ -1,0 +1,165 @@
+module: debogage
+niveau: debutant
+questions:
+- id: t01
+  enonce: Comment activer le mode développeur par l'URL ?
+  choix:
+  - '`?mode=debug`'
+  - '`?debug=1`'
+  - '`?dev=true`'
+  - '`?admin=1`'
+  reponse: 1
+  explication: Ajouté à l'URL du client web.
+- id: t02
+  enonce: Une traceback Python se lit…
+  choix:
+  - au milieu
+  - en ignorant la fin
+  - de haut en bas
+  - de bas en haut
+  reponse: 3
+  explication: La dernière ligne donne l'exception.
+- id: t03
+  enonce: Quelle exception signale un manque de droits ?
+  choix:
+  - '`ValueError`'
+  - '`ParseError`'
+  - '`MissingError`'
+  - '`AccessError`'
+  reponse: 3
+  explication: Elle cite le modèle et l'opération refusée.
+- id: t04
+  enonce: Quelle exception est un message métier voulu par le code ?
+  choix:
+  - '`UserError`'
+  - '`MemoryError`'
+  - '`SyntaxError`'
+  - '`KeyboardInterrupt`'
+  reponse: 0
+  explication: Le code refuse volontairement l'action.
+- id: t05
+  enonce: Une erreur `ParseError` à l'installation vient le plus souvent…
+  choix:
+  - du navigateur
+  - d'un XML ou CSV invalide
+  - d'un manque de RAM
+  - du réseau
+  reponse: 1
+  explication: Le message indique fichier et ligne.
+- id: t06
+  enonce: Où voir une erreur JavaScript du client web ?
+  choix:
+  - Dans `odoo.conf`
+  - Dans le menu Ventes
+  - Dans la console du navigateur (F12)
+  - Dans PostgreSQL
+  reponse: 2
+  explication: Avec `?debug=assets` pour un code lisible.
+- id: t07
+  enonce: Quel niveau de log est le plus détaillé ?
+  choix:
+  - '`info`'
+  - '`warn`'
+  - '`critical`'
+  - '`debug`'
+  reponse: 3
+  explication: '`debug` affiche tout.'
+- id: t08
+  enonce: Quelle option affiche les requêtes SQL dans le journal ?
+  choix:
+  - '`--log-sql`'
+  - '`--sql=on`'
+  - '`--debug-db`'
+  - '`--trace`'
+  reponse: 0
+  explication: Très verbeux, à éviter en production.
+- id: t09
+  enonce: Quelle instruction Python place un point d'arrêt ?
+  choix:
+  - '`pause()`'
+  - '`breakpoint()`'
+  - '`stop()`'
+  - '`debug()`'
+  reponse: 1
+  explication: Ouvre pdb à cet endroit.
+- id: t10
+  enonce: Dans pdb, quelle commande passe à la ligne suivante ?
+  choix:
+  - '`c`'
+  - '`x`'
+  - '`n`'
+  - '`q`'
+  reponse: 2
+  explication: '`n` pour next.'
+- id: t11
+  enonce: Dans pdb, quelle commande continue l'exécution ?
+  choix:
+  - '`n`'
+  - '`s`'
+  - '`l`'
+  - '`c`'
+  reponse: 3
+  explication: '`c` pour continue.'
+- id: t12
+  enonce: Quel outil mesure le temps passé par fonction ?
+  choix:
+  - Le profiler
+  - Le mode tactile
+  - L'import CSV
+  - Le traducteur
+  reponse: 0
+  explication: Disponible depuis le menu de débogage.
+- id: t13
+  enonce: Comment obtenir un logger dans un fichier Python d'Odoo ?
+  choix:
+  - '`odoo.log()`'
+  - '`logging.getLogger(__name__)`'
+  - '`print()`'
+  - '`self.env.log`'
+  reponse: 1
+  explication: Convention standard.
+- id: t14
+  enonce: Que ne faut-il jamais écrire dans un journal ?
+  choix:
+  - Le nom du module
+  - Une durée
+  - Un mot de passe ou un jeton
+  - Le nombre de lignes importées
+  reponse: 2
+  explication: Les journaux sont lus par beaucoup de monde.
+- id: t15
+  enonce: Où vérifier une anomalie en premier lorsque le serveur renvoie une erreur 500 ?
+  choix:
+  - Le menu Paramètres
+  - La corbeille
+  - Le site web public
+  - Le journal du serveur
+  reponse: 3
+  explication: La traceback complète y figure.
+- id: t16
+  enonce: Où faut-il reproduire un bogue de production ?
+  choix:
+  - Sur une copie de la base
+  - Directement en production
+  - Sur une base vide uniquement
+  - Nulle part
+  reponse: 0
+  explication: On ne teste pas sur les données réelles en direct.
+- id: t17
+  enonce: Qu'affiche l'icône de bogue en mode développeur ?
+  choix:
+  - Les factures
+  - Vue, action, champs et métadonnées de l'écran
+  - Le code source d'Odoo
+  - Les mots de passe
+  reponse: 1
+  explication: Outil d'inspection de l'écran courant.
+- id: t18
+  enonce: Que faire après la correction d'un bogue ?
+  choix:
+  - Vider les journaux
+  - Rien
+  - Ajouter un test qui reproduit le cas
+  - Supprimer le module
+  reponse: 2
+  explication: Le test protège des régressions.

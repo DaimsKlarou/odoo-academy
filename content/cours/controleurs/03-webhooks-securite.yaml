@@ -1,0 +1,82 @@
+id: controleurs-03
+module: controleurs
+niveau: avance
+ordre: 3
+titre: Webhooks entrants et sécurité des contrôleurs
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Recevoir un webhook
+  Un webhook est un appel HTTP envoyé par un service externe (paiement, transporteur, signature électronique) pour signaler un événement.
+  - Route dédiée : `methods=['POST']`, `type='http'`, `csrf=False`, `auth='public'` ou `auth='none'` selon le besoin de base de données.
+  - Lire le corps brut avec `request.httprequest.get_data()` puis le décoder en JSON.
+  - Répondre vite (`200`) et traiter le lourd en différé (file de tâches, cron, `queue_job` si disponible).
+
+  ## Authentifier l'émetteur
+  Une route publique est ouverte à tout Internet : l'émetteur doit prouver son identité.
+  - Vérifier une **signature HMAC** calculée sur le corps avec un secret partagé, comparée avec `hmac.compare_digest` (comparaison à temps constant).
+  - Ou un jeton secret dans un en-tête, jamais dans l'URL (les URL finissent dans les journaux).
+  - Stocker le secret dans un paramètre système ou une variable d'environnement, pas dans le code ni dans le dépôt git.
+  - Refuser les rejeux : horodatage dans la signature, identifiant d'événement déjà traité ignoré (idempotence).
+
+  ## sudo() : l'outil dangereux
+  - Une route publique tourne avec l'utilisateur public : pour écrire, on utilise souvent `sudo()`.
+  - `sudo()` contourne droits et règles d'enregistrement : limitez-le à l'opération précise, sur des enregistrements déjà validés.
+  - Ne passez jamais un domaine, un nom de modèle ou de champ fourni par l'appelant à un `sudo().search()`.
+
+  ## Autres protections
+  - Limiter la taille et le débit (proxy inverse) pour éviter l'épuisement des workers.
+  - Journaliser l'événement reçu sans données sensibles (pas de numéro de carte ni de jeton).
+  - `auth='bearer'` (Odoo 18 et 19) est préférable à un jeton maison quand l'appelant peut porter une clé d'API Odoo.
+
+  ## À retenir
+  - Webhook = route POST, sans CSRF, mais avec signature vérifiée et traitement idempotent.
+  - `sudo()` le plus tard et le plus étroit possible.
+questions:
+- id: q1
+  enonce: Comment un contrôleur de webhook vérifie-t-il que l'appel vient bien du prestataire ?
+  choix:
+  - Il recalcule une signature HMAC du corps et la compare avec `hmac.compare_digest`
+  - Il fait confiance au paramètre `source=prestataire`
+  - Il demande un captcha
+  - Il vérifie l'adresse e-mail de l'expéditeur
+  reponse: 0
+  explication: La signature prouve la possession du secret partagé ; la comparaison à temps constant évite les attaques
+    par mesure de temps.
+- id: q2
+  enonce: Pourquoi ne pas placer le jeton secret dans l'URL du webhook ?
+  choix:
+  - Les URL sont trop courtes
+  - Les URL sont enregistrées dans les journaux du proxy et du serveur
+  - Odoo refuse les paramètres d'URL
+  - Cela désactive HTTPS
+  reponse: 1
+  explication: Un secret dans une URL fuit dans les logs et l'historique.
+- id: q3
+  enonce: Le prestataire renvoie deux fois le même événement. Que doit faire le contrôleur ?
+  choix:
+  - Supprimer le premier paiement
+  - Créer deux paiements
+  - Planter pour alerter
+  - Reconnaître l'identifiant d'événement déjà traité et l'ignorer
+  reponse: 3
+  explication: Le traitement idempotent rend les rejeux sans effet.
+- id: q4
+  enonce: Quel est le risque d'un `request.env['sale.order'].sudo().search(domaine_recu)` sur une route publique
+    ?
+  choix:
+  - La requête est plus lente
+  - Le domaine est ignoré
+  - Aucun, `sudo` sécurise la requête
+  - N'importe quel visiteur peut lire des commandes en contournant tous les droits
+  reponse: 3
+  explication: '`sudo()` désactive droits et règles ; un domaine contrôlé par l''appelant ouvre toute la table.'
+- id: q5
+  enonce: Où stocker le secret partagé d'un webhook ?
+  choix:
+  - Dans un paramètre système ou une variable d'environnement
+  - Dans un commentaire du manifeste
+  - Dans le README du dépôt
+  - En dur dans le contrôleur
+  reponse: 0
+  explication: Le secret ne doit jamais apparaître dans le code versionné.

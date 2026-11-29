@@ -1,0 +1,224 @@
+# Défis de la ville 6 « Vallée-des-Équipes » : employés, contrats, présences et congés. Personnes et entreprises fictives.
+# Note de version : en Odoo 19 les contrats sont fusionnés dans des versions d'employé ; avant, ils étaient des enregistrements séparés.
+ville: 6
+defis:
+  - code: V06-M01
+    domaine: "RH × Planning × Présences"
+    difficulte: intermediaire
+    notoriete: 70
+    histoire: "En tant que responsable RH, je veux comprendre pourquoi les heures théoriques d'un employé sont fausses, afin que les congés et la paie reposent sur le bon horaire."
+    brief: "« Awa, au service logistique, travaille à 40 h par semaine, mais Odoo calcule ses congés et son planning sur 45 h. Rien n'a été changé récemment. »"
+    indices:
+      - "Ouvrez la fiche employé et regardez l'horaire de travail dans l'onglet Informations de travail."
+      - "Comparez avec l'horaire de la société : l'employé en a-t-il un propre ?"
+      - "Rattachez l'employé au bon horaire (40 h). En Odoo 19, l'horaire est porté par la version courante de l'employé."
+    actions:
+      - "Modifier les heures dans chaque demande de congé"
+      - "Réaffecter l'employé à l'horaire de 40 h sur sa version courante"
+      - "Supprimer l'horaire de la société"
+      - "Créer un nouvel employé avec un horaire propre"
+    bonne: 1
+    mots_cles:
+      - [horaire, calendrier]
+      - [employe, version, contrat]
+      - [heures, 40]
+    explication: "L'horaire de travail rattaché à l'employé (version courante en Odoo 19, contrat en 18) pilote congés et planning. Corrigez-le sur la fiche plutôt que dans chaque demande."
+    exemple_diagnostic: "L'employé est rattaché à un mauvais horaire de travail au lieu de 40 heures. Il faut corriger le calendrier sur sa version courante."
+  - code: V06-M02
+    domaine: "RH × Congés"
+    difficulte: intermediaire
+    notoriete: 70
+    histoire: "En tant que gestionnaire RH, je veux comprendre pourquoi le solde de congés d'un salarié est incohérent, afin de corriger l'allocation avant la validation des demandes."
+    brief: "« Kouamé a le solde de congés d'un mois plein alors qu'il est arrivé il y a six mois. Les demandes passent, et le solde paraît trop haut. »"
+    indices:
+      - "Ouvrez les allocations de l'employé : s'agit-il d'une allocation fixe ou d'un plan d'accumulation ?"
+      - "Une allocation fixe attribue tout d'un coup, un plan d'accumulation acquiert les jours progressivement."
+      - "Utilisez un plan d'accumulation (date de début, fréquence, plafond) pour l'allocation."
+    actions:
+      - "Utiliser un plan d'accumulation avec la bonne date de début"
+      - "Modifier le solde à la main chaque mois"
+      - "Supprimer le type de congé"
+      - "Laisser le solde et refuser les demandes"
+    bonne: 0
+    mots_cles:
+      - [allocation]
+      - [accumulation, progressif, plan]
+      - [solde, conge]
+    explication: "Une allocation fixe attribue tous les jours dès le départ. Un plan d'accumulation acquiert les jours selon la fréquence et la date de début, ce qui donne un solde cohérent avec l'ancienneté."
+    exemple_diagnostic: "L'allocation de congés est fixe au lieu d'un plan d'accumulation. Il faut utiliser un plan d'accumulation pour que le solde progresse."
+  - code: V06-M03
+    domaine: "RH × Congés × Droits d'accès"
+    difficulte: intermediaire
+    notoriete: 70
+    histoire: "En tant que responsable d'équipe, je veux que les demandes de congé arrivent chez le bon valideur, afin qu'elles ne restent pas en attente."
+    brief: "« Les demandes de congés de l'équipe commerciale de Treichville restent à « À approuver » depuis une semaine. Personne ne reçoit de notification. »"
+    indices:
+      - "Regardez le type de congé : validation par responsable, par officier de congés ou par les deux ?"
+      - "Ouvrez la fiche de l'employé : le champ approbateur des congés est-il renseigné ?"
+      - "Renseignez l'approbateur des congés (ou le responsable) et vérifiez que cet utilisateur a le droit Congés/Responsable."
+    actions:
+      - "Passer le type de congé sans validation pour tout le monde"
+      - "Donner les droits administrateur à toute l'équipe"
+      - "Renseigner l'approbateur congés de l'employé, avec les droits Congés adaptés"
+      - "Approuver les demandes à la main en base"
+    bonne: 2
+    mots_cles:
+      - [approbateur, valideur, responsable]
+      - [type de conge, validation]
+      - [droit, groupe]
+    explication: "Selon le type de congé, la demande attend un approbateur défini sur l'employé. S'il manque, elle reste en attente. Renseignez-le et accordez le droit Congés approprié, sans élargir les droits d'administration."
+    exemple_diagnostic: "L'approbateur de congés n'est pas renseigné sur les employés et le type de congé exige une validation. Il faut définir le valideur avec le droit adapté."
+  - code: V06-M04
+    domaine: "RH × Utilisateurs × Paie"
+    difficulte: intermediaire
+    notoriete: 70
+    histoire: "En tant qu'employé, je veux accéder à mes propres congés et bulletins, afin de ne pas dépendre des RH."
+    brief: "« Marie a un compte Odoo mais voit un message d'erreur quand elle ouvre ses congés, et l'application Employés lui montre une fiche vide. »"
+    indices:
+      - "Regardez la fiche utilisateur de Marie et la fiche employé du même nom."
+      - "Le lien entre l'utilisateur et l'employé est-il établi ?"
+      - "Reliez l'utilisateur à l'employé (champ utilisateur lié) sans donner de droit RH supplémentaire."
+    actions:
+      - "Lui donner les droits Administrateur RH"
+      - "Recréer le compte utilisateur"
+      - "Relier l'utilisateur à sa fiche employé"
+      - "Dupliquer la fiche employé"
+    bonne: 2
+    mots_cles:
+      - [utilisateur]
+      - [employe, fiche]
+      - [lien, relie, lie]
+    explication: "Les écrans en libre-service s'appuient sur l'employé lié à l'utilisateur. Sans lien, les données sont vides ou en erreur. Reliez l'utilisateur à sa fiche, sans élargir ses droits."
+    exemple_diagnostic: "L'utilisateur n'est pas lié à sa fiche employé. Il faut relier l'utilisateur à l'employé."
+  - code: V06-M05
+    domaine: "RH × Présences"
+    difficulte: intermediaire
+    notoriete: 70
+    histoire: "En tant que responsable de site, je veux éviter des présences de plus de 16 heures dues à des oublis de sortie, afin que les heures soient fiables."
+    brief: "« Plusieurs salariés du site de Vridi apparaissent présents 15 à 20 heures d'affilée. Ils oublient de pointer leur sortie au kiosque et les heures sup explosent. »"
+    indices:
+      - "Ouvrez les présences : les entrées sans sortie courent jusqu'à une clôture."
+      - "Regardez les paramètres de présence pour la sortie automatique."
+      - "Activez la sortie automatique et corrigez les pointages erronés au cas par cas."
+    actions:
+      - "Corriger les heures sur les bulletins uniquement"
+      - "Supprimer le kiosque de pointage"
+      - "Activer la sortie automatique et corriger les pointages concernés"
+      - "Désactiver le décompte des heures supplémentaires"
+    bonne: 2
+    mots_cles:
+      - [sortie]
+      - [pointage, presence]
+      - [automatique, kiosque]
+    explication: "Une entrée sans sortie reste ouverte et gonfle les heures. La sortie automatique plafonne la durée ; corrigez les pointages existants plutôt que masquer le problème sur la paie."
+    exemple_diagnostic: "Les salariés oublient de pointer la sortie. Il faut activer la sortie automatique dans les paramètres de présences et corriger les pointages."
+  - code: V06-M06
+    domaine: "RH × Congés"
+    difficulte: intermediaire
+    notoriete: 70
+    histoire: "En tant que gestionnaire RH, je veux que les jours fériés soient déduits des congés, afin que les employés ne perdent pas de jours."
+    brief: "« Un salarié pose du lundi au vendredi, dont un jour férié. Odoo lui décompte 5 jours au lieu de 4. Chez les autres employés, le jour férié est bien ignoré. »"
+    indices:
+      - "Ouvrez les jours fériés dans la configuration des congés et leur horaire de travail."
+      - "Un jour férié est rattaché à un horaire : un employé sur un autre horaire n'est pas concerné."
+      - "Appliquez le jour férié à tous les horaires (ou à celui de l'employé)."
+    actions:
+      - "Appliquer le jour férié à l'horaire de l'employé concerné"
+      - "Créer un type de congé « Jour férié » à poser à la main"
+      - "Supprimer l'horaire de l'employé"
+      - "Réduire sa demande de congé à 4 jours"
+    bonne: 0
+    mots_cles:
+      - [jour ferie, ferie]
+      - [horaire, calendrier]
+      - [employe, conge]
+    explication: "Les jours fériés se rattachent à un horaire. Un employé sur un autre horaire ne les voit pas et le jour est compté. Appliquez le jour férié à l'horaire concerné."
+    exemple_diagnostic: "Le jour férié n'est pas rattaché à l'horaire de travail de cet employé, donc il est compté dans le congé. Il faut l'appliquer à son calendrier."
+  - code: V06-M07
+    domaine: "RH × Paie"
+    difficulte: avance
+    notoriete: 70
+    histoire: "En tant que gestionnaire de paie, je veux comprendre pourquoi aucun bulletin n'est généré pour un nouvel employé, afin d'envoyer la paie à temps."
+    brief: "« Le nouvel employé de Cocody est dans la liste mais le lot de paie ne crée pas son bulletin. D'autres employés recrutés plus tôt n'ont pas ce souci. Les cotisations (CNPS, ITS) sont paramétrées dans la structure. »"
+    indices:
+      - "Vérifiez le statut et les dates de la version courante (le contrat en Odoo 18) de l'employé."
+      - "Le bulletin n'est généré que pour une version en cours couvrant la période, avec une structure salariale."
+      - "Renseignez la date de début, la structure salariale et le statut de la version courante. Les taux restent à paramétrer selon la réglementation."
+    actions:
+      - "Créer le bulletin à la main hors du lot"
+      - "Inventer des taux de cotisation pour passer"
+      - "Contourner le lot de paie avec un export tableur"
+      - "Compléter les dates, le statut et la structure salariale de la version courante"
+    bonne: 3
+    mots_cles:
+      - [version, contrat]
+      - [structure, date]
+      - [bulletin, lot, paie]
+    explication: "En Odoo 19, les anciens contrats sont des versions d'employé. Sans version couvrant la période avec structure salariale, aucun bulletin n'est généré. Les taux CNPS et ITS se paramètrent selon les textes en vigueur."
+    exemple_diagnostic: "La version courante de l'employé n'a pas de date de début ni de structure salariale valides, donc aucun bulletin n'est généré dans le lot de paie."
+  - code: V06-M08
+    domaine: "RH × Import de données"
+    difficulte: avance
+    notoriete: 70
+    histoire: "En tant que consultant, je veux importer une liste d'employés sans créer de doublons, afin de pouvoir recharger le fichier plusieurs fois."
+    brief: "« Après un deuxième import du fichier du personnel, chaque employé existe en double. Deux ou trois ont le même matricule. »"
+    indices:
+      - "Regardez les colonnes du fichier : y a-t-il un identifiant externe ?"
+      - "Sans identifiant externe, chaque import crée de nouvelles fiches."
+      - "Ajoutez une colonne d'identifiant externe stable et un contrôle d'unicité sur le matricule, puis fusionnez les doublons existants."
+    actions:
+      - "Supprimer tous les employés et recommencer"
+      - "Ajouter un identifiant externe stable et contrôler l'unicité du matricule"
+      - "Importer chaque employé à la main"
+      - "Désactiver la liste des employés"
+    bonne: 1
+    mots_cles:
+      - [identifiant externe, id externe, external]
+      - [matricule, unique]
+      - [doublon, import]
+    explication: "Sans identifiant externe, un import crée de nouvelles fiches. Avec une colonne d'identifiant stable, le fichier met à jour l'existant. Le matricule doit en plus être contrôlé comme unique."
+    exemple_diagnostic: "Le fichier n'a pas d'identifiant externe, donc chaque import crée des doublons. Il faut une colonne d'identifiant et un matricule unique."
+  - code: V06-M09
+    domaine: "RH × Multi-société × Droits d'accès"
+    difficulte: avance
+    notoriete: 70
+    histoire: "En tant que responsable RH groupe, je veux voir les employés de toutes les sociétés dont j'ai la charge, afin de produire un rapport consolidé."
+    brief: "« Quand je suis sur la société de Yopougon, je ne vois pas les employés de la société de Marcory, pourtant je suis RH des deux. Un collègue les voit. »"
+    indices:
+      - "Observez le sélecteur de sociétés en haut de l'écran."
+      - "Les règles multi-sociétés ne montrent que les enregistrements des sociétés cochées et autorisées sur l'utilisateur."
+      - "Ajoutez la société dans les sociétés autorisées de l'utilisateur, puis cochez-la dans le sélecteur."
+    actions:
+      - "Copier les employés dans la société de Yopougon"
+      - "Désactiver les règles d'accès multi-sociétés"
+      - "Transformer l'utilisateur en administrateur"
+      - "Ajouter la société aux sociétés autorisées de l'utilisateur et la cocher"
+    bonne: 3
+    mots_cles:
+      - [societe]
+      - [autorise, acces, droit]
+      - [selecteur, multi]
+    explication: "Les règles multi-sociétés filtrent selon les sociétés autorisées de l'utilisateur et cochées dans le sélecteur. Ajoutez la société à l'utilisateur plutôt que de contourner les règles."
+    exemple_diagnostic: "La société n'est pas dans les sociétés autorisées de l'utilisateur ni cochée dans le sélecteur. Il faut ajouter l'accès à la société sans désactiver les règles."
+  - code: V06-M10
+    domaine: "RH × Présences × Paie"
+    difficulte: avance
+    notoriete: 70
+    histoire: "En tant que gestionnaire de paie, je veux que les heures supplémentaires soient calculées avec une tolérance, afin de ne pas payer de minutes d'arrivée tardive."
+    brief: "« Les employés qui restent 10 minutes de plus se retrouvent avec des heures supplémentaires à approuver tous les jours. Nous voulions une tolérance. »"
+    indices:
+      - "Ouvrez les paramètres de présences : heures supplémentaires et tolérances."
+      - "La tolérance en faveur de la société ou de l'employé est à zéro."
+      - "Réglez les tolérances et gardez l'approbation des heures sup avant envoi en paie."
+    actions:
+      - "Régler les tolérances dans les paramètres de présences"
+      - "Supprimer toutes les présences de la semaine"
+      - "Désactiver les présences pour ces employés"
+      - "Modifier les heures dans les bulletins uniquement"
+    bonne: 0
+    mots_cles:
+      - [tolerance]
+      - [heures sup, supplementaire]
+      - [presence, parametre]
+    explication: "Sans tolérance, chaque minute au-delà de l'horaire génère des heures supplémentaires. Réglez les tolérances dans les paramètres de présences et conservez l'approbation avant la paie."
+    exemple_diagnostic: "La tolérance est à zéro dans les paramètres de présences, donc chaque minute devient une heure supplémentaire. Il faut régler la tolérance."

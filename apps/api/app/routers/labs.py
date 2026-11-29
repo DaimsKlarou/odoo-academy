@@ -8,13 +8,14 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import aventure as adventure
 from app.config import Settings
 from app.db import get_db
 from app.deps import get_current_user, get_now, get_settings, require_csrf
 from app.domain.parcours import LATEST_VERSION
 from app.labs import crypto, service
 from app.labs.catalog import LabDefinition
-from app.models import LabAttempt, LabSession, LabStatus, LearnerProfile, User
+from app.models import AdventureProgress, LabAttempt, LabSession, LabStatus, LearnerProfile, User
 
 router = APIRouter(prefix="/labs", tags=["labs"])
 
@@ -28,6 +29,15 @@ class TicketOut(BaseModel):
     message: str
 
 
+class AdventureOut(BaseModel):
+    ville: int
+    points: int
+    temps_reference_minutes: int
+    detail: int
+    problemes: int
+    nb_indices: int
+
+
 class LabOut(BaseModel):
     id: str
     module: str
@@ -37,6 +47,8 @@ class LabOut(BaseModel):
     ticket: TicketOut
     objectifs: list[str]
     versions: list[str]
+    kind: str = "lab"
+    aventure: AdventureOut | None = None
 
 
 class ConsultantOut(BaseModel):
@@ -78,6 +90,20 @@ class CheckResponse(BaseModel):
     passed: bool
     results: list[CheckOut]
     xp_awarded: int
+    # Défis d'aventure : score de cette vérification, record, problèmes corrigés
+    score: int | None = None
+    meilleur: int | None = None
+    corriges: int | None = None
+    problemes: int | None = None
+
+
+def _check_adventure_unlocked(request: Request, db: Session, user: User, lab: LabDefinition, version: str) -> None:
+    """Un défi d'aventure n'est ouvert qu'une fois sa ville débloquée par les points déjà gagnés."""
+    if lab.kind != "aventure":
+        return
+    towns = request.app.state.towns
+    if not adventure.is_unlocked(towns, lab.aventure.ville, adventure.total_points(db, user, version)):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Cette ville n'est pas encore débloquée")
 
 
 def _catalog(request: Request) -> dict[str, LabDefinition]:
@@ -92,6 +118,16 @@ def _lab_out(lab: LabDefinition) -> LabOut:
     return LabOut(
         id=lab.id, module=lab.module, niveau=lab.niveau, titre=lab.titre, xp=lab.xp,
         ticket=TicketOut(**lab.ticket.__dict__), objectifs=list(lab.objectifs), versions=list(lab.versions),
+        kind=lab.kind,
+        aventure=(
+            AdventureOut(
+                ville=lab.aventure.ville, points=lab.aventure.points,
+                temps_reference_minutes=lab.aventure.temps_reference_minutes, detail=lab.aventure.detail,
+                problemes=lab.aventure.problemes, nb_indices=len(lab.aventure.indices),
+            )
+            if lab.aventure
+            else None
+        ),
     )  # fmt: skip
 
 
@@ -144,8 +180,22 @@ def list_labs(
     return [
         _lab_out(lab)
         for lab in catalog.values()
-        if version in lab.versions and (module is None or lab.module == module)
+        if lab.kind == "lab" and version in lab.versions and (module is None or lab.module == module)
     ]
+
+
+@router.get("/{lab_id}", response_model=LabOut)
+def read_lab(
+    lab_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    catalog: dict[str, LabDefinition] = Depends(_catalog),
+) -> LabOut:
+    """Un lab ou un défi d'aventure (le poste de travail les affiche de la même façon)."""
+    lab = catalog.get(lab_id)
+    if lab is None or user_version(db, user) not in lab.versions:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lab introuvable pour votre version d'Odoo")
+    return _lab_out(lab)
 
 
 @router.post(
@@ -168,6 +218,7 @@ def start_lab(
     version = user_version(db, user)
     if lab is None or version not in lab.versions:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Lab introuvable en Odoo {version}")
+    _check_adventure_unlocked(request, db, user, lab, version)
     backend = _backend(request)
     service.reap(db, backend, settings, now)
     prepared = service.active_session(db, user.id)
@@ -207,6 +258,7 @@ def prepare_lab(
     version = user_version(db, user)
     if lab is None or version not in lab.versions:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Lab introuvable en Odoo {version}")
+    _check_adventure_unlocked(request, db, user, lab, version)
     backend = _backend(request)
     service.reap(db, backend, settings, now)
     session = service.prepare_session(db, settings, backend, user, lab, now, version)
@@ -253,7 +305,13 @@ def check_lab(
     if not service.ensure_alive(db, backend, session):
         raise HTTPException(status.HTTP_409_CONFLICT, session.error or "Le lab s'est arrêté")
     passed, results, awarded = service.check_session(db, settings, backend, catalog[session.lab_id], session, user, now)
-    return CheckResponse(passed=passed, results=[CheckOut(**r.as_dict()) for r in results], xp_awarded=awarded)
+    response = CheckResponse(passed=passed, results=[CheckOut(**r.as_dict()) for r in results], xp_awarded=awarded)
+    lab = catalog[session.lab_id]
+    if lab.kind == "aventure":
+        row = db.get(AdventureProgress, (user.id, lab.id, session.odoo_version))
+        response.score, response.meilleur = row.last_score, row.best_score
+        response.corriges, response.problemes = row.last_fixed, lab.aventure.problemes
+    return response
 
 
 @router.get("/sessions/{session_id}/logs")

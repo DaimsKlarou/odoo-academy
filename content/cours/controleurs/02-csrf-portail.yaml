@@ -1,0 +1,79 @@
+id: controleurs-02
+module: controleurs
+niveau: intermediaire
+ordre: 2
+titre: CSRF, formulaires et portail client
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## La protection CSRF
+  Une attaque CSRF pousse le navigateur d'un utilisateur connecté à envoyer une requête à son insu (ex. un formulaire caché sur un autre site).
+  - Odoo active le contrôle CSRF par défaut sur les routes `type='http'` en POST.
+  - Un formulaire QWeb doit inclure le jeton : un champ caché `csrf_token` alimenté par `request.csrf_token()`.
+  - Les routes `jsonrpc` n'ont pas de contrôle CSRF par défaut : elles reposent sur la politique d'origine du navigateur et l'en-tête JSON.
+  - `csrf=False` ne se justifie que pour une route appelée par une machine (webhook) qui s'authentifie autrement.
+
+  ## Le portail client
+  Le module `portal` offre l'espace `/my` aux clients et fournisseurs connectés comme utilisateurs *Portail*.
+  - On étend `CustomerPortal` (de `odoo.addons.portal.controllers.portal`) pour ajouter un compteur sur la page d'accueil et ses propres pages.
+  - Les modèles exposés héritent souvent de `portal.mixin`, qui fournit `access_url` et `access_token`.
+  - `_document_check_access(model, id, access_token)` vérifie que l'utilisateur a le droit de voir le document, ou que le jeton fourni est le bon.
+
+  ## Bonnes pratiques
+  - Ne lisez jamais un document à partir d'un identifiant de l'URL sans contrôle : sinon un client change `/my/commande/42` en `43` et voit la commande d'un autre (faille IDOR).
+  - Combinez règles d'enregistrement pour le groupe Portail et contrôles du contrôleur.
+  - Validez chaque paramètre reçu (type, bornes, appartenance) avant d'écrire.
+
+  ## Exemple de cas réel
+  Un portail revendeurs affiche les stocks et les commandes de chaque revendeur. Le contrôleur filtre par le partenaire commercial de l'utilisateur connecté, et la règle d'enregistrement du groupe Portail impose le même filtre : deux verrous valent mieux qu'un.
+
+  ## À retenir
+  - Formulaire POST = jeton CSRF.
+  - Portail = contrôle d'accès par document, jamais confiance dans l'identifiant de l'URL.
+questions:
+- id: q1
+  enonce: Que doit contenir un formulaire HTML envoyé en POST vers une route `type='http'` ?
+  choix:
+  - Un en-tête Authorization
+  - Un champ caché `csrf_token`
+  - Le mot de passe de l'utilisateur
+  - Rien de particulier
+  reponse: 1
+  explication: Sans jeton CSRF valide, Odoo refuse la requête POST.
+- id: q2
+  enonce: Un client remplace `/my/commandes/42` par `/my/commandes/43` et voit la commande d'un autre client. Quel
+    est ce défaut ?
+  choix:
+  - Une attaque XSS
+  - Un problème de cache
+  - Une injection SQL
+  - Une faille IDOR (contrôle d'accès manquant)
+  reponse: 3
+  explication: Le contrôleur doit vérifier l'appartenance, par exemple avec `_document_check_access`.
+- id: q3
+  enonce: Quelle classe étend-on pour ajouter une page dans l'espace client `/my` ?
+  choix:
+  - '`CustomerPortal`'
+  - '`Home`'
+  - '`Binary`'
+  - '`WebsiteSale`'
+  reponse: 0
+  explication: '`CustomerPortal` gère l''accueil et les pages du portail.'
+- id: q4
+  enonce: Quand peut-on raisonnablement désactiver CSRF (`csrf=False`) ?
+  choix:
+  - Pour tous les formulaires du site
+  - Pour une route appelée par une machine qui s'authentifie autrement (signature, jeton)
+  - Quand le formulaire est trop long
+  - Jamais, l'option n'existe pas
+  reponse: 1
+  explication: Un webhook n'a pas de jeton CSRF ; il doit alors prouver son identité par un autre moyen.
+- id: q5
+  enonce: Que fournit `portal.mixin` à un modèle ?
+  choix:
+  - Un rapport PDF
+  - Un champ de prix
+  - '`access_url` et `access_token` pour partager un document'
+  - Des droits d'administrateur
+  reponse: 2
+  explication: Le jeton d'accès permet de partager un lien vers un document précis.

@@ -12,6 +12,8 @@ function Settings() {
   const [next, setNext] = useState("");
   const [pwMessage, setPwMessage] = useState<string | null>(null);
   const [pseudo, setPseudo] = useState(user?.pseudo ?? "");
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
   if (!user) return null;
 
   async function save(changes: Partial<User>) {
@@ -136,6 +138,41 @@ function Settings() {
           Changer le mot de passe
         </button>
         {pwMessage && <p className="text-sm text-muted">{pwMessage}</p>}
+      </section>
+
+      <section className="panel mt-6 space-y-3 border-bad/40 p-5">
+        <h2 className="font-semibold text-bad">Recommencer la formation</h2>
+        <p className="text-sm text-muted">
+          Efface les leçons validées, les tests de niveau, l&apos;XP et la série. Les grades, certificats et médailles
+          déjà obtenus restent acquis. Action irréversible.
+        </p>
+        <input
+          className="field"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Mot de passe pour confirmer"
+          value={resetPassword}
+          onChange={(e) => setResetPassword(e.target.value)}
+        />
+        <button
+          type="button"
+          className="btn-secondary border-bad text-bad"
+          disabled={!resetPassword}
+          onClick={async () => {
+            if (!window.confirm("Remettre votre progression à zéro ? Cette action est irréversible.")) return;
+            try {
+              await api("/me/reinitialiser-progression", { method: "POST", body: { password: resetPassword } });
+              setUser({ ...user, xp: 0 });
+              setResetPassword("");
+              setResetMessage("Progression remise à zéro.");
+            } catch (e) {
+              setResetMessage(e instanceof ApiError ? e.message : "Réinitialisation impossible.");
+            }
+          }}
+        >
+          Remettre ma progression à zéro
+        </button>
+        {resetMessage && <p className="text-sm text-muted">{resetMessage}</p>}
       </section>
     </div>
   );

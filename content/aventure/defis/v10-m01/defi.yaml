@@ -1,0 +1,63 @@
+id: v10-m01
+ville: 10
+titre: Le dossier de reprise
+niveau: avance
+profil: gestion
+versions: [19]
+points: 190
+temps_reference_minutes: 70
+detail: 4          # dossier de reprise complet : plusieurs modules, fausses pistes, aucune piste de module
+problemes: 6
+ticket:
+  client: Matériaux Treichville SARL
+  commune: Treichville
+  interlocuteur: M. Désiré Kassi, directeur général
+  priorite: P1
+  message: |
+    Bonjour,
+
+    Je reprends la direction de cette entreprise de négoce de matériaux de construction après le départ
+    brutal de mon prédécesseur, et je découvre un système en pagaille. Je vous confie le dossier de reprise :
+    j'ai besoin que tout redevienne fiable avant le comité de direction de vendredi. Voici, en vrac, ce que
+    m'ont remonté mes équipes (je ne sais pas ce qui relève d'un vrai problème et ce qui est normal) :
+
+    - Les briques creuses : personne ne sait combien on en a. Le stock ne bouge jamais quand on livre ou
+      quand on réceptionne, alors que pour le ciment tout fonctionne.
+    - Le carrelage en grès cérame est facturé sans TVA à nos clients, d'après la comptable. Mon prédécesseur
+      disait que "c'était un détail de paramétrage".
+    - L'acheteur trouve que les commandes de ciment à notre fournisseur de Vridi se préparent à un prix dix fois
+      trop bas : le fournisseur a déjà protesté deux fois et nous renvoie des commandes à corriger à la main.
+    - Un gros client d'Adjamé nous a payé par virement le mois dernier, mais sa facture apparaît toujours impayée
+      et on lui envoie des relances. Le virement est bien dans nos comptes.
+    - Les factures clients que l'on valide reçoivent une date comptable lointaine, bien après aujourd'hui, ce
+      qui fausse les déclarations du mois. La comptable n'ose plus valider.
+    - Notre commerciale, Mme Mariam Ouattara, vient d'arriver : elle n'a pas accès aux devis. On lui a dit qu'elle
+      aurait tout, mais elle ne voit même pas le menu.
+    - Il y a une facture fournisseur en brouillon qui traîne depuis trois semaines. Est-ce qu'on doit la valider ?
+    - Un vieux ciment "CPJ 35" que nous ne vendons plus n'apparaît plus dans les listes. Est-ce un oubli ?
+    - Les impressions de devis sont jolies mais le logo est un peu pâle.
+
+    Je ne veux rien supprimer ni annuler pour "repartir propre" : l'historique doit rester intact, et je ne veux
+    pas de droits d'administrateur distribués pour contourner les blocages. Merci de me faire un compte rendu à
+    la fin de ce qui était faux et de ce qui ne l'était pas.
+indices:
+  - "Faites l'inventaire par métier : stock (suivi des articles), achats (conditions fournisseur), ventes (droits et produits), comptabilité (taxes, paiements, dates de verrouillage). Plusieurs problèmes se cachent dans la configuration plutôt que dans les documents."
+  - "Pour chaque doléance, remontez à la cause : une fiche produit mal paramétrée, une ligne de prix fournisseur, un paiement non rapproché, une date de verrouillage, un groupe d'utilisateur. Écartez ce qui est normal (brouillon en attente, produit archivé volontairement, logo)."
+  - "Corrigez à la source, sans rien supprimer ni annuler, et sans donner d'accès d'administration. Commencez par ce qui bloque les autres opérations (dates de verrouillage) avant de rapprocher le paiement."
+explication: |
+  Six problèmes indépendants à travers les modules, plus trois fausses pistes.
+  1. Stock : la fiche « Brique creuse 15 cm » n'est pas un article stockable (« Suivre l'inventaire » décoché) : aucun
+  mouvement ne met à jour les quantités. Cocher le suivi de stock.
+  2. Ventes / comptabilité : la fiche « Carrelage grès cérame » n'a aucune taxe de vente. Ajouter la TVA 18 %.
+  3. Achats : la ligne de prix fournisseur du ciment chez la Cimenterie de Vridi est à 480 F au lieu de 4 800 F
+  (le dernier bon de commande confirmé est à 4 800). La corriger sur la fiche produit, onglet Achats.
+  4. Comptabilité : le paiement de la Quincaillerie Adjamé est comptabilisé mais jamais lettré avec sa facture.
+  Rapprocher le paiement de la facture (« Ajouter » dans le bandeau des paiements en attente).
+  5. Paramétrage comptable : la date de verrouillage des ventes est fixée dans le futur, ce qui reporte la date
+  comptable de chaque facture validée. La vider ou la remettre à une date passée (Comptabilité > Configuration >
+  Paramètres > Dates de verrouillage).
+  6. Droits : la commerciale n'a que le groupe « Utilisateur interne » ; il faut lui donner « Ventes / Utilisateur : ses
+  propres documents » (ou plus) sans lui donner de droits d'administration.
+  Fausses pistes : la facture fournisseur en brouillon attend normalement la réception ; le ciment CPJ 35 est archivé
+  volontairement ; le logo pâle est un choix de mise en page. Les protections vérifient que rien n'a été supprimé,
+  annulé ou réactivé à tort et qu'aucun droit d'administration n'a été distribué.

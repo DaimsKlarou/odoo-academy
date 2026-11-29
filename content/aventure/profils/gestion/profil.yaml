@@ -1,0 +1,2 @@
+# Profil « gestion » : base saine partagée par les défis de vente, d'achat, de stock et de comptabilité.
+odoo_modules: [l10n_ci, sale_management, purchase, stock, account]

@@ -1,0 +1,104 @@
+"""Mode Aventure : correction côté serveur, indices payants, notoriété une seule fois, villes à débloquer."""
+
+from app.aventure import load_adventure
+from tests.conftest import login
+from tests.test_labs import REPO_CONTENT
+
+ADVENTURE = load_adventure(REPO_CONTENT)
+GOOD = "Un retour a été fait avant la facture : la politique de facturation a ignoré la livraison, il faut un avoir."
+
+
+def _h(csrf):
+    return {"X-CSRF-Token": csrf}
+
+
+def _submit(client, csrf, code, right=True, text=GOOD):
+    challenge = client.get(f"/aventure/defis/{code}").json()
+    wanted = ADVENTURE.challenges[code]
+    texts = list(wanted.actions)
+    target = texts[wanted.bonne] if right else texts[(wanted.bonne + 1) % len(texts)]
+    body = {"action": challenge["actions"].index(target), "diagnostic": text, "ordre": challenge["ordre"]}
+    return client.post(f"/aventure/defis/{code}/soumettre", json=body, headers=_h(csrf))
+
+
+def test_repository_adventure_is_valid():
+    assert len(ADVENTURE.towns) == 10 and ADVENTURE.town_challenges(1)
+    for challenge in ADVENTURE.challenges.values():
+        assert challenge.ville in ADVENTURE.towns and len(challenge.indices) >= 2
+
+
+def test_challenge_never_exposes_the_answer(client, make_user):
+    make_user()
+    login(client)
+    data = client.get("/aventure/defis/V01-M01").json()
+    assert "bonne" not in data and data["explication"] is None and data["indices"] == []
+
+
+def test_good_action_and_diagnostic_earn_notoriety_once(client, make_user, db):
+    user = make_user()
+    csrf = login(client)
+    first = _submit(client, csrf, "V01-M01").json()
+    assert first["ok"] is True and first["gagne"] == 45
+    assert _submit(client, csrf, "V01-M01").json()["gagne"] == 0  # un défi ne rapporte qu'une fois
+    db.refresh(user)
+    assert user.xp == 45
+    assert client.get("/aventure").json()["notoriete"] == 45
+
+
+def test_wrong_action_or_empty_diagnostic_is_refused(client, make_user):
+    make_user()
+    csrf = login(client)
+    assert _submit(client, csrf, "V01-M01", right=False).json()["ok"] is False
+    assert _submit(client, csrf, "V01-M01", text="avoir").json()["ok"] is False
+    vague = _submit(client, csrf, "V01-M01", text="Je pense que le client se trompe sur le montant de la facture.")
+    assert vague.json()["ok"] is False  # bonne action, diagnostic incomplet
+
+
+def test_hints_cost_notoriety(client, make_user):
+    make_user()
+    csrf = login(client)
+    client.post("/aventure/defis/V01-M02/indice", headers=_h(csrf))
+    hints = client.post("/aventure/defis/V01-M02/indice", headers=_h(csrf)).json()
+    assert len(hints["indices"]) == 2
+    text = "Le retour fournisseur n'a pas été suivi : la facture du fournisseur doit être corrigée par un avoir."
+    assert _submit(client, csrf, "V01-M02", text=text).json()["gagne"] == 45 - 2 * 6
+
+
+def test_tampered_order_is_rejected(client, make_user):
+    make_user()
+    csrf = login(client)
+    body = {"action": 0, "diagnostic": GOOD, "ordre": [0, 0, 0, 0]}
+    assert client.post("/aventure/defis/V01-M01/soumettre", json=body, headers=_h(csrf)).status_code == 422
+
+
+def test_locked_town_needs_notoriety(client, make_user):
+    make_user()
+    login(client)
+    towns = client.get("/aventure").json()["villes"]
+    assert towns[0]["debloquee"] is True and towns[1]["debloquee"] is False
+    locked = next((c for c in ADVENTURE.challenges.values() if c.ville == 2), None)
+    if locked:
+        assert client.get(f"/aventure/defis/{locked.code}").status_code == 403
+
+
+def test_every_example_diagnostic_passes_and_a_vague_one_fails():
+    import yaml
+
+    from app.aventure import diagnostic_ok
+
+    examples = {}
+    for path in (REPO_CONTENT / "aventure").glob("ville-*.yaml"):
+        for d in yaml.safe_load(path.read_text(encoding="utf-8"))["defis"]:
+            examples[d["code"]] = d.get("exemple_diagnostic")
+    for code, challenge in ADVENTURE.challenges.items():
+        assert examples[code], f"{code} : exemple_diagnostic manquant"
+        assert diagnostic_ok(challenge, examples[code])[0], f"{code} : l'exemple est refusé"
+        assert not diagnostic_ok(challenge, "Je ne sais pas trop, je vais regarder cela plus tard dans la semaine.")[0]
+
+
+def test_towns_can_be_unlocked_with_the_notoriety_available_below():
+    earned = 0
+    for town in sorted(ADVENTURE.towns.values(), key=lambda t: t.id):
+        assert earned >= town.notoriete, f"ville {town.id} inaccessible : {earned} < {town.notoriete}"
+        earned += sum(c.notoriete for c in ADVENTURE.town_challenges(town.id))
+    assert len(ADVENTURE.challenges) == 100

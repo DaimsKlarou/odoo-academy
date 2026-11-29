@@ -31,6 +31,17 @@ class Ticket:
 
 
 @dataclass(frozen=True)
+class Adventure:
+    ville: int
+    points: int
+    temps_reference_minutes: int
+    detail: int  # 1 = symptôme et module indiqués … 4 = dossier client complet, aucune piste
+    problemes: int
+    indices: tuple[str, ...]
+    explication: str
+
+
+@dataclass(frozen=True)
 class LabDefinition:
     id: str
     module: str
@@ -43,6 +54,12 @@ class LabDefinition:
     directory: Path
     api_key_users: tuple[str, ...] = field(default_factory=tuple)
     versions: tuple[str, ...] = ODOO_VERSIONS
+    # Défis du mode Aventure : le scénario (anomalies à trouver) est injecté par l'API au démarrage, sur une
+    # base saine partagée par jeu de modules. `kind == "lab"` pour les labs de formation.
+    kind: str = "lab"
+    seed_mode: str = "shell"  # "shell" : base modèle propre au lab ; "rpc" : base saine partagée + seed par API
+    base_script: Path | None = None  # profil partagé (mode rpc) : données saines communes, exécutées dans odoo shell
+    aventure: "Adventure | None" = None
 
     def file_for(self, stem: str, version: str) -> Path:
         """Fichier propre à une version s'il existe (ex. check.17.py), sinon le fichier commun (check.py)."""
@@ -53,10 +70,17 @@ class LabDefinition:
         """Nom de la base modèle : change avec la version, les modules ou le script d'initialisation."""
         digest = hashlib.sha256()
         digest.update(",".join(self.odoo_modules).encode())
-        digest.update(self.file_for("seed", version).read_bytes())
+        if self.seed_mode == "shell":
+            digest.update(self.file_for("seed", version).read_bytes())
+        elif self.base_script is not None:
+            digest.update(self.base_script.read_bytes())
         return f"{self.template_prefix(version)}{digest.hexdigest()[:8]}"
 
     def template_prefix(self, version: str) -> str:
+        if self.seed_mode == "rpc":
+            # Base saine partagée par tous les défis qui installent les mêmes modules.
+            key = ",".join(sorted(self.odoo_modules)) + (self.base_script.parent.name if self.base_script else "")
+            return f"tpl_base_{hashlib.sha256(key.encode()).hexdigest()[:8]}_v{version}_"
         return f"tpl_{self.id.replace('-', '_')}_v{version}_"
 
 
@@ -103,5 +127,69 @@ def load_catalog(content_dir: Path) -> dict[str, LabDefinition]:
     labs = {}
     for path in sorted((content_dir / "labs").glob("*/lab.yaml")):
         lab = _load(path)
+        labs[lab.id] = lab
+    return labs
+
+
+AVENTURE_ID_PATTERN = re.compile(r"^v(0[1-9]|10)-m(0[1-9]|10)$")
+
+
+def _load_adventure_lab(path: Path) -> LabDefinition:
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    code = raw["id"]
+    if code != path.parent.name or not AVENTURE_ID_PATTERN.match(code):
+        raise ValueError(f"{path}: identifiant invalide (attendu vNN-mNN, comme le dossier)")
+    for required in ("seed.py", "check.py", "solve.py"):
+        if not (path.parent / required).is_file():
+            raise ValueError(f"{path.parent}: fichier {required} manquant")
+    versions = tuple(str(v) for v in raw.get("versions", ["19"]))
+    if not versions or any(v not in ODOO_VERSIONS for v in versions):
+        raise ValueError(f"{path}: versions d'Odoo invalides {versions}")
+    profile_dir = path.parents[2] / "profils" / raw["profil"]
+    profile = yaml.safe_load((profile_dir / "profil.yaml").read_text(encoding="utf-8"))
+    if not (profile_dir / "base.py").is_file():
+        raise ValueError(f"{profile_dir}: base.py manquant")
+    ticket = raw["ticket"]
+    detail = int(raw["detail"])
+    if not 1 <= detail <= 4:
+        raise ValueError(f"{path}: detail doit valoir 1 à 4")
+    return LabDefinition(
+        id=code,
+        module="aventure",
+        niveau=raw["niveau"],
+        titre=raw["titre"],
+        xp=0,
+        odoo_modules=tuple(profile["odoo_modules"]),
+        ticket=Ticket(
+            client=ticket["client"],
+            commune=ticket["commune"],
+            interlocuteur=ticket["interlocuteur"],
+            priorite=ticket["priorite"],
+            sla_minutes=int(raw["temps_reference_minutes"]),
+            message=ticket["message"].strip(),
+        ),
+        objectifs=(),  # une aventure n'annonce pas d'objectifs : c'est à l'aventurier d'enquêter
+        directory=path.parent,
+        api_key_users=tuple(raw.get("api_key_users", [])),
+        versions=versions,
+        kind="aventure",
+        seed_mode="rpc",
+        base_script=profile_dir / "base.py",
+        aventure=Adventure(
+            ville=int(raw["ville"]),
+            points=int(raw["points"]),
+            temps_reference_minutes=int(raw["temps_reference_minutes"]),
+            detail=detail,
+            problemes=int(raw["problemes"]),
+            indices=tuple(raw.get("indices", [])),
+            explication=raw["explication"].strip(),
+        ),
+    )
+
+
+def load_adventure_labs(content_dir: Path) -> dict[str, LabDefinition]:
+    labs = {}
+    for path in sorted((content_dir / "aventure" / "defis").glob("*/defi.yaml")):
+        lab = _load_adventure_lab(path)
         labs[lab.id] = lab
     return labs

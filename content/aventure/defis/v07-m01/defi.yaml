@@ -1,0 +1,36 @@
+id: v07-m01
+ville: 7
+titre: Le lot de paie ne tombe pas juste
+niveau: avance
+profil: paie
+versions: [19]
+points: 160
+temps_reference_minutes: 50
+detail: 3          # 3 = message vague (ressenti utilisateur), aucun module cité
+problemes: 3
+ticket:
+  client: Commerce Bastion SARL
+  commune: Plateau
+  interlocuteur: Mme Sylvie Aka, comptable
+  priorite: P2
+  message: |
+    Bonjour,
+    Nous avons préparé les bulletins du mois et plusieurs choses ne vont pas, je ne sais plus par où commencer.
+    D'abord nous sommes six salariés mais je ne compte que cinq fiches dans notre lot : Mme Zadi, notre
+    caissière, n'y est pas, alors qu'elle travaille chez nous depuis deux mois. Ensuite, la prime d'ancienneté
+    apparaît bien sur les bulletins avec son montant, mais le net à payer n'a pas bougé d'un franc.
+    Enfin M. Bamba me dit que le remboursement de son prêt de 300 000 FCFA, prévu en six mensualités de 50 000,
+    est annoncé sans fin : il craint de payer indéfiniment.
+    Merci de reprendre le dossier avant les virements. Les taux et les règles sont ceux que nous avons paramétrés
+    nous-mêmes ; je ne veux pas qu'on touche aux salaires.
+indices:
+  - "Trois sujets indépendants : l'absence d'une salariée dans le lot, une règle de calcul de prime et un ajustement de salaire."
+  - "Pour une salariée absente d'un lot, regardez ce qu'on exige d'un employé pour être pris en compte (structure de salaire sur sa fiche). Pour une prime sans effet sur le net, comparez la catégorie de sa règle à celles qui composent le net."
+  - "Après avoir corrigé la règle, les bulletins déjà générés doivent être recalculés. Pour le prêt, regardez la durée de l'ajustement de salaire."
+explication: |
+  1) Mme Zadi n'a pas de type de structure salariale sur sa fiche : le lot ne retient que les employés ayant une
+  structure ; on la renseigne puis on génère son bulletin dans le lot. 2) La règle « Prime d'ancienneté » est rangée dans une
+  catégorie (Contribution de l'entreprise) qui n'entre pas dans le net : elle s'affiche mais ne change rien. On la
+  range dans « Allocation », puis on recalcule les bulletins brouillons. 3) L'ajustement de salaire du prêt de M.
+  Bamba est de durée « Illimitée » : il est prélevé chaque mois sans fin. On le limite à un total de 300 000 F (six
+  mensualités de 50 000). Les taux et montants sont des paramètres internes fictifs, pas des taux officiels.

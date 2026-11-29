@@ -1,0 +1,82 @@
+id: devops-01
+module: devops
+niveau: debutant
+ordre: 1
+titre: Odoo dans Docker et le fichier odoo.conf
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Pourquoi des conteneurs
+  Un conteneur emballe Odoo et ses dépendances Python dans une image identique partout : poste du développeur, recette, production. On évite le « ça marche chez moi ».
+
+  ## Les briques d'un docker-compose Odoo
+  - Un service **db** : image `postgres` (ex. `postgres:17`), avec un **volume** pour les données. Sans volume, la base disparaît avec le conteneur.
+  - Un service **odoo** : image officielle `odoo:19` (ou `odoo:18`, `odoo:17`), qui dépend de `db`.
+  - Un volume pour le *filestore* (`/var/lib/odoo`) : les pièces jointes ne sont pas dans PostgreSQL mais sur disque.
+  - Un montage des modules spécifiques vers `/mnt/extra-addons`, et du fichier de configuration vers `/etc/odoo/odoo.conf`.
+  - Un réseau interne : PostgreSQL n'a **aucun port publié** vers l'extérieur.
+  - Un `healthcheck` sur la base (`pg_isready`) et des limites mémoire (`mem_limit`).
+  - Les mots de passe sont fournis par un fichier `.env` non versionné, jamais écrits dans le compose commité.
+
+  ## Les options clés d'odoo.conf
+  - `addons_path` : dossiers des modules, natifs puis spécifiques.
+  - `data_dir` : emplacement du filestore et des sessions.
+  - `db_host`, `db_port`, `db_user`, `db_password` : connexion à PostgreSQL.
+  - `admin_passwd` : mot de passe maître du gestionnaire de bases ; Odoo le stocke haché. À changer impérativement.
+  - `list_db = False` et `dbfilter` : masquer la liste des bases et choisir la base selon le nom de domaine.
+  - `logfile` et `log_level` : où et combien journaliser.
+  - `without_demo` : ne pas charger les données de démonstration.
+
+  ## Commandes du quotidien
+  - `docker compose up -d`, `docker compose logs -f odoo`, `docker compose restart odoo`.
+  - Mise à jour d'un module : `odoo -d base -u mon_module --stop-after-init` dans le conteneur.
+
+  ## À retenir
+  - Volumes pour la base **et** le filestore, sinon perte de données.
+  - Aucun secret dans le dépôt ; aucun port PostgreSQL exposé.
+questions:
+- id: q1
+  enonce: Que se passe-t-il si le service PostgreSQL n'a pas de volume ?
+  choix:
+  - Rien de grave
+  - Les données disparaissent quand le conteneur est recréé
+  - Odoo refuse de démarrer
+  - La base devient plus rapide
+  reponse: 1
+  explication: Le système de fichiers d'un conteneur est éphémère ; le volume rend les données persistantes.
+- id: q2
+  enonce: Où sont stockées les pièces jointes d'Odoo par défaut ?
+  choix:
+  - Dans le dossier des modules
+  - Dans PostgreSQL uniquement
+  - Dans le filestore, sous `data_dir`
+  - Dans le navigateur
+  reponse: 2
+  explication: Le filestore doit être sauvegardé avec la base.
+- id: q3
+  enonce: Quelle option masque la liste des bases sur l'écran de connexion ?
+  choix:
+  - '`proxy_mode = True`'
+  - '`workers = 0`'
+  - '`list_db = False`'
+  - '`without_demo = True`'
+  reponse: 2
+  explication: Avec `dbfilter`, elle évite d'exposer le gestionnaire de bases.
+- id: q4
+  enonce: Où placer les mots de passe utilisés par docker-compose ?
+  choix:
+  - Dans un fichier `.env` non versionné ou un gestionnaire de secrets
+  - Dans le nom de l'image
+  - Dans le README
+  - En clair dans le `docker-compose.yml` commité
+  reponse: 0
+  explication: Le dépôt ne doit contenir aucun secret.
+- id: q5
+  enonce: Faut-il publier le port 5432 de PostgreSQL sur Internet ?
+  choix:
+  - Oui, pour faciliter l'accès
+  - Non, la base reste sur un réseau interne joignable par Odoo seulement
+  - Oui, si le mot de passe est long
+  - Seulement le week-end
+  reponse: 1
+  explication: Moins de surface exposée, moins de risque.

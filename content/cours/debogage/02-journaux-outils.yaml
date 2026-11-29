@@ -1,0 +1,80 @@
+id: debogage-02
+module: debogage
+niveau: intermediaire
+ordre: 2
+titre: Journaux, niveaux de log, pdb et profiler
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## Le journal du serveur
+  - Chaque ligne indique la date, le processus, le niveau (`INFO`, `WARNING`, `ERROR`, `CRITICAL`), la base et le *logger* (souvent le chemin du module).
+  - Fichier défini par l'option `logfile` ; sans elle, la sortie standard (ce que lit `docker logs`).
+  - Suivre en direct : `tail -f fichier.log`, filtrer : `grep -n "ERROR\|Traceback" fichier.log`.
+  - Après une mise à jour de module, cherchez aussi les `WARNING` : champ inconnu dans une vue, modèle sans droits, dépendance manquante.
+
+  ## Régler la verbosité
+  - `--log-level=debug` pour tout voir, `warn` pour l'essentiel.
+  - `--log-handler=odoo.addons.mon_module:DEBUG` : détail pour un seul module, sans noyer le reste.
+  - `--log-sql` affiche les requêtes SQL (très verbeux, jamais en production).
+  - Dans votre code : `_logger = logging.getLogger(__name__)` puis `_logger.info('Import terminé : %s lignes', nb)`. Passez les valeurs en arguments, pas en f-string, et ne journalisez jamais de mot de passe ou de jeton.
+
+  ## Le débogueur pdb
+  - Placez `breakpoint()` dans le code, lancez Odoo **en avant-plan** avec `--workers=0`, puis déclenchez l'action.
+  - Commandes : `n` (ligne suivante), `s` (entrer dans l'appel), `c` (continuer), `p variable`, `l` (lister le code), `q` (quitter).
+  - Les éditeurs (VS Code, PyCharm) offrent le même usage avec points d'arrêt graphiques.
+  - Ne laissez jamais un `breakpoint()` dans un commit : un serveur en production resterait bloqué.
+
+  ## Le profiler
+  - En mode développeur, le menu de débogage propose d'**activer le profilage** : les requêtes suivantes sont enregistrées.
+  - Les résultats (*Paramètres › Technique › Profils*) montrent le temps par fonction et par requête SQL, avec une vue en flamme (*speedscope*).
+  - En code : `from odoo.tools.profiler import Profiler`, puis `with Profiler():` autour du bloc à mesurer.
+
+  ## À retenir
+  - Commencez par le journal, augmentez la verbosité seulement sur le module suspect.
+  - pdb pour comprendre un comportement, profiler pour comprendre une lenteur.
+questions:
+- id: q1
+  enonce: Comment obtenir des journaux détaillés pour un seul module sans noyer le reste ?
+  choix:
+  - '`--log-level=debug` pour tout le serveur'
+  - '`--log-handler=odoo.addons.mon_module:DEBUG`'
+  - Supprimer le fichier de log
+  - '`--log-sql`'
+  reponse: 1
+  explication: '`--log-handler` règle le niveau par logger.'
+- id: q2
+  enonce: Pourquoi lancer Odoo avec `--workers=0` pour utiliser `breakpoint()` ?
+  choix:
+  - Pour désactiver les droits
+  - Pour économiser la mémoire
+  - Pour que le débogueur s'exécute dans le processus en avant-plan, au terminal
+  - Parce que pdb ne fonctionne pas en Python 3
+  reponse: 2
+  explication: En mode multi-processus, les workers n'ont pas de terminal interactif.
+- id: q3
+  enonce: Quelle écriture de log est correcte ?
+  choix:
+  - '`_logger.info(f''mot de passe {pwd}'')`'
+  - '`_logger.error()` pour chaque ligne traitée'
+  - '`_logger.info(''Client %s créé'', client.name)`'
+  - '`print(''Client créé'')` en production'
+  reponse: 2
+  explication: Arguments séparés, niveau adapté, aucune donnée secrète.
+- id: q4
+  enonce: Quel outil utiliser pour savoir quelle fonction rend un écran lent ?
+  choix:
+  - Le profiler d'Odoo
+  - Le mode `?debug=assets`
+  - Un `print` dans le template
+  - pdb
+  reponse: 0
+  explication: Le profiler mesure le temps par fonction et par requête SQL.
+- id: q5
+  enonce: Après une mise à jour de module, quel niveau de journal ne faut-il pas ignorer en plus des erreurs ?
+  choix:
+  - '`DEBUG`'
+  - '`WARNING`'
+  - '`INFO` uniquement'
+  - Aucun
+  reponse: 1
+  explication: Les avertissements signalent souvent des vues ou droits incomplets qui casseront plus tard.

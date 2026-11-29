@@ -1,0 +1,2 @@
+# Profil « tech » : « gestion » + automatisations (actions automatisées, actions planifiées, modèles d'e-mail, vues).
+odoo_modules: [l10n_ci, sale_management, purchase, stock, account, base_automation]

@@ -1,0 +1,165 @@
+module: siteweb
+niveau: debutant
+questions:
+- id: t01
+  enonce: Comment ajouter une page au site ?
+  choix:
+  - + Nouveau › Page
+  - Par la comptabilité
+  - Par un congé
+  - Par la paie
+  reponse: 0
+  explication: Bouton Nouveau du site.
+- id: t02
+  enonce: Une page non publiée est visible par…
+  choix:
+  - Tout le monde
+  - Les éditeurs connectés
+  - Les clients portail
+  - Personne
+  reponse: 1
+  explication: Pas par le public.
+- id: t03
+  enonce: Où réorganiser les entrées de menu ?
+  choix:
+  - Dans les congés
+  - Dans les factures
+  - Dans le plan comptable
+  - Dans l'éditeur de menu du site
+  reponse: 3
+  explication: Site › Menu.
+- id: t04
+  enonce: Le formulaire de contact peut créer, avec le CRM…
+  choix:
+  - Un bulletin
+  - Une piste
+  - Un congé
+  - Un poste
+  reponse: 1
+  explication: Piste dans le pipeline.
+- id: t05
+  enonce: Quel rôle modifie seulement le contenu des pages ?
+  choix:
+  - Éditeur restreint
+  - Éditeur et designer
+  - Administrateur paie
+  - Visiteur
+  reponse: 0
+  explication: Rôle limité.
+- id: t06
+  enonce: Pour vendre un produit en ligne, il doit être…
+  choix:
+  - Archivé
+  - En brouillon
+  - Publié sur le site
+  - Sans prix
+  reponse: 2
+  explication: Publication.
+- id: t07
+  enonce: Quel fournisseur sert aux paiements de test ?
+  choix:
+  - Démo
+  - Banque réelle
+  - Caisse
+  - Kiosque
+  reponse: 0
+  explication: Mode test.
+- id: t08
+  enonce: Une commande web payée devient…
+  choix:
+  - Une facture fournisseur
+  - Une commande de vente confirmée
+  - Un employé
+  - Un congé
+  reponse: 1
+  explication: Visible en Ventes.
+- id: t09
+  enonce: Quel paramètre crée la facture dès le paiement ?
+  choix:
+  - Facture automatique
+  - Vendre en rupture
+  - Thème
+  - Mode kiosque
+  reponse: 0
+  explication: Paramètre Ventes.
+- id: t10
+  enonce: 'Pièce unique : on désactive…'
+  choix:
+  - Le panier
+  - Le thème
+  - Le paiement
+  - Vendre en rupture de stock
+  reponse: 3
+  explication: Évite la survente.
+- id: t11
+  enonce: 'Commande annulée après facturation : on…'
+  choix:
+  - Supprime la facture
+  - Émet un avoir
+  - Ne fait rien
+  - Change de client
+  reponse: 1
+  explication: Avoir.
+- id: t12
+  enonce: 'Produit déjà livré puis renvoyé : il faut…'
+  choix:
+  - Un retour de stock et un avoir
+  - Une nouvelle commande
+  - Un jour férié
+  - Un bulletin
+  reponse: 0
+  explication: Flux inverse.
+- id: t13
+  enonce: Le bouton Rembourser sur un paiement…
+  choix:
+  - Crée un employé
+  - Supprime la commande
+  - Renvoie l'argent via le fournisseur s'il le gère
+  - Publie le produit
+  reponse: 2
+  explication: Selon le fournisseur.
+- id: t14
+  enonce: Que faire du fournisseur Démo à la mise en ligne ?
+  choix:
+  - Le laisser actif
+  - Le désactiver
+  - Le publier
+  - Le dupliquer
+  reponse: 1
+  explication: Jamais en production.
+- id: t15
+  enonce: Qui traite les commandes web ?
+  choix:
+  - Les éditeurs du site
+  - Les visiteurs
+  - Les candidats
+  - Les vendeurs (droits Ventes)
+  reponse: 3
+  explication: Droits Ventes.
+- id: t16
+  enonce: Quand choisir le thème ?
+  choix:
+  - Au début du projet
+  - Après la mise en ligne
+  - Chaque semaine
+  - Jamais
+  reponse: 0
+  explication: Sinon refaire la mise en page.
+- id: t17
+  enonce: Quel rapport aide à relancer des clients ?
+  choix:
+  - Balance âgée
+  - Paniers abandonnés
+  - Bulletins
+  - Jours fériés
+  reponse: 1
+  explication: Relance par e-mail.
+- id: t18
+  enonce: Meilleur test avant ouverture ?
+  choix:
+  - Publier sans tester
+  - Changer le thème
+  - Une commande complète puis annulation et remboursement
+  - Supprimer les produits
+  reponse: 2
+  explication: Vérifie tous les liens entre modules.

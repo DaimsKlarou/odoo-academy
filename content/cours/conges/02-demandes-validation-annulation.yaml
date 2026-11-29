@@ -1,0 +1,88 @@
+id: conges-02
+module: conges
+niveau: debutant
+ordre: 2
+titre: Demander, approuver, refuser et annuler
+duree_minutes: 14
+xp: 30
+contenu: |
+  ## Demander un congé
+  L'employé passe par **Congés › Mon temps** : il choisit le type, les dates, éventuellement la demi-journée
+  et joint un justificatif. Il voit son **solde** avant de valider. La demande est créée au statut
+  **À approuver**.
+
+  ## Approuver : simple ou double validation
+  Selon le type :
+  - **Aucune validation** : la demande est approuvée immédiatement ;
+  - **Officier congés** ou **approbateur de l'employé** : un seul clic sur **Approuver** ;
+  - **Les deux** : le premier accord fait passer la demande en **Deuxième validation**, le second en **Approuvé**.
+
+  L'approbateur d'un employé se règle sur sa fiche, onglet *Travail* (par défaut son manager). Une approbation
+  crée l'absence dans le calendrier et décompte le solde.
+
+  ## Refuser
+  **Refuser** fait passer la demande au statut **Refusé** ; le solde n'est pas consommé. Indiquez le motif dans le
+  fil de discussion : l'employé est notifié et comprend pourquoi.
+
+  ## Annuler un congé approuvé
+  L'employé revient plus tôt ou renonce à son congé : depuis sa demande, **Annuler le congé** ouvre un assistant
+  qui demande un motif. La demande passe **Annulée** et les jours reviennent dans le solde. Une demande encore
+  *À approuver* peut simplement être supprimée par l'employé.
+
+  Cas fréquent : un congé de 10 jours écourté à 6 jours. On annule la demande initiale et on en saisit une
+  nouvelle de 6 jours, pour que le décompte et la paie restent justes.
+
+  ## Ce qui se passe ailleurs
+  - **Calendrier** et **Présence** : l'absence apparaît ; l'employé n'est pas attendu au pointage.
+  - **Paie** : les congés validés génèrent des entrées de travail spécifiques reprises dans le bulletin.
+  - **Planning** et projets : la personne apparaît indisponible.
+
+  ## Erreurs fréquentes
+  - Approbateur non renseigné : les demandes restent sans réponse.
+  - Annuler un congé déjà repris en paie sans prévenir le gestionnaire de paie : écart sur le bulletin.
+questions:
+- id: q1
+  enonce: Quel statut a une demande de congé qui vient d'être créée (avec validation) ?
+  choix:
+  - Approuvé
+  - Brouillon
+  - À approuver
+  - Annulé
+  reponse: 2
+  explication: La demande attend l'accord de l'approbateur.
+- id: q2
+  enonce: 'Type en double validation : après le premier accord, la demande est…'
+  choix:
+  - En deuxième validation
+  - Approuvée
+  - Refusée
+  - Annulée
+  reponse: 0
+  explication: Le second approbateur doit encore valider.
+- id: q3
+  enonce: Un congé approuvé est annulé par l'employé. Que devient le solde ?
+  choix:
+  - Il est perdu
+  - Il est divisé par deux
+  - Il passe en heures supplémentaires
+  - Les jours reviennent dans le solde
+  reponse: 3
+  explication: L'annulation rend les jours décomptés.
+- id: q4
+  enonce: Où définit-on qui approuve les congés d'un employé ?
+  choix:
+  - Dans la comptabilité
+  - Sur la fiche employé, onglet Travail
+  - Dans le site web
+  - Dans le type de contrat
+  reponse: 1
+  explication: Champ approbateur des congés, par défaut le manager.
+- id: q5
+  enonce: Un congé de 10 jours est écourté à 6. Quelle est la méthode la plus sûre ?
+  choix:
+  - Modifier les dates d'un congé déjà payé sans prévenir
+  - Ne rien faire
+  - Annuler la demande et en saisir une nouvelle de 6 jours
+  - Créer une allocation de 4 jours
+  reponse: 2
+  explication: Le décompte et la paie restent cohérents.

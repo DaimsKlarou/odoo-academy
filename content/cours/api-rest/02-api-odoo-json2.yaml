@@ -1,0 +1,96 @@
+id: api-rest-02
+module: api-rest
+niveau: debutant
+ordre: 2
+titre: "Les API d'Odoo : XML-RPC, JSON-RPC et JSON-2"
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## Ce que les API d'Odoo exposent
+  Les API externes d'Odoo n'inventent rien : elles appellent les **méthodes publiques de l'ORM**
+  (`search_read`, `create`, `write`, `action_confirm`…) **avec les droits de l'utilisateur** authentifié.
+  Un utilisateur sans droit sur les factures n'en lira aucune, même par l'API.
+
+  ## Les API historiques : XML-RPC et JSON-RPC
+  Vous les trouverez chez presque tous les clients en Odoo 17 et 18 :
+  - `/xmlrpc/2/common` pour s'authentifier (`authenticate`), `/xmlrpc/2/object` pour appeler
+    `execute_kw(base, uid, mot_de_passe_ou_cle, modele, methode, args, kwargs)` ;
+  - `/jsonrpc` : le même principe, en JSON.
+
+  En **Odoo 19**, ces points d'accès sont **dépréciés** (un avertissement est écrit dans les logs à chaque
+  appel) et leur suppression est annoncée pour Odoo 22. Les nouveaux développements doivent utiliser JSON-2.
+
+  ## L'API JSON-2 (Odoo 19)
+  - URL : `POST /json/2/<modèle>/<méthode>`, par exemple `/json/2/res.partner/search_read` ;
+  - en-têtes : `Authorization: bearer <clé d'API>` et `Content-Type: application/json` ;
+  - en-tête `X-Odoo-Database: nom_base` si le serveur héberge plusieurs bases ;
+  - corps JSON : les **arguments nommés** de la méthode, plus `ids` (les enregistrements visés) et
+    `context` ; par exemple `{"domain": [["is_company", "=", true]], "fields": ["name"], "limit": 10}` ;
+  - réponse : directement le résultat en JSON ; un recordset renvoyé devient une liste d'identifiants.
+
+  Les erreurs utilisent les codes HTTP : `401` clé invalide, `403` accès refusé, `404` modèle, méthode ou
+  enregistrement introuvable, `422` erreur métier ou arguments incorrects, `500` erreur imprévue.
+
+  ## Les clés d'API
+  - Chaque utilisateur crée ses clés dans *Mon profil › Sécurité du compte › Nouvelle clé d'API*.
+  - La clé n'est affichée **qu'une fois** ; Odoo n'en stocke qu'une empreinte.
+  - En Odoo 17 et 18, une clé d'API remplace déjà le mot de passe dans `execute_kw` ; en 19, c'est le seul
+    moyen d'authentification de JSON-2 (pas de session, pas de mot de passe).
+
+  ## Bonnes pratiques
+  - Un **utilisateur technique dédié** par intégration, avec les droits **minimaux** nécessaires : jamais
+    la clé de l'administrateur.
+  - La clé se range dans un coffre ou une variable d'environnement, jamais dans le code ni dans un dépôt Git.
+  - Une clé compromise se **révoque** depuis le profil de l'utilisateur.
+
+  ## À retenir
+  - API d'Odoo = méthodes de l'ORM + droits de l'utilisateur.
+  - Odoo 19 : `POST /json/2/<modèle>/<méthode>` + `Authorization: bearer <clé>` ; XML-RPC et JSON-RPC
+    sont dépréciés.
+  - Une intégration = un utilisateur technique, des droits minimaux, une clé hors du code.
+questions:
+  - id: q1
+    enonce: "Avec quels droits une API d'Odoo lit-elle les données ?"
+    choix:
+      - "Ceux de l'administrateur, toujours"
+      - "Ceux de l'utilisateur à qui appartient la clé ou le mot de passe"
+      - "Aucun droit n'est vérifié"
+      - "Ceux du dernier utilisateur connecté"
+    reponse: 1
+    explication: "L'API appelle l'ORM au nom de l'utilisateur authentifié, avec ses droits et règles."
+  - id: q2
+    enonce: "Quelle URL appelle search_read sur les partenaires avec l'API JSON-2 ?"
+    choix:
+      - "GET /json/2/res.partner?method=search_read"
+      - "POST /xmlrpc/2/res.partner"
+      - "POST /api/partners/search"
+      - "POST /json/2/res.partner/search_read"
+    reponse: 3
+    explication: "JSON-2 suit le format POST /json/2/<modèle>/<méthode>."
+  - id: q3
+    enonce: "Comment s'authentifie un appel JSON-2 ?"
+    choix:
+      - "En-tête Authorization: bearer suivi de la clé d'API"
+      - "Login et mot de passe dans l'URL"
+      - "Un cookie de session obligatoire"
+      - "Aucune authentification"
+    reponse: 0
+    explication: "JSON-2 exige une clé d'API transmise en bearer, sans session."
+  - id: q4
+    enonce: "Quel est le statut de XML-RPC et JSON-RPC en Odoo 19 ?"
+    choix:
+      - "Supprimés"
+      - "Recommandés pour tout nouveau projet"
+      - "Dépréciés, avec une suppression annoncée pour Odoo 22"
+      - "Réservés à Odoo Online"
+    reponse: 2
+    explication: "Ils fonctionnent encore mais écrivent un avertissement ; JSON-2 les remplace."
+  - id: q5
+    enonce: "Quel utilisateur associer à la clé d'API d'une boutique en ligne qui crée des commandes ?"
+    choix:
+      - "L'administrateur, pour éviter les erreurs de droits"
+      - "Le compte du directeur commercial"
+      - "N'importe quel utilisateur actif"
+      - "Un utilisateur technique dédié avec les droits minimaux"
+    reponse: 3
+    explication: "Droits minimaux et compte dédié limitent les dégâts en cas de fuite et facilitent l'audit."

@@ -1,0 +1,78 @@
+id: owl-01
+module: owl
+niveau: intermediaire
+ordre: 1
+titre: Premier composant OWL
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## OWL, le framework du client web
+  Depuis Odoo 16, toute l'interface web (listes, formulaires, tableaux de bord) est construite avec **OWL** (Odoo Web Library), un framework à composants proche de React ou Vue. Odoo 17, 18 et 19 utilisent tous OWL 2.
+
+  ## Un composant = une classe + un template
+  - La classe JavaScript hérite de `Component`, importé depuis `@odoo/owl`.
+  - Le fichier commence par le commentaire de module, puis `import { Component, useState } from "@odoo/owl";`.
+  - `static template = "mon_module.Compteur";` désigne le template XML.
+  - `static props = { titre: { type: String, optional: true } };` déclare les propriétés reçues du parent.
+  - Le template est écrit en XML dans `static/src/`, entouré de `t-name="mon_module.Compteur"`.
+
+  ## Les directives de template
+  - `t-esc` ou `t-out` : afficher une valeur (échappée).
+  - `t-if`, `t-elif`, `t-else` : affichage conditionnel.
+  - `t-foreach` avec `t-as` et un `t-key` unique : boucle.
+  - `t-on-click="increment"` : écouter un événement.
+  - `t-att-class` ou `t-attf-class` : attribut calculé.
+  - `t-model` : liaison à double sens avec un champ de saisie.
+
+  ## Déclarer les fichiers
+  Dans le manifeste, clé `assets`, ajoutez le dossier au bundle du client : `'web.assets_backend': ['mon_module/static/src/**/*']`. Le JS, le XML et le SCSS sont alors chargés ensemble.
+
+  ## À retenir
+  - Nommez les templates avec le préfixe du module pour éviter les collisions.
+  - Toujours un `t-key` dans un `t-foreach` : OWL s'en sert pour mettre à jour la liste efficacement.
+questions:
+- id: q1
+  enonce: De quel paquet importe-t-on `Component` et `useState` ?
+  choix:
+  - '`@odoo/owl`'
+  - '`react`'
+  - '`@odoo/web_editor`'
+  - '`@web/core`'
+  reponse: 0
+  explication: Les primitives du framework viennent de `@odoo/owl`.
+- id: q2
+  enonce: Comment un composant indique-t-il quel template utiliser ?
+  choix:
+  - Avec `static template = 'module.Nom'`
+  - Avec un fichier HTML du même nom
+  - Avec `this.render('Nom')` dans le constructeur
+  - Avec `t-component` dans le manifeste
+  reponse: 0
+  explication: La propriété statique `template` référence le `t-name` du template XML.
+- id: q3
+  enonce: Quelle directive lie un clic à une méthode du composant ?
+  choix:
+  - '`t-bind`'
+  - '`t-click`'
+  - '`onclick=`'
+  - '`t-on-click`'
+  reponse: 3
+  explication: Les événements s'écoutent avec `t-on-<événement>`.
+- id: q4
+  enonce: Dans un `t-foreach`, à quoi sert `t-key` ?
+  choix:
+  - À traduire les libellés
+  - À rien, il est facultatif
+  - À trier la liste
+  - À identifier chaque élément pour des mises à jour efficaces
+  reponse: 3
+  explication: Sans clé unique, OWL risque de mélanger l'état des éléments.
+- id: q5
+  enonce: Où déclare-t-on les fichiers JS et XML OWL d'un module ?
+  choix:
+  - Dans la clé `data`
+  - Dans `ir.model.access.csv`
+  - Dans `odoo.conf`
+  - Dans la clé `assets` du manifeste, bundle `web.assets_backend`
+  reponse: 3
+  explication: Les bundles d'assets sont construits à partir de la clé `assets`.

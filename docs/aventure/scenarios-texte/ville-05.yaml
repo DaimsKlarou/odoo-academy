@@ -1,0 +1,223 @@
+# Défis de la ville 5 « Clairière-des-Registres » : comptabilité, journaux et rapprochements. Entreprises et montants fictifs.
+ville: 5
+defis:
+  - code: V05-M01
+    domaine: "Comptabilité × Banque × Ventes"
+    difficulte: intermediaire
+    notoriete: 65
+    histoire: "En tant que comptable, je veux comprendre pourquoi un virement client reste non rapproché, afin que la facture soit marquée payée et le solde client juste."
+    brief: "« Le client a payé 250 000 FCFA par virement. La ligne est sur le relevé depuis deux semaines mais la facture apparaît toujours en attente de paiement. »"
+    indices:
+      - "Comparez le relevé bancaire, le paiement enregistré et la facture."
+      - "Le paiement a-t-il été saisi sur un autre journal que la banque, ou avec un montant ou un partenaire différent ?"
+      - "Corrigez le paiement (journal, partenaire) ou utilisez le rapprochement bancaire pour le lier à la ligne du relevé."
+    actions:
+      - "Supprimer la ligne du relevé bancaire"
+      - "Créer une écriture manuelle sur le compte de banque"
+      - "Passer la facture à « payée » en base"
+      - "Rapprocher la ligne du relevé avec le paiement après correction du journal"
+    bonne: 3
+    mots_cles:
+      - [rapprochement, rapprocher]
+      - [paiement, virement]
+      - [releve, banque, journal]
+    explication: "La ligne de relevé n'est pas liée au paiement car il a été saisi sur un autre journal ou avec un partenaire différent. Corrigez-le puis rapprochez : la facture passe en payée sans écriture manuelle."
+    exemple_diagnostic: "Le paiement n'est pas rapproché avec la ligne du relevé bancaire car il est enregistré sur un autre journal. Il faut corriger et rapprocher le virement."
+  - code: V05-M02
+    domaine: "Comptabilité × Banque"
+    difficulte: intermediaire
+    notoriete: 65
+    histoire: "En tant que comptable, je veux solder une facture après un paiement net de frais bancaires, afin de ne pas laisser un reliquat ouvert."
+    brief: "« Le client doit 500 000 FCFA, il a viré 498 500 car la banque a prélevé des frais. La facture reste en paiement partiel et son solde apparaît chaque mois en retard. »"
+    indices:
+      - "Regardez l'écart entre le montant de la facture et celui du relevé."
+      - "L'écart correspond à des frais bancaires qui ne sont pas dus par le client."
+      - "Passez la différence en charge via un modèle de rapprochement (compte de frais bancaires), puis soldez la facture."
+    actions:
+      - "Relancer le client pour les 1 500 FCFA"
+      - "Modifier le montant de la facture"
+      - "Laisser le reliquat ouvert et le justifier en fin d'année"
+      - "Utiliser un modèle de rapprochement avec écart passé en frais bancaires"
+    bonne: 3
+    mots_cles:
+      - [ecart, difference, frais]
+      - [rapprochement, modele]
+      - [compte, charge]
+    explication: "Le virement net des frais laisse un reliquat. On rapproche en imputant la différence sur un compte de frais bancaires via un modèle de rapprochement, la facture est alors soldée."
+    exemple_diagnostic: "Il reste un écart correspondant aux frais bancaires. Il faut rapprocher avec un modèle qui passe la différence sur un compte de charge de frais bancaires."
+  - code: V05-M03
+    domaine: "Comptabilité × Clôture"
+    difficulte: avance
+    notoriete: 65
+    histoire: "En tant que contrôleur financier, je veux comprendre pourquoi une facture ne peut plus être validée à sa date, afin de respecter la clôture tout en l'enregistrant."
+    brief: "« Une facture fournisseur du mois dernier ne peut pas être comptabilisée : Odoo parle d'une période verrouillée. Le comptable voudrait enlever le verrou. »"
+    indices:
+      - "Repérez la date de la facture et la date de verrouillage dans les paramètres comptables."
+      - "Le verrou protège les écritures clôturées : l'enlever remettrait en cause les déclarations déjà faites."
+      - "Comptabilisez la facture à une date de la période ouverte, après accord du responsable, sans lever le verrou."
+    actions:
+      - "Supprimer la date de verrouillage pour tous les comptables"
+      - "Comptabiliser la facture à une date de la période ouverte"
+      - "Modifier la date directement dans la base"
+      - "Créer la facture dans une autre société"
+    bonne: 1
+    mots_cles:
+      - [verrou, verrouillage, periode]
+      - [date, comptabilisation]
+      - [cloture, ouverte]
+    explication: "La date de verrouillage empêche toute écriture dans une période clôturée. On comptabilise à une date ouverte (avec validation du responsable) plutôt que de lever le verrou."
+    exemple_diagnostic: "La date de verrouillage bloque la période clôturée. Il faut comptabiliser la facture à une date dans la période ouverte plutôt que de lever le verrou."
+  - code: V05-M04
+    domaine: "Comptabilité × Clients"
+    difficulte: avance
+    notoriete: 65
+    histoire: "En tant que comptable clients, je veux expliquer l'écart entre la balance âgée et le grand livre, afin d'avoir des chiffres cohérents."
+    brief: "« La balance âgée clients affiche 8 millions de FCFA, le solde du compte clients en comptabilité en montre 9,2. Le DAF veut comprendre avant le comité de lundi. »"
+    indices:
+      - "Filtrez le grand livre du compte clients sur les lignes sans partenaire."
+      - "Une écriture manuelle sur le compte clients sans partenaire n'apparaît pas dans la balance âgée."
+      - "Renseignez le partenaire sur l'écriture ou régularisez-la, puis lettrez."
+    actions:
+      - "Modifier le rapport de la balance âgée"
+      - "Renseigner le partenaire et lettrer l'écriture manuelle"
+      - "Archiver le compte clients"
+      - "Supprimer le rapport du grand livre"
+    bonne: 1
+    mots_cles:
+      - [partenaire, client]
+      - [ecriture, manuelle]
+      - [balance agee, grand livre, compte]
+    explication: "Une écriture manuelle sur le compte clients, saisie sans partenaire, compte dans le grand livre mais pas dans la balance âgée. Il faut renseigner le partenaire puis lettrer."
+    exemple_diagnostic: "Une écriture manuelle sur le compte clients n'a pas de partenaire, donc elle manque dans la balance âgée. Il faut renseigner le partenaire et lettrer."
+  - code: V05-M05
+    domaine: "Comptabilité × Fiscalité"
+    difficulte: avance
+    notoriete: 65
+    histoire: "En tant que responsable fiscal, je veux que la déclaration de TVA reprenne toutes les ventes, afin de ne pas sous-déclarer."
+    brief: "« Le rapport de TVA du mois est trop bas par rapport aux ventes. Pourtant les factures portent bien la TVA. Seule une nouvelle taxe créée en début de mois semble absente. »"
+    indices:
+      - "Comparez la ligne de taxe d'une facture avec le rapport de TVA."
+      - "Ouvrez la nouvelle taxe : ses lignes de répartition comportent-elles les étiquettes de taxe (grilles) ?"
+      - "Ajoutez les étiquettes manquantes aux lignes de répartition et corrigez les écritures déjà passées."
+    actions:
+      - "Corriger les montants à la main sur le rapport"
+      - "Ajuster le rapport avec une écriture de régularisation sans corriger la taxe"
+      - "Créer un compte de TVA supplémentaire"
+      - "Ajouter les étiquettes aux lignes de répartition de la taxe"
+    bonne: 3
+    mots_cles:
+      - [repartition, etiquette, grille]
+      - [taxe, tva]
+      - [rapport, declaration]
+    explication: "Les montants de TVA remontent dans le rapport via les étiquettes portées par les lignes de répartition de la taxe. Sans étiquette, la taxe est comptabilisée mais absente du rapport."
+    exemple_diagnostic: "La nouvelle taxe n'a pas d'étiquette dans ses lignes de répartition, donc elle n'apparaît pas dans le rapport de TVA. Il faut ajouter les grilles."
+  - code: V05-M06
+    domaine: "Comptabilité × Achats × Devises"
+    difficulte: avance
+    notoriete: 65
+    histoire: "En tant que comptable fournisseurs, je veux enregistrer des factures en euros avec le bon taux, afin que les écarts de change soient calculés correctement."
+    brief: "« Une facture fournisseur en euros est valorisée à un taux ancien. Au paiement, un montant étrange apparaît sur un compte d'écart. Les achats sont tous en devise. »"
+    indices:
+      - "Regardez la date de la facture et la table des taux de la devise."
+      - "À défaut de taux à cette date, Odoo prend le plus proche précédent."
+      - "Ajoutez les taux manquants (ou activez la mise à jour automatique) puis contrôlez l'écriture de différence de change."
+    actions:
+      - "Passer toutes les factures en FCFA à la main"
+      - "Supprimer la devise euro"
+      - "Compléter les taux de la devise, puis vérifier la différence de change"
+      - "Changer la date de paiement"
+    bonne: 2
+    mots_cles:
+      - [taux, devise]
+      - [change, difference]
+      - [date, facture]
+    explication: "Faute de taux à la date, Odoo utilise un taux précédent. La différence de change à l'encaissement vient du changement de taux entre facture et paiement. Complétez les taux de la devise."
+    exemple_diagnostic: "Il manque des taux de la devise à la date de la facture, ce qui crée une différence de change au paiement. Il faut compléter les taux."
+  - code: V05-M07
+    domaine: "Comptabilité × Achats"
+    difficulte: intermediaire
+    notoriete: 65
+    histoire: "En tant que comptable, je veux corriger une facture fournisseur comptabilisée deux fois, afin de ne pas payer en double."
+    brief: "« Le fournisseur de peinture est apparu deux fois dans la liste à payer, avec la même référence. L'une des deux a été comptabilisée par erreur. Rien n'est payé. »"
+    indices:
+      - "Comparez les deux factures : même fournisseur, même référence, mêmes montants."
+      - "Aucun paiement n'est lié, donc l'une des deux peut être annulée proprement."
+      - "Remettez la facture en doublon en brouillon puis annulez-la, ou extournez-la par un avoir si la période est verrouillée."
+    actions:
+      - "Annuler le doublon (via brouillon, ou avoir si période verrouillée)"
+      - "Supprimer le fournisseur"
+      - "Payer les deux factures puis réclamer le remboursement"
+      - "Modifier la référence pour masquer le doublon"
+    bonne: 0
+    mots_cles:
+      - [doublon, double]
+      - [annuler, avoir, extourne]
+      - [facture, fournisseur]
+    explication: "Une facture non payée peut être remise en brouillon puis annulée ; si la période est verrouillée, on neutralise par un avoir. Ne masquez pas le doublon en changeant la référence."
+    exemple_diagnostic: "La facture fournisseur est en doublon. Il faut annuler le doublon en le remettant en brouillon, ou faire un avoir si la période est verrouillée."
+  - code: V05-M08
+    domaine: "Comptabilité × Analytique"
+    difficulte: intermediaire
+    notoriete: 65
+    histoire: "En tant que contrôleur de gestion, je veux retrouver les charges par projet, afin de calculer la rentabilité de chaque chantier."
+    brief: "« Le rapport par compte analytique montre seulement la moitié des charges du chantier de Marcory. Les autres factures n'apparaissent dans aucun projet. »"
+    indices:
+      - "Ouvrez les lignes de facture manquantes et regardez la colonne de distribution analytique."
+      - "Elle est vide sur les factures saisies récemment."
+      - "Créez un modèle de distribution analytique par défaut (selon le fournisseur ou le compte) et corrigez les lignes manquantes."
+    actions:
+      - "Exporter vers un tableur pour réaffecter les charges"
+      - "Supprimer les comptes analytiques"
+      - "Augmenter le budget du chantier"
+      - "Créer un modèle de distribution analytique et compléter les lignes concernées"
+    bonne: 3
+    mots_cles:
+      - [analytique, projet]
+      - [distribution, repartition, modele]
+      - [ligne, facture]
+    explication: "Les lignes sans distribution analytique ne sont rattachées à aucun projet. Un modèle de distribution par défaut évite l'oubli et les lignes existantes doivent être corrigées."
+    exemple_diagnostic: "Des lignes de facture n'ont pas de distribution analytique, donc elles sont absentes du projet. Il faut créer un modèle de distribution analytique et corriger les lignes."
+  - code: V05-M09
+    domaine: "Comptabilité × Clients × Fiscalité"
+    difficulte: avance
+    notoriete: 65
+    histoire: "En tant que comptable, je veux que les clients à l'export soient comptabilisés sur le bon compte et avec la bonne taxe, afin de séparer correctement les revenus."
+    brief: "« Les ventes aux clients étrangers se retrouvent sur le même compte de produits que les ventes locales et avec TVA. Le DAF voulait un compte export séparé et sans TVA. »"
+    indices:
+      - "Regardez la position fiscale appliquée à ces clients sur la commande ou la facture."
+      - "Une position fiscale peut aussi remplacer des taxes et des comptes."
+      - "Créez la position fiscale d'export avec correspondance des taxes et du compte de produit, et affectez-la aux clients concernés."
+    actions:
+      - "Rectifier les comptes à la main sur chaque écriture"
+      - "Créer une société export séparée pour chaque client"
+      - "Supprimer la TVA du plan comptable"
+      - "Créer une position fiscale d'export avec correspondance de taxes et de comptes"
+    bonne: 3
+    mots_cles:
+      - [position fiscale, fiscal]
+      - [compte, correspondance]
+      - [export, tva, taxe]
+    explication: "La position fiscale remplace les taxes et comptes des lignes pour un client donné. Configurez-la pour l'export et affectez-la aux clients concernés."
+    exemple_diagnostic: "Il faut une position fiscale d'export qui remplace la taxe et le compte de produit, puis l'affecter aux clients étrangers."
+  - code: V05-M10
+    domaine: "Comptabilité × Fiscalité"
+    difficulte: avance
+    notoriete: 65
+    histoire: "En tant que responsable fiscal, je veux comprendre pourquoi la TVA est déclarée à la facture et non à l'encaissement, afin de respecter l'exigibilité de la taxe."
+    brief: "« Nous avons un régime où la TVA est exigible à l'encaissement, mais la déclaration du mois inclut des factures non payées. Les montants ne correspondent pas à la trésorerie. »"
+    indices:
+      - "Ouvrez la taxe concernée et lisez son champ d'exigibilité."
+      - "Si elle est basée sur la facture, la TVA est déclarée dès la facturation."
+      - "Passez la taxe en exigibilité sur paiement, avec un compte de transition et un journal de taxes sur encaissement."
+    actions:
+      - "Retarder la validation des factures jusqu'au paiement"
+      - "Exclure les factures non payées du rapport"
+      - "Passer la taxe en exigibilité sur paiement avec compte de transition"
+      - "Doubler les écritures de TVA à la main"
+    bonne: 2
+    mots_cles:
+      - [exigibilite, exigible]
+      - [paiement, encaissement]
+      - [taxe, tva, transition]
+    explication: "Une taxe basée sur la facture est déclarée dès la comptabilisation. Avec l'exigibilité sur paiement, la TVA transite par un compte d'attente puis est déclarée au paiement. Le choix du régime et des comptes reste à valider avec le fiscaliste."
+    exemple_diagnostic: "La taxe est configurée avec l'exigibilité à la facture. Il faut l'exigibilité sur paiement avec un compte de transition pour déclarer à l'encaissement."

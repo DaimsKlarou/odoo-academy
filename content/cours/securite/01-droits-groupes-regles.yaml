@@ -1,0 +1,71 @@
+id: securite-01
+module: securite
+niveau: debutant
+ordre: 1
+titre: Droits, groupes et règles d'enregistrement
+duree_minutes: 14
+xp: 30
+contenu: |
+  ## Trois niveaux de contrôle
+  Odoo vérifie trois choses à chaque opération :
+  - **Le modèle** : l'utilisateur a-t-il le droit de lire, écrire, créer ou supprimer ce type d'objet ? (droits d'accès, `ir.model.access`)
+  - **Les lignes** : quels enregistrements de ce modèle peut-il atteindre ? (règles d'enregistrement, `ir.rule`)
+  - **Les champs** : certains champs sont réservés à des groupes (attribut `groups`).
+
+  ## Les groupes
+  - Un utilisateur appartient à des groupes, par exemple *Ventes / Utilisateur : mes documents seulement* ou *Ventes / Administrateur*.
+  - Un groupe peut en **impliquer** d'autres : être administrateur des ventes donne aussi les droits d'utilisateur.
+  - Les droits sont **additifs** : on ne retire pas un droit en ajoutant un groupe.
+  - En Odoo 19, les groupes sont présentés par *privilège* dans la fiche utilisateur et le champ technique devient `group_ids` (il s'appelait `groups_id` en 17 et 18).
+
+  ## Les règles d'enregistrement
+  - Exemple natif : un vendeur *mes documents seulement* ne voit que les devis où il est commercial.
+  - Multi-société : une règle globale limite chaque utilisateur aux sociétés qu'il a sélectionnées.
+  - Les règles **globales** (sans groupe) restreignent tout le monde ; les règles de groupe s'additionnent entre groupes.
+
+  ## Bonnes pratiques
+  - Principe du **moindre privilège** : donnez le groupe le plus bas qui permet de travailler.
+  - Ne donnez jamais *Administration / Paramètres* pour « débloquer » un utilisateur : cherchez le droit précis qui manque.
+  - Vérifiez chaque nouvelle fonctionnalité avec un utilisateur métier réel, pas avec l'administrateur.
+  - Le mode développeur montre les groupes requis d'un champ et les règles actives (*Paramètres › Technique › Sécurité*).
+
+  ## À retenir
+  - Modèle, lignes, champs : trois verrous distincts.
+  - Masquer un bouton dans une vue n'est pas une protection ; seuls droits et règles protègent les données.
+questions:
+- id: q1
+  enonce: Quel mécanisme limite les lignes qu'un utilisateur peut voir dans un modèle ?
+  choix:
+  - Les menus
+  - Les filtres favoris
+  - Les droits d'accès
+  - Les règles d'enregistrement
+  reponse: 3
+  explication: '`ir.rule` applique un domaine aux enregistrements.'
+- id: q2
+  enonce: Un utilisateur est bloqué sur une opération. Quelle réaction est la bonne ?
+  choix:
+  - Identifier le droit précis qui manque et donner le groupe adapté
+  - Lui prêter le compte administrateur
+  - Désactiver la règle pour tout le monde
+  - Lui donner le groupe Administration / Paramètres
+  reponse: 0
+  explication: 'Moindre privilège : on corrige le besoin précis.'
+- id: q3
+  enonce: Masquer un bouton avec `invisible` protège-t-il l'action correspondante ?
+  choix:
+  - Oui, totalement
+  - 'Non : il faut des droits, des groupes ou un contrôle côté serveur'
+  - Oui, sauf en mode debug
+  - Seulement sur mobile
+  reponse: 1
+  explication: L'interface n'est pas une barrière de sécurité ; un appel RPC direct reste possible.
+- id: q4
+  enonce: Que signifie qu'un groupe en « implique » un autre ?
+  choix:
+  - Rien
+  - Les membres du premier reçoivent aussi le second
+  - Les deux groupes sont supprimés
+  - Le second est désactivé
+  reponse: 1
+  explication: Ex. administrateur des ventes implique utilisateur des ventes.

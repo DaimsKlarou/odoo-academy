@@ -1,0 +1,153 @@
+module: ventes
+niveau: debutant
+questions:
+  - id: t01
+    enonce: Quel modèle porte à la fois les devis et les commandes clients ?
+    choix: [account.move, sale.order, crm.lead, stock.picking]
+    reponse: 1
+    explication: Devis et commande sont un sale.order à des statuts différents.
+  - id: t02
+    enonce: Quel statut prend un devis après Confirmer ?
+    choix: [Bon de commande, Devis envoyé, Verrouillé, Facturé]
+    reponse: 0
+    explication: La confirmation fait passer le document à l'état sale (Bon de commande).
+  - id: t03
+    enonce: Comment empêcher toute modification d'une commande depuis Odoo 17 ?
+    choix:
+      - La passer à l'état Terminé
+      - L'annuler
+      - La verrouiller
+      - L'archiver
+    reponse: 2
+    explication: Le statut Terminé a été remplacé par le verrou (champ locked).
+  - id: t04
+    enonce: Avec la politique Quantités commandées, quand peut-on facturer ?
+    choix:
+      - Seulement après la livraison complète
+      - Dès la confirmation de la commande
+      - Seulement après le paiement
+      - Jamais sans acompte
+    reponse: 1
+    explication: La quantité commandée est facturable dès la confirmation.
+  - id: t05
+    enonce: Quelle option de l'assistant Créer une facture permet de demander 30 % à la commande ?
+    choix:
+      - Facture normale
+      - Acompte (montant fixe)
+      - Avoir
+      - Acompte (pourcentage)
+    reponse: 3
+    explication: L'acompte en pourcentage calcule 30 % du montant de la commande.
+  - id: t06
+    enonce: Où appliquer automatiquement un tarif spécial à un client ?
+    choix:
+      - Dans une liste de prix mise sur sa fiche
+      - Dans ses étiquettes
+      - Dans ses conditions de paiement
+      - Dans la taxe du produit
+    reponse: 0
+    explication: La liste de prix par défaut du client est reprise par ses devis.
+  - id: t07
+    enonce: Une facture créée depuis la commande est…
+    choix: [confirmée, payée, en brouillon, envoyée]
+    reponse: 2
+    explication: Elle naît en brouillon et doit être confirmée.
+  - id: t08
+    enonce: Que génère la confirmation d'une facture client ?
+    choix:
+      - Une livraison
+      - Une écriture comptable dans le journal des ventes
+      - Un paiement
+      - Un devis
+    reponse: 1
+    explication: La facture confirmée passe l'écriture client, ventes et TVA.
+  - id: t09
+    enonce: Le client rend une partie de la marchandise livrée. Par où commencer ?
+    choix:
+      - Annuler la commande
+      - Faire un ajustement d'inventaire
+      - Supprimer la livraison
+      - Le bouton Retour sur la livraison validée
+    reponse: 3
+    explication: Le retour crée un transfert de retour lié à la livraison et à la commande.
+  - id: t10
+    enonce: Comment rembourser 20 m² rendus sur une facture confirmée ?
+    choix:
+      - Par un avoir de 20 m² rattaché à la facture
+      - En modifiant la facture
+      - En supprimant la facture
+      - Par une nouvelle commande négative
+    reponse: 0
+    explication: L'avoir contrepasse la partie rendue et garde le lien avec la facture.
+  - id: t11
+    enonce: L'annulation d'une commande annule automatiquement…
+    choix:
+      - les factures confirmées
+      - les paiements
+      - les factures en brouillon et les livraisons non faites
+      - le client
+    reponse: 2
+    explication: Les documents confirmés ou payés exigent un avoir ou un retour.
+  - id: t12
+    enonce: Quel bouton de l'assistant d'avoir annule toute la facture et prépare une facture corrigée ?
+    choix:
+      - Extourner
+      - Extourner et créer une facture
+      - Annuler
+      - Remettre en brouillon
+    reponse: 1
+    explication: Cette option contrepasse entièrement et crée une nouvelle facture en brouillon.
+  - id: t13
+    enonce: Un devis refusé doit-il être supprimé ?
+    choix:
+      - Oui, pour alléger la base
+      - Oui, s'il a été envoyé
+      - Seulement par l'administrateur
+      - Non, on l'annule pour garder l'historique
+    reponse: 3
+    explication: Le devis annulé reste visible et compte dans les statistiques.
+  - id: t14
+    enonce: Livré 180 et facturé 200 avec la politique Quantités livrées. Que propose Odoo en facturant depuis la commande ?
+    choix:
+      - Un avoir pour la différence
+      - Une facture de 200
+      - Rien
+      - Une erreur bloquante
+    reponse: 0
+    explication: La quantité à facturer devient négative, Odoo prépare donc un avoir.
+  - id: t15
+    enonce: Pourquoi déclarer les cartons comme conditionnement d'un carrelage vendu au m² ?
+    choix:
+      - Pour changer la TVA
+      - Pour vendre en cartons entiers avec conversion automatique en m²
+      - Pour supprimer l'unité m²
+      - Pour changer le prix d'achat
+    reponse: 1
+    explication: Le conditionnement convertit et évite de vendre des cartons entamés.
+  - id: t16
+    enonce: Quel réglage active les remises en pourcentage sur les lignes de devis ?
+    choix:
+      - Une taxe négative
+      - Une liste de prix obligatoire
+      - L'option Remises dans les paramètres des Ventes
+      - Le droit administrateur
+    reponse: 2
+    explication: L'option Remises affiche la colonne de remise sur les lignes.
+  - id: t17
+    enonce: Où le directeur commercial analyse-t-il le chiffre d'affaires par vendeur ?
+    choix:
+      - Dans Ventes, Analyse
+      - Dans les paramètres
+      - Dans Contacts
+      - Dans la fiche produit
+    reponse: 0
+    explication: Le rapport d'analyse des ventes se regroupe par vendeur, client, produit.
+  - id: t18
+    enonce: Un vendeur doit voir les devis de toute son équipe. Quel droit ?
+    choix:
+      - Ventes / Utilisateur - uniquement ses documents
+      - Ventes / Administrateur
+      - Comptabilité / Facturation
+      - Ventes / Utilisateur - tous les documents
+    reponse: 3
+    explication: Ce groupe donne la visibilité sur tous les documents de vente, sans la configuration.

@@ -101,11 +101,45 @@ def overview(
     return {"odoo_version": version, "modules": result}
 
 
+SECONDS_PER_SLIDE = 8  # lecture minimale par diapositive
+MAX_READ_SECONDS = 90
+
+
+def slide_count(contenu: str) -> int:
+    """Une diapositive de titre, puis une par intertitre « ## » du cours."""
+    return 1 + sum(1 for line in contenu.splitlines() if line.startswith("## "))
+
+
+def _progress_row(db: Session, user: User, lesson_id: str, version: str) -> LessonProgress:
+    row = db.get(LessonProgress, (user.id, lesson_id, version))
+    if row is None:
+        row = LessonProgress(user_id=user.id, lesson_id=lesson_id, odoo_version=version, best_score=0, xp_awarded=0)
+        db.add(row)
+    return row
+
+
+def _is_read(row: LessonProgress | None) -> bool:
+    # Leçon validée par un test de niveau : considérée comme lue.
+    return row is not None and (row.read_at is not None or row.validated_at is not None)
+
+
 @router.get("/lecons/{lesson_id}")
-def read_lesson(lesson_id: str, _user: User = Depends(get_current_user), courses: Courses = Depends(_courses)) -> dict:
+def read_lesson(
+    lesson_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
+    courses: Courses = Depends(_courses),
+) -> dict:
     lesson = courses.lessons.get(lesson_id)
     if lesson is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
+    row = _progress_row(db, user, lesson.id, user_version(db, user))
+    if row.opened_at is None:
+        row.opened_at = now
+    db.commit()
+    siblings = courses.module_lessons(lesson.module)
+    index = next(i for i, les in enumerate(siblings) if les.id == lesson.id)
     return {
         "id": lesson.id,
         "module": lesson.module,
@@ -114,9 +148,61 @@ def read_lesson(lesson_id: str, _user: User = Depends(get_current_user), courses
         "xp": lesson.xp,
         "lab": lesson.lab,
         "contenu": lesson.contenu,
+        "lu": _is_read(row),
+        "lecture_minimale_secondes": min(SECONDS_PER_SLIDE * slide_count(lesson.contenu), MAX_READ_SECONDS),
+        "precedente": siblings[index - 1].id if index > 0 else None,
+        "suivante": siblings[index + 1].id if index + 1 < len(siblings) else None,
+        "nb_questions": len(lesson.questions),
+    }
+
+
+@router.get("/lecons/{lesson_id}/exercices")
+def lesson_exercises(
+    lesson_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    courses: Courses = Depends(_courses),
+) -> dict:
+    """Exercices de la leçon : accessibles seulement une fois le cours lu en entier."""
+    lesson = courses.lessons.get(lesson_id)
+    if lesson is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
+    if not _is_read(db.get(LessonProgress, (user.id, lesson.id, user_version(db, user)))):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Terminez d'abord le cours pour accéder aux exercices")
+    siblings = courses.module_lessons(lesson.module)
+    index = next(i for i, les in enumerate(siblings) if les.id == lesson.id)
+    return {
+        "id": lesson.id,
+        "titre": lesson.titre,
+        "module": lesson.module,
+        "xp": lesson.xp,
+        "lab": lesson.lab,
+        "suivante": siblings[index + 1].id if index + 1 < len(siblings) else None,
         # Les bonnes réponses ne sont jamais envoyées au navigateur.
         "questions": [{"id": q.id, "enonce": q.enonce, "choix": list(q.choix)} for q in lesson.questions],
     }
+
+
+@router.post("/lecons/{lesson_id}/lue", dependencies=[Depends(require_csrf)])
+def mark_read(
+    lesson_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
+    courses: Courses = Depends(_courses),
+) -> dict:
+    """Enregistre la fin du cours, si le temps de lecture minimal s'est écoulé depuis l'ouverture."""
+    lesson = courses.lessons.get(lesson_id)
+    if lesson is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
+    row = _progress_row(db, user, lesson.id, user_version(db, user))
+    if not _is_read(row):
+        needed = min(SECONDS_PER_SLIDE * slide_count(lesson.contenu), MAX_READ_SECONDS)
+        if row.opened_at is None or (now - row.opened_at).total_seconds() < needed:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Prenez le temps de lire le cours avant de continuer.")
+        row.read_at = now
+        db.commit()
+    return {"lu": True}
 
 
 @router.post("/lecons/{lesson_id}/reponses", dependencies=[Depends(require_csrf)])
@@ -132,6 +218,8 @@ def answer_lesson(
     if lesson is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
     version = user_version(db, user)
+    if not _is_read(db.get(LessonProgress, (user.id, lesson.id, version))):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Terminez d'abord le cours pour passer les exercices")
     results = [
         {
             "id": q.id,

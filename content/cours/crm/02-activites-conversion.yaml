@@ -1,0 +1,87 @@
+id: crm-02
+module: crm
+niveau: debutant
+ordre: 2
+titre: Activités, équipes et conversion jusqu'au devis
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Planifier des activités
+  Une opportunité sans prochaine action est une opportunité oubliée. Dans le chatter, **Activités**
+  permet de planifier un appel, une réunion, un e-mail ou une tâche à faire, avec une échéance et un
+  responsable (modèle `mail.activity`). Dans le kanban, l'horloge de chaque carte passe au rouge quand
+  l'activité est en retard. Le menu *CRM › Ventes › Mes activités* liste ce que le vendeur doit faire.
+  Marquez une activité **Fait** en ajoutant un compte rendu : il reste dans l'historique.
+
+  ## Les équipes commerciales
+  Une **équipe commerciale** (`crm.team`) regroupe des vendeurs sous un chef d'équipe, avec son propre
+  pipeline et ses objectifs. Exemple : équipe « Showroom Marcory » pour les particuliers et équipe
+  « Projets » pour les promoteurs. Le vendeur choisi sur l'opportunité propose automatiquement son équipe.
+
+  ## Convertir une piste en opportunité
+  Sur une piste, le bouton **Convertir en opportunité** ouvre un assistant qui demande :
+  - l'équipe et le vendeur ;
+  - le **client** : créer un nouveau contact, rattacher un contact existant, ou ne pas lier de client ;
+  - éventuellement la **fusion** avec des pistes ou opportunités en double détectées par Odoo.
+  Vérifiez la proposition de doublons : rattacher un client existant évite de recréer une fiche contact.
+
+  ## De l'opportunité au devis
+  Avec l'application Ventes installée, le bouton **Nouveau devis** crée un devis (`sale.order`) déjà lié à
+  l'opportunité (champ `opportunity_id`) et au client. Le bouton intelligent *Devis* de l'opportunité
+  compte les devis liés.
+  - À la confirmation du devis, si son montant hors taxe dépasse le revenu espéré, Odoo met à jour le
+    revenu espéré de l'opportunité.
+  - En revanche, confirmer la commande **ne marque pas** l'opportunité comme gagnée : le vendeur clique
+    sur **Gagné** lui-même. Prévenez-en le client, c'est une question fréquente.
+
+  ## Exemple
+  L'opportunité « Villas Bingerville » est confiée à Aïcha, de l'équipe Projets. Elle planifie une visite
+  du chantier, puis crée depuis l'opportunité un devis de 4 800 m² de carrelage et l'envoie. Le promoteur
+  accepte ; elle confirme le devis et clique sur Gagné.
+
+  ## Droits
+  - **Ventes / Utilisateur : uniquement ses documents** : le vendeur voit ses propres opportunités.
+  - **Ventes / Utilisateur : tous les documents** : il voit celles de toute l'équipe.
+  - **Ventes / Administrateur** : il configure étapes, équipes et paramètres.
+questions:
+  - id: q1
+    enonce: Où le vendeur voit-il la liste de ce qu'il doit faire aujourd'hui ?
+    choix:
+      - Dans le rapport Analyse du pipeline
+      - Dans Mes activités
+      - Dans les paramètres du CRM
+      - Dans la fiche de son équipe
+    reponse: 1
+    explication: Les activités planifiées sont regroupées dans Mes activités, avec mise en évidence des retards.
+  - id: q2
+    enonce: Lors de la conversion d'une piste, Odoo signale une fiche contact existante pour ce client. Que faire ?
+    choix:
+      - Toujours créer un nouveau client
+      - Annuler la conversion
+      - Rattacher le contact existant pour éviter un doublon
+      - Archiver le contact existant
+    reponse: 2
+    explication: Rattacher le contact existant conserve un historique unique et évite les doublons.
+  - id: q3
+    enonce: Le devis lié à une opportunité est confirmé. Que se passe-t-il pour l'opportunité ?
+    choix:
+      - Elle passe automatiquement en Gagné
+      - Elle est archivée
+      - Elle est supprimée
+      - Rien sur son statut ; le revenu espéré peut être relevé, mais il faut cliquer sur Gagné
+    reponse: 3
+    explication: La confirmation met au plus à jour le revenu espéré ; le passage en Gagné reste une action du vendeur.
+  - id: q4
+    enonce: Quel droit permet à un vendeur de ne voir que ses propres opportunités ?
+    choix:
+      - Ventes / Utilisateur - uniquement ses documents
+      - Ventes / Administrateur
+      - Ventes / Utilisateur - tous les documents
+      - Contacts / Utilisateur
+    reponse: 0
+    explication: Ce groupe limite la visibilité aux documents dont l'utilisateur est le vendeur.
+  - id: q5
+    enonce: Depuis une opportunité, quel bouton crée un devis lié ?
+    choix: [Gagné, Nouveau devis, Convertir en opportunité, Planifier une activité]
+    reponse: 1
+    explication: Nouveau devis crée un sale.order avec le client et le lien opportunity_id déjà renseignés.

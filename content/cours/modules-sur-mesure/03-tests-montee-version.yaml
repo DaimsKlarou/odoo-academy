@@ -1,0 +1,87 @@
+id: modules-sur-mesure-03
+module: modules-sur-mesure
+niveau: avance
+ordre: 3
+titre: Tests automatiques et montée de version
+duree_minutes: 20
+xp: 30
+contenu: |
+  ## Pourquoi tester
+  Un développement n'est pas terminé tant qu'il n'a pas été vérifié avec les **droits réels** des utilisateurs, pas seulement avec l'administrateur. Les tests automatiques le prouvent à chaque mise à jour.
+
+  ## TransactionCase
+  - Placez les tests dans `tests/`, importés par `tests/__init__.py`, dans des fichiers `test_*.py`.
+  - `TransactionCase` (de `odoo.tests`) exécute chaque test dans une transaction annulée à la fin : la base reste propre.
+  - `setUpClass` prépare les données communes ; utilisez `cls.env`.
+  - Décorateur `@tagged('post_install', '-at_install')` pour lancer le test après l'installation de tous les modules.
+  - Lancement : `odoo-bin -d base_test -i mon_module --test-enable --stop-after-init`, ou `--test-tags /mon_module`.
+
+  ## Tester comme un utilisateur métier
+  - Créez un utilisateur de test avec `new_test_user(cls.env, login='acheteuse', groups='purchase.group_purchase_user,stock.group_stock_user')`.
+  - Rejouez son parcours avec `record.with_user(cls.acheteuse)` : création, modification, validation.
+  - `with self.assertRaises(AccessError)` vérifie qu'une opération interdite est bien refusée.
+  - Un test en `sudo()` ne prouve rien sur les droits : il contourne justement les contrôles.
+
+  ## Montée de version d'un module
+  Quand vous changez la structure (champ renommé, donnée déplacée), la base existante doit suivre.
+  - Augmentez la version dans le manifeste : c'est elle qui déclenche les scripts.
+  - Scripts dans `migrations/<version>/pre-migrate.py` (avant le chargement du modèle) et `post-migrate.py` (après), avec une fonction `migrate(cr, version)`.
+  - Pré-migration : renommer une colonne en SQL pour ne pas perdre les données. Post-migration : recalculer, corriger avec l'ORM.
+  - Les enregistrements en `noupdate="1"` (modèles de mail, séquences) ne sont **pas** rechargés : prévoyez leur mise à jour explicitement.
+
+  ## Vérifier avant de livrer
+  - Mettez à jour une **copie** d'une base qui a connu l'ancienne version, pas seulement une base neuve.
+  - Contrôles statiques utiles : compilation Python (`py_compile`), parsing XML, et des scripts maison qui traquent les xpath fragiles ou les migrations invalides.
+  - Différences : Odoo 18 introduit `check_access(operation)` ; Odoo 19 remplace `_sql_constraints` par `models.Constraint`.
+
+  ## À retenir
+  - Un test `with_user` par parcours métier critique.
+  - Toute modification de structure : version incrémentée + script de migration + essai sur une base existante.
+questions:
+- id: q1
+  enonce: Quel est l'intérêt principal de `TransactionCase` ?
+  choix:
+  - Il accélère le serveur
+  - Chaque test s'exécute dans une transaction annulée, la base reste propre
+  - Il désactive les droits d'accès
+  - Il remplace les tests manuels de recette
+  reponse: 1
+  explication: Le rollback à la fin de chaque test isole les tests entre eux.
+- id: q2
+  enonce: Pourquoi un test exécuté en `sudo()` ne suffit-il pas ?
+  choix:
+  - '`sudo()` n''existe plus en Odoo 19'
+  - Il est plus lent
+  - Il ne s'exécute qu'en mode debug
+  - Il contourne les droits et ne prouve donc rien pour un utilisateur ordinaire
+  reponse: 3
+  explication: Il faut rejouer le parcours avec `with_user` et un utilisateur aux groupes réels.
+- id: q3
+  enonce: Vous renommez un champ stocké. Où préserver les données existantes ?
+  choix:
+  - Dans `ir.model.access.csv`
+  - Nulle part, Odoo le devine
+  - Dans un script `pre-migrate.py` qui renomme la colonne
+  - Dans la vue XML
+  reponse: 2
+  explication: Avant le chargement du modèle, un renommage SQL évite qu'Odoo crée une colonne vide et abandonne
+    l'ancienne.
+- id: q4
+  enonce: Qu'est-ce qui déclenche l'exécution des scripts de migration d'un module ?
+  choix:
+  - L'augmentation de la version dans le manifeste lors d'une mise à jour
+  - La suppression du cache navigateur
+  - Un cron quotidien
+  - Le redémarrage du serveur
+  reponse: 0
+  explication: Odoo compare la version installée à celle du manifeste et joue les scripts intermédiaires.
+- id: q5
+  enonce: Un modèle de mail chargé en `noupdate="1"` a été corrigé dans le code. Que se passe-t-il à la mise à jour
+    ?
+  choix:
+  - Il est rechargé automatiquement
+  - Il est supprimé
+  - 'Il n''est pas rechargé : il faut une migration ou une action explicite'
+  - Le module refuse de se mettre à jour
+  reponse: 2
+  explication: '`noupdate` protège les données modifiables par le client ; leur mise à jour doit être volontaire.'

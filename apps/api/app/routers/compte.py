@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app import audit
@@ -12,7 +12,7 @@ from app.config import Settings
 from app.db import get_db
 from app.deps import get_current_user, get_now, get_settings, require_csrf
 from app.mailer import send_mail
-from app.models import PasswordReset, RefreshToken, User
+from app.models import LabSession, LessonProgress, PasswordReset, PlacementAttempt, RefreshToken, User
 from app.security import hash_password, new_opaque_token, sha256_hex, verify_password
 
 router = APIRouter(tags=["compte"])
@@ -117,3 +117,33 @@ def reset_password(
     _revoke_sessions(db, user, now)
     audit.record(db, "password_reset", now, user_id=user.id, ip=audit.client_ip(request))
     db.commit()
+
+
+class ResetProgressIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
+@router.post("/me/reinitialiser-progression", dependencies=[Depends(require_csrf)])
+def reset_progress(
+    body: ResetProgressIn,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
+) -> dict:
+    """Recommencer la formation : leçons, tests de niveau, XP et série remis à zéro (mot de passe exigé).
+
+    Les grades, certificats et médailles déjà obtenus restent acquis : ce sont des attestations délivrées.
+    """
+    if not verify_password(user.password_hash, body.password):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Mot de passe incorrect")
+    db.execute(delete(LessonProgress).where(LessonProgress.user_id == user.id))
+    db.execute(delete(PlacementAttempt).where(PlacementAttempt.user_id == user.id))
+    # L'XP des labs pourra être regagnée une fois en refaisant les tickets.
+    db.execute(update(LabSession).where(LabSession.user_id == user.id).values(xp_awarded=0))
+    user.xp = 0
+    user.streak_current = 0
+    user.last_goal_day = None
+    audit.record(db, "progress_reset", now, user_id=user.id, ip=audit.client_ip(request))
+    db.commit()
+    return {"xp": 0}

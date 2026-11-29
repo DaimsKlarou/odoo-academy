@@ -1,0 +1,149 @@
+module: inventaire
+niveau: debutant
+questions:
+  - id: t01
+    enonce: Quel modèle représente un bon de réception ou de livraison ?
+    choix: [stock.quant, stock.picking, stock.location, sale.order]
+    reponse: 1
+    explication: Réceptions, livraisons et transferts internes sont des stock.picking.
+  - id: t02
+    enonce: Une livraison client déplace la marchandise…
+    choix:
+      - du stock interne vers l'emplacement Clients
+      - de Clients vers le stock
+      - du stock vers Ajustement d'inventaire
+      - de Fournisseurs vers Clients
+    reponse: 0
+    explication: Toute sortie vers un client est un mouvement vers l'emplacement virtuel Clients.
+  - id: t03
+    enonce: Que signifie l'état En attente d'une livraison ?
+    choix:
+      - Elle est validée
+      - Elle est annulée
+      - Le stock disponible ne suffit pas encore à la réserver
+      - Elle est en brouillon
+    reponse: 2
+    explication: Le transfert est confirmé mais les quantités ne sont pas réservées.
+  - id: t04
+    enonce: En Odoo 17, quel type de produit avait un stock calculé ?
+    choix: [Consommable, Service, Combo, Article stockable]
+    reponse: 3
+    explication: Odoo 18 et 19 utilisent la case Suivre l'inventaire à la place.
+  - id: t05
+    enonce: Quels emplacements comptent dans le stock disponible ?
+    choix:
+      - Les emplacements internes
+      - Tous les emplacements
+      - Les emplacements virtuels
+      - Seulement l'emplacement Rebut
+    reponse: 0
+    explication: Fournisseurs, Clients, Rebut et Ajustement sont virtuels.
+  - id: t06
+    enonce: Où compte-t-on le stock lors d'un inventaire ?
+    choix:
+      - Dans les réceptions
+      - Dans Ajustements, Inventaire physique
+      - Dans la facture fournisseur
+      - Dans la fiche entrepôt
+    reponse: 1
+    explication: L'inventaire physique liste les quants et leur quantité comptée.
+  - id: t07
+    enonce: Appliquer un écart d'inventaire crée…
+    choix:
+      - une facture
+      - une suppression de quant
+      - un mouvement avec l'emplacement Ajustement d'inventaire
+      - un retour fournisseur
+    reponse: 2
+    explication: L'écart est un mouvement vers ou depuis l'emplacement virtuel d'ajustement.
+  - id: t08
+    enonce: Des produits cassés en entrepôt doivent être…
+    choix:
+      - mis au rebut avec la quantité concernée
+      - supprimés de la base
+      - retournés au client
+      - laissés en stock
+    reponse: 0
+    explication: Le rebut trace la perte et sa cause.
+  - id: t09
+    enonce: Un client rapporte une marchandise livrée. Quelle opération ?
+    choix:
+      - Une réception fournisseur
+      - Un ajustement positif
+      - Une nouvelle livraison
+      - Le bouton Retour sur la livraison validée
+    reponse: 3
+    explication: Le retour lie le mouvement à la livraison d'origine et à la commande.
+  - id: t10
+    enonce: 200 livrés sur 300, le client attend le solde. Quelle option ?
+    choix: [Créer un reliquat, Aucun reliquat, Annuler, Rebut]
+    reponse: 0
+    explication: Le reliquat garde 100 à livrer.
+  - id: t11
+    enonce: En Odoo 19, comment les conditionnements sont-ils gérés ?
+    choix:
+      - Par le modèle product.packaging
+      - Comme des unités de mesure liées, ajoutées au produit
+      - Par des catégories d'unités
+      - Ils n'existent plus
+    reponse: 1
+    explication: Odoo 19 fusionne conditionnements et unités ; 17 et 18 avaient product.packaging.
+  - id: t12
+    enonce: Pour un carrelage, pourquoi suivre les lots ?
+    choix:
+      - Pour calculer la TVA
+      - Pour changer le prix
+      - Pour ne pas mélanger des bains de teintes différentes sur un chantier
+      - Pour réserver un entrepôt
+    reponse: 2
+    explication: Le lot correspond au bain de cuisson et donc à la teinte.
+  - id: t13
+    enonce: Un numéro de série identifie…
+    choix:
+      - un groupe d'unités
+      - un entrepôt
+      - un fournisseur
+      - une unité unique
+    reponse: 3
+    explication: Le lot regroupe plusieurs unités ; le numéro de série en identifie une.
+  - id: t14
+    enonce: Quelle méthode de coût fixe un coût unitaire saisi à la main ?
+    choix: [Prix standard, Coût moyen (AVCO), FIFO, Perpétuelle]
+    reponse: 0
+    explication: Le prix standard ne change que si on le modifie.
+  - id: t15
+    enonce: En valorisation perpétuelle, que se passe-t-il en comptabilité ?
+    choix:
+      - Rien, tout est manuel
+      - Les mouvements de stock génèrent des écritures comptables
+      - Le stock n'a plus de valeur
+      - Les factures sont supprimées
+    reponse: 1
+    explication: En périodique, c'est le comptable qui passe la variation de stock.
+  - id: t16
+    enonce: Où retrouver tous les mouvements validés d'un produit ?
+    choix:
+      - Dans l'analyse du pipeline
+      - Dans les listes de prix
+      - Dans l'historique des mouvements
+      - Dans les étiquettes produit
+    reponse: 2
+    explication: Ce rapport liste chaque mouvement validé avec ses emplacements.
+  - id: t17
+    enonce: Quel groupe configure entrepôts, emplacements et routes ?
+    choix:
+      - Inventaire / Utilisateur
+      - Ventes / Administrateur
+      - Contacts / Utilisateur
+      - Inventaire / Administrateur
+    reponse: 3
+    explication: La configuration est réservée au groupe Administrateur de l'Inventaire.
+  - id: t18
+    enonce: Que donne la quantité Prévue d'un produit ?
+    choix:
+      - Le stock physique tenant compte des réceptions et livraisons à venir
+      - Le stock du mois dernier
+      - Uniquement les quantités rebutées
+      - Le stock chez les fournisseurs
+    reponse: 0
+    explication: En stock est le physique ; Prévu ajoute les entrées et sorties planifiées.

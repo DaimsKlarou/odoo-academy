@@ -1,0 +1,59 @@
+id: v08-m01
+ville: 8
+titre: Chacun voit trop, ou pas assez
+niveau: avance
+profil: gestion
+versions: [19]
+points: 170
+temps_reference_minutes: 45
+detail: 4          # dossier client complet, plusieurs doléances dont des fausses pistes, aucune piste de module
+problemes: 4
+ticket:
+  client: Matériaux Treichville SARL
+  commune: Treichville
+  interlocuteur: Mme Nathalie Gnahoré, secrétaire générale
+  priorite: P2
+  message: |
+    Bonjour,
+
+    Nous sommes une entreprise de négoce de matériaux (une quinzaine de personnes au siège, plus une petite
+    filiale logistique à Vridi créée il y a deux mois). Notre prestataire précédent a "durci" la sécurité de
+    l'application avant son départ, et depuis, ça ne tourne plus rond. Voici le recueil des plaintes de la
+    semaine, dans le désordre :
+
+    - Notre acheteur, M. Kader Sylla, tombe sur les commandes d'achat de ses collègues alors que chacun ne
+      devrait voir que les siennes. Le directeur des achats n'est pas content : certaines négociations sont
+      confidentielles.
+    - Notre commerciale, Mme Rokia Diabaté, n'arrive plus à établir un devis depuis lundi. Elle voit pourtant
+      toujours ses clients et ses anciens devis. Elle a failli appeler le support de son téléphone.
+    - La filiale de Vridi s'étonne de voir passer dans ses écrans les commandes de vente du siège (et le siège
+      celles de la filiale). Nos deux sociétés doivent rester cloisonnées.
+    - Le magasinier, M. Ismaël Coulibaly, "peut tout faire" dans l'application, y compris toucher aux réglages.
+      Il a seulement besoin de valider les réceptions et les livraisons.
+    - Notre comptable, Mme Aminata Fofana, dit qu'elle ne voit pas le plan comptable détaillé ni le menu des
+      réglages de la comptabilité. À notre avis, c'est normal pour son poste, mais confirmez-nous.
+    - Plusieurs collègues se plaignent que leur mot de passe expire trop vite. Nous n'avons pas touché à ça.
+    - Le stagiaire affirme ne pas avoir accès à la Paie. Nous n'avons pas ce module.
+
+    Merci de remettre tout cela d'équerre sans casser le travail de personne : personne ne doit perdre l'accès
+    dont il a réellement besoin, et surtout pas de passe-droit "pour que ça marche".
+indices:
+  - "Pour chaque personne citée, ouvrez sa fiche utilisateur (mode développeur) et comparez ses groupes avec son métier ; examinez ensuite les règles d'enregistrement et les droits d'accès des modèles qui la concernent."
+  - "Plusieurs désordres relèvent du même mécanisme : une règle ou un droit modifié, ajouté ou détourné. Distinguez ce qui est un défaut de ce qui est la conséquence normale d'un profil (comptable, stagiaire, mot de passe)."
+  - "Corrigez à la source (règle, droit d'accès, groupe) plutôt qu'en donnant des droits en plus : l'acheteur reste limité à ses commandes, le magasinier à l'inventaire, la comptable reste facturation, et les règles multi-sociétés d'origine doivent rester en vigueur."
+explication: |
+  Quatre désordres de sécurité, quatre causes distinctes.
+  1. Achats : une règle d'enregistrement ajoutée sur les commandes d'achat (groupe « Utilisateur interne », domaine
+  vide de restriction) s'ajoute par OU à la règle personnelle des acheteurs et leur ouvre toutes les commandes.
+  Supprimer ou désactiver cette règle (ou la restreindre) rétablit « chacun voit les siennes ».
+  2. Ventes : le droit d'accès « création » du groupe Ventes / Utilisateur sur les commandes de vente a été
+  retiré. La vendeuse lit et modifie mais ne crée plus. Rétablir la création sur ce droit (ou replacer la
+  vendeuse dans un groupe qui l'autorise) corrige sans élargir.
+  3. Multi-sociétés : la règle native « Commande de vente multi-société » a vu son domaine remplacé par
+  [(1, '=', 1)]. Il faut remettre un filtre sur les sociétés autorisées (company_id dans company_ids).
+  4. Magasinier : il a été mis dans le groupe Administration / Réglages. Le retirer de ce groupe en lui laissant
+  Inventaire / Utilisateur suffit à valider les mouvements.
+  Fausses pistes : la comptable a bien le profil Facturation (pas Comptable ni Conseiller), le plan comptable
+  détaillé et les réglages lui sont donc réservés à juste titre ; la politique d'expiration des mots de passe est
+  un réglage de sécurité, non un défaut ; le module Paie n'est pas installé. Les protections vérifient qu'on n'a
+  ni supprimé les règles natives, ni donné les droits d'administration à l'équipe pour « faire taire » les plaintes.

@@ -1,0 +1,34 @@
+id: v03-m01
+ville: 3
+titre: Les tôles arrivent mais personne ne les trouve
+niveau: intermediaire
+profil: gestion
+versions: [19]
+points: 120
+temps_reference_minutes: 35
+detail: 2          # 2 = symptômes décrits, cause non donnée, modules évoqués vaguement
+problemes: 3
+ticket:
+  client: Entrepôt Yopougon Distribution
+  commune: Yopougon
+  interlocuteur: M. Moussa Traoré, chef de dépôt
+  priorite: P2
+  message: |
+    Bonjour,
+    Depuis la dernière livraison de tôles ondulées, notre dépôt est en désordre. Le fournisseur a bien livré
+    et la réception est validée, pourtant les vendeurs disent qu'il n'y a plus de tôles à vendre. Le
+    magasinier a préparé la mise en rayon de 30 tôles, mais elle n'avance pas. Et le stock est bas depuis une
+    semaine sans que le moindre achat de réassort n'ait été proposé. Nous ne comprenons pas où est le
+    problème : pouvez-vous remettre tout cela en ordre, de façon durable ?
+indices:
+  - "Regardez où se trouvent réellement les tôles : le stock existe-t-il, et dans quel emplacement ?"
+  - "Comparez l'emplacement de destination des réceptions avec l'emplacement de stock principal de l'entrepôt."
+  - "Pour le réassort : la règle de réapprovisionnement a besoin de savoir à qui acheter. Vérifiez la fiche de l'article."
+explication: |
+  Trois causes. (1) Le type d'opération « Réceptions » a pour emplacement de destination par défaut une « Zone Litiges »
+  au lieu du stock principal : toute nouvelle réception y arrive. Correction : remettre l'emplacement de stock principal
+  comme destination. (2) Les 80 tôles déjà reçues sont restées dans la Zone Litiges, hors du stock vendable, ce qui
+  bloque aussi la mise en rayon de 30 tôles (rien à réserver dans le stock principal). Correction : les transférer vers
+  le stock principal par un transfert interne (ou un ajustement d'inventaire cohérent). (3) La règle de réapprovisionnement
+  de l'article existe mais l'article n'a aucun fournisseur : le planificateur ne peut pas créer de demande de prix.
+  Correction : renseigner le fournisseur sur la fiche de l'article.

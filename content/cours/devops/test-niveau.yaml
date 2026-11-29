@@ -1,0 +1,165 @@
+module: devops
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quelle image officielle lance Odoo 19 dans Docker ?
+  choix:
+  - '`postgres:19`'
+  - '`odoo:19`'
+  - '`odoo-server:latest`'
+  - '`python:odoo`'
+  reponse: 1
+  explication: Images officielles étiquetées par version.
+- id: t02
+  enonce: Quel moteur de base de données utilise Odoo ?
+  choix:
+  - SQLite
+  - MongoDB
+  - PostgreSQL
+  - MySQL
+  reponse: 2
+  explication: Odoo ne fonctionne qu'avec PostgreSQL.
+- id: t03
+  enonce: Pourquoi utiliser un volume Docker pour PostgreSQL ?
+  choix:
+  - Pour accélérer le réseau
+  - Pour chiffrer le code
+  - Pour changer de version
+  - Pour que les données survivent au conteneur
+  reponse: 3
+  explication: Le conteneur est éphémère.
+- id: t04
+  enonce: Où se trouvent les pièces jointes par défaut ?
+  choix:
+  - Dans le filestore
+  - Dans le navigateur
+  - Dans `addons_path`
+  - Dans les journaux
+  reponse: 0
+  explication: Sous `data_dir`.
+- id: t05
+  enonce: Quelle option liste les dossiers de modules ?
+  choix:
+  - '`dbfilter`'
+  - '`addons_path`'
+  - '`data_dir`'
+  - '`logfile`'
+  reponse: 1
+  explication: Natifs puis spécifiques.
+- id: t06
+  enonce: Quelle option protège le gestionnaire de bases ?
+  choix:
+  - '`workers`'
+  - '`http_port`'
+  - '`admin_passwd`'
+  - '`log_level`'
+  reponse: 2
+  explication: Mot de passe maître, à changer impérativement.
+- id: t07
+  enonce: Quelle option active le mode multi-processus ?
+  choix:
+  - '`proxy_mode`'
+  - '`list_db`'
+  - '`without_demo`'
+  - '`workers` supérieur à 0'
+  reponse: 3
+  explication: Mode prefork pour la production.
+- id: t08
+  enonce: Que fait un proxy inverse comme Caddy ou Nginx devant Odoo ?
+  choix:
+  - Il termine HTTPS et transmet les requêtes à Odoo
+  - Il remplace PostgreSQL
+  - Il compile les modules
+  - Il gère la paie
+  reponse: 0
+  explication: Seul le proxy est exposé à Internet.
+- id: t09
+  enonce: Quelle option dit à Odoo de faire confiance aux en-têtes X-Forwarded-* ?
+  choix:
+  - '`max_cron_threads`'
+  - '`proxy_mode`'
+  - '`dbfilter`'
+  - '`list_db`'
+  reponse: 1
+  explication: À activer uniquement derrière un proxy.
+- id: t10
+  enonce: Quel est le port HTTP par défaut d'Odoo ?
+  choix:
+  - '5432'
+  - '3306'
+  - '8069'
+  - '80'
+  reponse: 2
+  explication: Le port gevent par défaut est 8072.
+- id: t11
+  enonce: Une sauvegarde complète comprend…
+  choix:
+  - seulement la base
+  - seulement les modules
+  - seulement odoo.conf
+  - la base et le filestore
+  reponse: 3
+  explication: Les deux sont indissociables.
+- id: t12
+  enonce: Quelle commande produit un dump PostgreSQL compressé ?
+  choix:
+  - '`pg_dump -Fc`'
+  - '`docker ps`'
+  - '`odoo -u all`'
+  - '`git push`'
+  reponse: 0
+  explication: Format custom, restauré par `pg_restore`.
+- id: t13
+  enonce: Comment savoir qu'une sauvegarde est exploitable ?
+  choix:
+  - À sa date
+  - En testant sa restauration
+  - À sa taille
+  - À son extension
+  reponse: 1
+  explication: Restauration régulière obligatoire.
+- id: t14
+  enonce: Que signifie CI ?
+  choix:
+  - Contrôle interne
+  - Compte invité
+  - Intégration continue
+  - Configuration initiale
+  reponse: 2
+  explication: Vérifications automatiques à chaque push.
+- id: t15
+  enonce: Quelle option lance les tests Odoo en ligne de commande ?
+  choix:
+  - '`--no-http`'
+  - '`--dev=xml`'
+  - '`--save`'
+  - '`--test-enable`'
+  reponse: 3
+  explication: Avec `-i` ou `-u` et `--stop-after-init`.
+- id: t16
+  enonce: Avant une mise à jour de production, on fait d'abord…
+  choix:
+  - une sauvegarde
+  - un nettoyage du filestore
+  - un redémarrage de PostgreSQL
+  - une désinstallation
+  reponse: 0
+  explication: Pour pouvoir revenir en arrière.
+- id: t17
+  enonce: Odoo.sh est…
+  choix:
+  - une base de données
+  - la plateforme d'hébergement officielle d'Odoo
+  - un module de comptabilité
+  - un client mobile
+  reponse: 1
+  explication: Branches, builds et sauvegardes gérées.
+- id: t18
+  enonce: Où ne doit-on jamais stocker les mots de passe de production ?
+  choix:
+  - Dans un fichier .env protégé hors dépôt
+  - Dans un Secret Kubernetes
+  - Dans le dépôt git
+  - Dans un gestionnaire de secrets
+  reponse: 2
+  explication: Un dépôt finit toujours par être partagé.

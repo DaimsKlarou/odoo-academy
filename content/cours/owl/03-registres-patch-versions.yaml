@@ -1,0 +1,80 @@
+id: owl-03
+module: owl
+niveau: avance
+ordre: 3
+titre: Registres, patch et différences 17/18/19
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Les registres
+  Le client web découvre ses extensions grâce à des **registres**, importés avec `registry` depuis `@web/core/registry`.
+  - `registry.category('fields').add('mon_widget', { component: MonWidget })` : un widget de champ, utilisable avec `widget="mon_widget"` dans une vue.
+  - `registry.category('actions').add('mon_module.tableau', TableauBord)` : une action client (`ir.actions.client` avec `tag`).
+  - `registry.category('services')` : un service maison.
+  - `registry.category('systray')` : un élément de la barre supérieure.
+
+  ## Modifier un composant existant : patch
+  - `patch(FormController.prototype, { ... })`, importé de `@web/core/utils/patch`, ajoute ou remplace des méthodes d'une classe native.
+  - Pour appeler le comportement d'origine, utilisez `super.methode(...arguments)` dans l'objet de patch.
+  - Pour le template, héritez du template OWL avec `t-inherit="web.FormView"` et `t-inherit-mode="extension"`, puis des xpath, comme pour les vues.
+  - Un patch touche **toutes** les instances : ciblez précisément (vérifier le modèle courant, par exemple) pour ne pas casser d'autres écrans.
+
+  ## Les assets
+  - `web.assets_backend` : le client web interne ; `web.assets_frontend` : site web et portail.
+  - Opérations avancées dans le manifeste : `('prepend', ...)`, `('after', cible, fichier)`, `('remove', fichier)`.
+  - Après modification, mettez le module à jour ; en développement, le mode `?debug=assets` charge les fichiers non minifiés.
+
+  ## Différences entre versions
+  - Odoo 17 : `patch(Cible.prototype, { ... })` sans nom de patch et avec le `super` natif ; un service `rpc` obtenu par `useService('rpc')` ; le commentaire `/** @odoo-module */` figure encore en tête des fichiers natifs.
+  - Odoo 18 : le service `rpc` disparaît au profit de la fonction `rpc` importée de `@web/core/network/rpc` ; `list` remplace `tree` dans les vues ; les URL deviennent `/odoo/...` ; le commentaire `@odoo-module` n'est plus nécessaire pour les fichiers de `static/src`.
+  - Odoo 19 : mêmes bases qu'en 18, mais de nombreuses API internes évoluent ; relisez toujours le composant natif de votre version avant de le patcher.
+
+  ## À retenir
+  - Préférez un registre (ajout) à un patch (modification) quand c'est possible.
+  - Un patch doit appeler `super` et rester ciblé ; testez-le sur les autres écrans du même type.
+questions:
+- id: q1
+  enonce: Comment rend-on un nouveau widget de champ utilisable avec `widget="mon_widget"` ?
+  choix:
+  - En le déclarant dans `ir.model.access.csv`
+  - En le nommant `FieldWidget`
+  - En modifiant le code natif de `web`
+  - En l'ajoutant au registre `fields`
+  reponse: 3
+  explication: La catégorie `fields` du registre associe un nom à un composant.
+- id: q2
+  enonce: Dans un objet passé à `patch`, comment appeler la méthode d'origine ?
+  choix:
+  - '`this._super()`'
+  - '`super.methode(...arguments)`'
+  - '`Original.methode()`'
+  - C'est impossible
+  reponse: 1
+  explication: Depuis Odoo 17, les patchs utilisent le `super` natif de JavaScript.
+- id: q3
+  enonce: Quel est le principal risque d'un patch ?
+  choix:
+  - Il désactive les droits
+  - Il ne fonctionne qu'en mode debug
+  - Il s'applique à toutes les instances et peut casser d'autres écrans
+  - Il ralentit le serveur Python
+  reponse: 2
+  explication: Un patch est global ; il faut le cibler et le tester largement.
+- id: q4
+  enonce: Quel bundle charge les fichiers du site web et du portail ?
+  choix:
+  - '`web.report_assets`'
+  - '`point_of_sale.assets`'
+  - '`web.assets_backend`'
+  - '`web.assets_frontend`'
+  reponse: 3
+  explication: Le frontend couvre le site public et le portail client.
+- id: q5
+  enonce: Comment ouvre-t-on un composant OWL autonome depuis un menu ?
+  choix:
+  - Avec un rapport QWeb
+  - Avec un cron
+  - Avec une règle d'enregistrement
+  - Avec une action client (`ir.actions.client`) dont le `tag` est enregistré dans le registre `actions`
+  reponse: 3
+  explication: Le `tag` de l'action client pointe vers le composant enregistré.

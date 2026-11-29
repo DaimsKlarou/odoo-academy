@@ -1,0 +1,30 @@
+id: v01-m01
+ville: 1
+titre: La facture est plus élevée que prévu
+niveau: intermediaire
+profil: gestion
+versions: [19]
+points: 100
+temps_reference_minutes: 25
+detail: 1          # 1 = symptôme et module indiqués ; 4 = dossier client complet, sans aucune piste
+problemes: 2
+ticket:
+  client: BTP Cocody SARL
+  commune: Cocody
+  interlocuteur: M. Serge Yao, directeur commercial
+  priorite: P3
+  message: |
+    Bonjour,
+    Nous venons de recevoir la facture de notre commande de ciment et de fer à béton : le montant est trop
+    élevé. Une partie du ciment avait pourtant été retournée lors de la livraison, avant l'édition de la
+    facture. Pouvez-vous enquêter dans les ventes, le stock et la facturation, régulariser notre situation
+    et éviter que cela se reproduise ?
+indices:
+  - "Comparez la commande, ce qui a été livré, ce qui a été retourné et ce qui a été facturé."
+  - "La facturation du ciment repose sur les quantités commandées, pas sur celles réellement livrées."
+  - "Deux corrections : régulariser la facture déjà émise (avoir ou rectification) et changer la politique de facturation du ciment."
+explication: |
+  Un retour de 20 sacs de ciment a été enregistré à la livraison, mais la politique de facturation du produit
+  (quantités commandées) a facturé les 100 sacs. Correction : émettre un avoir de 130 000 F HT sur les sacs
+  retournés (ou rectifier la facture), puis passer la politique de facturation du ciment sur les quantités
+  livrées pour que le cas ne se reproduise pas.

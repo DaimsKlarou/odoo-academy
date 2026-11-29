@@ -1,0 +1,35 @@
+id: v05-m01
+ville: 5
+titre: Les comptes ne racontent pas la même histoire
+niveau: avance
+profil: gestion
+versions: [19]
+points: 140
+temps_reference_minutes: 45
+detail: 3          # 3 = message vague, aucun module cité, seul « Problème n » s'affiche
+problemes: 3
+ticket:
+  client: Cabinet Kouassi & Associés (comptabilité de Matériaux Treichville)
+  commune: Plateau
+  interlocuteur: Mme Adjoua Konan, experte-comptable
+  priorite: P2
+  message: |
+    Bonjour,
+    En préparant la clôture du mois, plusieurs choses ne me paraissent pas normales. Un de nos clients jure avoir
+    payé sa dernière facture il y a deux semaines et nous relance pourtant pour des impayés, alors que l'argent
+    est bien arrivé chez nous. Ensuite, le montant de TVA que je vais déclarer me semble bien trop faible
+    par rapport au chiffre d'affaires de la peinture. Enfin, notre dette envers le fournisseur de ciment paraît
+    gonflée : je retrouve deux fois la même facture dans ma liste à payer. Pouvez-vous mettre de l'ordre, sans
+    rien supprimer de ce qui a été saisi, et m'expliquer ce qui s'est passé ?
+indices:
+  - "Pour chaque anomalie, remontez à la pièce comptable d'origine : le paiement est-il rattaché à la facture qu'il doit solder ?"
+  - "Regardez les taxes appliquées sur les lignes de la facture de peinture, puis la fiche de l'article qui les alimente."
+  - "Comparez les références fournisseur des factures : une pièce saisie deux fois doit être annulée, pas supprimée."
+explication: |
+  Trois causes indépendantes. (1) Le virement de 236 000 F du client a été enregistré comme un paiement, mais jamais
+  rapproché de sa facture : elle reste « non payée » alors que le paiement flotte en crédit non affecté. Correction :
+  affecter le paiement à la facture (lettrage). (2) L'article « Peinture façade » n'a aucune taxe de vente : la
+  facture en brouillon est sans TVA, donc la déclaration est trop basse. Correction : renseigner la TVA 18 % sur la fiche
+  de l'article et sur la ligne de la facture en brouillon. (3) La facture du fournisseur de ciment a été saisie deux fois
+  avec la même référence et comptabilisée deux fois : la dette est doublée. Correction : remettre en brouillon puis
+  annuler le doublon (jamais le supprimer ni annuler les deux).

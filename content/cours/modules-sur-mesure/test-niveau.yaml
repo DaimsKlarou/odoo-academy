@@ -1,0 +1,165 @@
+module: modules-sur-mesure
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quel fichier décrit le nom, la version et les dépendances d'un module ?
+  choix:
+  - '`setup.cfg`'
+  - '`__init__.py`'
+  - '`__manifest__.py`'
+  - '`odoo.conf`'
+  reponse: 2
+  explication: Le manifeste est la carte d'identité du module.
+- id: t02
+  enonce: Quelle option du serveur liste les dossiers contenant les modules ?
+  choix:
+  - '`db_name`'
+  - '`module_dir`'
+  - '`addons_path`'
+  - '`data_dir`'
+  reponse: 2
+  explication: Odoo cherche les modules dans chaque dossier de `addons_path`.
+- id: t03
+  enonce: Pour créer un modèle entièrement nouveau, on déclare…
+  choix:
+  - '`_name`'
+  - '`_table` seul'
+  - '`_description` seul'
+  - '`_inherit` seul'
+  reponse: 0
+  explication: '`_name` crée le modèle et sa table.'
+- id: t04
+  enonce: Pour ajouter un champ à `res.partner`, on utilise…
+  choix:
+  - une copie du modèle natif
+  - '`_inherit = ''res.partner''`'
+  - une requête SQL ALTER TABLE
+  - un fichier CSV
+  reponse: 1
+  explication: L'héritage étend le modèle sans toucher au code natif.
+- id: t05
+  enonce: Dans quel fichier déclare-t-on les droits CRUD par groupe ?
+  choix:
+  - '`ir.rule.py`'
+  - '`ir.model.access.csv`'
+  - '`__manifest__.py`'
+  - '`views.xml`'
+  reponse: 1
+  explication: Une ligne par couple modèle et groupe.
+- id: t06
+  enonce: Que filtre une règle d'enregistrement (`ir.rule`) ?
+  choix:
+  - Les champs affichés
+  - Les langues
+  - Les menus visibles
+  - Les lignes accessibles via un domaine
+  reponse: 3
+  explication: Elle restreint les enregistrements, pas le modèle entier.
+- id: t07
+  enonce: Quelle clé du manifeste liste les fichiers XML et CSV à charger ?
+  choix:
+  - '`depends`'
+  - '`data`'
+  - '`demo_only`'
+  - '`assets`'
+  reponse: 1
+  explication: '`data` est chargée dans l''ordre indiqué.'
+- id: t08
+  enonce: Quel attribut d'une vue héritée pointe vers la vue d'origine ?
+  choix:
+  - '`inherit_id`'
+  - '`parent_view`'
+  - '`ref_id`'
+  - '`base`'
+  reponse: 0
+  explication: '`inherit_id` référence la vue parente.'
+- id: t09
+  enonce: Quelle position de xpath place un élément juste après la cible ?
+  choix:
+  - '`attributes`'
+  - '`inside`'
+  - '`replace`'
+  - '`after`'
+  reponse: 3
+  explication: '`after` insère après l''élément désigné.'
+- id: t10
+  enonce: Quelle position sert à changer seulement un attribut (ex. readonly) ?
+  choix:
+  - '`inside`'
+  - '`after`'
+  - '`attributes`'
+  - '`before`'
+  reponse: 2
+  explication: '`position="attributes"` modifie les attributs de la cible.'
+- id: t11
+  enonce: Quel élément XML affiche une entrée dans le menu ?
+  choix:
+  - '`menuitem`'
+  - '`template`'
+  - '`field`'
+  - '`record model="ir.cron"`'
+  reponse: 0
+  explication: '`menuitem` crée un `ir.ui.menu` qui ouvre une action.'
+- id: t12
+  enonce: Quel type d'action ouvre une vue liste ou formulaire d'un modèle ?
+  choix:
+  - '`ir.actions.act_window`'
+  - '`ir.actions.report`'
+  - '`ir.actions.client` uniquement'
+  - '`ir.cron`'
+  reponse: 0
+  explication: La fenêtre d'action relie modèle et vues.
+- id: t13
+  enonce: Que se passe-t-il si un module utilisé n'est pas dans `depends` ?
+  choix:
+  - Le module devient payant
+  - Rien, Odoo le détecte
+  - Des erreurs aléatoires selon l'ordre de chargement
+  - Le module est plus rapide
+  reponse: 2
+  explication: Les dépendances fixent l'ordre de chargement.
+- id: t14
+  enonce: Dans quel dossier place-t-on les tests automatiques ?
+  choix:
+  - '`data/`'
+  - '`i18n/`'
+  - '`static/`'
+  - '`tests/`'
+  reponse: 3
+  explication: Les fichiers `test_*.py` sont importés par `tests/__init__.py`.
+- id: t15
+  enonce: Quelle méthode exécute du code avec les droits d'un utilisateur précis ?
+  choix:
+  - '`with_user(user)`'
+  - '`with_company()`'
+  - '`browse()`'
+  - '`sudo()`'
+  reponse: 0
+  explication: '`with_user` change l''utilisateur courant de l''environnement.'
+- id: t16
+  enonce: Quelle option lance les tests lors d'une installation ?
+  choix:
+  - '`--test-enable`'
+  - '`--dev=all`'
+  - '`--without-demo`'
+  - '`--log-sql`'
+  reponse: 0
+  explication: '`--test-enable` (ou `--test-tags`) exécute les tests.'
+- id: t17
+  enonce: Où se trouvent les scripts de migration d'une version 19.0.1.3.0 ?
+  choix:
+  - '`static/migrate/`'
+  - '`migrations/19.0.1.3.0/`'
+  - '`data/migrations.xml`'
+  - '`tests/migrate.py`'
+  reponse: 1
+  explication: Un dossier par version, avec `pre-migrate.py` et `post-migrate.py`.
+- id: t18
+  enonce: Un nouveau modèle sans aucune ligne de droit d'accès est…
+  choix:
+  - supprimé à l'installation
+  - en lecture seule pour tous
+  - visible par tous
+  - inaccessible à tous les utilisateurs, hors code en sudo()
+  reponse: 3
+  explication: Odoo affiche d'ailleurs un avertissement « has no access rules » au chargement.

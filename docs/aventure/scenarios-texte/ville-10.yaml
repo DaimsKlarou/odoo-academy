@@ -1,0 +1,223 @@
+# Défis de la ville 10 « Pic-d'Odoo-Céleste ». Format : voir apps/api/app/aventure.py.
+ville: 10
+defis:
+  - code: V10-M01
+    domaine: "PostgreSQL × Verrous × Lenteur"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant qu'ingénieur d'exploitation, je veux identifier ce qui fige les validations de livraison en fin de mois, afin de rétablir le service sans perdre de données."
+    brief: "« Depuis 9 h, valider une livraison tourne sans fin pour tout le monde chez Lagune Distribution. Le serveur a pourtant de la mémoire et le processeur est calme. L'équipe parle de redémarrer. »"
+    indices:
+      - "Un processeur calme avec des requêtes qui attendent indique plutôt un verrou qu'un manque de puissance : interrogez pg_stat_activity et pg_locks."
+      - "Cherchez la session qui bloque les autres (pg_blocking_pids) : souvent une transaction restée ouverte, par exemple un import ou un script externe."
+      - "Identifiez l'origine de la session bloquante, arrêtez-la proprement si besoin, puis corrigez son traitement pour qu'il valide par lots."
+    actions:
+      - "Redémarrer Odoo toutes les heures"
+      - "Doubler la mémoire et le nombre de workers"
+      - "Supprimer les lignes de la table des quants pour les débloquer"
+      - "Trouver la transaction bloquante avec pg_stat_activity et pg_blocking_pids, la faire cesser, puis corriger le traitement à l'origine"
+    bonne: 3
+    mots_cles:
+      - [verrou, lock, bloque, bloquant]
+      - [transaction, session, requete, pg_stat_activity]
+      - [import, script, lots, ouverte]
+    explication: "Une transaction longue (souvent un import ou un script) tient des verrous sur les lignes de stock et fait attendre toutes les validations. Correction : repérer le bloquant avec pg_stat_activity et pg_blocking_pids, l'arrêter, puis fractionner le traitement en lots validés."
+    exemple_diagnostic: "Les validations attendent un verrou posé par une transaction longue, probablement un import resté ouvert. Il faut repérer la session bloquante dans pg_stat_activity, l'arrêter, puis traiter par lots."
+  - code: V10-M02
+    domaine: "Workers × Limites mémoire × Exports"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant qu'exploitante, je veux comprendre pourquoi des workers sont tués lors d'un export comptable, afin de le fiabiliser sans gonfler aveuglément les limites."
+    brief: "« Chaque fin de trimestre, l'export des écritures échoue et le journal indique : Worker (pid:4121) virtual memory limit (2684354560) reached. Le prestataire propose de tripler la limite mémoire. »"
+    indices:
+      - "Quel traitement consomme la mémoire : un export de plusieurs centaines de milliers de lignes dans une seule requête web ?"
+      - "Relever limit_memory_hard masque le symptôme et met les autres workers et le serveur en danger."
+      - "Découpez l'export en tranches (période, société) ou passez-le en tâche de fond, et gardez les limites cohérentes avec la mémoire réelle."
+    actions:
+      - "Fractionner l'export par période ou le passer en tâche de fond, sans relever les limites"
+      - "Mettre limit_memory_hard à 0 pour supprimer la contrainte"
+      - "Ajouter des workers pour répartir la charge"
+      - "Demander aux utilisateurs de relancer l'export jusqu'à ce qu'il passe"
+    bonne: 0
+    mots_cles:
+      - [memoire, limit_memory, limite]
+      - [export, requete, volume, lignes]
+      - [tranche, lots, fractionne, decoupe, fond]
+    explication: "Un export massif dans une seule requête dépasse la limite mémoire du worker, qui est donc arrêté. Correction : découper l'export (période, société) ou le déporter en tâche de fond ; augmenter les limites sans cause menace tout le serveur."
+    exemple_diagnostic: "L'export charge un volume énorme en mémoire dans une seule requête et dépasse la limite du worker. Il faut le découper par période ou le passer en tâche de fond plutôt que relever la limite."
+  - code: V10-M03
+    domaine: "Reverse proxy × Websocket × Montée de version"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant qu'administrateur système, je veux rétablir les notifications temps réel après une migration, afin que la messagerie et les alertes reviennent en direct."
+    brief: "« Après le passage en version 19 et le changement de serveur, le chat n'affiche plus les messages sans recharger la page, et les notifications du point de vente sont en retard. Le site s'ouvre normalement en HTTPS. »"
+    indices:
+      - "Ouvrez la console réseau du navigateur : la connexion vers /websocket aboutit-elle, ou échoue-t-elle ?"
+      - "Le temps réel passe par le port gevent (8072 par défaut) : le proxy doit y router /websocket avec les en-têtes Upgrade et Connection."
+      - "Ajoutez ce bloc dans la configuration du proxy, vérifiez gevent_port et proxy_mode, puis rechargez le proxy."
+    actions:
+      - "Réduire la fréquence des notifications dans les préférences"
+      - "Passer le serveur en HTTP sans chiffrement pour contourner le proxy"
+      - "Router /websocket vers le port gevent avec les en-têtes Upgrade et Connection, et activer proxy_mode"
+      - "Ouvrir le port interne 8069 directement sur Internet"
+    bonne: 2
+    mots_cles:
+      - [websocket, temps reel, bus]
+      - [proxy, nginx, reverse]
+      - [8072, gevent, upgrade, en-tetes]
+    explication: "Le proxy n'achemine pas /websocket vers le port gevent (8072) avec les en-têtes Upgrade/Connection, donc le bus temps réel est coupé. Correction : ajouter cette route au proxy, vérifier proxy_mode et gevent_port, sans exposer le port interne."
+    exemple_diagnostic: "Le reverse proxy ne transmet pas /websocket vers le port gevent 8072 avec les en-têtes Upgrade, donc le temps réel ne fonctionne plus. Il faut ajouter cette route dans la configuration du proxy."
+  - code: V10-M04
+    domaine: "Contrôleurs × Webhooks × Sécurité"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant que développeur d'intégration, je veux fiabiliser la réception des notifications d'une passerelle de paiement mobile, afin qu'aucune confirmation ne soit perdue ni falsifiable."
+    brief: "« La passerelle de paiement envoie ses confirmations à notre adresse /paiement/notification mais reçoit une erreur 400, et nos commandes restent en attente. En local avec Postman, tout marche. »"
+    indices:
+      - "Un appel externe n'a ni session ni jeton CSRF : regardez les paramètres de la route (type, auth, csrf)."
+      - "Pour un webhook, la route http doit désactiver le CSRF et accepter un accès public ; la confiance vient de la signature."
+      - "Déclarez auth public et csrf False, vérifiez la signature HMAC du corps avec le secret partagé, et rendez le traitement idempotent."
+    actions:
+      - "Désactiver la protection CSRF sur tout le site"
+      - "Donner au contrôleur un utilisateur administrateur fixe avec auth user"
+      - "Mettre auth public et csrf False sur la route, vérifier la signature du corps avec le secret partagé et traiter les rappels de façon idempotente"
+      - "Accepter n'importe quel appel sans contrôle pour ne rien perdre"
+    bonne: 2
+    mots_cles:
+      - [csrf]
+      - [signature, hmac, secret, verifie]
+      - [public, auth, webhook, route, idempotent]
+    explication: "La route attend un jeton CSRF qu'un appel externe ne peut pas fournir. Correction : csrf=False et auth public sur cette seule route, authentification par signature HMAC du corps, traitement idempotent ; ne jamais ouvrir l'accès sans contrôle (en version 19, type json devient jsonrpc pour les routes JSON-RPC)."
+    exemple_diagnostic: "La route du webhook exige un jeton CSRF que la passerelle ne peut pas envoyer. Il faut csrf False avec accès public sur cette route et vérifier la signature HMAC pour la sécuriser."
+  - code: V10-M05
+    domaine: "Sauvegardes × Restauration × Filestore"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant que responsable infogérance, je veux valider qu'une sauvegarde est réellement restaurable, afin de ne pas découvrir un trou le jour d'un sinistre."
+    brief: "« On a restauré la sauvegarde de la nuit sur le serveur de test. Les écrans s'ouvrent, mais les logos sont cassés, les pièces jointes introuvables et les PDF sortent sans mise en page. »"
+    indices:
+      - "Que contient précisément la sauvegarde : seulement un export PostgreSQL, ou aussi le filestore des pièces jointes ?"
+      - "Sans filestore, les pièces jointes référencées en base n'existent plus sur le disque : logos et fichiers sont cassés."
+      - "Utilisez une sauvegarde complète (base et filestore), restaurez-la sur un serveur isolé, puis neutralisez-la avant tout test."
+    actions:
+      - "Régénérer toutes les pièces jointes à partir des rapports"
+      - "Resauvegarder la base plus souvent avec la même méthode"
+      - "Restaurer sur la production pour voir si le résultat change"
+      - "Sauvegarder base et filestore ensemble, restaurer sur un serveur isolé, neutraliser, puis contrôler les pièces jointes"
+    bonne: 3
+    mots_cles:
+      - [filestore, piece jointe, pieces jointes, attachment]
+      - [sauvegarde, dump, backup, restaure, restauration]
+      - [base, postgresql, complete, neutralise]
+    explication: "La sauvegarde ne contient que la base : le filestore manque, donc les pièces jointes sont introuvables. Correction : sauvegarde complète base + filestore, test de restauration régulier sur un serveur isolé et neutralisation de la copie."
+    exemple_diagnostic: "La sauvegarde ne contient que la base PostgreSQL et pas le filestore, donc les pièces jointes sont introuvables. Il faut une sauvegarde complète et tester la restauration."
+  - code: V10-M06
+    domaine: "Import massif × Tracking × Performance"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant que consultant données, je veux importer 80 000 articles sans paralyser le serveur, afin de finir la reprise avant l'ouverture du magasin."
+    brief: "« L'import du fichier d'articles tourne depuis 3 heures, la page est bloquée sur Importation en cours, et la messagerie de chaque fiche se remplit de lignes de suivi. Un collègue propose d'augmenter la durée limite des requêtes. »"
+    indices:
+      - "Regardez ce qui s'écrit à chaque ligne : suivi des champs (tracking), messages, recalculs de champs stockés."
+      - "Un seul fichier géant dans une seule requête est fragile : un échec en fin de course annule tout."
+      - "Découpez en fichiers de quelques milliers de lignes avec identifiants externes (id) et importez hors des heures de pointe, avec le suivi désactivé si le contexte le permet."
+    actions:
+      - "Allonger la durée limite des requêtes pour laisser finir"
+      - "Fractionner en fichiers de quelques milliers de lignes avec identifiants externes, hors heures de pointe, avec le suivi désactivé"
+      - "Importer plusieurs fois le fichier complet en parallèle pour aller plus vite"
+      - "Saisir les articles manuellement pour éviter l'import"
+    bonne: 1
+    mots_cles:
+      - [lots, fichiers, fractionne, decoupe, tranche]
+      - [tracking, suivi, messagerie, chatter]
+      - [id externe, identifiant externe, externe, heures creuses, pointe]
+    explication: "Un fichier unique de 80 000 lignes génère un suivi et des recalculs à chaque ligne, dans une transaction fragile. Correction : fichiers de quelques milliers de lignes, identifiants externes (reprise sans doublons), suivi désactivé, import hors pointe."
+    exemple_diagnostic: "L'import traite tout en une fois et le tracking écrit un message par ligne, ce qui ralentit tout. Il faut découper en lots, utiliser des identifiants externes et désactiver le suivi."
+  - code: V10-M07
+    domaine: "Migration de version × Modules sur mesure × Données"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant que chef de projet technique, je veux comprendre pourquoi des données d'un champ personnalisé ont disparu après un essai de migration, afin de corriger la procédure avant la vraie bascule."
+    brief: "« Sur la copie migrée, les numéros de contrat de nos clients sont vides. Le module sur mesure s'est mis à jour sans erreur, mais x_ref_contrat est vide partout. Entre les deux versions, le développeur a renommé le champ en x_numero_contrat. »"
+    indices:
+      - "Comparez les colonnes en base avant et après : l'ancienne colonne existe-t-elle encore, et la nouvelle est-elle vide ?"
+      - "Renommer un champ dans le code crée une nouvelle colonne vide : Odoo ne devine pas le renommage."
+      - "Écrivez un script de migration (pré-migration) qui renomme la colonne, rejouez-le sur une nouvelle copie, puis comparez les volumes."
+    actions:
+      - "Recopier les numéros à la main dans les fiches"
+      - "Remettre l'ancien nom de champ en production sans prévenir"
+      - "Ignorer l'écart : le module s'est mis à jour sans erreur"
+      - "Ajouter un script de pré-migration qui renomme la colonne, puis rejouer la migration sur une nouvelle copie et comparer les données"
+    bonne: 3
+    mots_cles:
+      - [renomme, renommage, nouvelle colonne, colonne]
+      - [migration, pre-migration, script, migrate]
+      - [vide, perdu, donnees, copie]
+    explication: "Le renommage du champ a créé une colonne vide, l'ancienne n'ayant pas été migrée. Correction : script de pré-migration qui renomme la colonne, rejeu sur une nouvelle copie et comparaison des données avant la bascule."
+    exemple_diagnostic: "Le champ renommé a créé une nouvelle colonne vide sans reprendre les données. Il faut un script de migration qui renomme la colonne et rejouer l'essai sur une copie."
+  - code: V10-M08
+    domaine: "Déploiement × Dépendances × Reprise d'incident"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant que responsable de production, je veux reprendre un site qui ne démarre plus après un déploiement, afin de limiter l'interruption avant de chercher la cause fine."
+    brief: "« Après le déploiement de 17 h, le site répond par une erreur 500 pour tout le monde. Le journal parle d'un module introuvable au chargement du registre. L'équipe veut corriger en direct sur le serveur. »"
+    indices:
+      - "Lisez le premier message d'erreur du démarrage : quel module manque, dans quel chemin d'addons ?"
+      - "Un module du dépôt dépend d'un module non déployé ou absent de addons_path : le registre ne se charge pas."
+      - "Rétablissez d'abord la révision précédente pour rouvrir le service, puis corrigez la dépendance sur une branche et rejouez la livraison par l'environnement de recette."
+    actions:
+      - "Modifier les fichiers directement sur le serveur de production"
+      - "Supprimer la base et la restaurer au hasard"
+      - "Revenir à la révision précédente pour rétablir le service, puis corriger la dépendance sur une branche et la valider en recette"
+      - "Désinstaller tous les modules sur mesure"
+    bonne: 2
+    mots_cles:
+      - [rollback, revision, precedente, revenir, retour arriere]
+      - [dependance, addons_path, module, introuvable, manquant]
+      - [recette, staging, branche, test]
+    explication: "Le module déployé dépend d'un module absent d'addons_path, donc le registre ne charge pas. Reprise : revenir à la révision précédente pour rouvrir le service, puis corriger la dépendance sur une branche et la valider en recette avant de relivrer."
+    exemple_diagnostic: "Un module manquant dans addons_path empêche le registre de charger. Il faut revenir à la révision précédente pour rétablir le service, puis corriger la dépendance et valider en recette."
+  - code: V10-M09
+    domaine: "PostgreSQL × Connexions × Workers"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant qu'architecte infrastructure, je veux comprendre pourquoi les utilisateurs reçoivent des erreurs de connexion à la base aux heures de pointe, afin de dimensionner correctement le serveur."
+    brief: "« Entre 10 h et 11 h, des erreurs aléatoires apparaissent, avec dans le journal : FATAL: sorry, too many clients already. Le serveur de base de données n'a pourtant pas atteint ses limites de mémoire. On vient d'ajouter des workers pour accélérer. »"
+    indices:
+      - "Additionnez les connexions possibles : (workers + cron + gevent) × db_maxconn, plus les autres clients (sauvegarde, outils externes)."
+      - "Comparez ce total avec max_connections de PostgreSQL : l'ajout de workers a pu faire dépasser le plafond."
+      - "Alignez les paramètres : réduisez db_maxconn ou relevez max_connections avec une mémoire adaptée, et fermez les connexions inutiles des outils externes."
+    actions:
+      - "Ajouter encore des workers pour réduire l'attente"
+      - "Redémarrer PostgreSQL à chaque erreur"
+      - "Mettre max_connections à une valeur très élevée sans regarder la mémoire"
+      - "Recalculer le total workers × db_maxconn, l'aligner sur max_connections de PostgreSQL et fermer les connexions inutiles"
+    bonne: 3
+    mots_cles:
+      - [connexions, max_connections, clients]
+      - [workers, db_maxconn]
+      - [postgresql, plafond, pool, depasse]
+    explication: "Le nombre de workers multiplié par db_maxconn dépasse max_connections de PostgreSQL. Correction : recalculer le total, ajuster db_maxconn ou max_connections avec la mémoire qui convient, et fermer les connexions inutiles."
+    exemple_diagnostic: "Les workers ajoutés multiplient les connexions et dépassent max_connections de PostgreSQL. Il faut recalculer workers par db_maxconn et ajuster ces valeurs."
+  - code: V10-M10
+    domaine: "Messagerie × Ventes × Comptabilité × Incident"
+    difficulte: avance
+    notoriete: 90
+    histoire: "En tant que responsable de la relation client, je veux remettre en marche l'envoi des factures et confirmations bloqué depuis une semaine, afin que les clients cessent d'appeler."
+    brief: "« Depuis lundi, aucune facture ni confirmation de commande n'arrive chez nos clients d'Abidjan Fournitures. Dans Odoo tout paraît normal, mais la file des courriels compte 4 000 messages en échec. Quelqu'un propose de la vider. »"
+    indices:
+      - "Ouvrez la file des courriels et lisez le motif d'échec : s'agit-il d'un problème d'authentification ou de serveur sortant ?"
+      - "Un changement de mot de passe ou de politique du fournisseur de messagerie a pu invalider les identifiants du serveur sortant."
+      - "Corrigez le serveur de courrier sortant, testez la connexion, puis relancez les messages en échec : ne supprimez rien."
+    actions:
+      - "Vider la file pour repartir de zéro"
+      - "Corriger les identifiants du serveur de courrier sortant, tester la connexion, puis relancer les messages en échec"
+      - "Renvoyer toutes les factures à la main depuis chaque client"
+      - "Désactiver le cron d'envoi pour arrêter les erreurs"
+    bonne: 1
+    mots_cles:
+      - [smtp, serveur sortant, courrier sortant, sortant]
+      - [identifiants, authentification, mot de passe, connexion]
+      - [file, relance, relancer, echec]
+    explication: "Les envois échouent car le serveur de courrier sortant refuse l'authentification. Correction : mettre à jour ses identifiants, tester la connexion puis relancer les messages en échec (ne pas vider la file : des factures y sont en attente)."
+    exemple_diagnostic: "Le serveur de courrier sortant refuse l'authentification, donc la file des courriels reste en échec. Il faut corriger les identifiants SMTP, tester puis relancer les messages."

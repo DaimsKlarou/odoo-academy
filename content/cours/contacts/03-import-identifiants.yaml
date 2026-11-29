@@ -1,0 +1,96 @@
+id: contacts-03
+module: contacts
+niveau: debutant
+ordre: 3
+titre: Importer des contacts et utiliser les identifiants externes
+duree_minutes: 15
+xp: 30
+lab: contacts-deb-1
+contenu: |
+  ## Pourquoi importer plutôt que saisir
+  Au démarrage d'un projet, le client arrive presque toujours avec un fichier Excel : 300 clients, 80
+  fournisseurs, des adresses de livraison. Les ressaisir est long et source d'erreurs. Odoo propose un
+  **import CSV ou Excel** sur toutes les vues liste : depuis *Contacts*, ouvrez le menu de l'engrenage
+  (à côté du titre de la vue) puis **Importer des enregistrements**.
+
+  ## Le déroulé d'un import
+  - **Téléverser le fichier** (.xlsx, .xls, .csv ou .ods). Pour un CSV, vérifiez l'encodage (UTF-8) et le
+    séparateur, sinon les accents de « Cocody » ou « Treichville » arrivent abîmés.
+  - **Associer les colonnes** : Odoo propose un champ pour chaque colonne. Corrigez les associations
+    erronées ou choisissez *Ne pas importer* pour les colonnes inutiles.
+  - **Tester** : le bouton *Tester* simule l'import sans rien écrire et liste les erreurs ligne par ligne.
+  - **Importer** seulement quand le test est propre.
+
+  ## Les champs relationnels
+  Une colonne qui pointe vers un autre enregistrement (société mère, pays, étiquettes) peut contenir :
+  - le **nom affiché** : `Côte d'Ivoire` pour le pays, `Bâtiment Plateau SARL` pour la société mère ;
+  - l'**identifiant externe**, dans une colonne suffixée `/id` : `country_id/id` avec la valeur `base.ci`.
+  Le nom fonctionne tant qu'il est unique ; s'il existe deux fiches portant le même nom, Odoo ne peut pas
+  choisir. Les étiquettes multiples se séparent par des virgules dans la même cellule.
+
+  ## L'identifiant externe, clé de la réimportation
+  Chaque enregistrement peut avoir un **identifiant externe** (XML ID), stocké dans `ir.model.data`. Dans
+  le fichier, c'est la colonne **`id`** (et non `.id`, qui est l'identifiant technique de la base).
+  - Si la ligne porte un `id` inconnu, Odoo **crée** la fiche et mémorise cet identifiant.
+  - Si l'`id` existe déjà, Odoo **met à jour** la fiche au lieu d'en créer une nouvelle.
+  Choisissez des identifiants lisibles et stables, par exemple `client_0001` issus de l'ancien logiciel.
+  Vous pourrez alors réimporter le fichier corrigé autant de fois que nécessaire sans créer de doublons.
+
+  ## Importer sociétés puis personnes
+  Pour rattacher des personnes à leur société, importez d'abord les sociétés (avec leur `id`), puis les
+  personnes avec une colonne `parent_id/id` qui reprend l'identifiant de la société. C'est plus fiable
+  que le nom, surtout quand deux clients s'appellent « Quincaillerie Moderne ».
+
+  ## Exporter pour mettre à jour
+  Pour corriger des fiches existantes, sélectionnez-les, **Action › Exporter**, cochez *Je veux mettre à
+  jour des données (export compatible avec l'import)* et ajoutez la colonne ID externe. Odoo génère des
+  identifiants du type `__export__.res_partner_42_…` pour les fiches qui n'en avaient pas. Modifiez le
+  fichier, réimportez : les fiches sont mises à jour, pas dupliquées.
+
+  ## Erreurs courantes du consultant
+  - Importer deux fois le même fichier **sans colonne `id`** : tous les contacts sont créés en double.
+  - Laisser des espaces en fin de nom de pays ou de société : la correspondance échoue.
+  - Importer 5 000 lignes d'un coup sans test : une seule erreur bloque tout le lot.
+  - Oublier les droits : il faut le droit de création sur les contacts pour importer.
+questions:
+  - id: q1
+    enonce: Vous réimportez un fichier de clients corrigé. Qu'est-ce qui évite la création de doublons ?
+    choix:
+      - Trier le fichier par nom
+      - Une colonne id contenant les mêmes identifiants externes qu'au premier import
+      - Cocher l'option « Tester » avant d'importer
+      - Supprimer les clients existants avant l'import
+    reponse: 1
+    explication: Une ligne dont l'identifiant externe existe déjà met à jour la fiche au lieu d'en créer une nouvelle.
+  - id: q2
+    enonce: Quelle colonne rattache une personne à sa société par identifiant externe ?
+    choix: [parent_id/id, company_id, .id, parent_name]
+    reponse: 0
+    explication: Le suffixe /id indique que la valeur est un identifiant externe de la fiche liée (ici la société mère).
+  - id: q3
+    enonce: À quoi sert le bouton Tester de l'assistant d'import ?
+    choix:
+      - À importer les dix premières lignes seulement
+      - À envoyer le fichier au support Odoo
+      - À simuler l'import et lister les erreurs sans rien enregistrer
+      - À convertir le fichier en UTF-8
+    reponse: 2
+    explication: Le test valide le fichier ligne par ligne sans écrire en base ; on importe ensuite quand tout est propre.
+  - id: q4
+    enonce: Un CSV affiche « CocodÃ© » après import. Quelle est la cause probable ?
+    choix:
+      - Une erreur de droits
+      - Une colonne id manquante
+      - Un pays mal orthographié
+      - Un mauvais encodage du fichier (pas en UTF-8)
+    reponse: 3
+    explication: Les caractères accentués mal décodés signalent un problème d'encodage ; enregistrez le CSV en UTF-8.
+  - id: q5
+    enonce: Pour corriger en masse des fiches existantes, quel export faut-il faire ?
+    choix:
+      - Un export compatible avec l'import, incluant l'ID externe
+      - Un export PDF de la liste
+      - Un export de toutes les colonnes sans ID
+      - Aucun, il faut tout ressaisir
+    reponse: 0
+    explication: L'export compatible import fournit les identifiants externes qui permettent la mise à jour par réimport.

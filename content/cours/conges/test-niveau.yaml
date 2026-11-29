@@ -1,0 +1,165 @@
+module: conges
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quel modèle représente une demande de congé ?
+  choix:
+  - hr.leave.allocation
+  - hr.leave
+  - hr.leave.type
+  - hr.attendance
+  reponse: 1
+  explication: hr.leave.
+- id: t02
+  enonce: Quel modèle représente une allocation ?
+  choix:
+  - hr.leave.allocation
+  - hr.leave
+  - hr.payslip
+  - hr.job
+  reponse: 0
+  explication: hr.leave.allocation.
+- id: t03
+  enonce: Statut d'une demande refusée ?
+  choix:
+  - Annulé
+  - Brouillon
+  - Approuvé
+  - Refusé
+  reponse: 3
+  explication: Le solde n'est pas consommé.
+- id: t04
+  enonce: Un type « congés payés » doit généralement…
+  choix:
+  - Ne pas nécessiter d'allocation
+  - Être en heures uniquement
+  - Nécessiter une allocation
+  - Ne jamais être validé
+  reponse: 2
+  explication: On ne pose que ce qui est acquis.
+- id: t05
+  enonce: En double validation, le statut intermédiaire est…
+  choix:
+  - Deuxième validation
+  - Brouillon
+  - Payé
+  - Expiré
+  reponse: 0
+  explication: Le second approbateur doit valider.
+- id: t06
+  enonce: Un jour férié inclus dans un congé est…
+  choix:
+  - Décompté deux fois
+  - Non décompté
+  - Transformé en allocation
+  - Refusé
+  reponse: 1
+  explication: Les jours fériés ne consomment pas de solde.
+- id: t07
+  enonce: Un jour où personne ne peut poser de congé se configure comme…
+  choix:
+  - Jour férié
+  - Type de congé
+  - Allocation négative
+  - Jour obligatoire
+  reponse: 3
+  explication: Jours obligatoires.
+- id: t08
+  enonce: Que fait l'annulation d'un congé approuvé ?
+  choix:
+  - Supprime l'employé
+  - Rend les jours au solde
+  - Crée une facture
+  - Double le solde
+  reponse: 1
+  explication: Statut Annulé, jours rendus.
+- id: t09
+  enonce: Le décompte d'un congé dépend…
+  choix:
+  - Des horaires de travail de l'employé
+  - De son poste
+  - De sa banque
+  - De son e-mail
+  reponse: 0
+  explication: Le planning détermine les jours ouvrés.
+- id: t10
+  enonce: Où règle-t-on l'approbateur des congés d'un employé ?
+  choix:
+  - Dans la paie
+  - Dans le type de congé uniquement
+  - Sur la fiche employé
+  - Dans le site web
+  reponse: 2
+  explication: Onglet Travail.
+- id: t11
+  enonce: Quel outil ajoute automatiquement des jours chaque mois ?
+  choix:
+  - Un jour férié
+  - Un plan de cumul
+  - Une position fiscale
+  - Un lot de paie
+  reponse: 1
+  explication: Allocation cumulée.
+- id: t12
+  enonce: Une absence maladie justifiée se configure souvent…
+  choix:
+  - Sans allocation, avec justificatif
+  - Avec une allocation annuelle de 30 jours
+  - Comme un jour férié
+  - Comme un poste
+  reponse: 0
+  explication: Pas de solde préalable, pièce jointe demandée.
+- id: t13
+  enonce: Où analyser les congés pris par département ?
+  choix:
+  - Comptabilité
+  - Recrutement
+  - Site web
+  - Menu Analyse des Congés
+  reponse: 3
+  explication: Tableau croisé et export.
+- id: t14
+  enonce: Les congés validés alimentent la paie via…
+  choix:
+  - Les factures
+  - Les entrées de travail
+  - Les étiquettes
+  - Les contacts
+  reponse: 1
+  explication: Entrées de travail valorisées par la paie.
+- id: t15
+  enonce: 'Reprise d''un ancien logiciel : comment charger les soldes ?'
+  choix:
+  - Saisir des congés fictifs
+  - Importer une allocation de reprise par employé
+  - Modifier les jours fériés
+  - Ne rien reprendre
+  reponse: 1
+  explication: Allocation datée du démarrage.
+- id: t16
+  enonce: Une demande encore À approuver peut être…
+  choix:
+  - Supprimée par l'employé
+  - Payée
+  - Facturée
+  - Archivée par le client
+  reponse: 0
+  explication: Avant approbation, l'employé peut la retirer.
+- id: t17
+  enonce: Qui crée les allocations pour toute la société ?
+  choix:
+  - Chaque employé
+  - Un client
+  - L'officier ou l'administrateur Congés
+  - Le comptable fournisseurs
+  reponse: 2
+  explication: Droits d'officier ou d'administrateur.
+- id: t18
+  enonce: Une permission de deux heures se gère avec un type en…
+  choix:
+  - Jours entiers
+  - Semaines
+  - Mois
+  - Heures
+  reponse: 3
+  explication: Unité heures.

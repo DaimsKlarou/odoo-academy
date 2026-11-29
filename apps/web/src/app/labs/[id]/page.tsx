@@ -67,6 +67,8 @@ function LabDetail({ id }: { id: string }) {
   const [check, setCheck] = useState<CheckResponse | null>(null);
   const [busy, setBusy] = useState<"start" | "check" | "stop" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [hints, setHints] = useState<{ indices: string[]; nb_indices: number; explication: string | null } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
   const loadSession = useCallback(async () => {
     try {
@@ -81,8 +83,8 @@ function LabDetail({ id }: { id: string }) {
     let cancelled = false;
     (async () => {
       try {
-        const labs = await api<Lab[]>("/labs");
-        if (!cancelled) setLab(labs.find((item) => item.id === id) ?? null);
+        const found = await api<Lab>(`/labs/${id}`);
+        if (!cancelled) setLab(found);
       } catch {
         if (!cancelled) setError("Impossible de charger ce lab.");
       }
@@ -100,6 +102,25 @@ function LabDetail({ id }: { id: string }) {
       cancelled = true;
     };
   }, [id, loadSession]);
+
+  // Défi d'aventure : indices déjà achetés et explication une fois résolu.
+  useEffect(() => {
+    if (lab?.kind !== "aventure") return;
+    api<{ indices: string[]; nb_indices: number; explication: string | null }>(`/aventure/defis/${id}`).then(setHints, () =>
+      setHints(null),
+    );
+  }, [lab?.kind, id, check?.passed]);
+
+  useEffect(() => {
+    if (lab?.kind !== "aventure") return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [lab?.kind]);
+
+  async function buyHint() {
+    const r = await api<{ indices: string[]; nb_indices: number }>(`/aventure/defis/${id}/indice`, { method: "POST" });
+    setHints((h) => ({ indices: r.indices, nb_indices: r.nb_indices, explication: h?.explication ?? null }));
+  }
 
   // Pendant le démarrage : on interroge toutes les 3 s. Ensuite, une fois par minute (la page ouverte
   // compte comme une activité et évite l'arrêt automatique du lab).
@@ -141,7 +162,20 @@ function LabDetail({ id }: { id: string }) {
   const opened = mine?.claimed ? mine : null; // lab préparé en arrière-plan : pas encore « ouvert »
   const results = check?.results ?? mine?.last_attempt?.results ?? null;
 
+  const adv = lab.aventure;
+  const elapsed = opened ? Math.max(0, Math.floor((now - new Date(opened.created_at).getTime()) / 1000)) : 0;
   const working = opened?.status === "running" && opened.url && opened.consultant ? opened : null;
+
+  // Les labs vivent sous le domaine de la plateforme (*.labs.<domaine>) : ouverte sur une autre adresse
+  // (ex. localhost), la connexion d'Odoo dans le cadre échoue (« CSRF validation failed », cookies bloqués).
+  let correctHost: string | null = null;
+  if (working?.url && typeof window !== "undefined") {
+    const labHost = new URL(working.url).hostname;
+    const base = labHost.split(".labs.")[1];
+    if (base && base !== window.location.hostname) {
+      correctHost = `${window.location.protocol}//${base}${window.location.port ? `:${window.location.port}` : ""}${window.location.pathname}`;
+    }
+  }
 
   const startArea = (
     <div className="mt-6">
@@ -194,6 +228,15 @@ function LabDetail({ id }: { id: string }) {
                   Ouvrir dans un onglet ↗
                 </a>
               </div>
+              {correctHost && (
+                <p role="alert" className="border-b border-accent/50 bg-accent/10 px-4 py-2 text-sm">
+                  La connexion à Odoo ne fonctionnera pas depuis cette adresse (cookies bloqués).{" "}
+                  <a href={correctHost} className="font-semibold text-brand underline">
+                    Ouvrir la plateforme sur la bonne adresse
+                  </a>
+                  .
+                </p>
+              )}
               <iframe
                 src={working.url ?? undefined}
                 title="Odoo du lab"
@@ -202,11 +245,11 @@ function LabDetail({ id }: { id: string }) {
             </>
           ) : (
             <div className="mx-auto w-full max-w-2xl px-4 py-10">
-              <Link href="/labs" className="text-sm text-muted hover:text-foreground">
-                ← Tous les labs
+              <Link href={adv ? "/aventure" : "/labs"} className="text-sm text-muted hover:text-foreground">
+                {adv ? "← La montagne" : "← Tous les labs"}
               </Link>
               <p className="label mt-4">
-                {moduleLabel(lab.module)} · {NIVEAUX[lab.niveau] ?? lab.niveau}
+                {adv ? `Aventure · ville ${adv.ville}` : `${moduleLabel(lab.module)} · ${NIVEAUX[lab.niveau] ?? lab.niveau}`}
               </p>
               <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{lab.titre}</h1>
               <p className="mt-3 text-muted">
@@ -221,24 +264,65 @@ function LabDetail({ id }: { id: string }) {
         <aside className="w-full shrink-0 overflow-y-auto border-border bg-surface p-5 lg:w-[384px] lg:border-l">
           <p className="label">Mission{mine ? ` · Odoo ${mine.odoo_version}` : ""}</p>
           <h2 className="mt-1 text-lg font-semibold">{lab.titre}</h2>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-            <span className={`rounded-full px-2 py-0.5 font-semibold ${PRIORITY_STYLE[lab.ticket.priorite]}`}>
-              {lab.ticket.priorite}
-            </span>
-            <span className="text-muted">SLA {lab.ticket.sla_minutes} min · {lab.xp} XP</span>
-          </div>
+          {adv ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-full bg-brand/10 px-2 py-0.5 font-semibold text-brand">{adv.points} pts</span>
+              <span className="text-muted">
+                {adv.problemes} problème{adv.problemes > 1 ? "s" : ""} à trouver · référence {adv.temps_reference_minutes} min
+              </span>
+            </div>
+          ) : (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <span className={`rounded-full px-2 py-0.5 font-semibold ${PRIORITY_STYLE[lab.ticket.priorite]}`}>
+                {lab.ticket.priorite}
+              </span>
+              <span className="text-muted">SLA {lab.ticket.sla_minutes} min · {lab.xp} XP</span>
+            </div>
+          )}
+          {adv && working && (
+            <p className="mt-3 font-mono text-2xl">
+              {String(Math.floor(elapsed / 60)).padStart(2, "0")}:{String(elapsed % 60).padStart(2, "0")}
+              <span className="ml-2 text-xs text-muted">le temps compte dans le score</span>
+            </p>
+          )}
           <p className="mt-4 font-medium">
             {lab.ticket.client} <span className="font-normal text-muted">· {lab.ticket.commune}</span>
           </p>
           <p className="text-sm text-muted">{lab.ticket.interlocuteur}</p>
           <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{lab.ticket.message}</p>
 
-          <p className="label mt-6">Objectifs</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-            {lab.objectifs.map((objectif) => (
-              <li key={objectif}>{objectif}</li>
-            ))}
-          </ul>
+          {!adv && (
+            <>
+              <p className="label mt-6">Objectifs</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                {lab.objectifs.map((objectif) => (
+                  <li key={objectif}>{objectif}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {adv && (
+            <section className="mt-6">
+              <div className="flex items-center justify-between">
+                <p className="label">Indices</p>
+                {hints && hints.indices.length < hints.nb_indices && !hints.explication && (
+                  <button type="button" className="btn-secondary text-xs" onClick={buyHint}>
+                    💡 Un indice (−8 %)
+                  </button>
+                )}
+              </div>
+              {hints && hints.indices.length === 0 && (
+                <p className="mt-2 text-xs text-muted">Aucun indice : score maximal. Explorez l&apos;Odoo ci-contre.</p>
+              )}
+              <ol className="mt-2 space-y-2">
+                {hints?.indices.map((h, i) => (
+                  <li key={i} className="rounded-xl border border-accent/50 bg-accent/10 p-3 text-sm">
+                    💡 {h}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           {working?.consultant && (
             <div className="mt-6 space-y-2">
@@ -247,7 +331,7 @@ function LabDetail({ id }: { id: string }) {
               <CopyField label="Mot de passe" value={working.consultant.password} />
               <div className="flex flex-wrap gap-2 pt-2">
                 <button type="button" className="btn-primary" disabled={busy !== null} onClick={() => run("check")}>
-                  {busy === "check" ? "Vérification…" : "Vérifier mon travail"}
+                  {busy === "check" ? "Vérification…" : adv ? "Valider mes corrections" : "Vérifier mon travail"}
                 </button>
                 <button type="button" className="btn-secondary" disabled={busy !== null} onClick={() => run("stop")}>
                   {busy === "stop" ? "Arrêt…" : "Arrêter"}
@@ -265,9 +349,26 @@ function LabDetail({ id }: { id: string }) {
           {results && (
             <section className="mt-6">
               <p className="label">Vérification</p>
-              {check?.passed && (
+              {adv && check?.score !== null && check?.score !== undefined && (
+                <p className="mt-2 rounded-xl bg-brand/10 px-3 py-2 text-sm font-medium">
+                  {check.corriges} / {check.problemes} problème{(check.problemes ?? 0) > 1 ? "s" : ""} corrigé
+                  {(check.corriges ?? 0) > 1 ? "s" : ""} · score {check.score} · record {check.meilleur}
+                  {check.xp_awarded > 0 ? ` · +${check.xp_awarded} XP` : ""}
+                </p>
+              )}
+              {adv && check?.passed && (
+                <p className="mt-2 rounded-xl bg-ok/10 px-3 py-2 text-sm font-medium text-ok">
+                  Tous les problèmes sont corrigés. Bravo !
+                </p>
+              )}
+              {!adv && check?.passed && (
                 <p className="mt-2 rounded-lg bg-ok/10 px-3 py-2 text-sm font-medium text-ok">
                   Ticket résolu{check.xp_awarded > 0 ? ` : +${check.xp_awarded} XP` : " (XP déjà obtenue pour ce lab)"}.
+                </p>
+              )}
+              {adv && hints?.explication && (
+                <p className="mt-3 whitespace-pre-line rounded-xl border border-border p-3 text-sm leading-relaxed">
+                  {hints.explication}
                 </p>
               )}
               <div className="mt-2">

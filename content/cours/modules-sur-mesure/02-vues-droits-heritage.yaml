@@ -1,0 +1,83 @@
+id: modules-sur-mesure-02
+module: modules-sur-mesure
+niveau: intermediaire
+ordre: 2
+titre: Vues héritées, droits et règles d'enregistrement
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Hériter d'une vue avec xpath
+  Pour ajouter un champ dans un formulaire natif, on ne copie pas la vue : on crée une vue qui **hérite** de l'originale.
+  - `inherit_id` pointe vers la vue parente par son identifiant externe, par exemple `sale.view_order_form`.
+  - Un `xpath` désigne l'endroit : `expr="//field[@name='partner_id']"` et `position="after"`.
+  - Positions possibles : `before`, `after`, `inside`, `replace`, `attributes` (modifier un attribut, ex. `readonly` ou `invisible`).
+  - Préférez `hasclass('x')` à `@class='x'` : l'égalité exige la liste de classes complète, et le moindre ajout d'un autre module casse votre vue.
+  - N'écrivez jamais un identifiant numérique de base dans un xpath (ex. un bouton `name="559"`) : ce numéro change d'une base à l'autre.
+
+  ## Les droits d'accès : ir.model.access.csv
+  Chaque ligne donne à un groupe les quatre droits CRUD sur un modèle.
+  - Colonnes : `id`, `name`, `model_id:id`, `group_id:id`, `perm_read`, `perm_write`, `perm_create`, `perm_unlink`.
+  - Exemple d'esprit : les utilisateurs lisent et créent, seuls les responsables suppriment.
+  - Les droits sont **additifs** : un utilisateur cumule ceux de tous ses groupes.
+
+  ## Les règles d'enregistrement (ir.rule)
+  Elles filtrent **quelles lignes** un groupe voit, avec un domaine.
+  - Exemple : `[('user_id', '=', user.id)]` pour « mes propres demandes ».
+  - Multi-société : `[('company_id', 'in', company_ids)]`.
+  - Les règles d'un même groupe se combinent en ET ; celles de groupes différents en OU. Les règles globales (sans groupe) s'appliquent à tous.
+
+  ## Groupes, champs réservés
+  - Un groupe se déclare dans un fichier XML de sécurité ; en Odoo 19 il se rattache à un *privilège* (`res.groups.privilege`) et les utilisateurs portent le champ `group_ids` (anciennement `groups_id` en 17 et 18).
+  - `groups="base.group_system"` sur un champ le rend invisible et inaccessible aux autres. Attention : un `create`, un `onchange` ou un `default` qui lit ce champ au nom d'un utilisateur ordinaire lèvera une erreur d'accès. Faites ces initialisations côté système.
+
+  ## À retenir
+  - Hériter, jamais copier : votre vue survivra aux mises à jour.
+  - Droit d'accès = quel modèle et quelle opération ; règle d'enregistrement = quelles lignes.
+questions:
+- id: q1
+  enonce: Quel attribut d'une vue héritée désigne la vue parente ?
+  choix:
+  - '`base_view`'
+  - '`mode=''primary''`'
+  - '`parent_id`'
+  - '`inherit_id`'
+  reponse: 3
+  explication: '`inherit_id` référence la vue d''origine par son identifiant externe.'
+- id: q2
+  enonce: Pourquoi préférer `hasclass('o_btn')` à `@class='o_btn'` dans un xpath ?
+  choix:
+  - '`@class` n''existe pas en XPath'
+  - L'égalité exige la liste exacte des classes ; un module qui en ajoute une casse le xpath
+  - '`hasclass` fonctionne aussi en Python'
+  - C'est plus rapide à écrire
+  reponse: 1
+  explication: '`hasclass` cherche une classe parmi d''autres et résiste aux ajouts des autres modules.'
+- id: q3
+  enonce: Un commercial doit ne voir que ses propres demandes. Que créez-vous ?
+  choix:
+  - Une règle d'enregistrement avec le domaine `[('user_id', '=', user.id)]`
+  - Une ligne `ir.model.access.csv` avec `perm_read=0`
+  - Un filtre favori par défaut
+  - Un champ `invisible`
+  reponse: 0
+  explication: Les règles d'enregistrement filtrent les lignes ; un filtre de recherche ne protège rien.
+- id: q4
+  enonce: Un utilisateur appartient à deux groupes ayant des droits différents sur un modèle. Que reçoit-il ?
+  choix:
+  - Aucun droit
+  - Les droits du groupe le plus restrictif
+  - Les droits du premier groupe créé
+  - L'union des droits des deux groupes
+  reponse: 3
+  explication: Les droits d'accès sont additifs.
+- id: q5
+  enonce: Une valeur par défaut lit un champ réservé au groupe Administration. Que risque un utilisateur ordinaire
+    ?
+  choix:
+  - Un champ vide sans conséquence
+  - Un message de bienvenue
+  - Rien, les valeurs par défaut ignorent les groupes
+  - Une erreur d'accès qui bloque la création
+  reponse: 3
+  explication: Un champ `groups=` lu au nom de l'utilisateur lève une erreur ; l'initialisation doit se faire côté
+    système.

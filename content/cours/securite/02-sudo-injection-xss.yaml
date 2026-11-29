@@ -1,0 +1,77 @@
+id: securite-02
+module: securite
+niveau: intermediaire
+ordre: 2
+titre: sudo, injection SQL et XSS dans QWeb
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## sudo() et ses risques
+  - `sudo()` exécute la suite en **superutilisateur** : droits d'accès et règles d'enregistrement ignorés.
+  - Utile pour une opération système précise (créer une écriture technique, lire un paramètre).
+  - Dangers : exposer des données d'une autre société, laisser un utilisateur modifier ce qu'il ne devrait pas, masquer un défaut de droits qui ressortira ailleurs.
+  - Règle : `sudo()` sur le plus petit périmètre possible, après avoir vérifié que l'utilisateur a le droit de demander l'action. Préférez `with_user` ou `with_company` quand c'est suffisant.
+  - Les champs `groups=` lus dans un `create` ou un `onchange` : initialisez-les côté système plutôt que de donner le groupe à tout le monde.
+
+  ## Injection SQL
+  - L'ORM (`search`, `read_group`, domaines) construit des requêtes paramétrées : c'est le chemin par défaut.
+  - Si le SQL est nécessaire : `self.env.cr.execute("SELECT ... WHERE id = %s", (valeur,))`, jamais de concaténation ni de f-string avec une valeur reçue.
+  - Depuis Odoo 17, l'objet `SQL` de `odoo.tools` permet de composer des requêtes sûres : `SQL("... WHERE name = %s", nom)`.
+  - Le SQL brut contourne aussi les droits et règles : il faut les vérifier soi-même (`check_access` en 18 et 19, `check_access_rights` en 17).
+
+  ## XSS dans QWeb
+  - `t-out` (et l'ancien `t-esc`) **échappe** le contenu : `<script>` s'affiche comme du texte.
+  - `t-raw` est obsolète depuis Odoo 15 ; il ne faut plus l'utiliser.
+  - Pour afficher du HTML volontaire, la valeur doit être marquée sûre côté Python avec `markupsafe.Markup`, après nettoyage (`html_sanitize` ou champ `fields.Html` qui assainit par défaut).
+  - Ne marquez jamais comme sûr un texte saisi par un client ou un visiteur.
+  - Côté OWL, `t-out` échappe aussi, sauf pour une valeur `markup(...)` ; évitez `innerHTML` dans le JavaScript.
+
+  ## À retenir
+  - ORM d'abord ; SQL seulement paramétré.
+  - `t-out` toujours ; `Markup` seulement sur du HTML assaini dont on maîtrise l'origine.
+questions:
+- id: q1
+  enonce: Quelle écriture SQL est sûre ?
+  choix:
+  - '`cr.execute("SELECT id FROM res_partner WHERE name = ''%s''" % nom)`'
+  - '`cr.execute(f"... WHERE name = ''{nom}''")`'
+  - '`cr.execute("SELECT id FROM res_partner WHERE name = %s", (nom,))`'
+  - '`cr.execute("... WHERE name = " + nom)`'
+  reponse: 2
+  explication: 'La valeur est passée en paramètre : le pilote PostgreSQL l''échappe.'
+- id: q2
+  enonce: Quelle directive QWeb faut-il utiliser pour afficher une valeur ?
+  choix:
+  - '`t-eval`'
+  - '`t-raw`'
+  - '`t-out`'
+  - '`t-html`'
+  reponse: 2
+  explication: '`t-out` échappe le contenu, sauf s''il est explicitement marqué sûr.'
+- id: q3
+  enonce: Que contourne `sudo()` ?
+  choix:
+  - Rien, il change seulement la langue
+  - Uniquement les contraintes SQL
+  - Uniquement les règles multi-société
+  - Les droits d'accès et les règles d'enregistrement
+  reponse: 3
+  explication: D'où la nécessité de le limiter au strict nécessaire.
+- id: q4
+  enonce: Un commentaire client doit s'afficher sur le portail. Faut-il l'envelopper dans `Markup()` ?
+  choix:
+  - 'Non : un texte saisi par un tiers doit rester échappé'
+  - Oui, si le client est fidèle
+  - Seulement en Odoo 17
+  - Oui, toujours
+  reponse: 0
+  explication: Marquer sûr un texte non maîtrisé ouvre une faille XSS.
+- id: q5
+  enonce: Une requête SQL brute respecte-t-elle les règles d'enregistrement ?
+  choix:
+  - Oui, automatiquement
+  - Non, il faut vérifier les droits soi-même
+  - Seulement en mode debug
+  - Seulement pour l'administrateur
+  reponse: 1
+  explication: Le SQL brut court-circuite l'ORM et ses contrôles.

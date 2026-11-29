@@ -1,0 +1,81 @@
+id: gestion-projet-02
+module: gestion-projet
+niveau: intermediaire
+ordre: 2
+titre: Spécifications, reprise de données et recette
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Paramétrage ou développement
+  - **Paramétrage** : réglages, données de base, vues personnalisées sans code, automatisations, rapports. Rapide, conservé aux mises à jour.
+  - **Développement** : module spécifique versionné, testé et maintenu. À réserver aux gaps validés.
+  - Chaque développement fait l'objet d'une **spécification** : contexte, règle métier, écrans, droits, cas limites, critères d'acceptation.
+
+  ## La spécification qui évite les malentendus
+  - Écrire les **critères d'acceptation** testables : « une acheteuse (groupes Achats / Utilisateur, Inventaire / Utilisateur) peut créer un article sans erreur ».
+  - Préciser les **droits** : qui voit, qui crée, qui valide. Un développement validé avec l'administrateur seulement échouera chez l'utilisateur réel.
+  - Côté technique : analyse de l'existant, liste des fichiers à créer et modifier, accord écrit avant de coder.
+
+  ## La reprise de données
+  - Inventorier les données : clients, fournisseurs, articles, nomenclatures, soldes, stocks d'ouverture, employés.
+  - Nettoyer à la source : doublons, unités incohérentes, références manquantes.
+  - Importer avec l'outil d'import d'Odoo et une colonne `id` d'**identifiants externes** : réimporter met à jour au lieu de dupliquer.
+  - Ordre : données de référence (unités, catégories, taxes), puis tiers, articles, puis soldes et stocks.
+  - Répéter la reprise sur une base de recette jusqu'à obtenir zéro erreur, et faire valider des contrôles (nombre de lignes, totaux).
+
+  ## La recette (UAT)
+  - Scénarios de test écrits à partir des processus réels, de bout en bout (commande, livraison, facture, paiement).
+  - Exécutés par les **utilisateurs clés** avec leurs propres comptes, sur une copie de données réelles.
+  - Anomalies consignées (gravité, étapes, capture), corrigées, puis retestées ; non-régression sur le reste.
+  - Procès-verbal de recette signé : il conditionne la mise en production.
+
+  ## À retenir
+  - Pas de code sans spécification validée et critères d'acceptation.
+  - Reprise par identifiants externes, répétée jusqu'à zéro erreur.
+  - Recette par les utilisateurs, avec leurs droits réels.
+questions:
+- id: q1
+  enonce: Qu'est-ce qu'un bon critère d'acceptation ?
+  choix:
+  - « Le client doit être content »
+  - « Le code doit être propre »
+  - « Le module doit être rapide »
+  - « Une acheteuse avec ses groupes réels peut créer un article sans erreur »
+  reponse: 3
+  explication: Il est vérifiable et précise l'utilisateur et ses droits.
+- id: q2
+  enonce: Pourquoi importer avec une colonne `id` d'identifiants externes ?
+  choix:
+  - Pour qu'un second import mette à jour les enregistrements au lieu de les dupliquer
+  - Parce que c'est obligatoire pour tout import
+  - Pour chiffrer les données
+  - Pour trier les lignes
+  reponse: 0
+  explication: L'identifiant externe relie chaque ligne du fichier à un enregistrement stable.
+- id: q3
+  enonce: Qui exécute les tests de recette (UAT) ?
+  choix:
+  - Le développeur seul, en administrateur
+  - Les utilisateurs clés avec leurs propres comptes
+  - Personne, on teste en production
+  - Le commercial de l'intégrateur
+  reponse: 1
+  explication: La recette valide le besoin métier dans les conditions réelles de droits.
+- id: q4
+  enonce: Dans quel ordre importer les données ?
+  choix:
+  - Factures d'abord
+  - Stocks, puis articles, puis unités
+  - Données de référence, puis tiers et articles, puis soldes et stocks
+  - Au hasard
+  reponse: 2
+  explication: Chaque import s'appuie sur les données déjà présentes.
+- id: q5
+  enonce: Qu'est-ce qui conditionne le passage en production ?
+  choix:
+  - La date prévue au contrat, quoi qu'il arrive
+  - Le paiement de la facture
+  - La fin du développement
+  - Le procès-verbal de recette validé par le client
+  reponse: 3
+  explication: La recette signée prouve que le système répond au besoin.

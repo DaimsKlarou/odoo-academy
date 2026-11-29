@@ -1,0 +1,224 @@
+# Défis de la ville 1. Format : voir apps/api/app/aventure.py. La correction est faite côté serveur :
+# une action à choisir parmi 4 (index `bonne`) + un diagnostic noté par groupes de mots-clés (un mot du groupe suffit).
+ville: 1
+defis:
+  - code: V01-M01
+    domaine: "Vente × Inventaire × Facturation"
+    difficulte: intermediaire
+    notoriete: 45
+    histoire: "En tant que responsable du service client, je veux comprendre pourquoi la facture reçue est plus élevée que prévu après un retour de livraison et régulariser la situation, afin que le client ne paie que ce qu'il a réellement conservé."
+    brief: "« Bonjour, nous venons de recevoir la facture sur notre commande, mais le montant est trop élevé ! Il nous semblait pourtant que des articles avaient été retournés lors de la livraison avant l'édition de la facture. Pouvez-vous enquêter et corriger ça ? »"
+    indices:
+      - "Ne vous fiez pas uniquement à la facture : inspectez la commande d'origine, les mouvements de livraison et de retour dans Inventaire, et la politique de facturation."
+      - "Quand la politique de facturation repose sur les quantités commandées, la facture a pu ignorer le retour effectué avant son édition."
+      - "La correction consiste à émettre un avoir correspondant aux produits retournés, puis à vérifier le montant dû."
+    actions:
+      - "Émettre un avoir sur les produits retournés"
+      - "Supprimer la facture et la recréer à la main"
+      - "Modifier la quantité commandée sur la commande confirmée"
+      - "Demander au client de payer et de se faire rembourser plus tard"
+    bonne: 0
+    mots_cles:
+      - [retour]
+      - [commande, livraison, facturation]
+      - [avoir, credit]
+    explication: "Un retour a été enregistré avant l'édition de la facture, mais la politique de facturation sur les quantités commandées ne l'a pas reflété. Correction : émettre un avoir correspondant aux produits retournés et contrôler la cohérence avec les quantités livrées et conservées."
+    exemple_diagnostic: "Un retour a été enregistré avant la facture, mais la politique de facturation sur les quantités commandées l'a ignoré. Il faut émettre un avoir pour les produits retournés."
+  - code: V01-M02
+    domaine: "Achat × Inventaire × Comptabilité"
+    difficulte: intermediaire
+    notoriete: 45
+    histoire: "En tant que chef d'achat, je veux identifier pourquoi une facture fournisseur dépasse la marchandise réellement réceptionnée après un retour fournisseur, afin de corriger l'écart comptable avant paiement."
+    brief: "« Le fournisseur réclame le règlement complet du bon de commande, alors qu'une partie des articles défectueux lui a été renvoyée. Voyez ce qui s'est passé entre la réception, le retour et la facture. »"
+    indices:
+      - "Comparez la quantité commandée, la réception initiale et le retour fournisseur."
+      - "Vérifiez si un avoir fournisseur a bien été pris en compte."
+      - "La régularisation passe par l'enregistrement et la validation d'un avoir fournisseur sur les articles retournés."
+    actions:
+      - "Enregistrer un avoir fournisseur sur les quantités retournées"
+      - "Payer la facture entière puis ajuster le stock"
+      - "Annuler la réception d'origine"
+      - "Supprimer le retour fournisseur"
+    bonne: 0
+    mots_cles:
+      - [retour]
+      - [facture, fournisseur]
+      - [avoir]
+    explication: "Le retour fournisseur a réduit le stock conservé, mais la facture fournisseur n'a pas été ajustée. Correction : enregistrer un avoir fournisseur (facture rectificative) couvrant les quantités retournées avant de payer."
+    exemple_diagnostic: "Le retour fournisseur n'a pas été répercuté sur la facture du fournisseur : il faut enregistrer un avoir fournisseur sur les quantités retournées avant de payer."
+  - code: V01-M03
+    domaine: "RH × Présences × Paie"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que gestionnaire de paie, je veux diagnostiquer pourquoi les heures retenues sur la fiche de paie ne reflètent pas les pointages d'un employé, afin de corriger la source de la prestation avant la clôture."
+    brief: "« Un salarié a pointé ses présences toute la semaine, mais sa fiche de paie est calculée uniquement sur l'horaire théorique. Pouvez-vous vérifier la configuration RH et la paie ? »"
+    indices:
+      - "Inspectez le paramètre qui définit la source de la prestation : horaire de travail ou présences."
+      - "Vérifiez que les pointages sont bien enregistrés et pris en compte sur la période de paie."
+      - "Basculer la source de la prestation sur les présences permet de s'appuyer sur les pointages effectifs."
+    actions:
+      - "Régler la source de la prestation sur « Présences »"
+      - "Saisir à la main les heures sur la fiche de paie"
+      - "Supprimer le calendrier de travail de l'employé"
+      - "Recréer le contrat de l'employé"
+    bonne: 0
+    mots_cles:
+      - [source, prestation]
+      - [presence, pointage]
+      - [horaire, calendrier, theorique]
+    explication: "La source de la prestation était réglée sur l'horaire de travail au lieu des présences. Correction : la régler sur « Présences », puis vérifier les pointages et régénérer les entrées de travail."
+    exemple_diagnostic: "La source de la prestation est réglée sur l'horaire de travail et non sur les présences : je la passe sur présences pour que les pointages alimentent la paie."
+  - code: V01-M04
+    domaine: "Point de vente × Inventaire × Droits"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que gérant de boutique, je veux comprendre pourquoi un caissier n'accède pas au bon point de vente ou voit un stock incohérent, afin de corriger l'emplacement, le type d'opération et la règle d'accès."
+    brief: "« À l'ouverture de la caisse du magasin, le caissier ne voit pas le bon point de vente, et le transfert vers l'emplacement interne du magasin n'a pas été suivi. »"
+    indices:
+      - "Vérifiez la règle d'enregistrement posée sur la configuration du point de vente et les groupes du caissier."
+      - "Contrôlez l'emplacement interne du magasin et le type d'opération de transfert interne."
+      - "Alignez la règle d'accès et le flux de transfert interne pour rétablir l'accès et le stock."
+    actions:
+      - "Corriger la règle d'enregistrement du point de vente et le flux de transfert interne"
+      - "Donner les droits d'administrateur au caissier"
+      - "Supprimer le point de vente et le recréer"
+      - "Désactiver toutes les règles d'enregistrement"
+    bonne: 0
+    mots_cles:
+      - [regle, enregistrement]
+      - [point de vente, pos, caisse]
+      - [transfert, emplacement, operation]
+    explication: "La règle d'enregistrement sur la configuration du point de vente, ou le circuit de transfert interne vers l'emplacement du magasin, bloquait l'exploitation. Correction : ajuster la règle (par groupe) et le flux emplacement et type d'opération, sans donner de droits excessifs."
+    exemple_diagnostic: "La règle d'enregistrement du point de vente est trop restrictive pour le groupe du caissier, et le transfert interne vers l'emplacement du magasin est mal configuré : je corrige la règle et le flux."
+  - code: V01-M05
+    domaine: "Point de vente × Produits × Comptabilité"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que responsable caisse et comptabilité, je veux résoudre le problème d'un article à variantes scanné en caisse et d'une sortie d'espèces mal rattachée, afin que caisse et comptabilité concordent."
+    brief: "« Une variante scannée en caisse ne remonte pas comme prévu, et une sortie de caisse n'apparaît pas dans la bonne catégorie de dépense comptable. »"
+    indices:
+      - "Vérifiez le code-barres au niveau de la variante du produit, pas seulement du modèle générique."
+      - "Inspectez l'opération de sortie d'espèces et le compte ou la catégorie de dépense associé."
+      - "Corrigez le code-barres de la variante et rattachez la sortie d'espèces au bon compte."
+    actions:
+      - "Renseigner le code-barres sur la variante et rattacher la sortie d'espèces au bon compte"
+      - "Mettre le même code-barres sur le modèle et toutes les variantes"
+      - "Supprimer les variantes de l'article"
+      - "Passer la sortie d'espèces en écriture manuelle sans compte"
+    bonne: 0
+    mots_cles:
+      - [code-barres, code barre, barcode]
+      - [variante]
+      - [sortie, cash, depense, compte]
+    explication: "Le code-barres était mal positionné (modèle au lieu de la variante) et la sortie d'espèces n'avait pas de rattachement comptable clair. Correction : renseigner le code-barres sur chaque variante et rattacher la sortie à la bonne catégorie ou au bon compte."
+    exemple_diagnostic: "Le code-barres est porté par le modèle et non par la variante scannée, et la sortie de caisse n'a pas de compte de dépense : je renseigne le code-barres de la variante et le compte."
+  - code: V01-M06
+    domaine: "Achat × Inventaire × Produits"
+    difficulte: intermediaire
+    notoriete: 48
+    histoire: "En tant que responsable des achats, je veux comprendre pourquoi la réception d'un conteneur de carrelage affiche des quantités sans rapport avec la commande, afin de corriger la conversion d'unités avant de valider l'entrée en stock."
+    brief: "« Nous avons commandé 120 cartons de carrelage. À la réception, le bon affiche 1 200 m² alors que le fournisseur annonce environ 173 m². Je n'ose pas valider, le stock serait faux. »"
+    indices:
+      - "Comparez l'unité de la ligne d'achat et l'unité de stock du produit : la commande est en cartons, le stock en m²."
+      - "Ouvrez la fiche produit et regardez ce que contient un carton (conditionnement ou unité d'achat) : le coefficient de conversion est la cause probable."
+      - "Corrigez la quantité par carton (1,44 m² dans cet exemple) puis recalculez la ligne de la commande avant de valider la réception."
+    actions:
+      - "Valider la réception telle quelle puis corriger le stock par un ajustement d'inventaire"
+      - "Corriger le coefficient de conversion du carton sur la fiche produit et recalculer la ligne de commande"
+      - "Modifier la quantité commandée à 1 200 pour s'aligner sur la réception"
+      - "Supprimer l'unité carton et ne plus acheter qu'en m²"
+    bonne: 1
+    mots_cles:
+      - [unite, conditionnement, carton]
+      - [achat, commande, reception]
+      - [conversion, coefficient, ratio, facteur]
+    explication: "Le carton est mal défini : le coefficient de conversion vers l'unité de stock (m²) est faux, donc la quantité commandée est mal convertie. Correction : fixer la bonne quantité par carton sur le produit, recalculer la ligne d'achat puis valider la réception. Dans Odoo 19 les conditionnements sont des unités rattachées au produit, alors qu'en 17 et 18 on utilisait des catégories d'unités de mesure."
+    exemple_diagnostic: "La commande est en cartons mais le stock en m² : le coefficient de conversion du carton sur la fiche produit est faux. Je corrige la quantité par carton et je recalcule la ligne de commande avant de valider la réception."
+  - code: V01-M07
+    domaine: "Vente × Comptabilité × Contacts"
+    difficulte: intermediaire
+    notoriete: 48
+    histoire: "En tant que comptable clients, je veux savoir pourquoi un client exonéré reçoit une facture avec la TVA, afin d'appliquer la bonne position fiscale sans refaire toute la commande."
+    brief: "« Notre client bénéficie d'une exonération de TVA, mais la facture reçue affiche 18 % de TVA. Son comptable refuse de la payer. Pouvez-vous corriger ? »"
+    indices:
+      - "Ouvrez la fiche du client et vérifiez son onglet Comptabilité : une position fiscale y est-elle renseignée ?"
+      - "Le contact a peut-être été créé sans position fiscale, ou celle-ci a été ajoutée après la création de la commande."
+      - "Renseignez la position fiscale sur le client, puis appliquez-la à la facture brouillon : les taxes sont remplacées selon les correspondances de la position."
+    actions:
+      - "Retirer la taxe sur chaque ligne de la facture validée"
+      - "Créer une seconde société sans TVA pour ce client"
+      - "Renseigner la position fiscale sur le client puis recalculer les taxes de la facture brouillon"
+      - "Passer la facture en écriture comptable manuelle"
+    bonne: 2
+    mots_cles:
+      - [position fiscale]
+      - [taxe, tva, exoneration]
+      - [client, partenaire, fiche]
+    explication: "La position fiscale n'était pas posée sur le client (ou l'a été après la commande), donc les taxes par défaut ont été appliquées. Correction : renseigner la position fiscale sur la fiche client et la faire appliquer à la facture en brouillon. Si la facture est déjà validée, on la remet en brouillon ou on émet un avoir puis une nouvelle facture."
+    exemple_diagnostic: "Le client n'a pas de position fiscale sur sa fiche, donc la TVA par défaut a été appliquée. Je renseigne la position fiscale d'exonération sur le client et je recalcule les taxes de la facture."
+  - code: V01-M08
+    domaine: "Inventaire × Vente"
+    difficulte: intermediaire
+    notoriete: 48
+    histoire: "En tant que magasinier, je veux comprendre pourquoi un produit présent en stock apparaît indisponible pour une nouvelle commande, afin de libérer la marchandise réservée à tort."
+    brief: "« Le logiciel indique 50 pièces en stock mais 0 disponible, et la vendeuse ne peut pas promettre une livraison. Pourtant l'étagère est pleine. »"
+    indices:
+      - "Distinguez quantité en stock, quantité réservée et quantité disponible dans le rapport de stock."
+      - "Cherchez les transferts de livraison au statut « Prêt » qui portent une réservation sur ce produit."
+      - "Une ancienne livraison jamais traitée garde la marchandise : annulez-la ou libérez sa réservation si la commande n'est plus valable."
+    actions:
+      - "Réduire le stock par un ajustement d'inventaire à 0"
+      - "Archiver le produit"
+      - "Donner les droits de gestionnaire de stock à la vendeuse"
+      - "Rechercher la livraison obsolète qui réserve le stock et libérer ou annuler cette réservation"
+    bonne: 3
+    mots_cles:
+      - [reserve, reservation]
+      - [livraison, transfert, bon]
+      - [disponible, stock]
+    explication: "Le stock physique est correct, mais une livraison obsolète conserve une réservation qui réduit la quantité disponible. Correction : retrouver le transfert concerné, annuler la commande ou libérer la réservation, puis vérifier que le disponible est revenu. Un ajustement d'inventaire masquerait le symptôme et fausserait le stock."
+    exemple_diagnostic: "Le stock en main est bon mais une ancienne livraison prête garde une réservation sur les 50 pièces. Je libère ou j'annule cette réservation pour que la quantité disponible remonte."
+  - code: V01-M09
+    domaine: "Achat × Comptabilité × Devises"
+    difficulte: intermediaire
+    notoriete: 48
+    histoire: "En tant que comptable fournisseurs, je veux expliquer l'écart en FCFA d'une facture d'achat en euros, afin de fiabiliser la conversion avant le paiement."
+    brief: "« La facture du fournisseur européen est de 8 400 euros, mais Odoo la convertit à un montant très différent de ce que la banque nous a débité. Le taux semble n'avoir jamais bougé. »"
+    indices:
+      - "Ouvrez la facture et notez la devise, la date de facture et le taux utilisé."
+      - "Dans la configuration des devises, regardez la liste des taux de l'euro : à quelle date le dernier taux a-t-il été saisi ?"
+      - "Saisissez le taux correct à la date de facture, ou activez la mise à jour automatique des taux, puis revérifiez le montant."
+    actions:
+      - "Saisir le taux de change à la date de la facture (ou activer la mise à jour automatique des taux)"
+      - "Changer la devise de la facture en FCFA et retaper le montant"
+      - "Supprimer la ligne de taux obsolète sans la remplacer"
+      - "Payer le fournisseur puis passer l'écart en charge sans analyse"
+    bonne: 0
+    mots_cles:
+      - [taux, change]
+      - [devise, euro, eur]
+      - [date, facture]
+    explication: "Odoo utilise le dernier taux connu à la date de la facture ; sans taux récent, la conversion s'appuie sur un taux ancien. Correction : renseigner le taux à la date voulue ou automatiser la mise à jour, puis contrôler le montant converti. L'écart de change à l'encaissement ou au paiement relève ensuite du journal des écarts."
+    exemple_diagnostic: "La facture est en euros et le taux de change n'a pas été mis à jour : Odoo convertit avec un taux ancien. Je saisis le taux correspondant à la date de la facture puis je contrôle le montant."
+  - code: V01-M10
+    domaine: "Congés × RH"
+    difficulte: intermediaire
+    notoriete: 48
+    histoire: "En tant que gestionnaire RH, je veux comprendre pourquoi un salarié ne peut pas poser de congés payés alors qu'il y a droit, afin de corriger l'allocation sans contourner les règles."
+    brief: "« Un employé essaie de poser une semaine de congés payés et Odoo répond que son solde est insuffisant. Il dit pourtant avoir encore des jours. »"
+    indices:
+      - "Regardez le type de congé choisi dans la demande et sa configuration : exige-t-il une allocation ?"
+      - "Ouvrez les allocations de l'employé : le solde est-il validé, sur le bon type, et la période est-elle encore valide ?"
+      - "Créez ou validez l'allocation sur le bon type de congé avec la bonne période de validité."
+    actions:
+      - "Passer le type de congé en « sans limite » pour toute l'entreprise"
+      - "Supprimer la demande et la saisir comme absence sans solde"
+      - "Créer ou valider l'allocation sur le bon type de congé, avec des dates de validité correctes"
+      - "Donner à l'employé le droit de se valider ses propres congés"
+    bonne: 2
+    mots_cles:
+      - [allocation]
+      - [type, conge]
+      - [solde, jours]
+    explication: "Le solde est calculé à partir des allocations validées sur le type de congé demandé ; une allocation sur un autre type, non validée ou expirée donne un solde nul. Correction : créer ou valider l'allocation appropriée avec ses dates de validité, puis refaire la demande. Rendre le type illimité ferait perdre le contrôle des soldes."
+    exemple_diagnostic: "L'employé n'a pas d'allocation valide sur ce type de congé, donc son solde de jours est nul. Je crée ou je valide l'allocation sur le bon type avec les bonnes dates."

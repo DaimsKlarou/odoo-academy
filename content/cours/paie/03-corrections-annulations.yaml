@@ -1,0 +1,87 @@
+id: paie-03
+module: paie
+niveau: debutant
+ordre: 3
+titre: Corriger, annuler et régulariser
+duree_minutes: 14
+xp: 30
+contenu: |
+  ## Corriger un bulletin encore en brouillon
+  Tant que le bulletin est en **Brouillon**, corrigez la donnée source (prestation, entrée salariale, salaire) puis
+  **Calculer la feuille** à nouveau. Ne retouchez pas les lignes calculées à la main : le prochain calcul les
+  écraserait et l'erreur reviendrait.
+
+  ## Annuler un bulletin validé
+  Un bulletin validé par erreur (mauvais employé, mauvaise période) se **annule** : bouton *Annuler*, réservé à
+  l'administrateur de paie. L'écriture comptable liée est remise en brouillon pour être corrigée ou supprimée.
+  Ensuite, *Marquer comme brouillon* permet de recalculer. Un bulletin ne peut être supprimé qu'en brouillon ou
+  annulé.
+
+  ## Régulariser un bulletin déjà payé
+  Le salaire a été versé : on n'annule plus, on **régularise**. Le bouton *Revert* (libellé « Revenir » en
+  français) crée un **bulletin d'extourne** (montants négatifs) relié au bulletin d'origine ; on établit ensuite un
+  bulletin correct. Pour un petit écart, une entrée de régularisation sur le bulletin du mois suivant suffit
+  souvent : choix à valider avec le client.
+
+  ## Lien avec congés et présences
+  - Un congé validé tardivement après le calcul : régénérez les prestations puis recalculez les bulletins
+    concernés encore en brouillon.
+  - Une **absence non payée** réduit les jours payés ; vérifiez que le type de prestation est bien « non payé ».
+  - Si la source des prestations est *Présences*, un pointage oublié diminue le salaire : contrôle préalable
+    indispensable.
+
+  ## Rapports
+  Analyse des lignes de bulletin (masse salariale par règle et par département), effectifs, export pour les
+  déclarations sociales et fiscales. Pour un cabinet ou la DRH, un tableau croisé « brut, retenues, net,
+  charges patronales » par mois est le rapport de contrôle de base.
+
+  ## Limites à connaître
+  Les déclarations légales ivoiriennes (CNPS, impôts sur salaires) ne sont pas fournies clés en main par Odoo :
+  elles s'obtiennent par paramétrage et exports, voire par un module spécifique. Dites-le tôt au client.
+questions:
+- id: q1
+  enonce: Un bulletin en brouillon a un montant faux. Que faites-vous ?
+  choix:
+  - Je modifie la ligne calculée à la main
+  - Je corrige la donnée source et je recalcule
+  - Je supprime l'employé
+  - Je fais un avoir client
+  reponse: 1
+  explication: Les lignes calculées sont écrasées au calcul suivant.
+- id: q2
+  enonce: Qui peut annuler un bulletin validé ?
+  choix:
+  - L'administrateur de paie
+  - Tout employé
+  - Le recruteur
+  - Le client portail
+  reponse: 0
+  explication: L'annulation d'un bulletin validé est réservée à l'administrateur.
+- id: q3
+  enonce: Le salaire est déjà versé et le bulletin était faux. Quelle méthode ?
+  choix:
+  - Supprimer le bulletin
+  - Annuler la banque
+  - Ne rien faire
+  - Créer un bulletin d'extourne (Revert) puis un bulletin correct
+  reponse: 3
+  explication: Le bulletin d'extourne garde la trace de la correction.
+- id: q4
+  enonce: Que devient l'écriture comptable quand on annule un bulletin validé ?
+  choix:
+  - Elle est doublée
+  - Elle est payée
+  - Elle est remise en brouillon
+  - Elle est envoyée au client
+  reponse: 2
+  explication: La pièce liée repasse en brouillon pour correction.
+- id: q5
+  enonce: Les déclarations CNPS et impôts sur salaires sont-elles fournies clés en main par Odoo pour la Côte d'Ivoire
+    ?
+  choix:
+  - Non, elles relèvent du paramétrage, d'exports ou d'un module spécifique
+  - Oui, automatiquement
+  - Oui, dans le module Ventes
+  - Oui, via le site web
+  reponse: 0
+  explication: Il faut le signaler tôt au client.

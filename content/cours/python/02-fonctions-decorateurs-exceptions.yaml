@@ -1,0 +1,95 @@
+id: python-02
+module: python
+niveau: debutant
+ordre: 2
+titre: "Fonctions, décorateurs et exceptions"
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## Les arguments d'une fonction
+  - Arguments **positionnels** : `calculer(10, 2)` ;
+  - arguments **nommés** avec valeur par défaut : `def arrondir(montant, precision=2)` ;
+  - `*args` reçoit les arguments positionnels en trop dans un tuple, `**kwargs` les arguments nommés en trop
+    dans un dictionnaire.
+
+  Dans Odoo, on surcharge une méthode en gardant sa signature et en transmettant tout au parent :
+  - `def action_confirm(self):` puis `res = super().action_confirm()` ;
+  - `def write(self, vals):` puis `return super().write(vals)` ;
+  - `def create(self, vals_list):` (une **liste** de dictionnaires) puis `return super().create(vals_list)`.
+
+  ## Les fonctions sont des objets
+  Une fonction peut être passée à une autre fonction : c'est le cas de `filtered(lambda l: l.qty > 0)` ou
+  de `sorted(key=...)`. Une `lambda` est une petite fonction anonyme d'une seule expression.
+
+  ## Les décorateurs
+  Un décorateur est une fonction qui **reçoit une fonction et en renvoie une autre**, souvent enrichie. La
+  notation `@decorateur` au-dessus d'un `def` équivaut à `f = decorateur(f)`. Ceux que vous lirez partout :
+  - `@api.depends('order_line.price_subtotal')` : déclare les dépendances d'un champ calculé ;
+  - `@api.constrains('date_debut', 'date_fin')` : vérifie une règle à chaque enregistrement ;
+  - `@api.onchange('partner_id')` : réagit à une saisie dans le formulaire ;
+  - `@api.model_create_multi` : `create` reçoit une liste de dictionnaires (création en lot) ;
+  - `@api.model` : méthode qui ne dépend pas des enregistrements de `self` ;
+  - `@http.route('/ma/route', type='http', auth='user')` : expose une méthode de contrôleur.
+
+  ## Les exceptions
+  - `try:` / `except ValueError as e:` / `finally:` : intercepter une erreur précise, jamais un `except:` nu
+    qui masque tout.
+  - `raise` lève une exception ; on peut la chaîner avec `raise MonErreur(...) from e`.
+
+  Les exceptions d'Odoo (dans `odoo.exceptions`) s'affichent proprement à l'utilisateur :
+  - `UserError` : l'action n'est pas possible (ex. confirmer une commande sans ligne) ;
+  - `ValidationError` : une donnée viole une règle, levée typiquement dans un `@api.constrains` ;
+  - `AccessError` : l'utilisateur n'a pas le droit.
+
+  Une exception levée pendant une requête **annule toute la transaction** : rien n'est écrit en base.
+
+  ## À retenir
+  - Toujours appeler `super()` avec les mêmes arguments dans une surcharge.
+  - `@decorateur` est un simple appel de fonction ; les décorateurs `@api.*` donnent ses informations à l'ORM.
+  - `UserError` pour refuser une action, `ValidationError` pour une donnée invalide.
+questions:
+  - id: q1
+    enonce: "Dans def f(*args, **kwargs), que contient kwargs ?"
+    choix:
+      - "Un tuple des arguments positionnels"
+      - "Une liste vide"
+      - "Un dictionnaire des arguments nommés"
+      - "La valeur de retour"
+    reponse: 2
+    explication: "kwargs regroupe les arguments nommés non déclarés dans un dictionnaire."
+  - id: q2
+    enonce: "Qu'équivaut la notation @decorateur placée au-dessus de def f ?"
+    choix:
+      - "f = decorateur(f)"
+      - "decorateur = f(decorateur)"
+      - "Un commentaire ignoré par Python"
+      - "Un import automatique"
+    reponse: 0
+    explication: "Le décorateur reçoit la fonction et la remplace par ce qu'il renvoie."
+  - id: q3
+    enonce: "Quel décorateur indique à l'ORM que create reçoit une liste de dictionnaires ?"
+    choix:
+      - "@api.depends"
+      - "@api.onchange"
+      - "@api.constrains"
+      - "@api.model_create_multi"
+    reponse: 3
+    explication: "@api.model_create_multi permet la création en lot avec vals_list."
+  - id: q4
+    enonce: "Un utilisateur saisit une date de fin antérieure à la date de début. Quelle exception lever dans le @api.constrains ?"
+    choix:
+      - "AccessError"
+      - "ValidationError"
+      - "KeyError"
+      - "SystemExit"
+    reponse: 1
+    explication: "ValidationError signale une donnée qui viole une règle métier."
+  - id: q5
+    enonce: "Que devient la transaction quand une exception est levée pendant une requête ?"
+    choix:
+      - "Elle est annulée, rien n'est écrit"
+      - "Elle est validée jusqu'à l'erreur"
+      - "Elle reste ouverte indéfiniment"
+      - "Elle est rejouée sans fin"
+    reponse: 0
+    explication: "Odoo annule (rollback) la transaction de la requête en cas d'exception."

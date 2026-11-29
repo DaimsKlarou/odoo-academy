@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Rail } from "@/components/rail";
@@ -8,14 +8,19 @@ import { UserMenu } from "@/components/user-menu";
 import { SessionProvider } from "@/lib/session";
 import "./globals.css";
 
-// Polices de la charte : texte, titres et libellés, code et terminal.
-const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
-const plexCondensed = IBM_Plex_Sans_Condensed({
-  variable: "--font-plex-condensed",
-  subsets: ["latin"],
-  weight: ["500", "600"],
+// Polices hébergées dans le projet (src/fonts) : aucun appel externe, chargées une fois puis mises en cache.
+const inter = localFont({
+  src: "../fonts/Inter-latin-variable.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
 });
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
+const jetbrains = localFont({
+  src: "../fonts/JetBrainsMono-latin-variable.woff2",
+  variable: "--font-jetbrains",
+  weight: "100 800",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "Odoo Academy", template: "%s · Odoo Academy" },
@@ -28,8 +33,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6ebf0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d1218" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#020617" },
   ],
 };
 
@@ -40,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
         <SessionProvider>
@@ -52,7 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               >
                 <span
                   aria-hidden
-                  className="inline-flex h-7 w-7 items-end justify-center gap-0.5 rounded-md bg-brand p-1.5"
+                  className="inline-flex h-8 w-8 items-end justify-center gap-0.5 rounded-xl bg-gradient-to-br from-[#714b67] to-[#017e84] p-1.5"
                 >
                   <span className="h-1.5 w-1 rounded-sm bg-white" />
                   <span className="h-2.5 w-1 rounded-sm bg-white" />

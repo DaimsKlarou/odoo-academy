@@ -1,0 +1,98 @@
+id: orm-02
+module: orm
+niveau: debutant
+ordre: 2
+titre: "Recordsets, domaines et environnement"
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## L'environnement
+  Tout part de `self.env`, l'environnement de l'appel :
+  - `self.env['sale.order']` : un recordset vide du modèle, pour chercher ou créer ;
+  - `self.env.user`, `self.env.company`, `self.env.context`, `self.env.cr` (le curseur SQL).
+
+  ## Lire et chercher
+  - `search(domaine, order='date_order desc', limit=10)` : les enregistrements qui correspondent ;
+  - `search_count(domaine)` : seulement le nombre ;
+  - `browse([1, 2])` : des enregistrements dont on connaît l'identifiant ;
+  - `search_fetch(domaine, ['name', 'amount_total'])` : cherche **et** lit les champs en une requête
+    (depuis Odoo 17) ;
+  - `read` et `search_read` : renvoient des dictionnaires, utiles surtout pour les API.
+
+  ## Les domaines
+  Un domaine est une liste de conditions `(champ, opérateur, valeur)`, combinées par **ET** par défaut :
+  - `[('state', '=', 'sale'), ('amount_total', '>', 1000)]` ;
+  - opérateurs : `=`, `!=`, `>`, `<`, `in`, `not in`, `like`, `ilike` (sans casse), `child_of` ;
+  - `'|'` (OU) et `'!'` (NON) se placent **avant** les conditions : `['|', ('a', '=', 1), ('b', '=', 2)]` ;
+  - chemins pointés : `('partner_id.country_id.code', '=', 'CI')` produit des jointures en SQL.
+
+  En Odoo 19, la classe `Domain` permet aussi de composer les domaines avec `&` et `|`.
+
+  ## Écrire
+  - `create([{...}, {...}])` crée en lot et renvoie un recordset ;
+  - `commandes.write({'note': 'Urgent'})` écrit sur **tout** le recordset en une fois ;
+  - `unlink()` supprime ;
+  - pour les One2many et Many2many, on passe des **commandes** : `Command.create({...})`,
+    `Command.link(id)`, `Command.unlink(id)`, `Command.set([ids])`, `Command.clear()`.
+
+  ## Manipuler les recordsets
+  - `mapped`, `filtered`, `sorted` ; union `a | b`, intersection `a & b`, différence `a - b` ;
+  - `record.ensure_one()` vérifie qu'il y a exactement un enregistrement.
+
+  ## Changer le contexte d'exécution
+  - `sudo()` : ignore les droits d'accès ; à réserver aux opérations système, jamais pour lire ou écrire
+    au nom de l'utilisateur des champs qu'il ne doit pas voir ;
+  - `with_context(lang='fr_FR')` : ajoute des clés au contexte ;
+  - `with_company(societe)` : exécute dans une autre société (prix, comptes, entrepôts).
+  - `with_user(utilisateur)` : exécute avec les droits d'un autre utilisateur, très utile en test.
+
+  ## À retenir
+  - `search` renvoie un recordset ; un domaine est une liste de tuples avec `'|'` placé avant.
+  - `write` sur un recordset entier, `create` en lot, `Command` pour les x2many.
+  - `sudo()` est un outil système, pas un raccourci pour contourner un problème de droits.
+questions:
+  - id: q1
+    enonce: "Quel domaine trouve les commandes confirmées OU d'un montant supérieur à 1000 ?"
+    choix:
+      - "[('state', '=', 'sale'), ('amount_total', '>', 1000)]"
+      - "[('state', '=', 'sale'), '|', ('amount_total', '>', 1000)]"
+      - "['|', ('state', '=', 'sale'), ('amount_total', '>', 1000)]"
+      - "[('state', '|', 'sale'), ('amount_total', '>', 1000)]"
+    reponse: 2
+    explication: "L'opérateur '|' se place avant les deux conditions qu'il combine."
+  - id: q2
+    enonce: "Quelle méthode renvoie seulement le nombre d'enregistrements ?"
+    choix:
+      - "search_count"
+      - "browse"
+      - "read"
+      - "mapped"
+    reponse: 0
+    explication: "search_count fait un SELECT count(*) sans charger les enregistrements."
+  - id: q3
+    enonce: "Comment ajouter l'étiquette d'identifiant 7 à un champ Many2many sans retirer les autres ?"
+    choix:
+      - "{'tag_ids': 7}"
+      - "{'tag_ids': [Command.set([7])]}"
+      - "{'tag_ids': [Command.clear()]}"
+      - "{'tag_ids': [Command.link(7)]}"
+    reponse: 3
+    explication: "Command.link ajoute un lien ; Command.set remplace toute la liste."
+  - id: q4
+    enonce: "Que fait with_company(societe) ?"
+    choix:
+      - "Change la société de l'utilisateur en base"
+      - "Exécute le code dans le contexte d'une autre société autorisée"
+      - "Crée une nouvelle société"
+      - "Ignore les règles d'accès"
+    reponse: 1
+    explication: "with_company change env.company pour l'appel, sans modifier l'utilisateur."
+  - id: q5
+    enonce: "Quand utiliser sudo() ?"
+    choix:
+      - "Pour une opération système maîtrisée, jamais pour contourner les droits de l'utilisateur sur ses propres données"
+      - "Dès qu'un utilisateur reçoit une erreur d'accès"
+      - "Partout, pour aller plus vite"
+      - "Jamais, sudo() n'existe pas en Odoo 19"
+    reponse: 0
+    explication: "sudo() ignore la sécurité : utile côté système, dangereux s'il masque un vrai problème de droits."

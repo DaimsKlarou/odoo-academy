@@ -1,0 +1,80 @@
+id: employes-02
+module: employes
+niveau: debutant
+ordre: 2
+titre: Contrats, documents et reprise d'un effectif
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Contrat : ce qui change entre les versions
+  - **Odoo 17 et 18** : le contrat est un document séparé (module `hr_contract`, menu *Contrats*), avec des
+    statuts *Nouveau*, *En cours*, *Expiré*, *Annulé*.
+  - **Odoo 19** : le module de contrats a été fusionné dans Employés. Les données contractuelles (dates de
+    contrat, type de contrat, salaire, horaires) sont portées par la fiche employé et historisées en
+    **versions** datées (`hr.version`). Une augmentation ou un changement de poste crée une nouvelle version,
+    sans écraser l'historique. L'onglet *Paie* qui les affiche est réservé à l'administrateur RH.
+
+  Cette différence compte en consultation : un client qui migre de 17 vers 19 ne retrouvera plus le menu
+  *Contrats* ; il faut lui montrer les versions sur la fiche.
+
+  ## Paramétrer les contrats
+  - **Types de contrat** (*Configuration*) : CDI, CDD, stage, journalier…
+  - **Modèles de contrats** : un modèle pré-remplit type, horaires et structure salariale pour un nouvel embauché.
+  - **Date de fin** sur un CDD : Odoo peut planifier une activité de rappel avant l'échéance.
+
+  ## Les documents
+  Pièces d'identité, diplômes, contrat signé : en pièces jointes de la fiche, ou dans l'application Documents
+  (Enterprise) qui les classe automatiquement par employé. Ne stockez jamais un document sensible dans un champ
+  texte visible par tous.
+
+  ## Reprendre un effectif existant
+  Cas réel anonymisé : une entreprise de 200 salariés à Abidjan quitte son ancien logiciel de paie. Les salariés
+  sont importés depuis Excel (**Employés › Importer**) avec :
+  - une colonne `id` (identifiant externe, ex. `emp_00125`) pour pouvoir réimporter sans doublon ;
+  - le **matricule** de l'ancien logiciel dans le champ **Référence employé** (ajouté par la Paie), pour garder la
+    correspondance avec l'historique ;
+  - le département et le manager, importés après la création des départements.
+
+  Faites valider le fichier par les RH avant import : un matricule en double se corrige bien plus vite dans
+  Excel que dans Odoo.
+
+  ## À retenir
+  En 19, le contrat vit dans les versions de la fiche ; en 17/18, c'est un document séparé. Pour une reprise,
+  importez avec des identifiants externes et conservez le matricule historique.
+questions:
+- id: q1
+  enonce: Dans Odoo 19, où se trouvent les informations contractuelles d'un employé ?
+  choix:
+  - Dans un menu Contrats séparé
+  - Dans la comptabilité
+  - Sur la fiche employé, historisées en versions
+  - Dans le module Recrutement
+  reponse: 2
+  explication: Odoo 19 a fusionné les contrats dans Employés via le modèle hr.version.
+- id: q2
+  enonce: Un employé est augmenté au 1er mars. Que fait-on en Odoo 19 ?
+  choix:
+  - On crée une nouvelle version datée du 1er mars
+  - On modifie le salaire en écrasant l'ancien
+  - On crée un second employé
+  - On archive l'employé
+  reponse: 0
+  explication: 'La version conserve l''historique : avant et après l''augmentation.'
+- id: q3
+  enonce: Pourquoi importer les employés avec une colonne id (identifiant externe) ?
+  choix:
+  - Pour calculer la paie
+  - Pour pouvoir réimporter et mettre à jour sans créer de doublons
+  - Pour masquer les fiches
+  - Pour créer les utilisateurs
+  reponse: 1
+  explication: L'identifiant externe permet à Odoo de reconnaître une fiche déjà importée.
+- id: q4
+  enonce: Où conserver le matricule venant de l'ancien logiciel de paie ?
+  choix:
+  - Dans le nom
+  - Dans l'intitulé du poste
+  - Dans une note
+  - Dans le champ Référence employé
+  reponse: 3
+  explication: La Référence employé garde la correspondance avec l'historique de paie.

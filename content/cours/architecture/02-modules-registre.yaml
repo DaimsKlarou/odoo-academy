@@ -1,0 +1,102 @@
+id: architecture-02
+module: architecture
+niveau: debutant
+ordre: 2
+titre: "Le serveur, les modules et le registre"
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Le serveur odoo-bin
+  Le serveur se lance avec `odoo-bin`, en lui passant des options en ligne de commande ou un fichier
+  `odoo.conf`. Les options les plus utiles :
+  - `addons_path` : la liste des dossiers où chercher les modules ;
+  - `db_host`, `db_user`, `db_name` : la connexion à PostgreSQL ;
+  - `-i mon_module` installe un module, `-u mon_module` le met à jour ;
+  - `--stop-after-init` arrête le serveur une fois l'installation ou la mise à jour finie ;
+  - `--test-enable` lance les tests des modules installés ou mis à jour.
+
+  D'autres commandes existent : `odoo-bin shell` (console Python avec `env`), `odoo-bin scaffold` (squelette
+  de module), `odoo-bin db` (gestion des bases).
+
+  ## Structure d'un module
+  Un module est un paquet Python avec un fichier `__manifest__.py`. Un module sur mesure typique contient :
+  - `__init__.py` et `__manifest__.py` ;
+  - `models/` : les classes Python (modèles et extensions) ;
+  - `views/` : les vues XML, menus et actions ;
+  - `security/ir.model.access.csv` : les droits d'accès aux modèles ;
+  - `data/` : les données (crons, séquences, paramètres) ;
+  - `tests/` : les tests automatisés.
+
+  ## Le manifeste
+  Le dictionnaire `__manifest__.py` décrit le module :
+  - `name`, `version` (ex. `19.0.1.0.0`), `license` ;
+  - `depends` : les modules qui doivent être chargés **avant** (ex. `['sale_stock']`) ;
+  - `data` : les fichiers XML et CSV chargés, **dans l'ordre** de la liste ;
+  - `assets` : les fichiers JavaScript et CSS ajoutés aux bundles du client web ;
+  - `post_init_hook` : une fonction appelée après l'installation.
+
+  Un fichier oublié dans `data`, ou une dépendance manquante dans `depends`, est la cause la plus fréquente
+  d'un module qui refuse de s'installer.
+
+  ## Le registre
+  Au démarrage, pour chaque base, Odoo charge les modules installés selon leur **graphe de dépendances** et
+  construit le **registre** : la table de tous les modèles de cette base (`env['sale.order']` y est lu).
+  Deux bases sur le même serveur peuvent avoir des modules différents, donc des registres différents.
+
+  ## Données et identifiants externes
+  Chaque enregistrement créé par un fichier XML ou CSV reçoit un **identifiant externe**
+  (ex. `mon_module.cron_relance_devis`), stocké dans `ir.model.data`. Il permet de le retrouver avec
+  `env.ref('mon_module.cron_relance_devis')` et de le mettre à jour à chaque `-u`.
+  Avec `noupdate="1"`, l'enregistrement est créé à l'installation mais **plus jamais écrasé** ensuite :
+  pratique pour des données que le client peut modifier (modèles de mail, séquences).
+
+  ## À retenir
+  - `depends` fixe l'ordre de chargement ; `data` liste les fichiers dans l'ordre où ils sont lus.
+  - Un registre par base ; un identifiant externe par enregistrement de données.
+  - `noupdate="1"` protège les modifications du client lors des mises à jour.
+questions:
+  - id: q1
+    enonce: "Quelle option met à jour un module déjà installé ?"
+    choix:
+      - "-i mon_module"
+      - "-u mon_module"
+      - "--scaffold mon_module"
+      - "--update-all-now"
+    reponse: 1
+    explication: "-i installe, -u met à jour un module installé (vues, données, structure des tables)."
+  - id: q2
+    enonce: "À quoi sert la clé depends du manifeste ?"
+    choix:
+      - "Lister les bibliothèques Python à installer avec pip"
+      - "Indiquer l'auteur du module"
+      - "Déclarer les modules qui doivent être chargés avant celui-ci"
+      - "Lister les fichiers XML"
+    reponse: 2
+    explication: "depends construit le graphe de dépendances qui fixe l'ordre de chargement des modules."
+  - id: q3
+    enonce: "Un enregistrement chargé avec noupdate=1 et modifié par le client…"
+    choix:
+      - "est écrasé à chaque mise à jour du module"
+      - "est supprimé à chaque redémarrage"
+      - "bloque la mise à jour"
+      - "garde les modifications du client lors des mises à jour"
+    reponse: 3
+    explication: "noupdate crée la donnée une fois, puis ne la réécrit plus lors des -u."
+  - id: q4
+    enonce: "Où Odoo enregistre-t-il les identifiants externes ?"
+    choix:
+      - "Dans le modèle ir.model.data"
+      - "Dans le fichier odoo.conf"
+      - "Dans le filestore"
+      - "Dans le manifeste"
+    reponse: 0
+    explication: "ir.model.data relie chaque identifiant externe (module.nom) à un enregistrement."
+  - id: q5
+    enonce: "Que contient le registre d'une base ?"
+    choix:
+      - "La liste des utilisateurs connectés"
+      - "Tous les modèles des modules installés dans cette base"
+      - "Les sauvegardes de la base"
+      - "Les logs du serveur"
+    reponse: 1
+    explication: "Le registre est construit par base, à partir des modules qui y sont installés."

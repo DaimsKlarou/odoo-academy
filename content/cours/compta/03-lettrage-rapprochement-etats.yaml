@@ -1,0 +1,91 @@
+id: compta-03
+module: compta
+niveau: debutant
+ordre: 3
+titre: Lettrage, rapprochement et états financiers
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Le lettrage
+  Lettrer, c'est associer des lignes qui se compensent sur un même compte de tiers : une facture (débit 411100)
+  et son paiement (crédit 411100). Odoo lettre automatiquement quand vous enregistrez un paiement depuis la
+  facture. Le lettrage manuel se fait depuis le **Grand livre** ou la fiche du partenaire (*Rapprocher*).
+  Une facture n'est « payée » que si sa ligne de tiers est entièrement lettrée.
+
+  ## Le rapprochement bancaire (Enterprise)
+  Depuis le tableau de bord, le journal Banque affiche les **lignes de relevé** (importées ou saisies). Pour
+  chaque ligne, le widget de rapprochement propose la facture ou le paiement correspondant :
+  - un virement reçu de 590 000 FCFA est rapproché de la facture correspondante ;
+  - des frais de tenue de compte sont passés en charge (classe 63) grâce à un **modèle de rapprochement** ;
+  - une ligne sans pièce reste en suspens : ne forcez pas, cherchez la pièce manquante.
+
+  Le solde du relevé doit être égal au solde du journal en comptabilité : c'est le contrôle de fin de mois.
+
+  ## Extourner une écriture
+  Une écriture d'opérations diverses erronée (ex. une régularisation sur le mauvais compte) se corrige par
+  **Extourner** : Odoo crée l'écriture inverse, datée au jour choisi, et la lie à l'originale. On préfère
+  l'extourne à la suppression : l'historique reste lisible pour l'auditeur.
+
+  ## Dates de verrouillage
+  Le menu **Comptabilité › Clôture › Dates de verrouillage** (réservé à l'administrateur comptable) empêche de modifier une période clôturée. Depuis Odoo 18,
+  on distingue aussi des verrous par type (ventes, achats) et un verrou définitif. Une fois la période
+  verrouillée, on corrige sur la période ouverte suivante (avoir, extourne).
+
+  ## États financiers
+  Menu **Rapports** :
+  - **Grand livre** et **Balance générale** : contrôle compte par compte ;
+  - **Balance âgée** clients et fournisseurs : retards de paiement par tranche d'ancienneté ;
+  - **Bilan** et **Compte de résultat** au format SYSCOHADA (module de rapports de la localisation) ;
+  - **Déclaration de TVA** : TVA collectée 443100 moins TVA récupérable 445200.
+
+  ## Retour d'expérience consultant
+  Un directeur financier se plaint que « le bilan ne tombe pas » : dans la plupart des cas, il reste des lignes
+  de banque non rapprochées ou des paiements non lettrés. Commencez toujours par le rapprochement et la balance
+  âgée avant de douter du paramétrage.
+questions:
+- id: q1
+  enonce: Que signifie lettrer deux lignes comptables ?
+  choix:
+  - Les supprimer
+  - Les associer parce qu'elles se compensent sur un même compte de tiers
+  - Les envoyer au client
+  - Les dupliquer
+  reponse: 1
+  explication: Le lettrage associe facture et paiement (ou avoir) sur le compte 411 ou 401.
+- id: q2
+  enonce: Une ligne de relevé correspond à des frais bancaires récurrents. Quel outil automatise leur traitement
+    ?
+  choix:
+  - Un modèle de rapprochement
+  - Une position fiscale
+  - Un avoir
+  - Une liste de prix
+  reponse: 0
+  explication: Le modèle de rapprochement propose ou passe automatiquement la contrepartie (compte de frais).
+- id: q3
+  enonce: Une écriture d'OD est passée sur le mauvais compte. Que faites-vous ?
+  choix:
+  - Je la supprime
+  - Je change la date
+  - Je l'extourne puis je passe la bonne écriture
+  - Je crée un journal
+  reponse: 2
+  explication: L'extourne crée l'écriture inverse liée à l'originale et garde l'historique.
+- id: q4
+  enonce: Quel rapport montre les factures clients impayées par ancienneté ?
+  choix:
+  - Le Grand livre
+  - Le Bilan
+  - La Déclaration de TVA
+  - La Balance âgée
+  reponse: 3
+  explication: La balance âgée répartit les soldes par tranche de retard.
+- id: q5
+  enonce: La période de mars est verrouillée et une facture de mars est fausse. Que faites-vous ?
+  choix:
+  - Je déverrouille sans prévenir
+  - Je corrige sur la période ouverte (avoir ou extourne)
+  - Je supprime la facture
+  - Je ne fais rien
+  reponse: 1
+  explication: Une période verrouillée ne se modifie plus ; la correction se passe sur la période ouverte.

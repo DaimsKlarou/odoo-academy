@@ -1,0 +1,76 @@
+id: presence-01
+module: presence
+niveau: debutant
+ordre: 1
+titre: 'Pointer : kiosque, application et import'
+duree_minutes: 12
+xp: 30
+contenu: |
+  ## Trois façons de pointer
+  Une présence (`hr.attendance`) est un couple **arrivée / départ** pour un employé. On l'enregistre :
+  - en **mode kiosque** : une tablette à l'entrée de l'atelier, ouverte sur l'adresse kiosque de la société ;
+  - depuis l'**application** ou le navigateur, si l'option *Présence de systray* est activée (bouton dans la
+    barre supérieure d'Odoo) ;
+  - **manuellement** par un officier présence (bouton *Nouveau* dans la vue des présences).
+
+  ## Configurer le kiosque
+  **Présence › Configuration › Paramètres** :
+  - **Mode Présence** : badge (code-barres / RFID), sélection manuelle dans la liste, ou les deux ;
+  - **Source du code-barres** : scanner, caméra avant ou arrière de la tablette ;
+  - **Identification PIN de l'employé** : demande un code PIN personnel en plus, pour éviter qu'un collègue
+    pointe à la place d'un autre ;
+  - le délai d'affichage du message de bienvenue.
+
+  Le badge et le PIN se renseignent sur la fiche employé (onglet *Paramètres*). Le lien du kiosque donne accès
+  au pointage sans connexion : ne le diffusez pas en dehors de la tablette prévue, et régénérez-le s'il a fuité.
+
+  ## Cas réel anonymisé
+  Un atelier de confection à Yopougon pointe sur une pointeuse biométrique indépendante. Plutôt que de saisir à
+  la main, on importe chaque semaine l'export de la pointeuse (matricule, date-heure d'entrée, date-heure de
+  sortie) dans **Présence** via l'import standard ou un petit module dédié. Clé de réussite : le matricule de la
+  pointeuse doit correspondre à un champ unique de la fiche employé (ID de badge ou référence employé).
+
+  ## Ce que voit l'employé
+  Après le pointage, le kiosque affiche les heures du jour. L'employé peut consulter ses propres présences ; il
+  ne peut pas les modifier : c'est volontaire.
+
+  ## À retenir
+  Choisissez le mode de pointage selon le terrain (tablette d'atelier, systray pour les bureaux, import pour
+  une pointeuse externe) et protégez le lien kiosque.
+questions:
+- id: q1
+  enonce: Que contient un enregistrement de présence ?
+  choix:
+  - Un montant
+  - Une heure d'arrivée et une heure de départ pour un employé
+  - Un congé
+  - Une facture
+  reponse: 1
+  explication: hr.attendance enregistre arrivée et départ.
+- id: q2
+  enonce: Comment éviter qu'un employé pointe pour un collègue au kiosque ?
+  choix:
+  - Activer l'identification PIN
+  - Supprimer le kiosque
+  - Désactiver les badges
+  - Mettre le kiosque en anglais
+  reponse: 0
+  explication: Le PIN ajoute un contrôle personnel au badge ou à la sélection.
+- id: q3
+  enonce: Où renseigne-t-on l'ID de badge d'un employé ?
+  choix:
+  - Dans le type de congé
+  - Dans la comptabilité
+  - Dans le site web
+  - Sur la fiche employé, onglet Paramètres
+  reponse: 3
+  explication: Badge et PIN sont sur la fiche employé.
+- id: q4
+  enonce: Les données d'une pointeuse biométrique externe doivent être rattachées aux employés. Que faut-il ?
+  choix:
+  - Un identifiant unique commun (badge ou référence employé)
+  - Le même nom écrit à la main
+  - Une facture par employé
+  - Un jour férié
+  reponse: 0
+  explication: L'import s'appuie sur un identifiant unique pour retrouver l'employé.

@@ -1,0 +1,165 @@
+module: gestion-projet
+niveau: debutant
+questions:
+- id: t01
+  enonce: Que signifie fit-gap ?
+  choix:
+  - Type de serveur
+  - Analyse des écarts entre besoins et standard
+  - Méthode de paie
+  - Format d'import
+  reponse: 1
+  explication: Fit couvert, gap non couvert.
+- id: t02
+  enonce: Quelle option privilégier face à un écart ?
+  choix:
+  - Modifier le code natif
+  - Ignorer le besoin
+  - Adapter le processus ou utiliser le standard
+  - Toujours développer
+  reponse: 2
+  explication: Le développement vient en dernier recours.
+- id: t03
+  enonce: Qui participe aux ateliers de recueil des besoins ?
+  choix:
+  - Les développeurs seuls
+  - Uniquement le comptable
+  - Les clients du client
+  - Les utilisateurs clés et un décideur
+  reponse: 3
+  explication: Le terrain et l'arbitrage.
+- id: t04
+  enonce: Qu'est-ce qu'une spécification fonctionnelle ?
+  choix:
+  - La description détaillée d'un besoin et de ses critères d'acceptation
+  - Une facture
+  - Un mot de passe
+  - Un journal du serveur
+  reponse: 0
+  explication: Elle précède tout développement.
+- id: t05
+  enonce: Que signifie UAT ?
+  choix:
+  - Mise à jour automatique
+  - Tests d'acceptation par les utilisateurs
+  - Unité de temps
+  - Utilisateur administrateur total
+  reponse: 1
+  explication: User Acceptance Testing, la recette.
+- id: t06
+  enonce: La recette se fait…
+  choix:
+  - sans les utilisateurs
+  - après la bascule
+  - sur une base de test avec des données réalistes
+  - directement en production
+  reponse: 2
+  explication: Jamais sur la production en direct.
+- id: t07
+  enonce: Quel outil sert à reprendre des données dans Odoo ?
+  choix:
+  - Le profiler
+  - Le mode tactile
+  - Le module Paie
+  - L'import CSV ou Excel
+  reponse: 3
+  explication: Avec des identifiants externes.
+- id: t08
+  enonce: Pourquoi utiliser des identifiants externes à l'import ?
+  choix:
+  - Pour réimporter sans doublons
+  - Pour chiffrer
+  - Pour trier
+  - Pour traduire
+  reponse: 0
+  explication: La colonne `id` relie la ligne à l'enregistrement.
+- id: t09
+  enonce: Le paramétrage, c'est…
+  choix:
+  - créer un serveur
+  - régler Odoo sans écrire de code
+  - développer un module
+  - installer Python
+  reponse: 1
+  explication: Rapide et conservé aux mises à jour.
+- id: t10
+  enonce: Qu'est-ce qu'un utilisateur clé ?
+  choix:
+  - Un utilisateur sans droits
+  - Le directeur financier uniquement
+  - Un référent métier qui valide et relaie
+  - Le développeur principal
+  reponse: 2
+  explication: Il fait le lien entre projet et équipes.
+- id: t11
+  enonce: Qu'est-ce que la conduite du changement ?
+  choix:
+  - Changer de serveur
+  - Modifier une vue
+  - Changer de version de Python
+  - Accompagner les personnes vers les nouveaux usages
+  reponse: 3
+  explication: Expliquer, former, rassurer.
+- id: t12
+  enonce: Le cycle en V se caractérise par…
+  choix:
+  - des spécifications complètes avant la réalisation
+  - des itérations de deux semaines
+  - l'absence de recette
+  - le développement sans spécification
+  reponse: 0
+  explication: Chaque niveau de spécification a sa recette.
+- id: t13
+  enonce: Une méthode agile repose sur…
+  choix:
+  - l'absence de priorités
+  - des livraisons courtes et fréquentes
+  - un seul livrable final
+  - aucune réunion
+  reponse: 1
+  explication: Avec démonstrations régulières.
+- id: t14
+  enonce: Qu'est-ce que la bascule ?
+  choix:
+  - Un import de test
+  - Un atelier
+  - Le passage de l'ancien système à Odoo en production
+  - Une sauvegarde
+  reponse: 2
+  explication: Moment de mise en production.
+- id: t15
+  enonce: Que prévoir avant toute mise en production ?
+  choix:
+  - La suppression de l'ancien système la veille
+  - Aucune sauvegarde
+  - Un développement de dernière minute
+  - Un plan de retour arrière
+  reponse: 3
+  explication: On décide à l'avance quand revenir en arrière.
+- id: t16
+  enonce: Qu'est-ce que l'hypercare ?
+  choix:
+  - L'accompagnement renforcé juste après le démarrage
+  - Un module de santé
+  - Une sauvegarde
+  - Un type de licence
+  reponse: 0
+  explication: Les premières semaines sont critiques.
+- id: t17
+  enonce: Comment gérer les demandes après le démarrage ?
+  choix:
+  - En ne répondant pas
+  - Par un canal de tickets priorisé
+  - Par appels au développeur
+  - En modifiant la production directement
+  reponse: 1
+  explication: Traçabilité et priorités.
+- id: t18
+  enonce: Avec quels droits valider un développement ?
+  choix:
+  - Le superutilisateur
+  - Aucun
+  - Ceux des utilisateurs métier réels
+  - Seulement l'administrateur
+  reponse: 2
+  explication: Sinon le blocage apparaît chez l'utilisateur.

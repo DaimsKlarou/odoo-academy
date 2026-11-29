@@ -112,6 +112,15 @@ export type Lab = {
   ticket: Ticket;
   objectifs: string[];
   versions: string[];
+  kind: "lab" | "aventure";
+  aventure: {
+    ville: number;
+    points: number;
+    temps_reference_minutes: number;
+    detail: number;
+    problemes: number;
+    nb_indices: number;
+  } | null;
 };
 
 export type CheckResult = { code: string; label: string; passed: boolean; detail: string };
@@ -133,7 +142,15 @@ export type LabSession = {
   last_attempt: { at: string; passed: boolean; results: CheckResult[] } | null;
 };
 
-export type CheckResponse = { passed: boolean; results: CheckResult[]; xp_awarded: number };
+export type CheckResponse = {
+  passed: boolean;
+  results: CheckResult[];
+  xp_awarded: number;
+  score: number | null;
+  meilleur: number | null;
+  corriges: number | null;
+  problemes: number | null;
+};
 
 // --- Orientation ------------------------------------------------------------------------------------------
 

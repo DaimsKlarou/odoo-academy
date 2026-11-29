@@ -1,0 +1,73 @@
+id: conges-03
+module: conges
+niveau: debutant
+ordre: 3
+titre: Soldes, droits et lien avec la paie
+duree_minutes: 12
+xp: 30
+contenu: |
+  ## Suivre les soldes
+  - **Congés › Management › Congés** et **Allocations** : listes filtrables par statut, type, département.
+  - **Analyse** : vue tableau croisé des congés pris et des allocations par employé et par type ; export Excel
+    pour le tableau des soldes demandé par la DRH.
+  - Le **tableau de bord** de l'employé affiche son solde par type ; le manager voit le calendrier de son équipe.
+
+  ## Corriger un solde
+  Un solde faux se corrige par une **allocation** (positive ou une nouvelle allocation remplaçant la précédente),
+  jamais en bricolant des congés fictifs. Pour une reprise depuis un ancien logiciel, importez une allocation de
+  reprise par employé, datée du jour du démarrage, avec en commentaire « solde repris au 1er janvier ».
+
+  ## Droits
+  - **Employé** : demande ses congés, voit ses soldes.
+  - **Responsable congés** / approbateur : valide ou refuse pour les employés dont il est approbateur.
+  - **Officier : gérer toutes les demandes** : valide pour tous, crée les allocations.
+  - **Administrateur** : configure les types, plans de cumul et jours fériés.
+
+  Si un manager ne voit pas les demandes de son équipe, vérifiez d'abord qu'il est bien **approbateur** sur les
+  fiches des employés concernés.
+
+  ## Cas limites
+  - Congé à cheval sur deux périodes d'allocation : Odoo consomme l'allocation valide à la date du congé.
+  - Allocation expirée : les jours restants ne sont plus utilisables, sauf report prévu par le plan de cumul.
+  - Demande pendant un jour obligatoire : bloquée, sauf pour un officier.
+
+  ## Lien avec la paie
+  Les congés validés deviennent des **entrées de travail** (congé payé, absence non payée…) que la paie
+  valorise. Avant de calculer la paie du mois, assurez-vous que toutes les demandes du mois sont traitées.
+questions:
+- id: q1
+  enonce: Comment corriger un solde de congés erroné ?
+  choix:
+  - Créer un congé fictif
+  - Par une allocation de correction
+  - Supprimer l'employé
+  - Modifier la paie
+  reponse: 1
+  explication: L'allocation est le seul moyen propre d'ajuster un droit.
+- id: q2
+  enonce: Un manager ne voit pas les demandes de son équipe. Premier contrôle ?
+  choix:
+  - Qu'il est approbateur des congés sur les fiches de ses employés
+  - Son mot de passe
+  - Le plan comptable
+  - Le site web
+  reponse: 0
+  explication: Les droits d'approbation suivent le champ approbateur de chaque employé.
+- id: q3
+  enonce: Qui configure les types de congés et les jours fériés ?
+  choix:
+  - Chaque employé
+  - Le comptable
+  - Le client portail
+  - L'administrateur Congés
+  reponse: 3
+  explication: La configuration est réservée à l'administrateur.
+- id: q4
+  enonce: Que faut-il vérifier avant de calculer la paie du mois ?
+  choix:
+  - Le plan comptable
+  - Les horaires du site web
+  - Que toutes les demandes de congé du mois sont traitées
+  - Les étiquettes de contact
+  reponse: 2
+  explication: Les congés validés alimentent les entrées de travail du bulletin.

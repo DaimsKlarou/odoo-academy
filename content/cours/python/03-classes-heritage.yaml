@@ -1,0 +1,98 @@
+id: python-03
+module: python
+niveau: intermediaire
+ordre: 3
+titre: "Classes, héritage et MRO dans Odoo"
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Classes et instances
+  Une classe décrit un type d'objet ; une instance est un objet de ce type.
+  - `class Remise:` puis `def __init__(self, taux):` initialise l'instance ;
+  - `self` désigne l'instance sur laquelle la méthode est appelée ;
+  - `@classmethod` reçoit la classe (`cls`), `@staticmethod` ne reçoit ni l'une ni l'autre ;
+  - `@property` transforme une méthode en attribut calculé.
+
+  Dans Odoo, `self` n'est pas un seul enregistrement mais un **recordset** (zéro, un ou plusieurs
+  enregistrements) : d'où les boucles `for order in self:` dans les méthodes.
+
+  ## Héritage et super()
+  - `class RemiseFidelite(Remise):` hérite de toutes les méthodes de `Remise` ;
+  - une méthode redéfinie remplace celle du parent, et `super().methode()` appelle la version du parent ;
+  - avec l'héritage multiple, Python suit le **MRO** (ordre de résolution des méthodes), visible avec
+    `MaClasse.__mro__` ou `MaClasse.mro()`.
+
+  ## Comment Odoo construit ses classes
+  En Odoo, on n'écrit pas `class SaleOrder(AncienneClasse)`. On écrit :
+  - `class SaleOrder(models.Model):` avec `_inherit = 'sale.order'`.
+
+  Au chargement, Odoo assemble **dynamiquement** une classe finale pour `sale.order` en empilant les classes
+  de **chaque module installé** qui l'étend, dans l'ordre des dépendances. Conséquences :
+  - `super().action_confirm()` appelle la version du module chargé **juste avant** le vôtre, pas forcément
+    celle de `sale` ;
+  - si deux modules sans dépendance entre eux surchargent la même méthode, l'ordre peut changer d'une base à
+    l'autre : ajoutez une dépendance si l'ordre compte ;
+  - oublier `super()` coupe toute la chaîne : les modules suivants (et le standard) ne s'exécutent plus.
+
+  ## Un exemple de surcharge propre
+  Pour bloquer la confirmation d'une commande sans adresse de livraison :
+  - `def action_confirm(self):`
+  - `    for order in self.filtered(lambda o: not o.partner_shipping_id):`
+  - `        raise UserError(_("Adresse de livraison manquante."))`
+  - `    return super().action_confirm()`
+
+  ## Les champs sont des descripteurs
+  `name = fields.Char()` n'est pas une simple valeur : c'est un **descripteur**, un objet qui intercepte la
+  lecture et l'écriture de `record.name` pour passer par le cache et la base. C'est pourquoi `record.name`
+  déclenche parfois une requête SQL.
+
+  ## À retenir
+  - `self` est un recordset : bouclez dessus.
+  - `_inherit` empile les classes des modules ; `super()` suit cet empilement (MRO).
+  - Toujours appeler `super()` et renvoyer son résultat.
+questions:
+  - id: q1
+    enonce: "Dans une méthode de modèle Odoo, que représente self ?"
+    choix:
+      - "Toujours un seul enregistrement"
+      - "La classe du modèle"
+      - "Un recordset de zéro, un ou plusieurs enregistrements"
+      - "Le module courant"
+    reponse: 2
+    explication: "Les méthodes reçoivent un recordset ; on boucle avec for rec in self."
+  - id: q2
+    enonce: "Que fait super().action_confirm() dans un module qui étend sale.order ?"
+    choix:
+      - "Appelle la version du module chargé juste avant dans la chaîne d'héritage"
+      - "Appelle toujours la version du module sale"
+      - "Relance la méthode courante"
+      - "Annule la confirmation"
+    reponse: 0
+    explication: "Odoo empile les classes des modules ; super() suit le MRO de cette pile."
+  - id: q3
+    enonce: "Que se passe-t-il si une surcharge d'action_confirm n'appelle pas super() ?"
+    choix:
+      - "Rien de particulier"
+      - "Odoo l'appelle automatiquement"
+      - "Le module refuse de s'installer"
+      - "La logique standard et celle des autres modules ne s'exécutent plus"
+    reponse: 3
+    explication: "Sans super(), la chaîne est coupée : la commande n'est même plus confirmée."
+  - id: q4
+    enonce: "Deux modules indépendants surchargent la même méthode et l'ordre compte. Que faire ?"
+    choix:
+      - "Renommer l'un des modules"
+      - "Ajouter une dépendance entre les deux modules"
+      - "Supprimer super() dans l'un des deux"
+      - "Redémarrer le serveur deux fois"
+    reponse: 1
+    explication: "La dépendance fixe l'ordre de chargement, donc l'ordre d'empilement des classes."
+  - id: q5
+    enonce: "Que sont les champs Odoo (fields.Char, fields.Many2one…) du point de vue de Python ?"
+    choix:
+      - "Des descripteurs qui interceptent la lecture et l'écriture"
+      - "De simples chaînes de caractères"
+      - "Des tables PostgreSQL"
+      - "Des décorateurs"
+    reponse: 0
+    explication: "Les descripteurs font passer record.champ par le cache de l'ORM et la base."

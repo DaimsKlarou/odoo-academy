@@ -1,0 +1,166 @@
+module: controleurs
+niveau: debutant
+questions:
+- id: t01
+  enonce: De quelle classe hérite un contrôleur Odoo ?
+  choix:
+  - '`werkzeug.Response`'
+  - '`odoo.http.Controller`'
+  - '`models.Model`'
+  - '`odoo.tests.TransactionCase`'
+  reponse: 1
+  explication: Les routes sont des méthodes d'une sous-classe de `Controller`.
+- id: t02
+  enonce: Quel décorateur expose une méthode à une URL ?
+  choix:
+  - '`@api.depends`'
+  - '`@tagged`'
+  - '`@api.model`'
+  - '`@http.route`'
+  reponse: 3
+  explication: '`@http.route` déclare chemin, type et authentification.'
+- id: t03
+  enonce: Quel mode `auth` exige un utilisateur connecté ?
+  choix:
+  - '`none`'
+  - '`user`'
+  - '`portal`'
+  - '`public`'
+  reponse: 1
+  explication: '`auth=''user''` redirige les anonymes vers la connexion.'
+- id: t04
+  enonce: Avec `auth='public'`, un visiteur anonyme agit en tant que…
+  choix:
+  - administrateur
+  - utilisateur public
+  - superutilisateur
+  - aucun utilisateur
+  reponse: 1
+  explication: L'utilisateur public partagé a des droits minimes.
+- id: t05
+  enonce: Quel `type` de route renvoie une page HTML ?
+  choix:
+  - '`cron`'
+  - '`http`'
+  - '`jsonrpc`'
+  - '`xmlrpc`'
+  reponse: 1
+  explication: '`type=''http''` sert pages et fichiers.'
+- id: t06
+  enonce: Quelle protection Odoo applique-t-il par défaut aux POST de type http ?
+  choix:
+  - Double authentification
+  - Chiffrement du corps
+  - Captcha
+  - Jeton CSRF
+  reponse: 3
+  explication: Le jeton CSRF prouve que le formulaire vient d'Odoo.
+- id: t07
+  enonce: Quelle fonction fournit le jeton CSRF à un formulaire QWeb ?
+  choix:
+  - '`request.session.sid`'
+  - '`env.user.password`'
+  - '`http.token()`'
+  - '`request.csrf_token()`'
+  reponse: 3
+  explication: On l'insère dans un champ caché `csrf_token`.
+- id: t08
+  enonce: Comment limiter une route aux requêtes POST ?
+  choix:
+  - '`methods=[''POST'']`'
+  - '`post=True`'
+  - '`verb=''POST''`'
+  - '`only_post=1`'
+  reponse: 0
+  explication: Le paramètre `methods` filtre les verbes HTTP.
+- id: t09
+  enonce: Quelle méthode affiche un template QWeb depuis un contrôleur ?
+  choix:
+  - '`request.template()`'
+  - '`request.render()`'
+  - '`env.render()`'
+  - '`http.show()`'
+  reponse: 1
+  explication: '`request.render(''module.template'', valeurs)`.'
+- id: t10
+  enonce: Quelle URL héberge l'espace client du portail ?
+  choix:
+  - '`/shop`'
+  - '`/odoo/admin`'
+  - '`/web`'
+  - '`/my`'
+  reponse: 3
+  explication: Le portail s'organise sous `/my`.
+- id: t11
+  enonce: Que contourne `sudo()` ?
+  choix:
+  - Les droits d'accès et les règles d'enregistrement
+  - Le CSRF
+  - Les traductions
+  - Le cache
+  reponse: 0
+  explication: C'est pourquoi il doit rester ciblé.
+- id: t12
+  enonce: Un client change l'identifiant dans l'URL et voit le document d'un autre. Comment s'appelle cette faille
+    ?
+  choix:
+  - XSS
+  - IDOR
+  - CSRF
+  - DDoS
+  reponse: 1
+  explication: Contrôle d'accès manquant sur un objet référencé directement.
+- id: t13
+  enonce: Un webhook entrant est en général une route…
+  choix:
+  - réservée aux administrateurs connectés
+  - GET avec CSRF
+  - POST sans CSRF mais avec signature vérifiée
+  - JSON-RPC du client web
+  reponse: 2
+  explication: La machine émettrice ne possède pas de jeton CSRF.
+- id: t14
+  enonce: Quel module Python compare deux signatures de façon sûre ?
+  choix:
+  - '`json.loads`'
+  - '`random.choice`'
+  - '`hmac.compare_digest`'
+  - '`str.__eq__`'
+  reponse: 2
+  explication: Comparaison à temps constant.
+- id: t15
+  enonce: Où ne faut-il jamais mettre un secret de webhook ?
+  choix:
+  - Dans un paramètre système
+  - Dans l'URL ou le code versionné
+  - Dans un coffre de secrets
+  - Dans une variable d'environnement
+  reponse: 1
+  explication: URL et dépôt git finissent par fuiter.
+- id: t16
+  enonce: Quel objet donne accès à la requête HTTP en cours ?
+  choix:
+  - '`odoo.http.request`'
+  - '`self.env.cr`'
+  - '`fields.Request`'
+  - '`api.request`'
+  reponse: 0
+  explication: '`request.env`, `request.params`, `request.httprequest`...'
+- id: t17
+  enonce: Que fait `request.redirect('/my')` ?
+  choix:
+  - Ferme le navigateur
+  - Renvoie une redirection HTTP vers /my
+  - Supprime la session
+  - Affiche une erreur 404
+  reponse: 1
+  explication: Réponse 303 vers l'URL indiquée.
+- id: t18
+  enonce: Dans quel dossier d'un module place-t-on les contrôleurs ?
+  choix:
+  - '`security/`'
+  - '`report/`'
+  - '`controllers/`'
+  - '`static/`'
+  reponse: 2
+  explication: Importé par le `__init__.py` du module.

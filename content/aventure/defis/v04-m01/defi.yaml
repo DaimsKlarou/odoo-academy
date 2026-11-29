@@ -1,0 +1,34 @@
+id: v04-m01
+ville: 4
+titre: La caisse de Marcory ne fait plus ce qu'on lui demande
+niveau: intermediaire
+profil: pos
+versions: [19]
+points: 130
+temps_reference_minutes: 35
+detail: 2          # 2 = symptômes décrits sans la cause, modules évoqués vaguement
+problemes: 3
+ticket:
+  client: Boutique Marcory Distribution SARL
+  commune: Marcory
+  interlocuteur: Mme Aïcha Brou, gérante
+  priorite: P2
+  message: |
+    Bonjour,
+    Depuis le week-end, rien ne va plus à la caisse de la boutique. Quand notre caissière Mariam essaie
+    d'ouvrir la caisse sur sa tablette, elle n'a plus accès à l'application. Quand une cliente achète un pagne
+    et qu'on scanne l'étiquette, c'est l'autre couleur qui s'ajoute au ticket et le stock s'en ressent.
+    Enfin, nous n'arrivons plus à encaisser les clients qui paient en espèces.
+    Pouvez-vous regarder cela vite, sans toucher à nos ventes déjà enregistrées ni donner à Mariam plus de
+    pouvoirs qu'il n'en faut ?
+indices:
+  - "Trois symptômes, trois causes différentes : le compte de la caissière, les articles à variantes du catalogue et la configuration de la caisse."
+  - "Comparez, pour chaque variante du pagne, le code-barres de la fiche avec la couleur annoncée ; regardez aussi les modes de paiement de la configuration du point de vente."
+  - "Rendez à la caissière le droit « Point de vente : Utilisateur » (pas Administrateur), échangez les codes-barres des deux couleurs, et rattachez de nouveau le mode de paiement en espèces à la boutique."
+explication: |
+  Trois anomalies indépendantes. 1) Le compte de Mariam ne porte plus le groupe « Point de vente : Utilisateur » : elle
+  ne voit plus l'application ; il suffit de le lui rendre, surtout pas de la passer Administrateur. 2) Les codes-barres des
+  variantes Rouge et Bleu du pagne ont été intervertis (étiquettes collées à l'envers) : le scan ajoute l'autre couleur.
+  Il faut permuter les codes sur les fiches variantes, sans archiver ni recréer d'articles. 3) Le mode de paiement
+  « Espèces » a été retiré de la configuration du point de vente : on le rattache de nouveau (Point de vente >
+  Configuration > Point de vente > Modes de paiement), sans toucher au mode « Carte bancaire ».

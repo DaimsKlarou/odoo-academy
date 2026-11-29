@@ -1,0 +1,75 @@
+id: recrutement-02
+module: recrutement
+niveau: debutant
+ordre: 2
+titre: Entretiens, refus et proposition
+duree_minutes: 13
+xp: 30
+contenu: |
+  ## Planifier les entretiens
+  Depuis la candidature, le bouton **Réunions** (ou *Planifier un entretien* sur la carte kanban) ouvre le calendrier : choisissez le créneau et les participants ;
+  le candidat reçoit l'invitation par e-mail. L'interviewer note son évaluation (étoiles) et ses remarques dans le
+  fil de discussion. Avec le module de sondages, on peut joindre un questionnaire d'entretien.
+
+  ## Refuser une candidature
+  **Refuser** ouvre un assistant :
+  - une **raison de refus** obligatoire (ne correspond pas au poste, refus du candidat, poste déjà pourvu,
+    doublon, spam…) ;
+  - l'option **Envoyer un e-mail** avec un modèle associé à la raison ;
+  - la possibilité de refuser aussi les **doublons** du même candidat.
+
+  La candidature disparaît du pipeline mais reste consultable (filtre *Refusées* ou *Archivées*). Le bouton
+  **Restaurer** la remet dans le circuit si l'on revient sur sa décision.
+
+  Bonne pratique consultant : une raison de refus *propre* à chaque cas (ex. « Profil retenu pour un autre poste »)
+  alimente des rapports utiles ; une raison unique « Autre » ne permet aucune analyse.
+
+  ## Garder les bons profils
+  Un bon candidat non retenu ? Ajoutez-le à un **vivier de talents** (Odoo 19) avant de refuser : on le retrouvera
+  pour le prochain poste au lieu de repartir de zéro.
+
+  ## L'offre
+  À l'étape *Proposition de contrat*, la proposition se prépare (salaire, date d'entrée). En Enterprise, le module
+  de configurateur salarial permet d'envoyer une offre en ligne que le candidat accepte et signe. Sans lui, on
+  joint simplement la lettre d'offre au fil de discussion.
+
+  ## Erreurs fréquentes
+  - Supprimer les candidatures refusées : on perd l'historique et les statistiques de sources.
+  - Ne pas envoyer d'e-mail de refus : mauvaise image pour l'entreprise.
+questions:
+- id: q1
+  enonce: Quel champ est obligatoire dans l'assistant de refus ?
+  choix:
+  - La raison de refus
+  - Le salaire
+  - Le département
+  - Le badge
+  reponse: 0
+  explication: La raison de refus est requise et alimente les rapports.
+- id: q2
+  enonce: Une candidature a été refusée par erreur. Que faire ?
+  choix:
+  - La recréer
+  - La retrouver via le filtre et la restaurer
+  - Créer un employé
+  - Rien n'est possible
+  reponse: 1
+  explication: La candidature refusée reste consultable et peut être restaurée.
+- id: q3
+  enonce: Un bon profil n'est pas retenu pour ce poste. Que faire en Odoo 19 ?
+  choix:
+  - Le supprimer
+  - L'embaucher quand même
+  - Changer de poste
+  - L'ajouter à un vivier de talents
+  reponse: 3
+  explication: Le vivier permet de le retrouver pour un futur poste.
+- id: q4
+  enonce: Pourquoi éviter une raison de refus unique « Autre » ?
+  choix:
+  - Elle bloque l'e-mail
+  - Elle empêche l'embauche
+  - Elle ne permet aucune analyse des refus
+  - Elle supprime le candidat
+  reponse: 2
+  explication: Des raisons précises rendent les rapports exploitables.

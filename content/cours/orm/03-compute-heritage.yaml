@@ -1,0 +1,104 @@
+id: orm-03
+module: orm
+niveau: intermediaire
+ordre: 3
+titre: "Champs calculés, onchange et héritage de modèles"
+duree_minutes: 20
+xp: 30
+contenu: |
+  ## Un champ calculé
+  Un champ calculé est déclaré avec `compute='_compute_marge'` et une méthode décorée par `@api.depends` :
+  - `marge = fields.Monetary(compute='_compute_marge', store=True)`
+  - `@api.depends('order_line.price_subtotal', 'order_line.purchase_price')`
+  - `def _compute_marge(self):`
+  - `    for order in self:`
+  - `        order.marge = sum(l.price_subtotal - l.purchase_price for l in order.order_line)`
+
+  Règles d'or :
+  - la méthode reçoit un **recordset** et doit affecter une valeur à **chaque** enregistrement (sinon erreur) ;
+  - `@api.depends` liste **tous** les champs lus, y compris par chemin pointé (`partner_id.est_revendeur`) ;
+  - sans `store=True`, le champ est recalculé à chaque lecture et ne peut pas être trié ni groupé
+    facilement ; avec `store=True`, il est stocké en base et recalculé quand une dépendance change.
+
+  ## Inverse et related
+  - `inverse='_inverse_marge'` permet d'**écrire** dans un champ calculé : la méthode inverse répercute la
+    valeur saisie sur les champs sources.
+  - `related='partner_id.country_id'` est un raccourci de champ calculé qui suit un chemin.
+
+  ## onchange ou compute ?
+  - `@api.onchange('partner_id')` ne s'exécute **que dans le formulaire**, pendant la saisie : rien ne se
+    passe pour un import, une API ou du code Python.
+  - Un compute stocké s'applique **partout**. Depuis plusieurs versions, Odoo préfère les computes avec
+    `readonly=False` (valeur proposée, modifiable) aux onchanges : par exemple l'adresse de livraison
+    proposée à partir du client.
+  - Gardez `onchange` pour les avertissements à l'utilisateur pendant la saisie.
+
+  ## Trois façons d'hériter
+  - `_inherit = 'sale.order'` (sans `_name`) : **extension** du modèle existant, mêmes table et nom, vous
+    ajoutez des champs et surchargez des méthodes. C'est le cas le plus courant.
+  - `_name = 'mon.modele'` avec `_inherit = 'mail.thread'` : **nouveau modèle** qui reprend le code d'un
+    autre (ici le fil de discussion).
+  - `_inherits = {'res.partner': 'partner_id'}` : **délégation** ; le nouveau modèle a sa table, lit et
+    écrit les champs du partenaire lié à travers `partner_id` (comme `res.users` avec `res.partner`).
+
+  Les vues s'étendent de la même façon : une vue avec `inherit_id` et des `xpath` qui insèrent vos champs
+  dans la vue standard, sans la recopier.
+
+  ## Regrouper côté serveur
+  Pour des totaux, ne bouclez pas sur des milliers d'enregistrements : demandez-les à la base.
+  - `self.env['sale.order']._read_group([('state', '=', 'sale')], ['partner_id'], ['amount_total:sum'])`
+    renvoie une liste de tuples `(partenaire, total)`.
+
+  `_read_group` existe sous cette forme depuis Odoo 17 ; en Odoo 19, `read_group` est **déprécié** au profit
+  de `_read_group` (code serveur) et `formatted_read_group` (résultat formaté pour le client web).
+
+  ## À retenir
+  - Compute : boucler sur `self`, affecter chaque enregistrement, déclarer toutes les dépendances.
+  - Préférer un compute stocké avec `readonly=False` à un onchange pour une valeur par défaut calculée.
+  - `_inherit` seul étend ; `_name` + `_inherit` copie ; `_inherits` délègue.
+questions:
+  - id: q1
+    enonce: "Un compute lit order_line.price_subtotal mais @api.depends ne liste que 'partner_id'. Conséquence ?"
+    choix:
+      - "Une erreur à l'installation"
+      - "Le champ stocké n'est pas recalculé quand une ligne change"
+      - "Le champ est recalculé à chaque seconde"
+      - "Aucune, Odoo devine les dépendances"
+    reponse: 1
+    explication: "L'ORM ne recalcule un champ stocké que lorsque ses dépendances déclarées changent."
+  - id: q2
+    enonce: "Une valeur doit être proposée lors d'un import CSV comme dans le formulaire. Que choisir ?"
+    choix:
+      - "Un @api.onchange"
+      - "Un bouton dans la vue"
+      - "Un champ calculé stocké avec readonly=False"
+      - "Un attribut default fixe"
+    reponse: 2
+    explication: "L'onchange ne s'exécute que dans le formulaire ; le compute s'applique partout."
+  - id: q3
+    enonce: "Que fait _inherit = 'sale.order' sans _name ?"
+    choix:
+      - "Étend le modèle existant (même table, mêmes enregistrements)"
+      - "Crée un nouveau modèle sale.order.copy"
+      - "Délègue les champs à un autre modèle"
+      - "Supprime le modèle standard"
+    reponse: 0
+    explication: "C'est l'extension classique : on ajoute champs et méthodes au modèle existant."
+  - id: q4
+    enonce: "Quel mécanisme utilise res.users pour reprendre les champs de res.partner ?"
+    choix:
+      - "_inherit simple"
+      - "Un champ related sur chaque champ"
+      - "Une vue héritée"
+      - "_inherits (délégation) via partner_id"
+    reponse: 3
+    explication: "_inherits relie chaque utilisateur à un partenaire et expose ses champs."
+  - id: q5
+    enonce: "En Odoo 19, quelle méthode utiliser dans le code serveur pour totaliser les ventes par client ?"
+    choix:
+      - "read_group"
+      - "_read_group"
+      - "search_count"
+      - "Une boucle sur search([])"
+    reponse: 1
+    explication: "read_group est déprécié en 19 ; _read_group calcule les agrégats en SQL."

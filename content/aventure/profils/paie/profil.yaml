@@ -1,0 +1,3 @@
+# Profil « paie » : le profil « rh » étendu avec la paie (hr_payroll, enterprise). Aucune localisation de paie
+# n'est fournie pour la Côte d'Ivoire : structures, règles et taux sont à paramétrer par l'équipe, jamais officiels.
+odoo_modules: [l10n_ci, hr, hr_holidays, hr_attendance, hr_payroll]

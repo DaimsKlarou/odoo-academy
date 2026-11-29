@@ -1,0 +1,90 @@
+id: paie-01
+module: paie
+niveau: debutant
+ordre: 1
+titre: Structures, règles et paramètres de paie
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## La mécanique de la paie Odoo
+  La paie Odoo (Enterprise) n'est pas une paie « clé en main » ivoirienne : c'est un **moteur de calcul** que l'on
+  paramètre. Quatre briques s'emboîtent :
+  - le **type de structure salariale** (ex. *Employé mensuel*), porté par la fiche employé ;
+  - la **structure salariale** (`hr.payroll.structure`) : la liste ordonnée des règles d'un bulletin ;
+  - les **règles salariales** (`hr.salary.rule`) : chaque ligne du bulletin ;
+  - les **paramètres de règle** : des valeurs datées (taux, plafonds) qu'on met à jour sans toucher aux règles.
+
+  ## Une règle salariale
+  Une règle a un **code** (BASIC, GROSS, NET…), une **catégorie** (Base, Indemnités, Brut, Retenues, Net,
+  Charges patronales), une **séquence** (ordre de calcul), une **condition** (toujours, entrée salariale,
+  expression Python…) et un **montant** : fixe, pourcentage d'une autre règle, entrée saisie, ou code Python.
+
+  Exemple de structure fictive pour *Logistique Vridi SA* :
+  - salaire de base (BASIC), prime de transport (indemnité), sursalaire ;
+  - brut (GROSS) = somme des catégories de base et d'indemnités ;
+  - retenues salariales à paramétrer selon la législation : par exemple la cotisation retraite **CNPS** et
+    l'impôt sur salaires (**ITS**), dont les taux et barèmes sont saisis en paramètres de règle et validés par le
+    client ou son cabinet ;
+  - net à payer (NET) = brut moins retenues ;
+  - charges patronales, qui n'impactent pas le net mais servent à la comptabilité.
+
+  Ne présentez jamais un taux comme « officiel » sans source : les barèmes évoluent, faites-les valider.
+
+  ## Où se paramètre le salaire de l'employé
+  Sur la fiche employé, onglet *Paie* (Odoo 19, versions) ou sur le contrat (Odoo 17/18) : salaire mensuel,
+  type de structure, horaires, et **source des prestations** (horaires de travail ou présences).
+
+  ## Cas réel anonymisé
+  Une entreprise négocie des salaires **nets** (« 350 000 FCFA net ») alors qu'Odoo calcule du brut vers le net.
+  Il faut alors un calcul inverse (recherche du brut qui donne le net cible), développement spécifique à cadrer
+  avec le client : c'est typiquement une limite à signaler dès l'avant-vente.
+
+  ## À retenir
+  Type de structure → structure → règles → paramètres datés. La conformité légale vient du paramétrage, pas
+  d'Odoo seul.
+questions:
+- id: q1
+  enonce: Qu'est-ce qu'une structure salariale ?
+  choix:
+  - Un département
+  - La liste ordonnée des règles qui composent un bulletin
+  - Un journal comptable
+  - Un type de congé
+  reponse: 1
+  explication: La structure regroupe les règles salariales du bulletin.
+- id: q2
+  enonce: Où stocker un taux de cotisation qui change chaque année ?
+  choix:
+  - Dans un paramètre de règle daté
+  - En dur dans chaque règle
+  - Dans le nom de l'employé
+  - Dans un jour férié
+  reponse: 0
+  explication: Le paramètre daté se met à jour sans modifier les règles.
+- id: q3
+  enonce: Le taux ITS saisi vient d'un ancien fichier non vérifié. Que faire ?
+  choix:
+  - Le présenter comme officiel
+  - Ne rien paramétrer
+  - Le supprimer de la paie
+  - Le faire valider par le client ou son cabinet avant usage
+  reponse: 3
+  explication: La conformité légale relève du client ; le consultant paramètre ce qui est validé.
+- id: q4
+  enonce: À quoi sert la séquence d'une règle salariale ?
+  choix:
+  - À la couleur
+  - À la TVA
+  - À l'ordre de calcul
+  - Au nom du bulletin
+  reponse: 2
+  explication: Une règle qui utilise le brut doit être calculée après lui.
+- id: q5
+  enonce: Un client négocie ses salaires en net. Que signaler ?
+  choix:
+  - Rien, c'est standard
+  - Il faut un calcul inverse spécifique, à cadrer
+  - Il faut changer de devise
+  - Il faut supprimer le brut
+  reponse: 1
+  explication: Odoo calcule du brut vers le net ; le net cible demande un développement.

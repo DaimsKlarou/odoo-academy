@@ -1,0 +1,165 @@
+module: compta
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quel compte SYSCOHADA est le compte clients par défaut dans Odoo ?
+  choix:
+  - '401100'
+  - '411100'
+  - '521000'
+  - '701100'
+  reponse: 1
+  explication: 411100 Clients.
+- id: t02
+  enonce: Taux de TVA standard en Côte d'Ivoire ?
+  choix:
+  - 18 %
+  - 20 %
+  - 15 %
+  - 9 %
+  reponse: 0
+  explication: La TVA standard est de 18 %.
+- id: t03
+  enonce: Préfixe des comptes de banque dans la localisation SYSCOHADA ?
+  choix:
+  - '571'
+  - '411'
+  - '601'
+  - '521'
+  reponse: 3
+  explication: Banques 521, caisses 571.
+- id: t04
+  enonce: Quel statut n'a aucun impact comptable ?
+  choix:
+  - Comptabilisé
+  - Payé
+  - Brouillon
+  - En paiement
+  reponse: 2
+  explication: Un brouillon n'est pas comptabilisé.
+- id: t05
+  enonce: Comment corriger une facture client comptabilisée et envoyée ?
+  choix:
+  - Par un avoir
+  - En la supprimant
+  - En changeant le client
+  - En la dupliquant
+  reponse: 0
+  explication: L'avoir annule proprement tout ou partie de la facture.
+- id: t06
+  enonce: Une facture fournisseur débite quel compte de TVA ?
+  choix:
+  - '443100'
+  - '445200'
+  - '411100'
+  - '585000'
+  reponse: 1
+  explication: 445200 TVA récupérable sur achats.
+- id: t07
+  enonce: Un paiement partiel laisse la facture…
+  choix:
+  - Payée
+  - Annulée
+  - En brouillon
+  - Partiellement payée
+  reponse: 3
+  explication: Le solde reste dû.
+- id: t08
+  enonce: Quel journal pour une régularisation manuelle ?
+  choix:
+  - Ventes
+  - Achats
+  - Opérations diverses
+  - Caisse
+  reponse: 2
+  explication: Les écritures manuelles passent en OD.
+- id: t09
+  enonce: Que fait le bouton Extourner sur une écriture ?
+  choix:
+  - Crée l'écriture inverse liée à l'originale
+  - Supprime l'écriture
+  - Change le journal
+  - Envoie l'écriture au client
+  reponse: 0
+  explication: L'extourne conserve l'historique.
+- id: t10
+  enonce: Pourquoi un compte client doit-il être lettré ?
+  choix:
+  - Pour la TVA
+  - Pour savoir quelles factures sont réellement soldées
+  - Pour l'imprimer
+  - Pour le verrouiller
+  reponse: 1
+  explication: Le lettrage relie factures et paiements.
+- id: t11
+  enonce: Quel outil remplace automatiquement une taxe pour un client exonéré ?
+  choix:
+  - Un journal
+  - Un avoir
+  - Une étiquette
+  - Une position fiscale
+  reponse: 3
+  explication: La position fiscale mappe les taxes.
+- id: t12
+  enonce: Le solde du relevé bancaire doit égaler…
+  choix:
+  - Le chiffre d'affaires
+  - Le solde du journal de banque en comptabilité
+  - Le total TVA
+  - Le capital
+  reponse: 1
+  explication: C'est le contrôle du rapprochement.
+- id: t13
+  enonce: Quel rapport sert à la déclaration de TVA ?
+  choix:
+  - Le rapport de TVA (taxes)
+  - La balance âgée
+  - L'organigramme
+  - Le grand livre fournisseurs uniquement
+  reponse: 0
+  explication: Le rapport de taxes calcule collectée moins récupérable.
+- id: t14
+  enonce: Que garantissent les dates de verrouillage ?
+  choix:
+  - Le calcul de la TVA
+  - La création des journaux
+  - Qu'une période clôturée n'est plus modifiable
+  - Les droits des vendeurs
+  reponse: 2
+  explication: Elles protègent les périodes clôturées.
+- id: t15
+  enonce: Quel rôle Comptabilité suffit pour saisir factures et paiements sans configurer ?
+  choix:
+  - Administrateur
+  - Facturation
+  - Aucun
+  - Portail
+  reponse: 1
+  explication: 'Facturation : factures, paiements et rapports simples.'
+- id: t16
+  enonce: Une facture fournisseur est saisie deux fois. Quel champ aurait permis de le détecter ?
+  choix:
+  - La date d'échéance
+  - Le journal
+  - La devise
+  - La référence fournisseur
+  reponse: 3
+  explication: Odoo signale une référence déjà utilisée pour ce fournisseur.
+- id: t17
+  enonce: Un avoir client génère au compte 411100…
+  choix:
+  - Un crédit
+  - Un débit
+  - Aucune ligne
+  - Une ligne en 521
+  reponse: 0
+  explication: 'L''avoir diminue la créance client : crédit 411.'
+- id: t18
+  enonce: Depuis quelle version la case Virement interne des paiements a-t-elle disparu ?
+  choix:
+  - Odoo 16
+  - Odoo 17
+  - Odoo 18
+  - Elle existe toujours en 19
+  reponse: 2
+  explication: Présente en 17, retirée en 18 au profit du compte de virements internes.

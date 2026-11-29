@@ -1,0 +1,86 @@
+id: inventaire-01
+module: inventaire
+niveau: debutant
+ordre: 1
+titre: Entrepôts, emplacements et opérations
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## La logique d'Odoo : tout est mouvement
+  Odoo ne « modifie » jamais une quantité en stock : il **déplace** des produits d'un emplacement à un
+  autre. Une réception va de *Partenaires/Fournisseurs* vers le stock, une livraison du stock vers
+  *Partenaires/Clients*. Les emplacements *Fournisseurs*, *Clients*, *Ajustement d'inventaire* ou *Rebut*
+  sont **virtuels** : seuls les emplacements **internes** comptent dans le stock disponible.
+
+  ## Entrepôts et emplacements
+  - Un **entrepôt** (`stock.warehouse`) a un nom court (ex. `VRI` pour un dépôt à Vridi) et crée ses
+    emplacements et types d'opérations : `VRI/Stock`, réceptions, livraisons.
+  - Activez **Emplacements de stockage** dans *Inventaire › Configuration › Paramètres* pour créer des
+    sous-emplacements (`stock.location`) : allées, racks, zone showroom.
+  - Exemple : Céramiques du Plateau a un dépôt à Vridi et un showroom à Marcory. Deux entrepôts, chacun
+    avec son stock ; les transferts entre eux sont des opérations internes ou inter-entrepôts.
+
+  ## Les types d'opérations et les transferts
+  Chaque document de mouvement est un **transfert** (`stock.picking`) d'un **type d'opération** :
+  réceptions, livraisons, transferts internes. Il contient des **mouvements** (`stock.move`), un par produit.
+  Les statuts d'un transfert :
+  - **Brouillon** : pas encore confirmé, aucune réservation ;
+  - **En attente** : confirmé mais le stock disponible ne suffit pas (ou il attend une autre opération) ;
+  - **Prêt** : les quantités sont **réservées** ;
+  - **Fait** : validé, le stock a bougé ;
+  - **Annulé**.
+
+  ## Les produits suivis en stock
+  Seuls les produits avec **Suivre l'inventaire** coché (Odoo 18 et 19 ; type *Article stockable* en Odoo
+  17) ont un stock calculé. Le stock est porté par les **quants** (`stock.quant`) : une quantité d'un produit
+  dans un emplacement, avec éventuellement un lot. Sur la fiche produit, *En stock* donne la quantité
+  physique et *Prévu* tient compte des réceptions et livraisons à venir.
+
+  ## Livraison partielle et reliquat
+  Le client commande 300 m², seuls 200 m² sont en stock. Le magasinier livre 200 m² et valide : Odoo
+  propose de **créer un reliquat** (100 m² restent à livrer) ou **aucun reliquat** (le solde est abandonné
+  et la commande client ne sera pas livrée entièrement). La politique d'expédition du client (*Dès que
+  possible* ou *Quand tous les produits sont prêts*) influence ce comportement.
+
+  ## Erreurs courantes
+  - Créer un produit sans cocher Suivre l'inventaire, puis s'étonner que le stock reste à zéro.
+  - Valider une livraison sans vérifier les quantités réellement chargées.
+  - Annuler un reliquat qui correspondait à une vraie promesse au client.
+questions:
+  - id: q1
+    enonce: Comment Odoo enregistre-t-il l'entrée de 500 m² de carrelage ?
+    choix:
+      - En modifiant directement le champ quantité du produit
+      - Par un mouvement de l'emplacement Fournisseurs vers le stock interne
+      - Par une écriture comptable seulement
+      - Par un ajustement d'inventaire obligatoire
+    reponse: 1
+    explication: Tout changement de stock est un mouvement entre deux emplacements.
+  - id: q2
+    enonce: Un transfert est à l'état Prêt. Qu'est-ce que cela signifie ?
+    choix:
+      - Il est validé
+      - Il attend une autre opération
+      - Les quantités sont réservées dans le stock
+      - Il est en brouillon
+    reponse: 2
+    explication: Prêt (assigned) signifie que le stock nécessaire est réservé.
+  - id: q3
+    enonce: Quel emplacement compte dans le stock disponible ?
+    choix:
+      - Un emplacement interne
+      - Partenaires/Clients
+      - Ajustement d'inventaire
+      - Rebut
+    reponse: 0
+    explication: Seuls les emplacements internes portent le stock de l'entreprise.
+  - id: q4
+    enonce: 200 m² livrés sur 300, le reste suivra la semaine prochaine. Que choisir ?
+    choix: [Aucun reliquat, Annuler la livraison, Un ajustement d'inventaire, Créer un reliquat]
+    reponse: 3
+    explication: Le reliquat garde 100 m² à livrer.
+  - id: q5
+    enonce: Quel modèle porte la quantité d'un produit dans un emplacement donné ?
+    choix: [stock.picking, stock.quant, stock.warehouse, product.template]
+    reponse: 1
+    explication: Les quants stockent les quantités par produit, emplacement et lot.

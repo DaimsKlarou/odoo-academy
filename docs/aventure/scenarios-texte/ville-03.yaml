@@ -1,0 +1,224 @@
+# Défis de la ville 3 « Porte-des-Entrepôts » : emplacements, opérations et réceptions. Format : voir apps/api/app/aventure.py.
+ville: 3
+defis:
+  - code: V03-M01
+    domaine: "Inventaire × Achat"
+    difficulte: intermediaire
+    notoriete: 55
+    histoire: "En tant que chef de dépôt, je veux comprendre pourquoi les articles réceptionnés atterrissent dans le mauvais emplacement, afin de les ranger automatiquement au bon endroit."
+    brief: "« Chaque réception de carrelage tombe dans l'emplacement général WH/Stock alors que ces articles doivent aller dans WH/MAGASIN. Les magasiniers les déplacent à la main à chaque fois. »"
+    indices:
+      - "Vérifiez l'emplacement de destination du type d'opération de réception."
+      - "Le rangement automatique se pilote par des règles de rangement sur l'emplacement ou la catégorie de produit."
+      - "Créez une règle de rangement qui envoie la catégorie concernée vers WH/MAGASIN, après avoir activé les emplacements multiples."
+    actions:
+      - "Supprimer l'emplacement WH/Stock"
+      - "Demander aux magasiniers de modifier chaque transfert à la main"
+      - "Donner les droits d'administrateur au chef de dépôt"
+      - "Créer une règle de rangement par catégorie de produit vers l'emplacement WH/MAGASIN"
+    bonne: 3
+    mots_cles:
+      - [rangement, putaway]
+      - [emplacement, destination]
+      - [categorie, produit, regle]
+    explication: "Sans règle de rangement, la réception arrive dans l'emplacement de destination par défaut du type d'opération. Correction : définir une règle de rangement (par produit ou catégorie) vers l'emplacement souhaité, avec le paramètre Emplacements de stock activé."
+    exemple_diagnostic: "Il n'existe pas de règle de rangement, donc la réception arrive à l'emplacement par défaut. Je crée une règle de rangement par catégorie de produit vers l'emplacement WH/MAGASIN."
+  - code: V03-M02
+    domaine: "Inventaire × Configuration entrepôt"
+    difficulte: intermediaire
+    notoriete: 55
+    histoire: "En tant que magasinier, je veux retrouver des marchandises réceptionnées mais invisibles en stock disponible, afin de les mettre à disposition des ventes."
+    brief: "« Le fournisseur a livré hier, la réception est validée, mais les articles n'apparaissent pas en stock vendable. Ils sont « quelque part » dans l'entrepôt. »"
+    indices:
+      - "Regardez la configuration de réception de l'entrepôt : en une, deux ou trois étapes ?"
+      - "En deux étapes, la marchandise va d'abord dans un emplacement d'entrée et attend un transfert interne vers le stock."
+      - "Trouvez le transfert interne généré après la réception et validez-le."
+    actions:
+      - "Valider le transfert interne qui amène la marchandise de l'emplacement d'entrée vers le stock"
+      - "Refaire la réception à partir de zéro"
+      - "Ajuster le stock du produit à la main dans WH/Stock"
+      - "Annuler la réception d'origine"
+    bonne: 0
+    mots_cles:
+      - [entree, input]
+      - [transfert, interne]
+      - [reception, etape]
+    explication: "L'entrepôt reçoit en deux étapes : la réception valide l'entrée dans l'emplacement d'entrée, puis un transfert interne doit amener la marchandise en stock. Correction : valider ce transfert. L'ajustement manuel dupliquerait la quantité."
+    exemple_diagnostic: "L'entrepôt reçoit en deux étapes : la marchandise est restée à l'emplacement d'entrée. Je valide le transfert interne généré après la réception."
+  - code: V03-M03
+    domaine: "Inventaire × Produits"
+    difficulte: intermediaire
+    notoriete: 55
+    histoire: "En tant que responsable d'inventaire, je veux comprendre un écart d'inventaire énorme après comptage, afin de corriger sans fausser les mouvements."
+    brief: "« L'inventaire physique de la référence montre un surplus de plusieurs centaines de m². On a compté les cartons un par un, rien ne justifie cet écart. »"
+    indices:
+      - "Regardez l'unité utilisée lors de la saisie du comptage."
+      - "Si le comptage est saisi en cartons dans une colonne en m², chaque carton compte pour un m²."
+      - "Refaites la saisie dans l'unité de stock (ou via le conditionnement), puis appliquez l'ajustement."
+    actions:
+      - "Valider l'écart puis le justifier dans une note"
+      - "Ressaisir la quantité comptée dans l'unité de stock ou avec le conditionnement, puis appliquer"
+      - "Supprimer l'historique des mouvements du produit"
+      - "Désactiver le suivi des stocks sur ce produit"
+    bonne: 1
+    mots_cles:
+      - [inventaire, comptage]
+      - [unite, carton, conditionnement]
+      - [ecart, ajustement]
+    explication: "La quantité comptée a été saisie dans une autre unité que celle du stock, ce qui gonfle l'écart. Correction : ressaisir le comptage dans l'unité de stock ou via le conditionnement, avant d'appliquer l'ajustement. Valider l'écart créerait un mouvement faux."
+    exemple_diagnostic: "Le comptage a été saisi en cartons alors que le stock est en m², d'où l'écart. Je ressaisis la quantité dans l'unité de stock ou avec le conditionnement avant d'appliquer l'ajustement."
+  - code: V03-M04
+    domaine: "Inventaire"
+    difficulte: intermediaire
+    notoriete: 55
+    histoire: "En tant que magasinier, je veux comprendre pourquoi un transfert interne ne trouve pas la marchandise qui est pourtant dans le magasin, afin de lancer le déplacement."
+    brief: "« Je crée un transfert de WH/Stock vers WH/MAGASIN pour 20 cartons, mais Odoo répond qu'il n'y a pas de quantité disponible. Le rapport de stock montre pourtant du stock. »"
+    indices:
+      - "Dans le rapport de stock, regardez l'emplacement exact qui contient les 20 cartons."
+      - "La réservation ne prend que dans l'emplacement source et ses enfants."
+      - "Le stock est peut-être dans un autre arbre d'emplacements : changez la source du transfert vers l'emplacement parent correct."
+    actions:
+      - "Créer des quantités manuellement dans WH/Stock"
+      - "Forcer la quantité à faire sans réservation"
+      - "Choisir comme source l'emplacement ou le parent qui contient réellement le stock"
+      - "Archiver l'emplacement du magasin"
+    bonne: 2
+    mots_cles:
+      - [emplacement]
+      - [source, parent, hierarchie, enfant]
+      - [transfert, stock, quantite]
+    explication: "Le transfert réserve seulement dans l'emplacement source et ses sous-emplacements ; le stock se trouve dans un autre arbre. Correction : choisir la bonne source ou rattacher l'emplacement au bon parent. Créer des quantités manuellement doublerait le stock."
+    exemple_diagnostic: "Le stock est dans un emplacement qui n'est pas un enfant de la source du transfert. Je choisis comme source l'emplacement parent qui contient réellement les cartons."
+  - code: V03-M05
+    domaine: "Inventaire × Achat"
+    difficulte: avance
+    notoriete: 55
+    histoire: "En tant que gestionnaire d'approvisionnement, je veux comprendre pourquoi une règle de stock minimum ne génère aucune demande de prix, afin d'éviter la rupture d'un article à forte rotation."
+    brief: "« L'article est sous son minimum depuis une semaine, la règle de réapprovisionnement est active, mais aucun achat n'a été proposé. »"
+    indices:
+      - "Ouvrez la règle de réapprovisionnement : quelle route et quelle quantité min/max sont définies ?"
+      - "Pour générer un achat, la route Acheter doit être disponible sur le produit, avec un fournisseur renseigné."
+      - "Activez la route Acheter, renseignez le fournisseur sur le produit, puis relancez la règle."
+    actions:
+      - "Activer la route Acheter et renseigner un fournisseur, puis relancer la règle de réapprovisionnement"
+      - "Baisser le minimum à zéro pour supprimer l'alerte"
+      - "Créer les demandes de prix à la main chaque semaine"
+      - "Supprimer la règle et la recréer à l'identique"
+    bonne: 0
+    mots_cles:
+      - [reapprovisionnement, regle, minimum, min]
+      - [route, acheter]
+      - [fournisseur, produit]
+    explication: "La règle ne peut pas produire d'achat sans route Acheter ni fournisseur sur le produit : la planification n'a rien à créer. Correction : activer la route et renseigner le fournisseur, puis relancer la règle. Baisser le minimum masquerait le risque de rupture."
+    exemple_diagnostic: "La règle de réapprovisionnement n'a pas de route Acheter et le produit n'a pas de fournisseur. J'active la route, j'ajoute le fournisseur et je relance la règle."
+  - code: V03-M06
+    domaine: "Inventaire × Produits"
+    difficulte: intermediaire
+    notoriete: 55
+    histoire: "En tant que responsable qualité, je veux comprendre pourquoi un article passé en suivi par lot bloque les livraisons, afin d'attribuer les lots au stock existant."
+    brief: "« Depuis qu'on a activé le suivi par lot sur cette référence, les livraisons demandent un numéro de lot alors que le stock existant n'en a pas. »"
+    indices:
+      - "Regardez le stock existant : les quantités sont-elles rattachées à un lot ?"
+      - "Le stock créé avant l'activation du suivi n'a pas de lot et ne peut pas être livré tel quel."
+      - "Utilisez un ajustement d'inventaire pour affecter un lot aux quantités existantes."
+    actions:
+      - "Désactiver le suivi par lot à chaque livraison"
+      - "Affecter un lot au stock existant par un ajustement d'inventaire"
+      - "Supprimer le stock et le ressaisir"
+      - "Donner aux vendeurs le droit de livrer sans lot"
+    bonne: 1
+    mots_cles:
+      - [lot, serie, suivi]
+      - [stock existant, stock initial, inventaire, ajustement]
+      - [produit, tracking, configuration]
+    explication: "Le suivi par lot a été activé après la création du stock : les quantités existantes n'ont pas de lot. Correction : affecter un lot aux quantités par un ajustement d'inventaire, puis livrer. Désactiver le suivi cacherait un besoin de traçabilité."
+    exemple_diagnostic: "Le suivi par lot a été activé sur un produit qui a déjà du stock sans lot. J'affecte un lot au stock existant via un ajustement d'inventaire."
+  - code: V03-M07
+    domaine: "Inventaire × Comptabilité"
+    difficulte: avance
+    notoriete: 55
+    histoire: "En tant que contrôleur de gestion, je veux comprendre pourquoi le coût de revient d'une importation n'inclut ni transport ni douane, afin de calculer une vraie marge."
+    brief: "« Le conteneur a coûté 12 millions de FCFA de transport et de droits de douane, mais le coût des articles en stock n'a pas bougé. Les marges sont gonflées. »"
+    indices:
+      - "Regardez comment ont été comptabilisés les frais de transport et de douane."
+      - "Une simple charge en comptabilité n'alimente pas le coût du stock."
+      - "Il faut un coût logistique (frais d'approche) rattaché à la réception et réparti sur les lignes par quantité ou valeur."
+    actions:
+      - "Augmenter à la main le prix de vente des articles"
+      - "Supprimer la facture de transport"
+      - "Modifier le coût standard de tous les produits"
+      - "Créer un coût logistique rattaché à la réception, réparti par valeur ou quantité"
+    bonne: 3
+    mots_cles:
+      - [frais, approche, cout logistique, cout de revient]
+      - [reception, conteneur]
+      - [repartition, repartir, valeur, quantite]
+    explication: "Les frais ont été passés en charge sans toucher au coût du stock. Correction : créer un coût logistique (frais d'approche) rattaché à la réception, avec une répartition par valeur ou quantité. Cela suppose une valorisation adaptée (par exemple coût moyen) sur la catégorie."
+    exemple_diagnostic: "Les frais de transport et de douane n'ont pas été ajoutés au coût de revient. Je crée un coût logistique lié à la réception avec une répartition par valeur."
+  - code: V03-M08
+    domaine: "Inventaire × Point de vente"
+    difficulte: intermediaire
+    notoriete: 55
+    histoire: "En tant que responsable de magasin, je veux comprendre pourquoi une référence est en stock négatif, afin de corriger la cause plutôt que de masquer l'écart."
+    brief: "« Le rapport indique -35 cartons sur WH/MAGASIN pour une référence, alors que l'étagère est vide. »"
+    indices:
+      - "Retracez les mouvements du produit : entrées et sorties sur WH/MAGASIN."
+      - "Des ventes ou livraisons ont été validées sans qu'aucune réception ni transfert vers cet emplacement n'existe."
+      - "Enregistrez l'entrée manquante (réception ou transfert), ou régularisez par un inventaire daté, puis contrôlez."
+    actions:
+      - "Supprimer les mouvements négatifs"
+      - "Interdire toute vente sans stock pour tous les produits"
+      - "Enregistrer la réception ou le transfert manquant (ou un ajustement d'inventaire) pour recaler le stock"
+      - "Archiver le produit"
+    bonne: 2
+    mots_cles:
+      - [negatif]
+      - [reception, entree, transfert]
+      - [inventaire, ajustement]
+    explication: "Le stock négatif vient de sorties validées sans entrée correspondante. Correction : retrouver l'entrée manquante (réception ou transfert) et l'enregistrer, ou régulariser par un ajustement d'inventaire. Supprimer des mouvements validés détruirait la traçabilité."
+    exemple_diagnostic: "Des sorties ont été validées sans entrée de stock enregistrée, d'où le négatif. J'enregistre la réception manquante ou je fais un ajustement d'inventaire."
+  - code: V03-M09
+    domaine: "Inventaire × Code-barres × Produits"
+    difficulte: intermediaire
+    notoriete: 55
+    histoire: "En tant que magasinier, je veux comprendre pourquoi scanner l'étiquette d'un carton ajoute une seule unité à la réception, afin d'enregistrer la bonne quantité."
+    brief: "« À chaque scan d'un carton, la réception augmente de 1 m² au lieu de 1,44. Il faut scanner 100 fois pour une palette. »"
+    indices:
+      - "Regardez le code-barres du carton : est-il porté par le produit ou par un conditionnement ?"
+      - "Le scan d'un code-barres de conditionnement ajoute la quantité définie pour ce conditionnement."
+      - "Vérifiez la quantité du conditionnement carton : elle doit valoir 1,44 m² et non 1."
+    actions:
+      - "Scanner plusieurs fois chaque carton"
+      - "Supprimer le code-barres des produits"
+      - "Saisir la quantité à la main sur chaque réception"
+      - "Corriger la quantité du conditionnement carton et y rattacher le code-barres"
+    bonne: 3
+    mots_cles:
+      - [conditionnement, carton]
+      - [code-barres, code barre, scan]
+      - [quantite]
+    explication: "Le code-barres est lié au produit (une unité) ou à un conditionnement dont la quantité vaut 1. Correction : renseigner un conditionnement carton avec sa vraie quantité et lui affecter le code-barres. Saisir à la main contourne le problème sans le corriger."
+    exemple_diagnostic: "Le code-barres du carton lit une quantité de 1 car le conditionnement n'a pas la bonne quantité. Je corrige la quantité du conditionnement carton et je lui rattache le code-barres."
+  - code: V03-M10
+    domaine: "Inventaire × Multi-société × Comptabilité"
+    difficulte: avance
+    notoriete: 55
+    histoire: "En tant que contrôleur de groupe, je veux comprendre pourquoi un transfert entre deux sociétés sort du stock de l'une sans rien entrer chez l'autre, afin de retrouver la marchandise en transit."
+    brief: "« La filiale a expédié 200 cartons vers la maison mère depuis trois jours, ils ne sont plus en stock chez elle, mais la maison mère ne les voit pas. »"
+    indices:
+      - "Regardez l'emplacement de destination de la sortie : s'agit-il d'un emplacement de transit inter-sociétés ?"
+      - "La sortie arrive dans le transit ; il faut une réception côté société destinataire pour faire entrer la marchandise."
+      - "Créez ou validez la réception dans la société destinataire à partir du transit."
+    actions:
+      - "Valider la réception côté société destinataire à partir de l'emplacement de transit"
+      - "Annuler la sortie côté filiale et ressaisir un ajustement"
+      - "Donner les droits de toutes les sociétés au magasinier"
+      - "Supprimer l'emplacement de transit"
+    bonne: 0
+    mots_cles:
+      - [transit]
+      - [societe, filiale]
+      - [reception, entree]
+    explication: "La marchandise est sortie vers l'emplacement de transit inter-sociétés, mais la société destinataire n'a pas encore enregistré la réception. Correction : valider la réception depuis le transit dans la bonne société. Supprimer ou annuler masquerait un mouvement réel."
+    exemple_diagnostic: "Les cartons sont restés dans l'emplacement de transit entre les deux sociétés. La société destinataire doit valider la réception depuis le transit."
+  

@@ -1,0 +1,75 @@
+id: siteweb-03
+module: siteweb
+niveau: debutant
+ordre: 3
+titre: Commande annulée, retour et remboursement
+duree_minutes: 12
+xp: 30
+contenu: |
+  ## Annuler une commande web
+  Le client se rétracte avant expédition. Depuis la commande (*Site Web › eCommerce › Commandes*), **Annuler** :
+  - la livraison non encore validée est annulée avec la commande ;
+  - si une facture existe déjà, elle doit être corrigée par un **avoir**, pas supprimée.
+
+  Si la livraison est déjà partie, on ne peut plus annuler simplement : il faut un **retour** de stock puis un
+  avoir.
+
+  ## Rembourser
+  Le remboursement suit l'avoir :
+  - si le fournisseur de paiement gère les remboursements, le bouton **Rembourser** sur le paiement renvoie l'argent
+    par le même canal (total ou partiel selon le fournisseur) ;
+  - sinon, on enregistre un paiement sortant (virement, espèces, mobile money) qui se lettre avec l'avoir.
+
+  Exemple fictif : un sac à 25 000 FCFA arrive abîmé. Retour du produit, avoir de 25 000 FCFA, remboursement :
+  le compte client revient à zéro et le stock remonte (ou le produit part au rebut s'il est inutilisable).
+
+  ## Suivi et rapports
+  - **Site Web › Rapports** : ventes en ligne, paniers abandonnés, produits les plus vus.
+  - Les paniers abandonnés peuvent recevoir un e-mail de relance.
+  - Le tableau de bord du site indique les visites et le taux de conversion.
+
+  ## Droits et sécurité
+  - Les commandes web sont gérées par les vendeurs (droits Ventes), pas par les éditeurs du site.
+  - Un client portail ne voit que ses propres commandes et factures.
+
+  ## Bonne pratique avant l'ouverture
+  Faire une commande complète de test (panier, paiement Démo, livraison, facture), puis l'annuler et la
+  rembourser : c'est le meilleur moyen de vérifier que tous les modules sont bien reliés. Désactivez ensuite le
+  mode test.
+questions:
+- id: q1
+  enonce: La commande web est facturée et le client annule avant expédition. Que faire de la facture ?
+  choix:
+  - La supprimer
+  - Émettre un avoir
+  - La garder sans rien faire
+  - La renvoyer
+  reponse: 1
+  explication: Une facture comptabilisée se corrige par un avoir.
+- id: q2
+  enonce: Le colis est déjà livré et le client renvoie le produit. Quelles étapes ?
+  choix:
+  - Annuler la commande seulement
+  - Supprimer le client
+  - Retour de stock, avoir, puis remboursement
+  - Rien
+  reponse: 2
+  explication: Le flux inverse complet remet stock et compte client à jour.
+- id: q3
+  enonce: Le fournisseur de paiement ne gère pas les remboursements. Comment rembourser ?
+  choix:
+  - En enregistrant un paiement sortant lettré avec l'avoir
+  - C'est impossible
+  - En supprimant la commande
+  - Par un congé
+  reponse: 0
+  explication: Le paiement sortant solde l'avoir.
+- id: q4
+  enonce: Que voit un client portail ?
+  choix:
+  - Toutes les commandes du site
+  - Les bulletins de paie
+  - La comptabilité
+  - Ses propres commandes et factures
+  reponse: 3
+  explication: Le portail est limité aux documents du client.

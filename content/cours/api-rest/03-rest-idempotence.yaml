@@ -1,0 +1,108 @@
+id: api-rest-03
+module: api-rest
+niveau: intermediaire
+ordre: 3
+titre: "Concevoir une API REST : pagination, erreurs et idempotence"
+duree_minutes: 20
+xp: 30
+contenu: |
+  ## Les principes REST
+  - Des **ressources** désignées par des URL : `/api/v1/orders`, `/api/v1/orders/42` ;
+  - des **verbes** HTTP : `GET` lit, `POST` crée, `PUT` / `PATCH` modifient, `DELETE` supprime ;
+  - des **codes de statut** qui disent ce qui s'est passé : `201` après une création, `404` si absent ;
+  - un **versionnement** dans l'URL (`/v1/`) pour faire évoluer l'API sans casser les clients existants.
+
+  ## Pourquoi sa propre API au-dessus d'Odoo
+  L'API générique (JSON-2) expose tous les modèles et toutes les méthodes. Pour un partenaire (boutique,
+  application mobile), on préfère souvent un **contrôleur** dédié :
+  - un **contrat stable**, indépendant des noms de champs internes qui changent d'une version à l'autre ;
+  - seuls les champs utiles, validés à l'entrée ;
+  - la logique métier côté serveur (prix, stock, confirmation), pas chez le partenaire.
+
+  Le contrôleur se déclare avec `@http.route('/api/v1/orders', type='http', auth='bearer', methods=['POST'], csrf=False)`.
+  Depuis Odoo 18, `auth='bearer'` accepte une clé d'API ; en 17, ce mode n'existe pas et on vérifie la clé
+  soi-même dans le contrôleur.
+
+  ## Pagination, filtres, tri
+  Ne renvoyez jamais « tout » : une liste se pagine.
+  - par décalage : `?limit=50&offset=100`, simple mais coûteux sur de gros volumes ;
+  - par curseur : `?after_id=1234&limit=50`, stable même si des lignes sont ajoutées entre deux pages.
+  Dans Odoo, cela se traduit par `search_fetch(domaine, champs, limit=50, order='id')` avec
+  `('id', '>', after_id)` dans le domaine.
+
+  ## Des erreurs structurées
+  Renvoyez toujours le bon code et un corps exploitable par une machine :
+  - `{"error": {"code": "invalid_product", "message": "Produit inconnu"}}` avec un `422` ;
+  - `401` si la clé est absente ou invalide, `403` si l'accès est refusé, `404` si la ressource n'existe pas ;
+  - jamais de trace Python dans la réponse : elle va dans les logs du serveur.
+
+  ## L'idempotence
+  Une opération est **idempotente** si la rejouer donne le même résultat que la faire une fois. `GET`, `PUT`
+  et `DELETE` le sont par nature ; `POST` ne l'est pas.
+
+  Le problème classique : le réseau coupe **après** que le serveur a créé la commande mais **avant** que la
+  boutique reçoive la réponse ; la boutique réessaie et crée un **doublon**. La solution :
+  - le client envoie une **clé d'idempotence** unique par opération (en-tête `Idempotency-Key` ou champ
+    `external_ref`) ;
+  - le serveur la stocke sur la commande avec une **contrainte d'unicité SQL** (par exemple
+    `UNIQUE(origin_channel, external_ref)`) ;
+  - si la clé a déjà été vue, il renvoie `200` avec la commande existante au lieu d'en créer une seconde.
+
+  C'est le même principe qu'un import CSV fiable : la colonne d'identifiant externe permet de réimporter
+  sans créer de doublons.
+
+  ## Côté appelant
+  Quand c'est Odoo qui appelle une API externe : `requests` avec un **délai d'attente** (`timeout=10`),
+  des nouvelles tentatives limitées et espacées, et jamais d'appel lent au milieu d'une transaction
+  utilisateur : déléguez à un cron qui traite une file d'attente.
+
+  ## À retenir
+  - Une API dédiée = un contrat stable, versionné, aux champs maîtrisés.
+  - Paginer toujours ; des erreurs avec le bon code et un corps structuré.
+  - Création rejouable = clé d'idempotence + contrainte d'unicité + `200` sur une requête rejouée.
+questions:
+  - id: q1
+    enonce: "Une boutique crée des commandes en double quand le réseau est lent. Quelle est la cause la plus probable ?"
+    choix:
+      - "Un bug de PostgreSQL"
+      - "Des nouvelles tentatives sur une création POST non idempotente"
+      - "Un manque de workers"
+      - "Une mauvaise traduction"
+    reponse: 1
+    explication: "La boutique réessaie une requête déjà traitée ; sans clé d'idempotence, une seconde commande naît."
+  - id: q2
+    enonce: "Que doit renvoyer le serveur quand il reçoit une clé d'idempotence déjà traitée ?"
+    choix:
+      - "Une erreur 500"
+      - "Une seconde commande"
+      - "Un 200 avec la commande déjà créée"
+      - "Un 404"
+    reponse: 2
+    explication: "Le client obtient le même résultat que la première fois, sans doublon."
+  - id: q3
+    enonce: "Qu'est-ce qui garantit l'unicité de la clé d'idempotence même avec deux requêtes simultanées ?"
+    choix:
+      - "Une contrainte d'unicité SQL"
+      - "Un @api.onchange"
+      - "Un commentaire dans le code"
+      - "Un champ invisible dans la vue"
+    reponse: 0
+    explication: "Seule la base peut refuser de façon fiable une seconde insertion concurrente."
+  - id: q4
+    enonce: "Pourquoi exposer une route /api/v1/orders plutôt que l'API générique à un partenaire ?"
+    choix:
+      - "Parce que JSON-2 ne sait pas créer de commandes"
+      - "Pour désactiver les droits d'accès"
+      - "Pour éviter HTTPS"
+      - "Pour offrir un contrat stable et versionné, aux champs et à la logique maîtrisés"
+    reponse: 3
+    explication: "Le partenaire ne dépend plus des noms internes des champs ni des changements de version."
+  - id: q5
+    enonce: "Quelle pagination reste stable quand des enregistrements sont ajoutés entre deux pages ?"
+    choix:
+      - "Tout renvoyer en une seule page"
+      - "La pagination par curseur (after_id)"
+      - "La pagination par décalage (offset)"
+      - "Une pagination aléatoire"
+    reponse: 1
+    explication: "Le curseur reprend après le dernier identifiant vu, sans sauter ni répéter de lignes."

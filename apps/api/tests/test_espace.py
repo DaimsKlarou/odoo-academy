@@ -142,3 +142,64 @@ def test_tracking_is_staff_only(client, make_user):
     login(client, "formateur@academy-demo.ci")
     suivi = client.get("/admin/suivi").json()
     assert suivi["totaux"]["apprenants"] == 1 and suivi["apprenants"][0]["email"] == "awa@academy-demo.ci"
+
+
+def test_daily_reminder_once_and_only_if_goal_not_met(app, make_user, db, clock, monkeypatch):
+    from app.models import DailyActivity
+    from app.rappels import send_daily_reminders
+
+    sent = []
+    monkeypatch.setattr("app.rappels.send_mail", lambda settings, to, subject, text: sent.append(to))
+    user = make_user(reminder_hour=18)
+    make_user(email="sans-rappel@academy-demo.ci")
+    settings = app.state.settings
+    assert send_daily_reminders(db, settings, clock.now) == 0  # 10 h : pas encore l'heure
+    clock.advance(hours=8)  # 18 h à Abidjan
+    assert send_daily_reminders(db, settings, clock.now) == 1 and sent == [user.email]
+    assert send_daily_reminders(db, settings, clock.now) == 0  # une fois par jour
+    clock.advance(days=1)
+    db.add(DailyActivity(user_id=user.id, day=clock.now.date(), active_seconds=1800, goal_seconds=1800, goal_met=True))
+    db.commit()
+    assert send_daily_reminders(db, settings, clock.now) == 0  # objectif atteint
+
+
+def test_progress_reset_keeps_credentials(client, make_user, db):
+    from app.models import LessonProgress
+
+    user = make_user(xp=500, grade_level=1)
+    db.add(LessonProgress(user_id=user.id, lesson_id="contacts-01", odoo_version="19", best_score=100))
+    db.commit()
+    csrf = login(client)
+    wrong = client.post("/me/reinitialiser-progression", json={"password": "faux"}, headers=_h(csrf))
+    assert wrong.status_code == 400
+    ok = client.post("/me/reinitialiser-progression", json={"password": PASSWORD}, headers=_h(csrf))
+    assert ok.status_code == 200
+    db.refresh(user)
+    assert user.xp == 0 and user.grade_level == 1  # le grade obtenu reste acquis
+    assert db.query(LessonProgress).count() == 0
+
+
+def test_weekly_league_restarts_on_monday(client, make_user, db, clock):
+    user = make_user(pseudo="awa", leaderboard_opt_in=True)
+    db.add(
+        LabSession(
+            user_id=user.id,
+            lab_id="contacts-deb-1",
+            odoo_version="19",
+            status="stopped",
+            claimed=True,
+            name="lab_0000000002",
+            created_at=clock.now,
+            expires_at=clock.now + timedelta(hours=3),
+            last_activity_at=clock.now,
+            completed_at=clock.now + timedelta(minutes=20),
+        )
+    )
+    db.commit()
+    login(client)
+    assert client.get("/classement").json()["lignes"][0]["points"] == 200
+    clock.advance(days=7)
+    client.cookies.clear()
+    login(client)
+    assert client.get("/classement").json()["lignes"][0]["points"] == 0
+    assert client.get("/classement?periode=total").json()["lignes"][0]["points"] == 200

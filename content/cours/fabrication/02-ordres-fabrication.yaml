@@ -1,0 +1,81 @@
+id: fabrication-02
+module: fabrication
+niveau: debutant
+ordre: 2
+titre: L'ordre de fabrication de bout en bout
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Créer l'ordre
+  *Fabrication › Opérations › Ordres de fabrication › Nouveau* (`mrp.production`). Choisissez le produit,
+  la quantité ; Odoo reprend la nomenclature et calcule les composants. Un ordre peut aussi naître
+  automatiquement d'une commande client (route *Fabriquer à la commande*) ou d'une règle de stock minimum,
+  sujets du niveau intermédiaire.
+
+  ## Les statuts
+  - **Brouillon** (`draft`) : en préparation ;
+  - **Confirmé** (`confirmed`) : après **Confirmer** ; les besoins en composants sont enregistrés ;
+  - **En cours** (`progress`) : la production a commencé (quantités saisies ou ordre de travail lancé) ;
+  - **À clôturer** (`to_close`) : tout est saisi, il reste à valider ;
+  - **Fait** (`done`) et **Annulé** (`cancel`).
+  Le bouton **Vérifier la disponibilité** réserve les composants en stock. Un composant manquant laisse
+  l'ordre en attente : le fil des composants affiche les manques.
+
+  ## Produire
+  Renseignez la **quantité produite** et, si besoin, ajustez les quantités consommées de chaque composant
+  (une vis tombée, un plateau abîmé). Cliquez ensuite sur **Produire** (ou **Tout produire**). Odoo :
+  - **consomme** les composants : mouvements du stock vers l'emplacement virtuel *Production* ;
+  - **produit** le fini : mouvement de *Production* vers le stock ;
+  - calcule le coût du produit fini à partir des composants et du temps passé sur les postes.
+
+  ## Production partielle
+  On voulait 20 tables mais on n'en produit que 12 aujourd'hui. En validant 12, Odoo propose de **créer un
+  reliquat** : un second ordre de 8 tables reste à produire. Sans reliquat, l'ordre est clôturé à 12.
+
+  ## Le lien avec les autres modules
+  - **Inventaire** : stock des composants en baisse, stock du fini en hausse ; lots éventuels.
+  - **Ventes** : le fini devient disponible pour les livraisons clients.
+  - **Comptabilité** : en valorisation perpétuelle, la production génère les écritures de stock.
+
+  ## Exemple
+  Mobilier du Banco reçoit une commande de 20 tables pour un maquis de Marcory. L'ordre est confirmé,
+  la disponibilité vérifiée : il manque 16 pieds métal, commandés en urgence. On produit 12 tables avec les
+  composants disponibles, puis le reliquat de 8 tables à l'arrivée des pieds.
+questions:
+  - id: q1
+    enonce: Quel modèle représente un ordre de fabrication ?
+    choix: [mrp.bom, mrp.production, mrp.workcenter, stock.quant]
+    reponse: 1
+    explication: Les ordres de fabrication sont des mrp.production.
+  - id: q2
+    enonce: À la production, vers quel emplacement les composants sont-ils consommés ?
+    choix:
+      - Vers l'emplacement Clients
+      - Vers l'emplacement Rebut
+      - Vers l'emplacement Fournisseurs
+      - Vers l'emplacement virtuel Production
+    reponse: 3
+    explication: Les composants partent en Production, d'où sort le produit fini vers le stock.
+  - id: q3
+    enonce: On produit 12 tables sur 20 et on fera le reste plus tard. Que choisir ?
+    choix:
+      - Créer un reliquat
+      - Annuler l'ordre
+      - Aucun reliquat
+      - Modifier la nomenclature
+    reponse: 0
+    explication: Le reliquat crée un ordre pour les 8 tables restantes.
+  - id: q4
+    enonce: Quel bouton réserve les composants disponibles en stock ?
+    choix: [Produire, Confirmer, Vérifier la disponibilité, Planifier]
+    reponse: 2
+    explication: Vérifier la disponibilité réserve les composants et signale les manques.
+  - id: q5
+    enonce: Un plateau a été abîmé et remplacé pendant le montage. Que faire avant de produire ?
+    choix:
+      - Rien, Odoo le devine
+      - Ajuster la quantité consommée du composant (ou le déclarer au rebut)
+      - Modifier la nomenclature pour toujours
+      - Annuler l'ordre
+    reponse: 1
+    explication: Les quantités réellement consommées doivent refléter la réalité pour le stock et le coût.

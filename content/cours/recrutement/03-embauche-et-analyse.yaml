@@ -1,0 +1,84 @@
+id: recrutement-03
+module: recrutement
+niveau: debutant
+ordre: 3
+titre: Embauche, suivi et rapports
+duree_minutes: 12
+xp: 30
+contenu: |
+  ## De la candidature à l'employé
+  Quand le candidat a signé, déplacez la candidature dans l'étape d'embauche puis cliquez sur **Créer un employé**.
+  Odoo crée la fiche employé en reprenant le nom, les coordonnées, le poste et le département, et relie la
+  candidature à l'employé. Contrôlez ensuite la fiche : manager, horaires, contrat (versions en Odoo 19), badge.
+
+  La **cible** du poste diminue d'une unité à chaque embauche ; quand elle est atteinte, **dépubliez l'annonce**
+  et archivez le poste s'il n'est plus ouvert, pour ne plus recevoir de candidatures inutiles.
+
+  ## Ce qui se passe ailleurs
+  - **Employés** : nouvelle fiche, prête pour les plans d'intégration.
+  - **Congés** et **Présence** : l'employé doit recevoir ses allocations et son badge.
+  - **Paie** : il faut compléter les informations contractuelles avant le premier bulletin.
+
+  ## Rapports
+  **Recrutement › Analyse** :
+  - délai moyen de recrutement par poste ;
+  - candidatures par **source** (site, réseaux sociaux, cooptation) : où investir le budget d'annonces ;
+  - raisons de refus : pourquoi les candidats ne passent pas.
+
+  ## Cas limites
+  - Un même candidat postule à deux postes : deux candidatures ; si l'un aboutit, refusez l'autre avec la raison
+    adaptée.
+  - Le candidat se désiste après la proposition : refus avec la raison « Refusé par le candidat », jamais
+    suppression.
+  - Une candidature créée par erreur en double : raison *Doublon*.
+
+  ## Retour d'expérience consultant
+  Un cabinet RH d'Abidjan constatait des employés en double après chaque embauche : les RH créaient la fiche à la
+  main *puis* cliquaient sur **Créer un employé**. Règle à fixer dans le processus : la fiche d'un nouvel embauché
+  se crée toujours depuis la candidature.
+questions:
+- id: q1
+  enonce: Quel bouton transforme un candidat recruté en employé ?
+  choix:
+  - Créer un employé
+  - Archiver
+  - Refuser
+  - Dupliquer
+  reponse: 0
+  explication: Il crée la fiche et la relie à la candidature.
+- id: q2
+  enonce: Le poste a atteint sa cible. Que faire ?
+  choix:
+  - Supprimer le poste
+  - Laisser l'annonce en ligne
+  - Dépublier l'annonce et archiver le poste s'il n'est plus ouvert
+  - Refuser l'employé
+  reponse: 2
+  explication: On cesse de recevoir des candidatures inutiles.
+- id: q3
+  enonce: Le candidat se désiste après la proposition. Que faites-vous ?
+  choix:
+  - Je supprime la candidature
+  - Je refuse avec la raison « refusé par le candidat »
+  - Je crée l'employé quand même
+  - Je change de poste
+  reponse: 1
+  explication: Le refus motivé conserve l'historique.
+- id: q4
+  enonce: Quel rapport aide à choisir où publier les annonces ?
+  choix:
+  - La balance âgée
+  - Le grand livre
+  - Le planning des congés
+  - Les candidatures par source
+  reponse: 3
+  explication: Le rapport par source montre les canaux efficaces.
+- id: q5
+  enonce: Des employés apparaissent en double après chaque embauche. Cause probable ?
+  choix:
+  - La fiche est créée à la main puis via Créer un employé
+  - Un bug de la paie
+  - Les jours fériés
+  - La TVA
+  reponse: 0
+  explication: La fiche doit toujours être créée depuis la candidature.

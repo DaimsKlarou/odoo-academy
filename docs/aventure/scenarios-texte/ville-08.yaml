@@ -1,0 +1,224 @@
+# Défis de la ville 8 « Rempart-des-Sceaux » (droits d'accès, groupes, règles d'enregistrement, groups=, sudo, contraintes, compute).
+# Format : voir apps/api/app/aventure.py. Entreprises et personnes fictives.
+ville: 8
+defis:
+  - code: V08-M01
+    domaine: "Sécurité × ORM × Achats"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant que consultant technique, je veux comprendre pourquoi un module sur mesure empêche une acheteuse de créer un article, afin de le corriger sans lui donner de droits excessifs."
+    brief: "« Depuis la dernière mise à jour du module sur mesure, Mme Aya K., acheteuse chez Lagune Distribution, reçoit « Vous n'avez pas le droit de modifier ce champ » dès qu'elle crée un article. L'administrateur, lui, crée sans problème. »"
+    indices:
+      - "Reproduisez avec un utilisateur Achats / Utilisateur et non en administrateur : l'erreur nomme un champ."
+      - "Ce champ est restreint par groups= au groupe Responsable, et le code de création le recopie (default, create ou onchange) au nom de l'acheteuse."
+      - "L'initialisation d'un champ réservé se fait côté système (sudo ciblé ou compute_sudo), jamais avec les droits de l'utilisateur ; ajoutez un test with_user."
+    actions:
+      - "Ajouter l'acheteuse au groupe Responsable pour qu'elle puisse écrire ce champ"
+      - "Initialiser le champ restreint côté système (sudo ciblé) au lieu de l'écrire avec les droits de l'utilisateur, et tester avec with_user"
+      - "Retirer groups= du champ pour que tout le monde puisse l'écrire"
+      - "Faire créer les articles par l'administrateur à la place de l'acheteuse"
+    bonne: 1
+    mots_cles:
+      - [groups, groupe, restreint]
+      - [create, creation, default, onchange]
+      - [sudo, systeme, with_user]
+    explication: "Un champ restreint par groups= ne peut être lu ni écrit par un utilisateur hors du groupe, y compris indirectement via un default, un create ou un onchange. Le code recopiait ce champ à la création, bloquant l'acheteuse. On fait l'initialisation côté système (sudo ciblé ou compute_sudo), on vérifie l'absence d'erreur d'accès et de notification parasite, et on ajoute un test with_user reproduisant son parcours."
+    exemple_diagnostic: "Le champ est restreint par groups= et le code de création le recopie avec les droits de l'acheteuse, donc elle n'a pas accès. J'initialise ce champ côté système avec un sudo ciblé et j'ajoute un test with_user."
+  - code: V08-M02
+    domaine: "Sécurité × ORM × Notifications"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant que développeur Odoo, je veux comprendre pourquoi un nouveau write technique déclenche des notifications à toute l'équipe, afin d'éviter des alertes parasites."
+    brief: "« Depuis l'ajout d'un champ de synchronisation, toute la direction reçoit un e-mail à chaque passage de la tâche planifiée, alors que rien d'utile n'a changé sur les fiches. On dirait que la notification se déclenche toute seule. »"
+    indices:
+      - "Listez les règles de notification actives sur le modèle et les champs qui servent de déclencheur."
+      - "La tâche planifiée écrit un champ technique (date de dernière synchronisation) qui est surveillé ou suivi par une règle."
+      - "Isolez l'écriture technique : retirez le champ du suivi et des déclencheurs, ou écrivez-le avec un contexte désactivant le suivi, et testez l'absence de message."
+    actions:
+      - "Retirer le champ technique du suivi et des déclencheurs de notification, ou l'écrire avec le suivi désactivé, puis vérifier qu'aucun message ne part"
+      - "Désactiver toutes les règles de notification du modèle"
+      - "Supprimer l'abonnement de la direction aux fiches"
+      - "Décaler l'heure de la tâche planifiée pour que les e-mails partent la nuit"
+    bonne: 0
+    mots_cles:
+      - [notification, regle]
+      - [write, ecriture, champ]
+      - [suivi, tracking, declencheur]
+    explication: "Tout write sur un champ suivi ou utilisé comme déclencheur peut produire un message ou une notification. La tâche planifiée écrit un champ technique qui entre dans ce périmètre. On sort ce champ du suivi et des déclencheurs (ou on l'écrit avec le contexte de suivi désactivé) et on vérifie l'absence d'effet de bord, sans couper les notifications utiles."
+    exemple_diagnostic: "Le write de la tâche planifiée porte sur un champ technique qui est suivi ou utilisé comme déclencheur d'une règle de notification. Je l'exclus du suivi et des déclencheurs pour supprimer les e-mails parasites."
+  - code: V08-M03
+    domaine: "Sécurité × Ventes × Groupes"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant qu'administrateur fonctionnel, je veux comprendre pourquoi un vendeur voit les devis de ses collègues, afin de rétablir le cloisonnement sans développement."
+    brief: "« Le directeur commercial a découvert que Koffi D., vendeur à Marcory, consulte les devis de tous les autres commerciaux. Il est pourtant censé ne voir que les siens. Les règles d'accès ne marchent donc pas ? »"
+    indices:
+      - "Ouvrez la fiche utilisateur et regardez ses groupes dans Ventes : Propres documents, Tous les documents, Administrateur."
+      - "Les règles d'enregistrement de groupes différents s'additionnent en OU : un seul groupe plus large lui ouvre tout."
+      - "Retirez le groupe « Tous les documents » de l'utilisateur plutôt que de modifier la règle standard."
+    actions:
+      - "Réécrire la règle d'enregistrement standard pour tout le monde"
+      - "Donner à l'utilisateur le droit lecture seule sur les devis"
+      - "Passer les devis des collègues en archivé"
+      - "Retirer à l'utilisateur le groupe « Tous les documents » et ne laisser que « Propres documents »"
+    bonne: 3
+    mots_cles:
+      - [regle, enregistrement]
+      - [groupe]
+      - [documents, propres, tous]
+    explication: "Les règles d'enregistrement de plusieurs groupes sont combinées en OU : l'utilisateur appartient à un groupe plus large (Tous les documents) qui annule le cloisonnement du groupe Propres documents. La correction est dans l'affectation des groupes de l'utilisateur, pas dans la règle standard. Un groupe peut en impliquer un autre : on vérifie aussi les groupes hérités."
+    exemple_diagnostic: "L'utilisateur est dans le groupe Tous les documents en plus de Propres documents, et les règles de groupes s'additionnent. Je retire ce groupe plus large de sa fiche pour rétablir la règle d'enregistrement."
+  - code: V08-M04
+    domaine: "Sécurité × ORM × Règles globales"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant que consultant, je veux comprendre pourquoi une nouvelle règle d'enregistrement a rendu invisibles des fiches pour toute l'équipe, afin de rétablir l'accès sans la supprimer."
+    brief: "« Après la livraison d'un nouveau module, les responsables de site ne voient plus les ordres de réparation des autres agences, même s'ils appartiennent au groupe Responsable. Rien n'a bougé dans leurs groupes. »"
+    indices:
+      - "Ouvrez Paramètres > Technique > Règles d'enregistrement et filtrez sur le modèle concerné."
+      - "Une règle sans groupe est globale : elle s'applique à tout le monde et se combine en ET avec les règles de groupe."
+      - "Rattachez la règle au groupe concerné (ou corrigez son domaine) pour que les responsables ne soient plus filtrés."
+    actions:
+      - "Passer tous les responsables en superutilisateur"
+      - "Rattacher la règle au groupe qu'elle devait cibler et corriger son domaine"
+      - "Ajouter une seconde règle globale plus large pour compenser"
+      - "Supprimer le droit de lecture du modèle pour ne plus déclencher la règle"
+    bonne: 1
+    mots_cles:
+      - [globale, global, sans groupe]
+      - [regle, domaine]
+      - [groupe, rattacher]
+    explication: "Une règle d'enregistrement sans groupe est globale : elle s'applique à tous et se combine en ET avec les autres règles, contrairement aux règles de groupes qui s'additionnent en OU. Une seconde règle globale n'élargit donc rien. On rattache la règle au groupe voulu ou on corrige son domaine."
+    exemple_diagnostic: "La règle d'enregistrement n'a pas de groupe : c'est une règle globale qui s'applique à tous et restreint même les responsables. Je la rattache au bon groupe et je corrige son domaine."
+  - code: V08-M05
+    domaine: "Sécurité × Inventaire × Droits d'accès"
+    difficulte: intermediaire
+    notoriete: 80
+    histoire: "En tant que développeur, je veux comprendre pourquoi un magasinier ne peut pas ouvrir un nouvel écran de contrôle qualité, afin de livrer les droits d'accès avec le modèle."
+    brief: "« Le nouvel écran de contrôle des colis fonctionne pour l'administrateur mais Adama S., magasinier, reçoit « Vous n'avez pas le droit de lire ces enregistrements ». Il a pourtant tous les droits Inventaire ! »"
+    indices:
+      - "Un nouveau modèle sans droits d'accès n'est lisible par personne hors administrateur. Regardez Paramètres > Technique > Droits d'accès."
+      - "Vérifiez le fichier security/ir.model.access.csv du module et son inscription dans le manifeste."
+      - "Ajoutez la ligne de droits pour le groupe Inventaire / Utilisateur avec les permissions utiles, puis mettez à jour le module."
+    actions:
+      - "Ajouter le magasinier au groupe Administrateur"
+      - "Utiliser sudo() dans tous les contrôleurs et vues du modèle"
+      - "Rendre le modèle transient pour qu'il n'ait plus besoin de droits"
+      - "Ajouter une ligne dans ir.model.access.csv pour le groupe Inventaire / Utilisateur et mettre le module à jour"
+    bonne: 3
+    mots_cles:
+      - [ir.model.access, acces, droits]
+      - [modele]
+      - [groupe, csv, mise a jour]
+    explication: "Le nouveau modèle n'a aucune ligne ir.model.access : seuls les superutilisateurs y accèdent. Il faut ajouter la ligne avec le bon groupe et les bons droits (lecture, écriture, création, suppression), s'assurer que le fichier est déclaré dans le manifeste, puis mettre le module à jour. Les droits « Inventaire » existants ne couvrent pas un modèle nouveau."
+    exemple_diagnostic: "Le nouveau modèle n'a pas de droits d'accès dans ir.model.access.csv pour le groupe du magasinier. J'ajoute la ligne du groupe Inventaire / Utilisateur et je mets le module à jour."
+  - code: V08-M06
+    domaine: "Sécurité × ORM × Champs calculés"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant que développeur, je veux comprendre pourquoi un champ calculé non stocké déclenche une erreur d'accès pour les utilisateurs, afin de l'afficher sans exposer les données sensibles."
+    brief: "« Dans la liste des commandes, une colonne « Marge estimée » s'affiche pour la direction, mais fait planter l'écran pour les vendeurs avec une erreur d'accès. Le coût d'achat doit rester invisible pour eux. »"
+    indices:
+      - "Lisez la méthode de calcul : elle lit un champ coût restreint par groups= au nom de l'utilisateur courant."
+      - "Un champ calculé non stocké est évalué avec les droits de l'utilisateur, d'où l'erreur pour ceux qui n'ont pas le groupe."
+      - "Décidez ce qui doit rester visible : réservez la colonne au groupe avec groups=, ou calculez avec compute_sudo en ne retournant que ce qui peut être montré."
+    actions:
+      - "Donner le groupe Responsable Achats à tous les vendeurs"
+      - "Supprimer groups= du champ coût pour supprimer l'erreur"
+      - "Restreindre aussi le champ calculé au même groupe (ou le calculer avec compute_sudo sans exposer le coût) et tester avec un vendeur"
+      - "Entourer le calcul d'un try/except qui ignore l'erreur"
+    bonne: 2
+    mots_cles:
+      - [calcul, compute]
+      - [groups, restreint, groupe]
+      - [sudo, compute_sudo, vendeur]
+    explication: "Un champ calculé non stocké s'exécute avec les droits de l'utilisateur et échoue quand il lit un champ restreint par groups=. Selon le besoin, on restreint aussi le champ calculé au même groupe, ou on le calcule en compute_sudo sans révéler d'information sensible. On teste avec un vendeur réel. Un try/except masquerait l'erreur sans régler la confidentialité."
+    exemple_diagnostic: "Le champ calculé lit le coût restreint par groups= avec les droits du vendeur, d'où l'erreur. Je restreins aussi le champ calculé au groupe concerné ou je le passe en compute_sudo, et je teste avec un vendeur."
+  - code: V08-M07
+    domaine: "ORM × Champs stockés × Données"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant que développeur, je veux comprendre pourquoi un total stocké ne suit pas la modification de ses lignes, afin de corriger la dépendance et les données déjà enregistrées."
+    brief: "« Le total « Valeur du stock » sur la fiche d'un dépôt reste figé quand on change un prix. Le recalcul n'arrive que quand quelqu'un modifie la quantité. Les anciennes fiches affichent déjà de mauvaises valeurs. »"
+    indices:
+      - "Lisez le décorateur @api.depends du champ stocké : liste-t-il tous les champs utilisés dans le calcul ?"
+      - "Un champ stocké est recalculé uniquement quand l'un de ses champs de dépendance change."
+      - "Ajoutez la dépendance manquante, puis forcez le recalcul des enregistrements existants (script de migration ou mise à jour contrôlée)."
+    actions:
+      - "Passer le champ en non stocké pour toujours le recalculer, sans se soucier des données"
+      - "Ajouter une action manuelle « Recalculer » que chacun doit lancer chaque mois"
+      - "Corriger @api.depends avec le champ prix, puis recalculer les fiches déjà enregistrées par une migration"
+      - "Écrire la valeur corrigée à la main sur les fiches concernées"
+    bonne: 2
+    mots_cles:
+      - [depends, dependance]
+      - [stocke, recalcul, recalculer]
+      - [donnees, existantes, migration, mise a jour]
+    explication: "Le champ stocké n'est recalculé que lorsqu'un champ cité dans @api.depends change : le prix en était absent. On ajoute la dépendance, puis on recalcule les enregistrements existants par un script de migration ou une mise à jour contrôlée, car la correction du code ne touche pas les valeurs déjà stockées."
+    exemple_diagnostic: "Le champ stocké n'a pas le prix dans son @api.depends, donc il n'est pas recalculé. J'ajoute la dépendance puis je recalcule les données existantes avec une migration."
+  - code: V08-M08
+    domaine: "ORM × Contraintes × Mise à jour"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant que développeur, je veux comprendre pourquoi la mise à jour d'un module échoue sur la base du client alors qu'elle passe sur une base neuve, afin de la livrer sans perdre la contrainte."
+    brief: "« La mise à jour du module en préproduction s'arrête avec une erreur de création d'index unique sur le code interne des articles. Sur ma base de test vide, tout passe. Il faut livrer ce soir. »"
+    indices:
+      - "Lisez le journal du serveur : l'erreur vient de PostgreSQL au moment de créer la contrainte d'unicité."
+      - "Cherchez les doublons déjà présents dans les données de préproduction avec un regroupement sur le code."
+      - "Nettoyez ou fusionnez les doublons dans un script de migration exécuté avant la création de la contrainte, puis relancez la mise à jour (en 19, models.Constraint ; avant, _sql_constraints)."
+    actions:
+      - "Supprimer la contrainte d'unicité du code pour que la mise à jour passe"
+      - "Vider la table des articles de préproduction"
+      - "Traiter les doublons dans un script de migration (pré-update), puis relancer la mise à jour avec la contrainte"
+      - "Ajouter un suffixe aléatoire à tous les codes sans vérifier ceux qui existent"
+    bonne: 2
+    mots_cles:
+      - [doublon]
+      - [contrainte, unique, unicite]
+      - [mise a jour, migration, base existante, preproduction]
+    explication: "La contrainte d'unicité ne peut pas être créée parce que la base existante contient des doublons que la base neuve n'avait pas. On identifie et fusionne ou corrige les doublons dans un script de migration exécuté avant la contrainte, puis on relance la mise à jour. Supprimer la contrainte ou vider la table perdrait la garantie ou des données. En 19 on déclare models.Constraint ; en 17/18, _sql_constraints."
+    exemple_diagnostic: "La base de préproduction contient des doublons sur le code, donc l'index unique de la contrainte ne peut pas se créer. Je traite les doublons dans une migration avant la mise à jour, puis je relance."
+  - code: V08-M09
+    domaine: "ORM × Contraintes × Python"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant que développeur, je veux comprendre pourquoi une contrainte de cohérence des dates laisse passer des données invalides, afin de la rendre fiable partout."
+    brief: "« Nous avons une règle qui interdit une date de fin antérieure à la date de début sur les affectations. Mais l'import d'un fichier et un script de mise à jour ont produit des affectations incohérentes. À la main dans l'interface, elle bloque. »"
+    indices:
+      - "Lisez le décorateur @api.constrains : quels champs liste-t-il ?"
+      - "La contrainte ne se déclenche que si l'un des champs listés figure dans les valeurs écrites : écrire un autre champ la contourne."
+      - "Listez tous les champs utilisés dans le contrôle (début et fin), puis vérifiez par un test que création, import et write les déclenchent."
+    actions:
+      - "Ajouter un onchange sur la date de fin dans le formulaire"
+      - "Lister tous les champs contrôlés dans @api.constrains et tester création, import et write"
+      - "Cacher le champ date de fin dans l'import"
+      - "Interdire les imports sur ce modèle"
+    bonne: 1
+    mots_cles:
+      - [constrains, contrainte]
+      - [champs, liste, dependance]
+      - [import, creation, write]
+    explication: "Un @api.constrains ne s'exécute que quand les champs qu'il liste sont écrits ou créés. Si la liste est incomplète, certaines écritures échappent au contrôle. Un onchange ne protège que l'interface. On complète la liste des champs et on teste création, import et write."
+    exemple_diagnostic: "Le décorateur @api.constrains ne liste pas tous les champs contrôlés, donc l'import et le write passent. Je complète la liste des champs et je teste création, import et write."
+  - code: V08-M10
+    domaine: "Sécurité × ORM × Multi-société"
+    difficulte: avance
+    notoriete: 80
+    histoire: "En tant que responsable technique, je veux comprendre pourquoi un correctif par sudo laisse apparaître des données d'une autre société, afin de corriger l'accès sans ouvrir de faille."
+    brief: "« Pour supprimer une erreur d'accès, un développeur a mis sudo() sur toute la méthode de confirmation. Depuis, les rapports de la société B montrent des lignes de la société A, et les messages sont signés « OdooBot ». »"
+    indices:
+      - "Relisez la méthode : sudo() s'applique-t-il à tout le corps, y compris aux recherches ?"
+      - "sudo() ignore les règles d'enregistrement, donc aussi la règle multi-société : les recherches voient toutes les sociétés, et create_uid/message_author ne sont plus l'utilisateur."
+      - "Limitez sudo() à l'opération précise qui l'exige, gardez la recherche sous l'utilisateur ou with_company, et contrôlez le droit avec check_access (19) avant l'écriture."
+    actions:
+      - "Garder sudo() partout mais filtrer les résultats dans le rapport"
+      - "Donner au groupe de l'utilisateur un accès à toutes les sociétés"
+      - "Supprimer la règle multi-société du modèle"
+      - "Réduire sudo() à l'opération qui l'exige, garder les recherches avec les droits de l'utilisateur (société comprise) et vérifier l'accès avec check_access"
+    bonne: 3
+    mots_cles:
+      - [sudo]
+      - [societe, multi-societe, regle]
+      - [cible, minimal, check_access, restreindre, limiter]
+    explication: "sudo() contourne les règles d'enregistrement, dont le cloisonnement multi-société, et masque l'auteur réel. Il doit rester minimal et ciblé. Les recherches se font avec les droits de l'utilisateur ou with_company, et les droits sont vérifiés avec check_access (19, qui remplace check_access_rights et check_access_rule). On vérifie ensuite avec un utilisateur d'une seule société."
+    exemple_diagnostic: "Le sudo() sur toute la méthode contourne la règle multi-société, donc les recherches voient l'autre société. Je limite le sudo à l'opération qui l'exige et je contrôle l'accès avec check_access."

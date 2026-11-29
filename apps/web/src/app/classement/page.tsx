@@ -9,15 +9,45 @@ type Board = { ligue: string; participe: boolean; lignes: { rang: number; pseudo
 
 function Leaderboard() {
   const [board, setBoard] = useState<Board | null>(null);
+  const [periode, setPeriode] = useState<"semaine" | "total">("semaine");
+  const [vue, setVue] = useState<"ligue" | "montagne">("ligue");
   useEffect(() => {
-    api<Board>("/classement").then(setBoard);
-  }, []);
+    api<Board>(`/classement?periode=${periode}&vue=${vue}`).then(setBoard);
+  }, [periode, vue]);
   if (!board) return <p className="px-4 py-8 text-sm text-muted">Chargement…</p>;
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <p className="label">Classement · ligue {board.ligue}</p>
       <h1 className="mt-1 text-2xl font-semibold">Votre ligue</h1>
-      <p className="mt-1 text-sm text-muted">Seuls le pseudo et les points sont visibles. Participation facultative.</p>
+      <p className="mt-1 text-sm text-muted">
+        Ligue hebdomadaire : les points repartent de zéro chaque lundi. Seuls le pseudo et les points sont visibles.
+      </p>
+      <div className="mt-4 flex gap-2" role="tablist">
+        {(["ligue", "montagne"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={vue === v}
+            onClick={() => setVue(v)}
+            className={`rounded-xl border px-4 py-1.5 text-sm font-semibold ${vue === v ? "border-brand bg-brand/10 text-brand" : "border-border"}`}
+          >
+            {v === "ligue" ? "Ma ligue" : "⛰️ La montagne"}
+          </button>
+        ))}
+      </div>
+      <div className={`mt-3 flex gap-2 ${vue === "montagne" ? "hidden" : ""}`}>
+        {(["semaine", "total"] as const).map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => setPeriode(p)}
+            className={`rounded-full border px-3 py-1 text-sm ${periode === p ? "border-brand bg-brand/10 text-brand" : "border-border"}`}
+          >
+            {p === "semaine" ? "Cette semaine" : "Depuis le début"}
+          </button>
+        ))}
+      </div>
       {!board.participe && (
         <p className="panel mt-4 p-4 text-sm">
           Vous n&apos;apparaissez pas.{" "}

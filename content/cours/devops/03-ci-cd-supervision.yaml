@@ -1,0 +1,84 @@
+id: devops-03
+module: devops
+niveau: avance
+ordre: 3
+titre: CI/CD, supervision, Odoo.sh et Kubernetes
+duree_minutes: 20
+xp: 30
+contenu: |
+  ## Intégration continue
+  À chaque *push* ou *pull request*, un pipeline (GitHub Actions, GitLab CI) vérifie le code automatiquement.
+  - Contrôles statiques rapides : compilation Python, parsing des XML, linters (`ruff`, `pylint-odoo`), scripts maison (xpath fragiles, dépendances manquantes, migrations invalides).
+  - Tests Odoo : un conteneur PostgreSQL de service, puis `odoo -d ci -i mes_modules --test-enable --stop-after-init` ; le pipeline échoue si un test échoue.
+  - Test de **mise à jour** : restaurer une base anonymisée de l'ancienne version et lancer `-u`, pour détecter les migrations cassées.
+  - Analyse de sécurité : secrets commités (`gitleaks`), dépendances vulnérables.
+
+  ## Déploiement continu
+  - Construire une image versionnée (étiquette = numéro de commit), la pousser dans un registre.
+  - Déployer d'abord en recette (*staging*) sur une copie neutralisée de la production, puis en production après validation.
+  - Procédure de production : sauvegarde, mise en maintenance, mise à jour des modules (`-u`), contrôle du journal, réouverture. Prévoir le retour arrière (image précédente + restauration).
+
+  ## Supervision
+  - Journaux centralisés (Loki, ELK) et alertes sur les `ERROR` et `CRITICAL`.
+  - Métriques : CPU, RAM, disque, connexions PostgreSQL, temps de réponse, workers tués, file des crons.
+  - Sondes de disponibilité sur `/web/health` (route de santé d'Odoo) et sur le certificat HTTPS.
+  - Surveillance de l'espace disque du filestore et des sauvegardes.
+
+  ## Odoo.sh ou auto-hébergement
+  - **Odoo.sh** : plateforme officielle ; branches de développement, recette et production, builds et tests automatiques à chaque push, sauvegardes et mises à jour gérées. Moins de liberté (pas d'accès root, modules système limités), réservé à Odoo Enterprise.
+  - **Auto-hébergement** : liberté totale (versions, extensions, réseau), mais vous assumez sécurité, sauvegardes, supervision et astreinte.
+
+  ## Kubernetes, notions
+  - *Deployment* pour Odoo (plusieurs réplicas), *Service* et *Ingress* (proxy HTTPS), *Secret* pour les mots de passe, *PersistentVolume* pour le filestore partagé.
+  - Le filestore doit être partagé entre réplicas (volume réseau ou stockage objet) et les sessions aussi.
+  - PostgreSQL reste souvent hors du cluster (service géré) ; la complexité ne se justifie qu'à partir d'une certaine charge.
+
+  ## À retenir
+  - Un pipeline rouge bloque la fusion : on corrige ou on supprime le test obsolète, on ne le contourne pas.
+  - Toute mise en production commence par une sauvegarde et prévoit un retour arrière.
+questions:
+- id: q1
+  enonce: Pourquoi tester la mise à jour d'une base anonymisée de l'ancienne version dans la CI ?
+  choix:
+  - Pour gagner de la place
+  - Pour détecter les migrations et vues cassées qu'une base neuve ne révèle pas
+  - Pour réinitialiser les mots de passe
+  - Ce n'est pas utile
+  reponse: 1
+  explication: Une base neuve ne rejoue pas les migrations ; une base existante, si.
+- id: q2
+  enonce: Quelle première étape précède toute mise à jour en production ?
+  choix:
+  - Vider le filestore
+  - Supprimer les journaux
+  - Une sauvegarde complète (base et filestore)
+  - Désactiver HTTPS
+  reponse: 2
+  explication: Elle rend le retour arrière possible.
+- id: q3
+  enonce: Quelle affirmation sur Odoo.sh est juste ?
+  choix:
+  - Il fonctionne uniquement avec Odoo Community
+  - Il interdit les modules spécifiques
+  - Il donne un accès root complet au serveur
+  - Il fournit branches, builds testés et sauvegardes gérées, pour Odoo Enterprise
+  reponse: 3
+  explication: C'est la plateforme officielle, avec moins de liberté système qu'un auto-hébergement.
+- id: q4
+  enonce: Avec plusieurs réplicas Odoo dans Kubernetes, que faut-il partager entre eux ?
+  choix:
+  - Le fichier `__manifest__.py`
+  - Le navigateur des utilisateurs
+  - Rien
+  - Le filestore et les sessions
+  reponse: 3
+  explication: Sinon une pièce jointe enregistrée par un réplica est introuvable pour un autre.
+- id: q5
+  enonce: Quel outil détecte des secrets commités par erreur dans un dépôt ?
+  choix:
+  - '`gitleaks`'
+  - '`pg_dump`'
+  - '`docker compose logs`'
+  - '`EXPLAIN`'
+  reponse: 0
+  explication: Il analyse l'historique git à la recherche de clés et mots de passe.

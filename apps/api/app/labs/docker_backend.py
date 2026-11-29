@@ -10,6 +10,7 @@ La base PostgreSQL des labs n'est pas exposée : les commandes SQL passent par `
 import base64
 import contextlib
 import hashlib
+import importlib.util
 import logging
 import os
 import re
@@ -186,7 +187,7 @@ class DockerLabBackend:
         if version not in lab.versions:
             raise LabError(f"Le lab {lab.id} n'existe pas en Odoo {version}")
         template = lab.template_name(version)
-        with self._template_lock(f"{lab.id}-{version}"):
+        with self._template_lock(template):
             if self._database_exists(template):
                 return template
             build = f"{template}_build"
@@ -198,12 +199,21 @@ class DockerLabBackend:
                 "--log-level=warn",
                 self._admin_env(),
             )
-            self._run_odoo_once(
-                version,
-                f"shell -d {build} --no-http --log-level=warn < /lab/{lab.file_for('seed', version).name}",
-                self._admin_env(),
-                {str(lab.directory): {"bind": "/lab", "mode": "ro"}},
-            )
+            if lab.seed_mode == "rpc" and lab.base_script is not None:
+                # Profil partagé : données saines communes à tous les défis de ce jeu de modules.
+                self._run_odoo_once(
+                    version,
+                    f"shell -d {build} --no-http --log-level=warn < /lab/{lab.base_script.name}",
+                    self._admin_env(),
+                    {str(lab.base_script.parent): {"bind": "/lab", "mode": "ro"}},
+                )
+            elif lab.seed_mode == "shell":
+                self._run_odoo_once(
+                    version,
+                    f"shell -d {build} --no-http --log-level=warn < /lab/{lab.file_for('seed', version).name}",
+                    self._admin_env(),
+                    {str(lab.directory): {"bind": "/lab", "mode": "ro"}},
+                )
             self._psql(f'ALTER DATABASE "{build}" RENAME TO "{template}"')
             self._psql(f'ALTER DATABASE "{template}" WITH IS_TEMPLATE true')
             self._psql(f'REVOKE CONNECT ON DATABASE "{template}" FROM PUBLIC')
@@ -281,6 +291,9 @@ class DockerLabBackend:
         self.sync_proxy()
         host = host_for(name, self.settings.labs_domain)
         self._wait_ready(host)
+        if lab.seed_mode == "rpc":
+            phase("scenario")  # injection des anomalies du défi dans la base saine
+            self._seed_by_rpc(lab, name, version, api_keys["__admin__"])
         phase("pret")
         steps = list(timings.items())
         logger.info(
@@ -295,6 +308,19 @@ class DockerLabBackend:
             host=host,
             secrets={"consultant": {"login": "consultant", "password": consultant_password}, "api_keys": api_keys},
         )
+
+    def _seed_by_rpc(self, lab: LabDefinition, name: str, version: str, admin_key: str) -> None:
+        """Exécute seed.py du défi : `seed(odoo)` reçoit un client administrateur (JSON-2 ou JSON-RPC)."""
+        spec = importlib.util.spec_from_file_location(
+            f"academy_seed_{lab.id.replace('-', '_')}_{version}", lab.file_for("seed", version)
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        client = self.client(name, admin_key, version)
+        try:
+            module.seed(client)
+        finally:
+            client.close()
 
     def _personalize(self, lab: LabDefinition, name: str, version: str, consultant_password: str) -> dict[str, str]:
         """Rend la session unique (mot de passe du consultant, clés API du correcteur) par SQL direct.
@@ -311,6 +337,13 @@ class DockerLabBackend:
             f"UPDATE res_users SET login = 'consultant', "  # noqa: S608
             f"password = '{odoo_hash(consultant_password, PASSWORD_ROUNDS)}' WHERE id = {int(admin_id)}"
         ]
+        # Pas de visites guidées dans les labs : l'onboarding interactif d'Odoo (19) lit la page parente de son cadre,
+        # ce que le navigateur interdit (SecurityError répétée). Le champ n'existe pas en Odoo 17 : on le teste.
+        statements.append(
+            "DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns "
+            "WHERE table_name = 'res_users' AND column_name = 'tour_enabled') THEN "
+            "UPDATE res_users SET tour_enabled = false; END IF; END $$"
+        )
         keys: dict[str, str] = {}
         targets = [("__admin__", int(admin_id))]
         for login in lab.api_key_users:

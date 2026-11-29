@@ -1,0 +1,188 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { RequireAuth } from "@/components/require-auth";
+import { ApiError, api } from "@/lib/api";
+
+type Challenge = {
+  code: string;
+  domaine: string;
+  difficulte: string;
+  notoriete: number;
+  histoire: string;
+  brief: string;
+  actions: string[];
+  ordre: number[];
+  indices: string[];
+  nb_indices: number;
+  resolu: boolean;
+  explication: string | null;
+  penalite_indice: number;
+};
+type Outcome = { ok: boolean; message?: string; gagne?: number; explication?: string };
+
+function ChallengeView({ code }: { code: string }) {
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [action, setAction] = useState<number | null>(null);
+  const [diagnostic, setDiagnostic] = useState("");
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [seconds, setSeconds] = useState(0);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api<Challenge>(`/aventure/defis/${code}`).then(setChallenge, (e: ApiError) => setError(e.message));
+  }, [code]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  async function hint() {
+    const r = await api<{ indices: string[] }>(`/aventure/defis/${code}/indice`, { method: "POST" });
+    setChallenge((c) => (c ? { ...c, indices: r.indices } : c));
+  }
+
+  async function submit() {
+    if (!challenge || action === null) return;
+    setBusy(true);
+    try {
+      const r = await api<Outcome>(`/aventure/defis/${code}/soumettre`, {
+        method: "POST",
+        body: { action, diagnostic, ordre: challenge.ordre },
+      });
+      setOutcome(r);
+      if (r.ok) setChallenge({ ...challenge, resolu: true, explication: r.explication ?? null });
+    } catch (e) {
+      setOutcome({ ok: false, message: e instanceof ApiError ? e.message : "Envoi impossible." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <p className="text-bad">{error}</p>
+        <Link href="/aventure" className="btn-secondary mt-4">
+          Retour à la carte
+        </Link>
+      </div>
+    );
+  }
+  if (!challenge) return <p className="px-4 py-8 text-sm text-muted">Chargement…</p>;
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const gain = Math.max(15, challenge.notoriete - challenge.indices.length * challenge.penalite_indice);
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className="flex items-center justify-between">
+        <Link href="/aventure" className="text-sm text-muted hover:text-foreground">
+          ← La montagne
+        </Link>
+        <span className="font-mono text-sm text-muted">
+          {minutes}:{String(seconds % 60).padStart(2, "0")}
+        </span>
+      </div>
+      <p className="label mt-4">
+        {challenge.code} · {challenge.domaine}
+      </p>
+      <h1 className="mt-1 text-2xl leading-snug font-bold">{challenge.histoire}</h1>
+
+      <div className="panel mt-6 border-l-4 border-l-[#017e84] p-5">
+        <p className="label">Le client écrit</p>
+        <p className="mt-2 text-lg leading-relaxed italic">{challenge.brief}</p>
+      </div>
+
+      <section className="mt-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold">Indices</h2>
+          {!challenge.resolu && challenge.indices.length < challenge.nb_indices && (
+            <button type="button" className="btn-secondary text-sm" onClick={hint}>
+              💡 Un indice (−{challenge.penalite_indice})
+            </button>
+          )}
+        </div>
+        {challenge.indices.length === 0 && (
+          <p className="mt-2 text-sm text-muted">Essayez d&apos;abord sans indice : gain maximal.</p>
+        )}
+        <ol className="mt-3 space-y-2">
+          {challenge.indices.map((h, i) => (
+            <li key={i} className="flex gap-3 rounded-xl border border-accent/50 bg-accent/10 p-3 text-base">
+              <span aria-hidden>💡</span>
+              {h}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {!challenge.resolu && (
+        <section className="mt-8">
+          <h2 className="text-lg font-bold">1. Quelle correction appliquez-vous ?</h2>
+          <div className="mt-3 space-y-2">
+            {challenge.actions.map((a, i) => (
+              <label
+                key={i}
+                className={`flex cursor-pointer gap-3 rounded-xl border p-3 text-base ${
+                  action === i ? "border-brand bg-brand/10" : "border-border hover:border-brand"
+                }`}
+              >
+                <input type="radio" name="action" checked={action === i} onChange={() => setAction(i)} />
+                {a}
+              </label>
+            ))}
+          </div>
+          <h2 className="mt-6 text-lg font-bold">2. Votre diagnostic</h2>
+          <p className="text-sm text-muted">Cause observée, ce que vous avez vérifié, correction appliquée.</p>
+          <textarea
+            className="field mt-2 min-h-32"
+            maxLength={3000}
+            value={diagnostic}
+            onChange={(e) => setDiagnostic(e.target.value)}
+            aria-label="Diagnostic"
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={action === null || diagnostic.trim().length < 15 || busy}
+              onClick={submit}
+            >
+              Soumettre au contrôle qualité
+            </button>
+            <span className="text-sm text-muted">Gain possible : +{gain}</span>
+          </div>
+        </section>
+      )}
+
+      {outcome && !outcome.ok && (
+        <p className="panel mt-4 border-l-4 border-l-bad p-4 text-base" role="alert">
+          {outcome.message}
+        </p>
+      )}
+      {challenge.resolu && (
+        <div className="panel mt-6 border-l-4 border-l-ok p-5">
+          <p className="text-lg font-bold text-ok">
+            Défi résolu{outcome?.gagne ? ` · +${outcome.gagne} de notoriété` : ""}
+          </p>
+          <p className="mt-2 text-base leading-relaxed">{challenge.explication}</p>
+          <Link href="/aventure" className="btn-primary mt-4">
+            Continuer l&apos;ascension →
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ChallengePage() {
+  const params = useParams<{ code: string }>();
+  return (
+    <RequireAuth>
+      <ChallengeView code={params.code} />
+    </RequireAuth>
+  );
+}

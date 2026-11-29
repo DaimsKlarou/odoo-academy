@@ -1,0 +1,80 @@
+id: owl-02
+module: owl
+niveau: intermediaire
+ordre: 2
+titre: État réactif, hooks et services
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## L'état réactif
+  - `this.state = useState({ compteur: 0 });` dans `setup()` crée un objet réactif.
+  - Toute modification (`this.state.compteur++`) redessine automatiquement les parties du template qui l'utilisent.
+  - On n'écrit pas de constructeur : l'initialisation se fait dans `setup()`, où l'on appelle les hooks.
+
+  ## Les hooks du cycle de vie
+  - `onWillStart(async () => ...)` : charger des données avant le premier rendu (le composant attend la promesse).
+  - `onMounted` : le composant est dans le DOM (mesures, bibliothèque externe).
+  - `onWillUpdateProps` : réagir à un changement de propriétés.
+  - `onWillUnmount` : nettoyer (retirer un écouteur, arrêter un minuteur).
+  - `useRef('nom')` : accéder à un élément du DOM marqué `t-ref="nom"`.
+
+  ## Les services Odoo
+  Le client web fournit des services, obtenus avec `useService` (de `@web/core/utils/hooks`).
+  - `orm` : `await this.orm.searchRead('sale.order', domaine, ['name', 'amount_total'])`, `call`, `create`, `write`.
+  - `action` : `this.action.doAction(...)` pour ouvrir une vue ou une action.
+  - `notification` : `this.notification.add('Enregistré', { type: 'success' })`.
+  - `dialog` : ouvrir une boîte de dialogue.
+  - Les appels ORM du client passent par les droits de l'utilisateur connecté, comme dans l'interface.
+
+  ## Exemple : un tableau de bord
+  Un tableau de bord commercial charge ses indicateurs dans `onWillStart` via `orm.call` sur une méthode Python qui agrège les données, puis stocke le résultat dans `useState`. Un bouton *Actualiser* relance l'appel et l'état se redessine seul.
+
+  ## À retenir
+  - Hooks uniquement dans `setup()`, jamais dans une méthode appelée plus tard.
+  - Agrégez côté serveur (une méthode Python) plutôt que de rapatrier des milliers de lignes dans le navigateur.
+questions:
+- id: q1
+  enonce: Où appelle-t-on les hooks comme `useState` ou `useService` ?
+  choix:
+  - Dans le manifeste
+  - Dans `setup()`
+  - Dans le template
+  - Dans n'importe quelle méthode de clic
+  reponse: 1
+  explication: Les hooks doivent être appelés pendant la construction du composant, donc dans `setup()`.
+- id: q2
+  enonce: Quel hook utiliser pour charger des données avant le premier affichage ?
+  choix:
+  - '`onWillUnmount`'
+  - '`useRef`'
+  - '`onMounted`'
+  - '`onWillStart`'
+  reponse: 3
+  explication: '`onWillStart` accepte une fonction asynchrone ; le rendu attend sa fin.'
+- id: q3
+  enonce: Quel service permet de lire des enregistrements depuis un composant ?
+  choix:
+  - '`orm`'
+  - '`dialog`'
+  - '`title`'
+  - '`notification`'
+  reponse: 0
+  explication: '`orm.searchRead`, `orm.call`, etc.'
+- id: q4
+  enonce: Que se passe-t-il quand on modifie `this.state.total` créé par `useState` ?
+  choix:
+  - Rien tant qu'on n'appelle pas `render()` manuellement
+  - Le composant se redessine automatiquement
+  - La page entière se recharge
+  - 'Une erreur : l''état est en lecture seule'
+  reponse: 1
+  explication: L'état réactif déclenche le rendu des parties concernées.
+- id: q5
+  enonce: Un appel `orm.searchRead` est-il soumis aux droits de l'utilisateur ?
+  choix:
+  - Seulement pour les factures
+  - Non, le client web agit en superutilisateur
+  - Oui, il passe par les droits de l'utilisateur connecté
+  - Seulement en mode debug
+  reponse: 2
+  explication: 'Le client web appelle le serveur avec la session de l''utilisateur : droits et règles s''appliquent.'

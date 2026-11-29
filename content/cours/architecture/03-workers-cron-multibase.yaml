@@ -1,0 +1,105 @@
+id: architecture-03
+module: architecture
+niveau: intermediaire
+ordre: 3
+titre: "Workers, crons et multi-base"
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Mode multi-thread et mode prefork
+  - Avec `workers = 0` (par défaut), Odoo tourne dans **un seul processus** avec plusieurs threads : idéal
+    en développement, insuffisant en production.
+  - Avec `workers > 0`, Odoo passe en mode **prefork** : un processus maître lance plusieurs **processus**
+    workers HTTP. Python n'exécute qu'un thread à la fois par processus (le **GIL**) : des processus séparés
+    utilisent vraiment tous les cœurs.
+  - Règle de départ courante : `workers = 2 × cœurs + 1`, à ajuster selon la mémoire disponible.
+
+  ## Le worker gevent
+  En prefork, un processus **gevent** à part écoute sur `gevent_port` (8072 par défaut) les connexions
+  longues (**websocket**) du bus de notifications : discussions, notifications en direct. Le proxy web
+  (nginx) doit rediriger `/websocket` vers ce port.
+
+  ## Les limites qui tuent un worker
+  Chaque worker est surveillé :
+  - `limit_memory_soft` (2 Gio par défaut) : au-delà, le worker est recyclé **après** sa requête ;
+  - `limit_memory_hard` (2,5 Gio par défaut) : au-delà, il est **tué immédiatement** ;
+  - `limit_time_cpu` (60 s) et `limit_time_real` (120 s) : temps maximum d'une requête.
+
+  Une limite trop basse donne des erreurs aléatoires et des PDF qui échouent ; trop haute, un seul rapport
+  peut saturer le serveur. Le signal se lit dans les logs du serveur.
+
+  ## Les crons
+  Une action planifiée est un enregistrement `ir.cron`, déclaré en XML dans `data/`, qui appelle
+  une méthode Python du modèle :
+  - `model_id` : le modèle visé ;
+  - `code` : par exemple `model._cron_relancer_devis()` ;
+  - `interval_number` et `interval_type` : la fréquence.
+
+  Les crons sont exécutés par des threads ou processus dédiés (`max_cron_threads`, 2 par défaut). Un cron
+  verrouille sa ligne en base pendant qu'il tourne, pour qu'il ne s'exécute pas deux fois en même temps.
+  Un cron qui traite beaucoup de données doit travailler **par lots** et pouvoir reprendre où il s'est arrêté.
+
+  ## Connexions à la base
+  Chaque worker ouvre ses propres connexions à PostgreSQL, jusqu'à `db_maxconn` (64 par défaut). Il faut
+  que `workers × db_maxconn`, plus les crons, reste sous le `max_connections` de PostgreSQL.
+
+  ## Multi-base et multi-société
+  - Un serveur peut servir **plusieurs bases** ; `dbfilter` choisit la base selon le nom de domaine
+    (ex. `^%d$` prend le premier segment du domaine) et `list_db = False` masque le gestionnaire de bases.
+  - Le **multi-société** se fait dans **une seule base** : champ `company_id` sur les documents, règles
+    multi-société, et `env.company` pour la société active.
+
+  ## Ce qui change entre 17, 18 et 19
+  Le modèle de processus est le même ; en 19, la couche HTTP renomme le type de route `json` en `jsonrpc`
+  (l'ancien nom reste un alias déprécié).
+
+  ## À retenir
+  - Production = prefork (`workers > 0`) + worker gevent pour le websocket.
+  - Des erreurs aléatoires et des PDF qui échouent font penser à `limit_memory_hard`.
+  - Multi-base : `dbfilter` ; multi-société : une base, plusieurs `company_id`.
+questions:
+  - id: q1
+    enonce: "Pourquoi Odoo utilise-t-il des processus (prefork) plutôt que des threads en production ?"
+    choix:
+      - "Parce que PostgreSQL refuse les threads"
+      - "Parce que le GIL empêche plusieurs threads Python de calculer en parallèle"
+      - "Parce que les threads sont interdits sous Linux"
+      - "Pour économiser de la mémoire"
+    reponse: 1
+    explication: "Le GIL limite un processus Python à un thread actif ; plusieurs processus utilisent tous les cœurs."
+  - id: q2
+    enonce: "Depuis ce matin, des impressions PDF lourdes échouent au hasard. Quel paramètre suspecter en premier ?"
+    choix:
+      - "dbfilter"
+      - "list_db"
+      - "limit_memory_hard"
+      - "gevent_port"
+    reponse: 2
+    explication: "Un worker qui dépasse limit_memory_hard est tué immédiatement, la requête en cours échoue."
+  - id: q3
+    enonce: "À quoi sert le worker gevent ?"
+    choix:
+      - "Aux connexions longues (websocket) du bus de notifications"
+      - "À exécuter les crons"
+      - "À compiler les assets"
+      - "À sauvegarder la base"
+    reponse: 0
+    explication: "Le worker gevent écoute sur gevent_port pour le websocket utilisé par le bus."
+  - id: q4
+    enonce: "Comment un client gère-t-il trois sociétés de son groupe dans Odoo ?"
+    choix:
+      - "Trois serveurs Odoo séparés obligatoirement"
+      - "Trois bases filtrées par dbfilter obligatoirement"
+      - "Un module par société"
+      - "Une seule base en multi-société, avec company_id sur les documents"
+    reponse: 3
+    explication: "Le multi-société se gère dans une même base ; dbfilter sert au multi-base."
+  - id: q5
+    enonce: "Un cron qui traite 200 000 lignes d'un coup échoue toutes les nuits. Quelle approche adopter ?"
+    choix:
+      - "Augmenter max_cron_threads à 20"
+      - "Le traiter par lots, en pouvant reprendre là où il s'est arrêté"
+      - "Le lancer à la main chaque matin"
+      - "Désactiver limit_time_real pour tous les workers"
+    reponse: 1
+    explication: "Le traitement par lots limite la durée des transactions, la mémoire et les verrous."

@@ -1,0 +1,165 @@
+module: recrutement
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quel modèle représente une candidature ?
+  choix:
+  - hr.job
+  - hr.applicant
+  - hr.employee
+  - hr.leave
+  reponse: 1
+  explication: hr.applicant.
+- id: t02
+  enonce: Le poste du Recrutement est le même modèle que…
+  choix:
+  - Le poste du module Employés (hr.job)
+  - Le département
+  - Le contrat
+  - Le produit
+  reponse: 0
+  explication: hr.job est partagé.
+- id: t03
+  enonce: Comment recevoir automatiquement les CV d'un poste ?
+  choix:
+  - Via un jour férié
+  - Via la paie
+  - Via une facture
+  - Via l'adresse e-mail du poste
+  reponse: 3
+  explication: Alias e-mail.
+- id: t04
+  enonce: Une raison de refus est…
+  choix:
+  - Facultative
+  - Obligatoire dans l'assistant de refus
+  - Réservée à la paie
+  - Un jour de congé
+  reponse: 1
+  explication: Champ requis.
+- id: t05
+  enonce: Que fait l'étape marquée Hired Stage ?
+  choix:
+  - Supprime le candidat
+  - Envoie la paie
+  - Compte la candidature comme embauchée
+  - Crée une facture
+  reponse: 2
+  explication: Étape d'embauche.
+- id: t06
+  enonce: Une candidature refusée peut-elle être réactivée ?
+  choix:
+  - Oui, via Restaurer
+  - Non
+  - Seulement en 17
+  - Seulement par l'administrateur système
+  reponse: 0
+  explication: Elle reste consultable.
+- id: t07
+  enonce: En Odoo 18, les candidatures d'une même personne sont regroupées dans…
+  choix:
+  - Un vivier
+  - Un département
+  - Une étiquette
+  - Un Candidat (hr.candidate)
+  reponse: 3
+  explication: Modèle propre à 18.
+- id: t08
+  enonce: En Odoo 19, on garde un bon profil non retenu dans…
+  choix:
+  - Un vivier de talents
+  - Un journal
+  - Un congé
+  - Une liste de prix
+  reponse: 0
+  explication: Viviers de talents.
+- id: t09
+  enonce: Que voit un Interviewer ?
+  choix:
+  - Toutes les candidatures
+  - La comptabilité
+  - Les candidatures où il est interviewer
+  - Les bulletins
+  reponse: 2
+  explication: Accès restreint.
+- id: t10
+  enonce: Comment planifier un entretien ?
+  choix:
+  - Par une facture
+  - Par le bouton Réunions de la candidature
+  - Par un jour férié
+  - Par le site web uniquement
+  reponse: 1
+  explication: Calendrier intégré.
+- id: t11
+  enonce: 'Le candidat se désiste : on…'
+  choix:
+  - Supprime la candidature
+  - Crée l'employé
+  - Refuse avec la raison adaptée
+  - Ne fait rien
+  reponse: 2
+  explication: Historique conservé.
+- id: t12
+  enonce: Que crée le bouton Créer un employé ?
+  choix:
+  - Une fiche employé reliée à la candidature
+  - Un utilisateur administrateur
+  - Un bulletin
+  - Une facture
+  reponse: 0
+  explication: Nom, poste, département repris.
+- id: t13
+  enonce: Quel rapport montre l'efficacité des canaux de recrutement ?
+  choix:
+  - Balance âgée
+  - Grand livre
+  - Rapport TVA
+  - Candidatures par source
+  reponse: 3
+  explication: Analyse du recrutement.
+- id: t14
+  enonce: Où publier l'annonce d'un poste en ligne ?
+  choix:
+  - Dans la paie
+  - Sur la page Emplois du site web
+  - Dans les congés
+  - Dans la comptabilité
+  reponse: 1
+  explication: Module Site Web.
+- id: t15
+  enonce: Que contient l'assistant de refus en plus de la raison ?
+  choix:
+  - L'option d'envoyer un e-mail au candidat
+  - Le salaire
+  - Le badge
+  - La TVA
+  reponse: 0
+  explication: Modèle d'e-mail.
+- id: t16
+  enonce: Qui configure les étapes et les raisons de refus ?
+  choix:
+  - L'interviewer
+  - Le candidat
+  - Le comptable
+  - L'administrateur Recrutement
+  reponse: 3
+  explication: Configuration réservée.
+- id: t17
+  enonce: Pourquoi ne pas supprimer les candidatures refusées ?
+  choix:
+  - Elles coûtent une licence
+  - Pour garder l'historique et les statistiques
+  - Pour la TVA
+  - Pour la paie
+  reponse: 1
+  explication: Rapports et doublons.
+- id: t18
+  enonce: Après embauche, que faut-il compléter avant le premier bulletin ?
+  choix:
+  - Les informations contractuelles
+  - Le thème du site
+  - Les étiquettes produits
+  - La balance âgée
+  reponse: 0
+  explication: Contrat ou version de l'employé.

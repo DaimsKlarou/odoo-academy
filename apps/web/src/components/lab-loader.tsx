@@ -7,6 +7,7 @@ const STEPS: { phase: string; label: string; width: string }[] = [
   { phase: "copie", label: "Copie de la base du client", width: "w-1/4" },
   { phase: "personnalisation", label: "Création de votre accès consultant", width: "w-2/4" },
   { phase: "demarrage", label: "Démarrage d'Odoo", width: "w-3/4" },
+  { phase: "scenario", label: "Mise en place de la situation du client", width: "w-[88%]" },
   { phase: "pret", label: "Votre instance est prête", width: "w-full" },
 ];
 

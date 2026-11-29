@@ -1,0 +1,35 @@
+id: v06-m01
+ville: 6
+titre: Les RH n'y comprennent plus rien
+niveau: avance
+profil: rh
+versions: [19]
+points: 150
+temps_reference_minutes: 45
+detail: 3          # 3 = message vague (ressenti utilisateur), aucun module cité
+problemes: 3
+ticket:
+  client: Logistique Lagune SARL
+  commune: Vridi
+  interlocuteur: Mme Nadège Tano, responsable des ressources humaines
+  priorite: P3
+  message: |
+    Bonjour,
+    Je vous écris car plusieurs choses nous semblent bizarres chez nous depuis la rentrée. Les heures
+    théoriques de Mme Sidibé, qui travaille 40 heures par semaine dans notre bureau, ne correspondent pas à ce
+    qu'elle fait réellement. Konan Assi est arrivé il y a six mois seulement et pourtant son solde de congés est
+    celui d'un salarié qui serait là depuis un an. Enfin, Estelle a déposé une demande de congés il y a plus
+    d'une semaine : personne ne m'a prévenue et rien n'a bougé.
+    Je compte sur vous pour remettre tout cela d'équerre, sans bouleverser les autres collègues (nous avons déjà
+    nos équipes d'entrepôt à 45 heures, ce n'est pas le sujet).
+indices:
+  - "Les trois sujets touchent trois endroits différents : la fiche d'un employé, ses droits à congés et la configuration d'un type de congé."
+  - "Comparez le temps de travail annoncé avec le calendrier rattaché à l'employée ; relisez la règle des congés (2 jours par mois travaillé) face à la date d'arrivée de Konan ; regardez qui est prévenu quand un congé est demandé."
+  - "Il ne faut pas modifier le calendrier d'entrepôt (il sert à d'autres employés) : changez le calendrier de l'employée concernée."
+explication: |
+  1) Mme Sidibé est rattachée au calendrier « Entrepôt 45 h » alors qu'elle travaille 40 h : on lui rattache « Bureau 40 h »
+  (sans modifier le calendrier d'entrepôt, utilisé par d'autres). 2) Konan Assi, arrivé il y a six mois, a reçu une
+  allocation de 24 jours alors que la règle (2 jours par mois travaillé) donne 12 jours : on corrige l'allocation (ou
+  on la remplace) à 12 jours. 3) Le type « Congé payé » n'a plus de responsable à notifier (champ « Notifier les RH »
+  vide) : personne n'est averti des demandes. On désigne un responsable des congés, sans supprimer la demande ni
+  supprimer la validation.

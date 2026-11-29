@@ -1,0 +1,165 @@
+module: paie
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quel modèle représente un bulletin de paie ?
+  choix:
+  - hr.payslip.run
+  - hr.payslip
+  - hr.salary.rule
+  - account.move
+  reponse: 1
+  explication: hr.payslip ; le lot est hr.payslip.run.
+- id: t02
+  enonce: Quel modèle représente une règle salariale ?
+  choix:
+  - hr.salary.rule
+  - hr.leave
+  - hr.job
+  - hr.payroll.structure.type
+  reponse: 0
+  explication: hr.salary.rule.
+- id: t03
+  enonce: Une structure salariale contient…
+  choix:
+  - Des congés
+  - Des factures
+  - Des employés
+  - Des règles salariales ordonnées
+  reponse: 3
+  explication: Chaque règle donne une ligne.
+- id: t04
+  enonce: Où mettre un taux qui change chaque année ?
+  choix:
+  - Dans le nom de la règle
+  - Dans l'employé
+  - Dans un paramètre de règle daté
+  - Dans un jour férié
+  reponse: 2
+  explication: Paramètres de règle.
+- id: t05
+  enonce: Comment calculer les bulletins de tous les employés d'un mois ?
+  choix:
+  - Avec un lot de paie
+  - Un par un uniquement
+  - Par la comptabilité
+  - Par le site web
+  reponse: 0
+  explication: Lots de paie.
+- id: t06
+  enonce: Quel statut existait en 17/18 mais plus en 19 ?
+  choix:
+  - Brouillon
+  - En attente
+  - Payé
+  - Annulé
+  reponse: 1
+  explication: 'Odoo 19 : Brouillon, Validé, Payé, Annulé.'
+- id: t07
+  enonce: Les jours travaillés du bulletin proviennent…
+  choix:
+  - Des factures
+  - Des étiquettes
+  - Du site web
+  - Des prestations (entrées de travail)
+  reponse: 3
+  explication: Horaire ou présences, plus congés.
+- id: t08
+  enonce: Une avance sur salaire à retenir ce mois-ci se saisit…
+  choix:
+  - En entrée salariale
+  - Dans le plan comptable
+  - En jour férié
+  - Dans le poste
+  reponse: 0
+  explication: Élément variable.
+- id: t09
+  enonce: Quel compte SYSCOHADA porte le net à payer ?
+  choix:
+  - '661100'
+  - '411100'
+  - '422000'
+  - '701100'
+  reponse: 2
+  explication: Personnel, rémunérations dues.
+- id: t10
+  enonce: Quel compte est débité du salaire brut ?
+  choix:
+  - '422000'
+  - 661100 Salaires
+  - '443100'
+  - '521000'
+  reponse: 1
+  explication: Charge de personnel.
+- id: t11
+  enonce: Qui annule un bulletin validé ?
+  choix:
+  - L'administrateur de paie
+  - L'employé
+  - Le comptable fournisseurs
+  - Le client
+  reponse: 0
+  explication: Droit réservé.
+- id: t12
+  enonce: Corriger un bulletin déjà payé se fait par…
+  choix:
+  - Suppression
+  - Modification directe
+  - Un bulletin d'extourne puis un bulletin correct
+  - Un avoir client
+  reponse: 2
+  explication: Bouton Revert.
+- id: t13
+  enonce: Un bulletin peut être supprimé s'il est…
+  choix:
+  - Payé
+  - Validé
+  - Dans un lot
+  - En brouillon ou annulé
+  reponse: 3
+  explication: Règle d'Odoo.
+- id: t14
+  enonce: 'CNPS et ITS dans Odoo :'
+  choix:
+  - Sont calculés automatiquement sans paramétrage
+  - Sont à paramétrer en règles et paramètres validés par le client
+  - N'existent pas
+  - Sont des types de congés
+  reponse: 1
+  explication: Exemples à paramétrer.
+- id: t15
+  enonce: Un bulletin exceptionnel (solde de tout compte) se crée…
+  choix:
+  - En hors-cycle
+  - Dans le recrutement
+  - Dans les congés
+  - En facture
+  reponse: 0
+  explication: Bouton Hors-cycle.
+- id: t16
+  enonce: Les charges patronales…
+  choix:
+  - Réduisent le net
+  - Sont des congés
+  - Ne sont pas comptabilisées
+  - N'impactent pas le net mais sont comptabilisées
+  reponse: 3
+  explication: Coût employeur.
+- id: t17
+  enonce: 'Une correction en brouillon : on modifie…'
+  choix:
+  - La donnée source puis on recalcule
+  - La ligne calculée à la main
+  - La comptabilité
+  - Le poste
+  reponse: 0
+  explication: Sinon le recalcul écrase.
+- id: t18
+  enonce: Avant de calculer la paie, il faut vérifier…
+  choix:
+  - Le thème du site
+  - Les listes de prix
+  - Congés et présences du mois
+  - Les étiquettes
+  reponse: 2
+  explication: Données d'entrée.

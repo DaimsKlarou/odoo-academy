@@ -1,0 +1,165 @@
+module: employes
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quel modèle représente un département ?
+  choix:
+  - hr.job
+  - hr.department
+  - res.company
+  - hr.version
+  reponse: 1
+  explication: hr.department.
+- id: t02
+  enonce: Quel modèle représente un poste ?
+  choix:
+  - hr.job
+  - hr.employee
+  - hr.department
+  - res.partner
+  reponse: 0
+  explication: hr.job, aussi utilisé par le Recrutement.
+- id: t03
+  enonce: L'organigramme repose sur…
+  choix:
+  - Le coach
+  - Le poste
+  - Le lieu de travail
+  - Le manager de chaque employé
+  reponse: 3
+  explication: Relation employé → manager.
+- id: t04
+  enonce: Un employé doit-il obligatoirement être un utilisateur Odoo ?
+  choix:
+  - Oui
+  - Seulement les managers
+  - Non
+  - Seulement en Odoo 19
+  reponse: 2
+  explication: Employé et utilisateur sont distincts.
+- id: t05
+  enonce: En Odoo 19, l'historique des contrats est porté par…
+  choix:
+  - Les versions de l'employé (hr.version)
+  - Un menu Contrats séparé
+  - Les congés
+  - Les factures
+  reponse: 0
+  explication: Le module hr_contract a été fusionné dans hr.
+- id: t06
+  enonce: En Odoo 17 et 18, le contrat est…
+  choix:
+  - Un champ texte
+  - Un document séparé (module hr_contract)
+  - Inexistant
+  - Une étiquette
+  reponse: 1
+  explication: Menu Contrats avec statuts.
+- id: t07
+  enonce: Comment gérer un départ ?
+  choix:
+  - Supprimer la fiche
+  - Changer de société
+  - Retirer le nom
+  - Archiver avec raison et date de départ
+  reponse: 3
+  explication: Assistant de départ.
+- id: t08
+  enonce: Un départ saisi par erreur se corrige en…
+  choix:
+  - Recréant l'employé
+  - Désarchivant la fiche
+  - Modifiant la paie
+  - Changeant le manager
+  reponse: 1
+  explication: Filtre Archivés puis Désarchiver.
+- id: t09
+  enonce: Qui peut voir les informations privées d'un employé ?
+  choix:
+  - Les officiers RH
+  - Tout le monde
+  - Les clients
+  - Les fournisseurs
+  reponse: 0
+  explication: Réservé aux droits RH.
+- id: t10
+  enonce: Où conserver le matricule de l'ancien logiciel de paie ?
+  choix:
+  - Dans le nom
+  - Dans une étiquette
+  - Dans le champ Référence employé
+  - Dans l'e-mail
+  reponse: 2
+  explication: Champ ajouté par la Paie.
+- id: t11
+  enonce: Pourquoi une colonne id dans un import d'employés ?
+  choix:
+  - Pour la TVA
+  - Pour réimporter sans doublons
+  - Pour l'organigramme
+  - Pour le badge
+  reponse: 1
+  explication: Identifiant externe.
+- id: t12
+  enonce: À quoi servent le badge et le PIN d'un employé ?
+  choix:
+  - À la paie
+  - Aux congés
+  - Au recrutement
+  - Au pointage (Présence)
+  reponse: 3
+  explication: Identification au kiosque.
+- id: t13
+  enonce: Que préremplit un modèle de contrat ?
+  choix:
+  - Type, horaires et structure salariale
+  - Les factures
+  - Les congés pris
+  - L'organigramme
+  reponse: 0
+  explication: Gain de temps à l'embauche.
+- id: t14
+  enonce: Le manager d'un département est…
+  choix:
+  - Ignoré
+  - Proposé comme manager des employés rattachés
+  - Obligatoirement administrateur
+  - Un poste
+  reponse: 1
+  explication: Proposition automatique.
+- id: t15
+  enonce: Où lancer les tâches d'intégration d'un nouvel arrivant ?
+  choix:
+  - En Comptabilité
+  - Dans les congés
+  - Via les plans d'intégration de la fiche employé
+  - Dans le site web
+  reponse: 2
+  explication: Plans d'activités.
+- id: t16
+  enonce: Un client migre de 17 vers 19 et ne trouve plus le menu Contrats. Explication ?
+  choix:
+  - Bug
+  - Le contrat est désormais porté par les versions de l'employé
+  - Il faut un module payant
+  - Les contrats sont supprimés
+  reponse: 1
+  explication: Changement de modèle en 19.
+- id: t17
+  enonce: Que devient le badge d'un employé archivé ?
+  choix:
+  - Il fonctionne toujours
+  - Il change de numéro
+  - Il devient PIN
+  - Il ne permet plus de pointer
+  reponse: 3
+  explication: La fiche archivée n'est plus proposée.
+- id: t18
+  enonce: Pourquoi ne pas supprimer la fiche d'un ancien salarié ?
+  choix:
+  - Elle porte l'historique paie, congés et présences
+  - Cela coûte une licence
+  - Cela supprime le département
+  - Cela bloque l'organigramme
+  reponse: 0
+  explication: Historique à conserver.

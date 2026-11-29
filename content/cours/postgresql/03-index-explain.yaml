@@ -1,0 +1,99 @@
+id: postgresql-03
+module: postgresql
+niveau: intermediaire
+ordre: 3
+titre: "Index et lecture d'un plan avec EXPLAIN ANALYZE"
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## À quoi sert un index
+  Sans index, PostgreSQL lit **toute la table** pour trouver les lignes (Seq Scan). Un index est une
+  structure triée qui permet d'aller directement aux bonnes lignes, comme l'index d'un livre.
+  - **B-tree** (par défaut) : égalité, comparaisons, tri (`=`, `<`, `ORDER BY`) ;
+  - **index partiel** : seulement certaines lignes (`WHERE active`), plus petit ;
+  - **multicolonne** : pour des filtres combinés, dans le bon ordre de colonnes ;
+  - **GIN avec trigrammes** (`pg_trgm`) : pour les recherches `ilike '%texte%'`.
+
+  ## Les index dans Odoo
+  Sur un champ, l'option `index` crée l'index à l'installation ou à la mise à jour du module :
+  - `index=True` : un B-tree ;
+  - `index='btree_not_null'` : un B-tree qui ignore les valeurs vides, idéal pour un champ rarement rempli ;
+  - `index='trigram'` : un GIN trigramme pour les recherches textuelles.
+
+  Les Many2one ne sont **pas** indexés automatiquement (sauf cas particuliers) : un `partner_id` filtré
+  souvent mérite `index=True`.
+
+  ## Le coût d'un index
+  Chaque index ralentit les écritures (il faut le mettre à jour) et prend de la place. On indexe ce qui est
+  **filtré ou trié souvent**, après l'avoir mesuré, pas tout « au cas où ».
+
+  ## Lire un plan d'exécution
+  `EXPLAIN` montre le plan prévu ; `EXPLAIN (ANALYZE, BUFFERS)` exécute vraiment la requête et donne les
+  temps réels. Ce qu'il faut repérer :
+  - **Seq Scan** sur une grosse table avec un filtre sélectif : il manque probablement un index ;
+  - **Index Scan** / **Bitmap Index Scan** : l'index est utilisé ;
+  - **Nested Loop**, **Hash Join** : les stratégies de jointure ;
+  - l'écart entre `rows` estimé et `actual rows` : un grand écart signale des statistiques périmées
+    (`ANALYZE nom_table` les recalcule).
+
+  Attention : `EXPLAIN ANALYZE` **exécute** la requête. Sur un `UPDATE` ou `DELETE`, faites-le dans une
+  transaction annulée (`BEGIN; ... ROLLBACK;`).
+
+  ## La démarche complète
+  - Trouver la requête lente : logs Odoo en `debug_sql`, profileur d'Odoo, ou `pg_stat_statements`
+    (les requêtes les plus coûteuses depuis le démarrage).
+  - Lire son plan avec `EXPLAIN (ANALYZE, BUFFERS)`.
+  - Ajouter l'index **dans le module** (option `index` du champ) plutôt qu'à la main, pour qu'il soit
+    recréé sur toutes les bases.
+  - Mesurer à nouveau et comparer.
+
+  ## À retenir
+  - Seq Scan + filtre sélectif sur une grande table = index candidat.
+  - `index=True`, `'btree_not_null'`, `'trigram'` selon l'usage.
+  - Mesurer avant et après ; un index a un coût en écriture.
+questions:
+  - id: q1
+    enonce: "Une recherche ilike '%ref%' sur des milliers de partenaires est lente. Quel index convient ?"
+    choix:
+      - "Un B-tree simple"
+      - "Aucun index ne peut aider"
+      - "index='trigram' (GIN avec trigrammes)"
+      - "Un index sur la colonne id"
+    reponse: 2
+    explication: "Un B-tree ne sert pas pour un motif qui commence par %; le trigramme, si."
+  - id: q2
+    enonce: "Quel index choisir pour un champ rempli sur seulement 2 % des lignes et souvent filtré ?"
+    choix:
+      - "index='btree_not_null'"
+      - "index='trigram'"
+      - "Aucun"
+      - "Un index sur write_date"
+    reponse: 0
+    explication: "btree_not_null ignore les valeurs vides : l'index est petit et efficace."
+  - id: q3
+    enonce: "Que signale un Seq Scan sur une table de 2 millions de lignes pour ne garder que 10 lignes ?"
+    choix:
+      - "Un fonctionnement optimal"
+      - "Une base corrompue"
+      - "Un problème réseau"
+      - "Un index probablement manquant"
+    reponse: 3
+    explication: "Lire toute la table pour un filtre très sélectif indique un index manquant ou inutilisable."
+  - id: q4
+    enonce: "Que fait EXPLAIN ANALYZE de plus qu'EXPLAIN ?"
+    choix:
+      - "Il crée les index manquants"
+      - "Il exécute la requête et donne les temps et lignes réels"
+      - "Il sauvegarde la table"
+      - "Il ne fait rien de plus"
+    reponse: 1
+    explication: "D'où la prudence sur les requêtes d'écriture : les lancer dans une transaction annulée."
+  - id: q5
+    enonce: "Où déclarer de préférence l'index ajouté pour corriger une lenteur ?"
+    choix:
+      - "Dans le module, via l'option index du champ"
+      - "À la main en production uniquement"
+      - "Dans le navigateur"
+      - "Dans le fichier odoo.conf"
+    reponse: 0
+    explication: "Déclaré dans le module, l'index est recréé sur chaque base et versionné."

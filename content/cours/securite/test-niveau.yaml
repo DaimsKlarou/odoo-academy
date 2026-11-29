@@ -1,0 +1,165 @@
+module: securite
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quel fichier déclare les droits CRUD d'un groupe sur un modèle ?
+  choix:
+  - '`views.xml`'
+  - '`ir.model.access.csv`'
+  - '`odoo.conf`'
+  - '`__init__.py`'
+  reponse: 1
+  explication: Une ligne par modèle et groupe.
+- id: t02
+  enonce: Que filtre une règle d'enregistrement ?
+  choix:
+  - Les langues
+  - Les rapports PDF
+  - Les lignes accessibles
+  - Les menus
+  reponse: 2
+  explication: Par un domaine.
+- id: t03
+  enonce: Les droits de plusieurs groupes se…
+  choix:
+  - annulent
+  - remplacent par le dernier
+  - divisent
+  - cumulent
+  reponse: 3
+  explication: Ils sont additifs.
+- id: t04
+  enonce: Le principe du moindre privilège consiste à…
+  choix:
+  - donner le minimum nécessaire
+  - tout donner aux managers
+  - ne rien donner
+  - partager un compte
+  reponse: 0
+  explication: Chaque droit supplémentaire est un risque.
+- id: t05
+  enonce: Masquer un bouton dans la vue suffit-il à sécuriser une action ?
+  choix:
+  - Seulement pour le portail
+  - Non
+  - Oui
+  - Seulement en Odoo 19
+  reponse: 1
+  explication: Le serveur doit contrôler.
+- id: t06
+  enonce: Que fait `sudo()` ?
+  choix:
+  - Change la langue
+  - Ferme la session
+  - Exécute en ignorant droits et règles
+  - Chiffre les données
+  reponse: 2
+  explication: À utiliser avec parcimonie.
+- id: t07
+  enonce: Quelle directive QWeb échappe le contenu ?
+  choix:
+  - '`t-raw`'
+  - '`t-js`'
+  - '`t-html`'
+  - '`t-out`'
+  reponse: 3
+  explication: Protection contre le XSS.
+- id: t08
+  enonce: Que signifie XSS ?
+  choix:
+  - Injection de script dans une page
+  - Sauvegarde distante
+  - Erreur de vue
+  - Cryptage de base
+  reponse: 0
+  explication: Cross-Site Scripting.
+- id: t09
+  enonce: Comment passer une valeur dans `cr.execute` ?
+  choix:
+  - Dans un commentaire
+  - En paramètre séparé
+  - Par concaténation
+  - Par f-string
+  reponse: 1
+  explication: '`cr.execute(requete, (valeur,))`.'
+- id: t10
+  enonce: Que signifie CSRF ?
+  choix:
+  - Contrôle de stock
+  - Format de fichier
+  - Falsification de requête inter-site
+  - Chiffrement de session
+  reponse: 2
+  explication: Cross-Site Request Forgery.
+- id: t11
+  enonce: Quel champ caché protège un formulaire POST d'Odoo ?
+  choix:
+  - '`session_id`'
+  - '`db`'
+  - '`login`'
+  - '`csrf_token`'
+  reponse: 3
+  explication: Fourni par `request.csrf_token()`.
+- id: t12
+  enonce: Où ne doit jamais se trouver un mot de passe de production ?
+  choix:
+  - Dans le dépôt git
+  - Dans un coffre de secrets
+  - Dans une variable d'environnement
+  - Dans un gestionnaire de mots de passe
+  reponse: 0
+  explication: Le dépôt est copié partout.
+- id: t13
+  enonce: Un secret a été commité par erreur. Il faut…
+  choix:
+  - attendre
+  - le révoquer et le renouveler
+  - juste supprimer le fichier
+  - renommer le dépôt
+  reponse: 1
+  explication: L'historique git conserve tout.
+- id: t14
+  enonce: Quelle option masque la liste des bases de données ?
+  choix:
+  - '`workers = 4`'
+  - '`log_level = info`'
+  - '`list_db = False`'
+  - '`proxy_mode = True`'
+  reponse: 2
+  explication: Avec un `dbfilter` adapté.
+- id: t15
+  enonce: Quel module ajoute la double authentification ?
+  choix:
+  - '`mail`'
+  - '`board`'
+  - '`utm`'
+  - '`auth_totp`'
+  reponse: 3
+  explication: Code temporaire par application.
+- id: t16
+  enonce: Quels ports exposer sur un serveur Odoo derrière un proxy ?
+  choix:
+  - 80 et 443
+  - 5432 et 8069
+  - Tous
+  - Aucun
+  reponse: 0
+  explication: PostgreSQL et Odoo restent internes.
+- id: t17
+  enonce: Comment une intégration doit-elle se connecter à Odoo ?
+  choix:
+  - Sans authentification
+  - Par clé d'API d'un utilisateur dédié
+  - Par le compte admin
+  - Par le compte d'un employé
+  reponse: 1
+  explication: Révocable et aux droits minimaux.
+- id: t18
+  enonce: Sous quel utilisateur système faire tourner Odoo ?
+  choix:
+  - L'utilisateur PostgreSQL superuser
+  - Un compte personnel
+  - Un utilisateur dédié non root
+  - root
+  reponse: 2
+  explication: Limite les dégâts en cas de compromission.

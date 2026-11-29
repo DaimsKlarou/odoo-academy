@@ -1,0 +1,153 @@
+module: crm
+niveau: debutant
+questions:
+  - id: t01
+    enonce: Quel modèle stocke pistes et opportunités ?
+    choix: [crm.team, crm.lead, crm.stage, res.partner]
+    reponse: 1
+    explication: Les deux sont des crm.lead, distingués par le champ type.
+  - id: t02
+    enonce: Quel champ distingue une piste d'une opportunité ?
+    choix: [type, stage_id, active, priority]
+    reponse: 0
+    explication: Le champ type vaut lead ou opportunity.
+  - id: t03
+    enonce: Où active-t-on l'utilisation des pistes ?
+    choix:
+      - Dans les étapes du pipeline
+      - Dans la fiche de l'équipe commerciale
+      - Dans CRM, Configuration, Paramètres
+      - Dans Contacts
+    reponse: 2
+    explication: L'option Pistes se trouve dans les paramètres du CRM.
+  - id: t04
+    enonce: Qu'indique la case Étape gagnée sur une étape ?
+    choix:
+      - Que l'étape est la première du pipeline
+      - Que les opportunités de cette étape sont conclues
+      - Que l'étape est réservée aux administrateurs
+      - Que l'étape est masquée
+    reponse: 1
+    explication: is_won donne le sens « gagné » à l'étape.
+  - id: t05
+    enonce: Que se passe-t-il quand on clique sur Perdu ?
+    choix:
+      - L'opportunité est supprimée
+      - Elle passe dans la dernière étape
+      - Elle est archivée avec une probabilité de 0 et un motif de perte
+      - Le client est archivé
+    reponse: 2
+    explication: Perdu archive l'opportunité, met la probabilité à 0 et enregistre le motif.
+  - id: t06
+    enonce: Comment retrouver une opportunité perdue ?
+    choix:
+      - Avec le filtre Perdu dans la recherche
+      - Dans la corbeille
+      - Dans les journaux du serveur
+      - On ne peut plus la retrouver
+    reponse: 0
+    explication: Les opportunités perdues sont archivées et visibles avec le filtre Perdu.
+  - id: t07
+    enonce: Quel bouton réactive une opportunité perdue ?
+    choix: [Gagné, Dupliquer, Nouveau devis, Restaurer]
+    reponse: 3
+    explication: Restaurer la réactive et efface le motif de perte.
+  - id: t08
+    enonce: À quoi sert une équipe commerciale ?
+    choix:
+      - À regrouper des vendeurs avec leur pipeline et leurs objectifs
+      - À gérer les droits comptables
+      - À définir les taxes
+      - À stocker les produits
+    reponse: 0
+    explication: crm.team regroupe des vendeurs sous un chef d'équipe.
+  - id: t09
+    enonce: Une opportunité n'a aucune activité planifiée. Quel est le risque ?
+    choix:
+      - Aucun
+      - Elle sera supprimée automatiquement
+      - Elle risque d'être oubliée, sans prochaine action
+      - Le devis sera annulé
+    reponse: 2
+    explication: Planifier la prochaine action est la base du suivi commercial.
+  - id: t10
+    enonce: Depuis une opportunité, comment créer un devis lié ?
+    choix:
+      - Par le menu Ventes, sans lien possible
+      - Par le bouton Nouveau devis
+      - Par le bouton Gagné
+      - Par l'import CSV
+    reponse: 1
+    explication: Nouveau devis crée un sale.order avec le lien vers l'opportunité.
+  - id: t11
+    enonce: Confirmer le devis lié marque-t-il l'opportunité gagnée ?
+    choix:
+      - Oui, toujours
+      - Oui, si le montant est supérieur au revenu espéré
+      - Seulement en Enterprise
+      - Non, le vendeur clique sur Gagné lui-même
+    reponse: 3
+    explication: La confirmation peut relever le revenu espéré, mais le passage en Gagné reste manuel.
+  - id: t12
+    enonce: Lors de la conversion d'une piste, quelles options propose Odoo pour le client ?
+    choix:
+      - Créer un nouveau client, rattacher un client existant ou ne pas en lier
+      - Uniquement créer un nouveau client
+      - Uniquement choisir un fournisseur
+      - Aucune, le client est obligatoire et créé d'office
+    reponse: 0
+    explication: L'assistant de conversion propose ces trois choix et détecte les doublons.
+  - id: t13
+    enonce: Pourquoi définir des motifs de perte précis ?
+    choix:
+      - Pour calculer la TVA
+      - Pour analyser les causes des affaires perdues
+      - Pour bloquer les clients
+      - Pour changer la devise
+    reponse: 1
+    explication: Les motifs alimentent l'analyse du pipeline par cause de perte.
+  - id: t14
+    enonce: Marquer une opportunité perdue annule-t-il les devis liés ?
+    choix:
+      - Oui
+      - Oui, mais seulement les devis envoyés
+      - Non, il faut les annuler dans Ventes
+      - Non, et on ne peut plus les annuler
+    reponse: 2
+    explication: Les devis sont indépendants ; on les annule séparément.
+  - id: t15
+    enonce: Quel rapport donne le revenu espéré par étape et par vendeur ?
+    choix:
+      - L'analyse du pipeline
+      - Le grand livre
+      - La valorisation du stock
+      - Le rapport des congés
+    reponse: 0
+    explication: CRM, Rapports, Pipeline analyse crm.lead par étape, vendeur ou équipe.
+  - id: t16
+    enonce: Un vendeur ne doit voir que ses opportunités. Quel droit lui donner ?
+    choix:
+      - Ventes / Administrateur
+      - Ventes / Utilisateur - tous les documents
+      - Aucun droit Ventes
+      - Ventes / Utilisateur - uniquement ses documents
+    reponse: 3
+    explication: Ce groupe limite la visibilité aux documents dont il est le vendeur.
+  - id: t17
+    enonce: Faut-il créer une étape « Perdu » dans le pipeline ?
+    choix:
+      - Oui, c'est obligatoire
+      - Non, la perte est un statut (archivage), pas une étape
+      - Oui, en dernière position
+      - Seulement si les pistes sont activées
+    reponse: 1
+    explication: Le bouton Perdu gère la perte ; une étape Perdu fausserait les statistiques.
+  - id: t18
+    enonce: Quand supprimer une opportunité plutôt que la marquer perdue ?
+    choix:
+      - Toujours, pour alléger la base
+      - Quand le client a choisi un concurrent
+      - Quand le montant est faible
+      - Seulement si elle a été créée par erreur
+    reponse: 3
+    explication: Une affaire réelle non conclue est perdue ; la suppression est réservée aux erreurs de saisie.

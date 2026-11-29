@@ -1,0 +1,12 @@
+# Mode Aventure : l'ascension de 10 villes de montagne (10 défis par ville). Une ville se débloque quand l'aventurier a totalisé `seuil` points d'aventure (somme des meilleurs scores).
+villes:
+  - {id: 1, nom: "Val-des-Brumes", altitude: "350 m", seuil: 0, ambiance: "Premiers diagnostics multi-modules"}
+  - {id: 2, nom: "Combe-aux-Caisses", altitude: "720 m", seuil: 60, ambiance: "Flux Vente, retours, avoirs et stock"}
+  - {id: 3, nom: "Porte-des-Entrepôts", altitude: "1 150 m", seuil: 130, ambiance: "Emplacements, opérations et réceptions"}
+  - {id: 4, nom: "Bourg-des-Comptoirs", altitude: "1 620 m", seuil: 200, ambiance: "Point de vente, codes-barres et caisse"}
+  - {id: 5, nom: "Clairière-des-Registres", altitude: "2 100 m", seuil: 280, ambiance: "Comptabilité, journaux et rapprochements"}
+  - {id: 6, nom: "Vallée-des-Équipes", altitude: "2 580 m", seuil: 360, ambiance: "Employés, contrats, présences et congés"}
+  - {id: 7, nom: "Bastion-des-Soldes", altitude: "3 060 m", seuil: 450, ambiance: "Paie, lots, prêts et ajustements"}
+  - {id: 8, nom: "Rempart-des-Sceaux", altitude: "3 540 m", seuil: 550, ambiance: "Droits d'accès, règles et ORM"}
+  - {id: 9, nom: "Col-des-Automates", altitude: "4 020 m", seuil: 650, ambiance: "Vues XML, assistants, automatisations et tests"}
+  - {id: 10, nom: "Pic-d'Odoo-Céleste", altitude: "4 580 m", seuil: 760, ambiance: "Architectures transverses et crises critiques"}

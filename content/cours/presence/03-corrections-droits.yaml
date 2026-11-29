@@ -1,0 +1,83 @@
+id: presence-03
+module: presence
+niveau: debutant
+ordre: 3
+titre: Pointages oubliés, corrections et droits
+duree_minutes: 12
+xp: 30
+contenu: |
+  ## Le pointage oublié : le ticket le plus fréquent
+  Un employé a oublié de pointer son départ : sa présence reste **ouverte** (arrivée sans départ) et ses heures
+  du jour explosent ou restent vides.
+
+  Correction par un **officier présence** :
+  1. filtrer les présences sans heure de départ ;
+  2. ouvrir la présence et saisir l'heure de départ réelle (confirmée par le manager) ;
+  3. laisser une note dans le fil de discussion pour la traçabilité.
+
+  L'option **Checkout automatique** (paramètres) ferme d'elle-même les présences restées ouvertes au-delà de
+  l'horaire prévu plus une tolérance. Elle évite les journées de 20 heures, mais ne remplace pas la vérification :
+  l'heure réelle de départ reste à confirmer.
+
+  ## Arrivée oubliée, présence en double
+  - Arrivée oubliée : l'officier crée la présence manuellement avec les deux heures.
+  - Deux présences qui se chevauchent : Odoo l'interdit pour un même employé ; corrigez l'une avant l'autre.
+  - Pointage sur le mauvais employé (sélection manuelle) : corrigez l'employé de la présence, puis activez le PIN.
+
+  ## Droits
+  - **Employé** : pointe et lit ses propres présences.
+  - **Officier : gérer les présences** : gère celles des employés dont il est le responsable présence
+    (champ sur la fiche employé, onglet *Travail*).
+  - **Officier : gérer toutes les présences** : corrige pour tout le monde.
+  - **Administrateur** : paramètres, kiosque, règles d'heures supplémentaires.
+
+  ## Bonne pratique de clôture
+  Avant de transmettre les heures à la paie, le responsable de l'atelier contrôle chaque fin de mois :
+  présences encore ouvertes, heures supplémentaires en attente, absences non justifiées. Une correction après
+  calcul de la paie oblige à refaire les bulletins.
+questions:
+- id: q1
+  enonce: Un employé a oublié de pointer son départ. Qui corrige et comment ?
+  choix:
+  - L'employé modifie lui-même sa présence
+  - Un officier présence saisit l'heure de départ réelle
+  - Le comptable fait un avoir
+  - On supprime l'employé
+  reponse: 1
+  explication: L'officier corrige et laisse une trace dans le fil de discussion.
+- id: q2
+  enonce: Que fait l'option Checkout automatique ?
+  choix:
+  - Ferme automatiquement les présences restées ouvertes au-delà de l'horaire et d'une tolérance
+  - Paie les heures supplémentaires
+  - Supprime les présences
+  - Crée des congés
+  reponse: 0
+  explication: Elle évite les présences ouvertes indéfiniment ; l'heure réelle reste à vérifier.
+- id: q3
+  enonce: Qui peut corriger les présences de tous les employés ?
+  choix:
+  - Chaque employé
+  - Le client portail
+  - Le responsable des ventes
+  - L'officier « gérer toutes les présences »
+  reponse: 3
+  explication: Les autres officiers sont limités aux employés dont ils sont responsables.
+- id: q4
+  enonce: Pourquoi contrôler les présences avant de calculer la paie ?
+  choix:
+  - Pour la TVA
+  - Pour l'organigramme
+  - Une correction après coup oblige à recalculer les bulletins
+  - Pour le site web
+  reponse: 2
+  explication: Les heures alimentent la paie quand elle s'appuie sur les présences.
+- id: q5
+  enonce: Deux présences se chevauchent pour le même employé. Que se passe-t-il ?
+  choix:
+  - Odoo les additionne
+  - 'Odoo refuse le chevauchement : il faut corriger l''une des deux'
+  - Odoo crée un congé
+  - Rien
+  reponse: 1
+  explication: Un employé ne peut pas être présent deux fois au même moment.

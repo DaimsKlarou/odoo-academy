@@ -1,0 +1,71 @@
+id: debogage-01
+module: debogage
+niveau: debutant
+ordre: 1
+titre: Lire une traceback et utiliser le mode développeur
+duree_minutes: 12
+xp: 30
+contenu: |
+  ## Le mode développeur
+  - Activez-le dans *Paramètres › Activer le mode développeur*, ou ajoutez `?debug=1` à l'URL.
+  - Il affiche l'icône de bogue : voir la vue en cours, ses champs, l'action, les métadonnées d'un enregistrement (identifiant externe, date de création).
+  - Survolez un champ pour voir son nom technique, son modèle et sa relation.
+  - `?debug=assets` charge en plus le JavaScript non minifié, utile pour les erreurs du navigateur.
+
+  ## Lire une traceback Python
+  Une traceback est la pile d'appels au moment de l'erreur. Elle se lit **de bas en haut**.
+  - La **dernière ligne** donne le type et le message : `AccessError`, `ValidationError`, `KeyError`, `MissingError`...
+  - Juste au-dessus, les dernières lignes `File ... line ...` montrent où l'erreur est née : cherchez la première qui appartient à **votre** module.
+  - Les lignes du framework (`odoo/orm/...`, `odoo/http.py`) indiquent seulement le chemin parcouru.
+
+  ## Les familles d'erreurs courantes
+  - `UserError` ou `ValidationError` : message métier voulu par le code (contrainte, règle). Ce n'est pas un plantage.
+  - `AccessError` : l'utilisateur n'a pas le droit ; le message cite le modèle, l'opération et souvent le groupe requis.
+  - `MissingError` : l'enregistrement a été supprimé entre-temps.
+  - `ParseError` à l'installation : un fichier XML ou CSV est invalide ; le message donne le fichier et la ligne.
+  - *Odoo Client Error* : erreur JavaScript dans le navigateur ; ouvrez la console (F12).
+
+  ## Bien signaler un bogue
+  - Copiez la traceback complète (bouton *Copier*), pas une capture partielle.
+  - Indiquez l'utilisateur, ses groupes, l'enregistrement et les étapes pour reproduire.
+
+  ## À retenir
+  - On lit la dernière ligne d'abord, puis on remonte jusqu'au premier fichier de notre module.
+  - Une erreur métier n'est pas un bogue : lisez le message avant de chercher dans le code.
+questions:
+- id: q1
+  enonce: Dans quel sens lit-on une traceback Python ?
+  choix:
+  - Seulement la première ligne compte
+  - Dans l'ordre alphabétique des fichiers
+  - De haut en bas
+  - 'De bas en haut : la dernière ligne donne l''erreur'
+  reponse: 3
+  explication: La dernière ligne contient le type d'exception et son message.
+- id: q2
+  enonce: Comment activer rapidement le mode développeur ?
+  choix:
+  - Redémarrer le serveur
+  - Vider le cache PostgreSQL
+  - Se connecter avec le compte public
+  - Ajouter `?debug=1` à l'URL
+  reponse: 3
+  explication: Le paramètre d'URL active le mode pour la session.
+- id: q3
+  enonce: Un message `ValidationError` apparaît en enregistrant une fiche. De quoi s'agit-il le plus souvent ?
+  choix:
+  - D'un plantage du serveur
+  - D'une contrainte métier qui refuse la donnée saisie
+  - D'une panne de base de données
+  - D'un problème réseau
+  reponse: 1
+  explication: C'est un refus volontaire du code ; lisez le message pour corriger la saisie.
+- id: q4
+  enonce: Dans une longue traceback, quelle ligne regarder en priorité après le message final ?
+  choix:
+  - Le numéro de version de Python
+  - La toute première ligne
+  - La dernière ligne `File` qui appartient à votre module
+  - Une ligne au hasard dans `odoo/http.py`
+  reponse: 2
+  explication: C'est là que votre code a déclenché ou reçu l'erreur.

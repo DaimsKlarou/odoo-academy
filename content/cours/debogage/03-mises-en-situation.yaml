@@ -1,0 +1,79 @@
+id: debogage-03
+module: debogage
+niveau: avance
+ordre: 3
+titre: 'Mises en situation : accès, vues et lenteurs'
+duree_minutes: 20
+xp: 30
+contenu: |
+  ## Cas 1 : une acheteuse ne peut plus créer d'article
+  Symptôme : `AccessError` à la création d'un produit, alors que l'administrateur n'a aucun problème.
+  - Reproduisez avec l'utilisateur concerné (un compte de test portant exactement ses groupes, ou un test `with_user`), jamais seulement en administrateur.
+  - Lisez le message : il cite le modèle et souvent le champ. Ici, un champ réservé (`groups=`) à la comptabilité était recopié dans le `create` du module spécifique.
+  - Correctif : faire cette initialisation côté système (`sudo()` ciblé sur ce seul champ, ou valeur calculée côté serveur), puis ajouter un test avec les groupes réels de l'acheteuse.
+
+  ## Cas 2 : la mise à jour échoue sur une vue
+  Symptôme : `Element ... cannot be located in parent view` pendant `-u mon_module`.
+  - Le xpath ne trouve plus sa cible : la vue native a changé (montée de version) ou un autre module a modifié l'élément.
+  - Causes typiques : identifiant numérique recopié dans un xpath, `@class='...'` exact, champ renommé.
+  - Méthode : ouvrez la vue parente **finale** (mode développeur › Voir la vue › onglet architecture combinée), ajustez le xpath, mettez à jour sur une copie de la base.
+
+  ## Cas 3 : une liste met 30 secondes à s'afficher
+  - Activez le profiler ou `--log-sql` sur une copie, reproduisez, cherchez les requêtes répétées.
+  - Coupable fréquent : un champ calculé **non stocké** affiché en liste, qui lit des lignes enregistrement par enregistrement (problème N+1).
+  - Pistes : stocker le champ (`store=True` avec un `@api.depends` exact), lire en lot (`read_group`, `_read_group`, `mapped`), ajouter un index (`index=True`) sur le champ filtré.
+  - Côté PostgreSQL, `EXPLAIN ANALYZE` sur la requête lente montre un parcours séquentiel à éviter.
+
+  ## Cas 4 : tout est lent à certaines heures
+  - Vérifiez les workers saturés et les dépassements `limit_time_real` dans le journal (worker arrêté pour limite de temps dépassée, puis relancé).
+  - Un cron lourd lancé en journée bloque des workers : planifiez-le la nuit et traitez par lots.
+
+  ## Méthode générale
+  - Reproduire, isoler, lire le message, formuler une hypothèse, vérifier, corriger, ajouter un test qui empêche le retour du bogue.
+  - Toujours sur une copie de la base de production, jamais directement en production.
+questions:
+- id: q1
+  enonce: Un utilisateur métier reçoit une `AccessError` que l'administrateur ne reproduit pas. Première étape ?
+  choix:
+  - Désactiver les règles d'enregistrement
+  - Redémarrer le serveur
+  - Donner les droits d'administrateur à l'utilisateur
+  - Reproduire avec les groupes réels de cet utilisateur
+  reponse: 3
+  explication: Le bogue n'existe que pour ses droits ; il faut se placer dans les mêmes conditions.
+- id: q2
+  enonce: Que signifie `Element ... cannot be located in parent view` ?
+  choix:
+  - Un xpath ne trouve plus l'élément ciblé dans la vue parente
+  - La base de données est corrompue
+  - L'utilisateur n'a pas le droit de voir la vue
+  - Le serveur manque de mémoire
+  reponse: 0
+  explication: Il faut relire l'architecture combinée de la vue parente et corriger le xpath.
+- id: q3
+  enonce: Une liste est lente à cause d'un champ calculé non stocké. Quelle piste est la plus adaptée ?
+  choix:
+  - Augmenter `limit_time_real`
+  - Stocker le champ avec un `@api.depends` exact, ou lire les données en lot
+  - Supprimer la liste
+  - Passer en mode debug
+  reponse: 1
+  explication: On supprime les lectures répétées ligne par ligne (N+1).
+- id: q4
+  enonce: Quel outil PostgreSQL montre le plan d'exécution réel d'une requête lente ?
+  choix:
+  - '`DROP INDEX`'
+  - '`VACUUM FULL`'
+  - '`EXPLAIN ANALYZE`'
+  - '`pg_dump`'
+  reponse: 2
+  explication: Il révèle les parcours séquentiels et les index manquants.
+- id: q5
+  enonce: Après avoir corrigé un bogue, que reste-t-il à faire ?
+  choix:
+  - Supprimer les journaux
+  - Désactiver le module
+  - Rien
+  - Ajouter un test automatique qui reproduit le cas
+  reponse: 3
+  explication: Le test empêche le retour du bogue à la prochaine évolution.

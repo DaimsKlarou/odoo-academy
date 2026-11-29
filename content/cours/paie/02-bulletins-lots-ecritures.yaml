@@ -1,0 +1,78 @@
+id: paie-02
+module: paie
+niveau: debutant
+ordre: 2
+titre: Bulletins, lots et écritures de paie
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## Préparer le mois
+  Avant de calculer : congés du mois traités, présences contrôlées, **prestations** (entrées de travail) générées
+  sans conflit. Les prestations transforment l'horaire (ou les présences) et les congés en jours travaillés,
+  congés payés, absences non payées.
+
+  ## Le bulletin individuel
+  **Paie › Fiches de paie › Nouveau** (ou *Hors-cycle* pour un bulletin exceptionnel, ex. solde de tout compte) :
+  employé, période, structure. **Calculer la feuille** remplit :
+  - les **jours travaillés** (issus des prestations) ;
+  - les **entrées salariales** (prime ponctuelle, avance à retenir) saisies avant calcul ;
+  - l'onglet **Calcul de salaire** avec chaque ligne de règle.
+
+  Contrôlez le net, puis **Confirmer** ou **Valider**. Statuts en Odoo 19 : *Brouillon*, *Validé*, *Payé*,
+  *Annulé*. En 17 et 18, il existait en plus un statut intermédiaire *En attente* et le statut *Fait*.
+
+  ## Les lots de paie
+  **Paie › Lots de paie** : créez le lot du mois, ajoutez les employés (par département ou structure), calculez et
+  validez toutes les fiches d'un coup. Le lot permet aussi le **rapport de paiement** (fichier de virement) puis
+  **Marquer comme payé** une fois les salaires versés.
+
+  ## Les écritures comptables
+  Avec la comptabilité de paie, chaque règle porte un **compte débit** et un **compte crédit**, et la structure un
+  **journal des salaires**. À la validation, Odoo génère la pièce, par exemple en SYSCOHADA :
+  - débit 661100 Salaires (brut) ;
+  - crédit 422000 Personnel, rémunérations dues (net à payer) ;
+  - crédit des comptes d'organismes sociaux (431x) et d'impôts sur salaires (447x) pour les retenues ;
+  - charges patronales : débit 664x, crédit 431x.
+
+  Le paiement des salaires solde ensuite le compte 422 par la banque.
+
+  ## Droits
+  - **Gestionnaire** de paie : prépare, calcule et valide les bulletins.
+  - **Administrateur** : structures, règles, paramètres ; seul à pouvoir annuler un bulletin validé.
+questions:
+- id: q1
+  enonce: Que remplit le bouton Calculer la feuille ?
+  choix:
+  - Les factures
+  - Les congés
+  - Jours travaillés, entrées et lignes de calcul du salaire
+  - Le plan comptable
+  reponse: 2
+  explication: Le calcul applique les règles de la structure aux données du mois.
+- id: q2
+  enonce: Quels sont les statuts d'un bulletin en Odoo 19 ?
+  choix:
+  - Brouillon, Validé, Payé, Annulé
+  - Brouillon, En attente, Fait, Payé, Annulé
+  - Nouveau, Gagné, Perdu
+  - Ouvert, Fermé
+  reponse: 0
+  explication: Le statut En attente / Fait appartient aux versions 17 et 18.
+- id: q3
+  enonce: 'Une prime ponctuelle de 50 000 FCFA ce mois-ci : où la saisir ?'
+  choix:
+  - Dans la règle de base
+  - Dans le salaire de la fiche employé
+  - Dans un jour férié
+  - En entrée salariale du bulletin
+  reponse: 3
+  explication: Les entrées salariales portent les éléments variables du mois.
+- id: q4
+  enonce: À la validation, quel compte est crédité du net à payer ?
+  choix:
+  - 661100 Salaires
+  - 422000 Personnel, rémunérations dues
+  - 411100 Clients
+  - 701100 Ventes
+  reponse: 1
+  explication: Le net est une dette envers le personnel, soldée au paiement.

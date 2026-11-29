@@ -1,0 +1,82 @@
+id: conges-01
+module: conges
+niveau: debutant
+ordre: 1
+titre: Types de congés, allocations et jours fériés
+duree_minutes: 14
+xp: 30
+contenu: |
+  ## Les types de congés
+  **Congés › Configuration › Types de congés** (`hr.leave.type`). Chaque type répond à trois questions :
+  - **Nécessite une allocation ?** Oui pour les congés payés (on ne pose que ce qu'on a acquis), non pour un
+    congé sans solde ou une absence maladie justifiée.
+  - **Validation du congé** : aucune, par l'officier congés, par l'approbateur de l'employé, ou les deux
+    (double validation).
+  - **Unité** : jours, demi-journées ou heures (une permission d'absence de deux heures se gère en heures).
+
+  Exemple pour la société fictive *Imprimerie Treichville SARL* :
+  - *Congés payés annuels* : allocation requise, validation par le manager puis les RH ;
+  - *Permission exceptionnelle* (mariage, naissance, décès) : allocation au cas par cas, validation RH,
+    justificatif demandé ;
+  - *Absence maladie* : sans allocation, certificat médical joint.
+
+  ## Les allocations
+  Une allocation (`hr.leave.allocation`) crédite un nombre de jours à un employé pour un type et une période.
+  **Congés › Management › Allocations › Nouveau** :
+  - pour un employé, plusieurs employés, un département ou une société entière ;
+  - avec une **date de début** et éventuellement une **date de fin** de validité ;
+  - de type *ordinaire* (un nombre fixe) ou *cumulé* via un **plan de cumul** qui ajoute des jours chaque mois.
+
+  Le rythme légal ou conventionnel d'acquisition (par exemple 2,2 jours par mois travaillé souvent cité en
+  Côte d'Ivoire) est à faire confirmer par le client : c'est un paramétrage, pas une vérité d'Odoo.
+
+  ## Jours fériés et jours obligatoires
+  **Configuration › Jours fériés** : ils ne sont pas décomptés d'un congé qui les chevauche. Les fêtes
+  religieuses à date variable (Tabaski, Ramadan, Maouloud…) doivent être saisies chaque année : vérifiez-les en
+  début d'exercice. Les **jours obligatoires** sont des jours où personne ne peut poser de congé (inventaire,
+  clôture).
+
+  ## Le planning de l'employé compte
+  Le décompte s'appuie sur les **horaires de travail** de l'employé. Un employé dont l'horaire inclut le samedi
+  matin consommera une demi-journée de plus qu'un collègue en horaire du lundi au vendredi pour la même semaine.
+
+  ## À retenir
+  Type bien configuré, allocation datée, jours fériés de l'année saisis, horaires justes : sans cela les soldes
+  seront contestés.
+questions:
+- id: q1
+  enonce: 'Un congé sans solde : faut-il cocher « Nécessite une allocation » ?'
+  choix:
+  - Oui, toujours
+  - Non, il n'est pas plafonné par un solde acquis
+  - Seulement pour les cadres
+  - Seulement en Odoo 19
+  reponse: 1
+  explication: Sans allocation, l'employé peut le demander sans solde préalable ; la validation reste possible.
+- id: q2
+  enonce: Que crédite une allocation ?
+  choix:
+  - Un nombre de jours ou d'heures d'un type de congé à un ou plusieurs employés
+  - Un salaire
+  - Un jour férié
+  - Un poste
+  reponse: 0
+  explication: L'allocation donne le droit à poser des congés d'un type donné.
+- id: q3
+  enonce: La Tabaski change de date chaque année. Que faire dans Odoo ?
+  choix:
+  - Rien, Odoo la calcule
+  - Créer un type de congé
+  - Saisir le jour férié pour la nouvelle année
+  - Faire une allocation de 1 jour
+  reponse: 2
+  explication: Les jours fériés à date variable se saisissent chaque année.
+- id: q4
+  enonce: Pourquoi deux employés consomment-ils un nombre de jours différent pour la même semaine ?
+  choix:
+  - Un bug
+  - Leur département
+  - Leur manager
+  - Leurs horaires de travail sont différents
+  reponse: 3
+  explication: Le décompte suit l'horaire de travail de chaque employé.

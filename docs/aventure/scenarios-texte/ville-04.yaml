@@ -1,0 +1,223 @@
+# Défis de la ville 4 « Bourg-des-Comptoirs » : point de vente, codes-barres et caisse. Entreprises et montants fictifs.
+ville: 4
+defis:
+  - code: V04-M01
+    domaine: "Point de vente × Produits × Inventaire"
+    difficulte: intermediaire
+    notoriete: 60
+    histoire: "En tant que responsable de boutique à Cocody, je veux comprendre pourquoi le scan d'un carton de 12 bouteilles ajoute une seule unité au ticket, afin que la caisse facture et décompte le bon nombre d'articles."
+    brief: "« À la caisse, quand on scanne le code du carton de 12 jus, le ticket affiche 1 bouteille au prix unitaire. Le stock baisse d'une unité alors que le carton entier part. Le fournisseur jure que le code-barres est le bon. »"
+    indices:
+      - "Comparez le code-barres lu sur le carton avec celui de la fiche produit, puis ouvrez l'onglet Vente ou Inventaire de la fiche pour voir les conditionnements."
+      - "Le code du carton a été saisi comme code-barres du produit (unité) au lieu d'être déclaré sur un conditionnement avec sa quantité."
+      - "Créez un conditionnement « Carton » de quantité 12 portant le code-barres du carton, puis retirez ce code du champ code-barres du produit."
+    actions:
+      - "Multiplier le prix de vente par 12 sur la fiche produit"
+      - "Créer un conditionnement de quantité 12 portant le code-barres du carton"
+      - "Demander au caissier de scanner 12 fois la bouteille"
+      - "Dupliquer le produit en « Jus carton » avec un stock séparé"
+    bonne: 1
+    mots_cles:
+      - [conditionnement, packaging, carton]
+      - [code-barres, barcode, scan]
+      - [quantite, 12]
+    explication: "Le code scanné était enregistré sur le produit unitaire, donc le POS ajoute une seule unité. Le code d'un carton se déclare comme conditionnement (quantité 12) afin que le POS ajoute la bonne quantité et que le stock suive."
+    exemple_diagnostic: "Le code-barres du carton est saisi sur le produit unitaire. Il faut créer un conditionnement carton de quantité 12 avec ce code-barres, pour que le scan ajoute 12 unités."
+  - code: V04-M02
+    domaine: "Point de vente × Comptabilité"
+    difficulte: intermediaire
+    notoriete: 60
+    histoire: "En tant que comptable, je veux expliquer un écart de caisse récurrent à la clôture, afin de ne plus enregistrer de pertes inexpliquées."
+    brief: "« Chaque soir la caisse du Plateau affiche un écart de 2 000 FCFA en moins à la clôture. Le caissier assure que tout est juste. Il dit avoir sorti de l'argent pour acheter de l'eau pour l'équipe dans la journée. »"
+    indices:
+      - "Lisez le détail de la session : encaissements espèces, mouvements de caisse manuels et montant compté."
+      - "Une sortie d'espèces non enregistrée dans le POS fait baisser le comptage réel sans écriture correspondante."
+      - "Les entrées et sorties d'espèces doivent être saisies via le bouton de mouvement de caisse avec un motif, et l'écart restant se comptabilise sur le compte de pertes."
+    actions:
+      - "Augmenter le montant d'ouverture de caisse chaque matin"
+      - "Désactiver le contrôle du comptage à la clôture"
+      - "Enregistrer la dépense comme mouvement de caisse (sortie) avec un motif"
+      - "Corriger le montant manuellement dans l'écriture de clôture"
+    bonne: 2
+    mots_cles:
+      - [sortie, mouvement]
+      - [caisse, session, cloture]
+      - [ecart, perte]
+    explication: "La dépense a été prélevée dans le tiroir sans mouvement de caisse : le comptage est inférieur au théorique et l'écart part en perte. Il faut saisir les sorties via un mouvement de caisse avec motif ; l'écart résiduel est alors justifié ou réellement une perte."
+    exemple_diagnostic: "La sortie d'espèces pour l'achat d'eau n'a pas été saisie comme mouvement de caisse, d'où l'écart à la clôture de la session. Il faut enregistrer chaque sortie avec un motif."
+  - code: V04-M03
+    domaine: "Point de vente × Ventes × Fiscalité"
+    difficulte: intermediaire
+    notoriete: 60
+    histoire: "En tant que responsable commercial, je veux harmoniser les prix affichés en caisse avec le catalogue, afin que les clients ne voient pas deux prix différents pour le même article."
+    brief: "« Le robinet est à 11 800 FCFA sur le site et à 10 000 en caisse à Marcory. Un client l'a remarqué. Le prix sur la fiche n'a pas changé depuis des mois. »"
+    indices:
+      - "Regardez si la configuration du PdV utilise une liste de prix et si elle a des règles sur cet article."
+      - "Vérifiez aussi l'option d'affichage des prix : toutes taxes comprises ou hors taxes."
+      - "Alignez la liste de prix et l'option taxes incluses/exclues sur le canal web, sans toucher au prix de base."
+    actions:
+      - "Appliquer manuellement une remise de 15 % sur chaque ligne"
+      - "Modifier le prix de base de l'article à 10 000"
+      - "Supprimer la taxe du produit"
+      - "Revoir la liste de prix du PdV et l'affichage taxes comprises"
+    bonne: 3
+    mots_cles:
+      - [liste de prix, tarif, pricelist]
+      - [taxe, tva]
+      - [point de vente, caisse, pos]
+    explication: "Le PdV affiche un prix hors taxe ou issu d'une liste de prix différente de celle du site. Alignez la liste de prix du point de vente et l'affichage taxes incluses/exclues avec le canal web."
+    exemple_diagnostic: "La configuration du point de vente utilise une autre liste de prix, et le prix est affiché hors taxe en caisse. Il faut aligner le tarif et la TVA avec le site."
+  - code: V04-M04
+    domaine: "Point de vente × Produits"
+    difficulte: intermediaire
+    notoriete: 60
+    histoire: "En tant que chef de rayon, je veux que les nouveaux articles apparaissent en caisse, afin de pouvoir les vendre dès leur arrivée en rayon."
+    brief: "« Nous avons reçu 40 nouveaux luminaires à Treichville et ils existent bien dans Inventaire, mais impossible de les trouver dans l'écran de caisse, ni en recherche ni dans les catégories. »"
+    indices:
+      - "Contrôlez la case « Disponible dans le PdV » sur la fiche produit."
+      - "Regardez la catégorie PdV du produit et les catégories autorisées dans la configuration de la caisse."
+      - "Cochez la disponibilité, rattachez une catégorie PdV et rechargez la caisse (ou rouvrez la session)."
+    actions:
+      - "Cochez la disponibilité PdV et affectez une catégorie PdV, puis rechargez"
+      - "Archiver et recréer les 40 produits"
+      - "Donner le droit Administrateur Point de vente au caissier"
+      - "Importer les produits dans une nouvelle liste de prix"
+    bonne: 0
+    mots_cles:
+      - [disponible, pos, point de vente]
+      - [categorie]
+      - [produit, article]
+    explication: "Un produit n'est chargé en caisse que s'il est marqué disponible dans le point de vente (et rangé dans une catégorie autorisée). Cochez l'option, rattachez une catégorie PdV et rechargez la session."
+    exemple_diagnostic: "Les produits ne sont pas marqués disponible dans le point de vente et n'ont pas de catégorie PdV, donc la caisse ne les charge pas. Il faut cocher l'option puis recharger."
+  - code: V04-M05
+    domaine: "Point de vente × Comptabilité"
+    difficulte: avance
+    notoriete: 60
+    histoire: "En tant que consultant, je veux débloquer la clôture d'une session de caisse en erreur, afin que les écritures de vente soient comptabilisées."
+    brief: "« La clôture de la caisse du soir échoue avec une erreur qui parle de compte. La session reste en cours depuis trois jours et la comptabilité ne voit aucune vente. Nous avons ajouté un moyen de paiement mobile la semaine dernière. »"
+    indices:
+      - "Notez le message d'erreur et le moyen de paiement ajouté récemment."
+      - "Ouvrez ce moyen de paiement : son journal et son compte d'encaissement (compte de transit) sont-ils renseignés ?"
+      - "Renseignez le journal et le compte intermédiaire du moyen de paiement, puis relancez la clôture."
+    actions:
+      - "Supprimer les commandes de la session"
+      - "Passer la session en brouillon directement en base de données"
+      - "Retirer le moyen de paiement des commandes concernées à la main"
+      - "Compléter le journal et le compte du moyen de paiement mobile, puis clôturer"
+    bonne: 3
+    mots_cles:
+      - [moyen de paiement, paiement]
+      - [compte, journal]
+      - [cloture, session]
+    explication: "Le nouveau moyen de paiement n'a pas de compte d'encaissement ou de journal utilisable, donc les écritures de clôture ne se génèrent pas. Complétez-les puis relancez la clôture : les commandes ne sont pas supprimées."
+    exemple_diagnostic: "Le moyen de paiement mobile n'a pas de compte ni de journal configuré, ce qui bloque la clôture de la session. Il faut compléter le compte puis relancer la clôture."
+  - code: V04-M06
+    domaine: "Point de vente × Inventaire"
+    difficulte: intermediaire
+    notoriete: 60
+    histoire: "En tant que magasinier, je veux que les ventes en caisse décrémentent le bon emplacement, afin que le stock du magasin reste fiable."
+    brief: "« Le stock de WH/MAGASIN ne baisse jamais quand on vend en caisse, mais l'entrepôt central diminue. Nos inventaires de magasin montrent des écarts de plus en plus grands. »"
+    indices:
+      - "Ouvrez la configuration de la caisse et regardez le type d'opération utilisé pour les ventes."
+      - "Examinez l'emplacement source de ce type d'opération sur les transferts générés à la clôture."
+      - "Associez à la caisse un type d'opération dont l'emplacement source est WH/MAGASIN."
+    actions:
+      - "Faire un ajustement d'inventaire chaque soir sur WH/MAGASIN"
+      - "Changer le prix de revient des articles"
+      - "Corriger le type d'opération de la caisse pour partir de WH/MAGASIN"
+      - "Donner le droit Inventaire/Administrateur aux caissiers"
+    bonne: 2
+    mots_cles:
+      - [type d'operation, operation]
+      - [emplacement, wh/magasin, magasin]
+      - [stock, transfert]
+    explication: "Les ventes POS génèrent des transferts de sortie selon le type d'opération de la caisse. Si celui-ci pointe vers l'entrepôt central, c'est lui qui diminue. Corrigez le type d'opération pour partir de WH/MAGASIN."
+    exemple_diagnostic: "Le type d'opération de la caisse a pour emplacement source l'entrepôt central au lieu de WH/MAGASIN, donc le stock du magasin ne baisse pas. Il faut corriger le type d'opération."
+  - code: V04-M07
+    domaine: "Point de vente × Fiscalité × Clients"
+    difficulte: avance
+    notoriete: 60
+    histoire: "En tant que responsable fiscal, je veux que les ventes à un client exonéré se fassent sans TVA en caisse, afin de respecter son régime fiscal."
+    brief: "« Une ambassade basée à Cocody est exonérée. En caisse, la TVA est quand même ajoutée au ticket, alors que sur une commande de vente classique tout est correct. »"
+    indices:
+      - "Comparez le comportement sur la commande de vente avec celui en caisse."
+      - "La position fiscale du client s'applique-t-elle automatiquement en caisse ? Elle doit aussi être listée dans la configuration du PdV."
+      - "Ajoutez la position fiscale d'exonération aux positions fiscales de la caisse et vérifiez qu'elle est choisie à la commande."
+    actions:
+      - "Supprimer la TVA de tous les produits"
+      - "Retirer la TVA à la main sur le ticket imprimé"
+      - "Créer un produit « Article exonéré » pour ce client"
+      - "Ajouter la position fiscale d'exonération au point de vente et l'appliquer à la commande"
+    bonne: 3
+    mots_cles:
+      - [position fiscale, fiscal]
+      - [exoneration, exonere, tva]
+      - [client, partenaire]
+    explication: "Les ventes classiques appliquent la position fiscale du client, mais le PdV n'utilise que celles listées dans sa configuration. Ajoutez la position d'exonération au point de vente et sélectionnez-la sur la commande."
+    exemple_diagnostic: "La position fiscale d'exonération du client n'est pas disponible dans le point de vente, donc la TVA s'applique. Il faut l'ajouter à la configuration de la caisse."
+  - code: V04-M08
+    domaine: "Point de vente × Inventaire × Comptabilité"
+    difficulte: avance
+    notoriete: 60
+    histoire: "En tant que gérant de boutique, je veux traiter correctement le retour d'un client, afin que le stock et le remboursement soient justes."
+    brief: "« Un client rapporte une lampe défectueuse. Le caissier a scanné la lampe avec une quantité négative et rendu l'argent. Le stock du magasin n'a pas bougé et le chiffre d'affaires est faux. »"
+    indices:
+      - "Retrouvez la commande d'origine dans la liste des commandes POS."
+      - "Un ticket à quantité négative saisi à la main n'est pas lié à la vente d'origine ni au retour de stock."
+      - "Utilisez le bouton de remboursement depuis la commande d'origine pour générer le retour et le paiement inverse."
+    actions:
+      - "Passer une entrée de stock manuelle sans toucher au ticket"
+      - "Faire une commande de remboursement depuis la commande d'origine"
+      - "Modifier la commande d'origine après clôture"
+      - "Ignorer l'écart et corriger à l'inventaire de fin d'année"
+    bonne: 1
+    mots_cles:
+      - [remboursement, retour]
+      - [commande, ticket]
+      - [stock, quantite negative]
+    explication: "Le remboursement doit partir de la commande d'origine pour lier le retour de stock et l'écriture comptable. Une ligne à quantité négative saisie à la main contourne ce lien."
+    exemple_diagnostic: "Le caissier a saisi une quantité négative au lieu d'un remboursement depuis la commande d'origine, donc le stock n'a pas été réintégré. Il faut faire un remboursement lié à la commande."
+  - code: V04-M09
+    domaine: "Point de vente × Ventes × Marketing"
+    difficulte: intermediaire
+    notoriete: 60
+    histoire: "En tant que responsable marketing, je veux comprendre pourquoi une promotion « 2 achetés, 1 offert » ne s'applique pas en caisse, afin que la campagne fonctionne dès demain."
+    brief: "« La promotion du week-end marche sur le site mais pas à Yopougon en caisse. Les clients réclament et les vendeurs font les remises à la main. »"
+    indices:
+      - "Ouvrez le programme promotionnel : à quels canaux est-il rattaché ?"
+      - "Vérifiez les dates de validité, les produits visés par la règle et la disponibilité du programme dans le PdV."
+      - "Rendez le programme disponible dans la configuration de la caisse, avec les bonnes règles de produits."
+    actions:
+      - "Donner une remise de 33 % sur chaque ligne"
+      - "Dupliquer le programme pour chaque produit"
+      - "Rendre le programme disponible pour le point de vente et contrôler ses règles"
+      - "Désactiver le contrôle des prix"
+    bonne: 2
+    mots_cles:
+      - [programme, promotion]
+      - [point de vente, pos, caisse]
+      - [regle, condition, produit]
+    explication: "Le programme n'est pas rattaché à la configuration de la caisse ou sa règle ne couvre pas les produits vendus. Rattachez-le au PdV et revoyez dates et règles."
+    exemple_diagnostic: "Le programme de promotion n'est pas disponible dans le point de vente, et les règles de produit ne couvrent pas ces articles. Il faut l'activer pour la caisse."
+  - code: V04-M10
+    domaine: "Point de vente × Codes-barres × Produits"
+    difficulte: avance
+    notoriete: 60
+    histoire: "En tant que responsable d'épicerie, je veux que la balance imprime des étiquettes lisibles en caisse, afin que les produits au poids soient facturés au bon prix."
+    brief: "« Les fruits pesés ont une étiquette de la balance, mais en caisse on obtient « produit introuvable ». Les autres articles se scannent normalement. »"
+    indices:
+      - "Lisez le code de l'étiquette : un préfixe puis le code article, puis le poids ou le prix."
+      - "Comparez avec la nomenclature de codes-barres : une règle de produit pesé doit exister avec le même préfixe."
+      - "Alignez le préfixe de la nomenclature, ou enregistrez le code article sur la fiche produit, puis scannez à nouveau."
+    actions:
+      - "Saisir le poids à la main à chaque vente"
+      - "Aligner la nomenclature de codes-barres avec le format de la balance et le code produit"
+      - "Remplacer la balance par un modèle plus récent"
+      - "Créer un produit par pesée"
+    bonne: 1
+    mots_cles:
+      - [nomenclature, regle]
+      - [prefixe, poids, balance]
+      - [code-barres, barcode]
+    explication: "Les étiquettes de balance suivent un motif (préfixe, code article, poids). Si la nomenclature ne contient pas la règle correspondante, le code est lu comme un code-barres normal et reste introuvable. Alignez la nomenclature et le code article du produit."
+    exemple_diagnostic: "La nomenclature de code-barres ne contient pas la règle du préfixe de la balance, donc le code pesé n'est pas reconnu. Il faut aligner le format avec la fiche produit."

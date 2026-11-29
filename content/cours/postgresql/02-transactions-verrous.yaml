@@ -1,0 +1,95 @@
+id: postgresql-02
+module: postgresql
+niveau: debutant
+ordre: 2
+titre: "Transactions, MVCC et verrous"
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## Une transaction par requête
+  Une **transaction** regroupe des opérations qui réussissent **toutes** ou **aucune** (propriétés ACID).
+  Odoo ouvre une transaction par requête HTTP et par exécution de cron :
+  - si tout se passe bien, il **valide** (`COMMIT`) à la fin ;
+  - si une exception est levée, il **annule** (`ROLLBACK`) : rien n'est écrit.
+
+  N'appelez pas `self.env.cr.commit()` dans le code métier : vous casseriez cette garantie. Seuls certains
+  crons qui traitent de gros volumes par lots le font, en connaissance de cause.
+
+  ## MVCC : lire sans bloquer
+  PostgreSQL garde plusieurs **versions** de chaque ligne (MVCC, contrôle de concurrence multiversion) :
+  - une lecture ne bloque jamais une écriture, et une écriture ne bloque pas une lecture ;
+  - chaque transaction voit une **photo** cohérente de la base.
+
+  Odoo ouvre ses transactions en **REPEATABLE READ** : la photo est prise au début de la transaction et ne
+  bouge plus. Si deux transactions modifient la même ligne, la seconde échoue avec une **erreur de
+  sérialisation**. Odoo la reconnaît et **rejoue automatiquement** la requête (jusqu'à 5 tentatives) ; si
+  elle échoue encore, l'utilisateur voit une erreur de concurrence.
+
+  ## Les verrous
+  - Modifier une ligne la **verrouille** jusqu'à la fin de la transaction : une autre transaction qui veut
+    la modifier attend.
+  - `SELECT ... FOR UPDATE` verrouille explicitement des lignes ; avec `SKIP LOCKED`, on saute celles déjà
+    prises : c'est ainsi que plusieurs workers se partagent des crons sans les lancer deux fois.
+  - Un **interblocage** (deadlock) survient quand deux transactions s'attendent mutuellement : PostgreSQL
+    en annule une.
+
+  ## Diagnostiquer une base bloquée
+  - `pg_stat_activity` : les sessions, leur requête et depuis quand elles tournent (`state`, `query_start`) ;
+  - `pg_locks` : les verrous détenus et attendus ;
+  - une session `idle in transaction` depuis longtemps est suspecte : elle garde ses verrous.
+
+  ## Le piège des transactions longues
+  Un cron qui traite toute une table dans une seule transaction de 20 minutes verrouille des lignes que les
+  utilisateurs veulent modifier : leurs saisies attendent ou échouent. La solution : traiter **par lots**
+  courts, chacun dans sa transaction.
+
+  ## À retenir
+  - Une requête Odoo = une transaction : tout ou rien.
+  - MVCC : les lectures ne bloquent pas ; REPEATABLE READ : erreurs de sérialisation rejouées par Odoo.
+  - Une base qui « se bloque » : `pg_stat_activity` et `pg_locks`, puis des transactions plus courtes.
+questions:
+  - id: q1
+    enonce: "Que fait Odoo si une exception est levée au milieu d'une requête ?"
+    choix:
+      - "Il valide ce qui a été fait"
+      - "Il redémarre le serveur"
+      - "Il annule toute la transaction"
+      - "Il supprime la base"
+    reponse: 2
+    explication: "Le ROLLBACK garantit qu'aucune écriture partielle ne reste en base."
+  - id: q2
+    enonce: "Grâce à MVCC, une longue lecture (un rapport) bloque-t-elle les écritures des autres ?"
+    choix:
+      - "Non, les lectures ne bloquent pas les écritures"
+      - "Oui, toujours"
+      - "Seulement le week-end"
+      - "Seulement en mode prefork"
+    reponse: 0
+    explication: "PostgreSQL garde plusieurs versions des lignes : lecteurs et écrivains ne s'attendent pas."
+  - id: q3
+    enonce: "Quel niveau d'isolation Odoo utilise-t-il pour ses transactions ?"
+    choix:
+      - "READ UNCOMMITTED"
+      - "READ COMMITTED"
+      - "Aucun"
+      - "REPEATABLE READ"
+    reponse: 3
+    explication: "D'où les erreurs de sérialisation, qu'Odoo rejoue automatiquement."
+  - id: q4
+    enonce: "Quelle vue système montre les requêtes en cours et depuis quand ?"
+    choix:
+      - "pg_tables"
+      - "pg_stat_activity"
+      - "ir_cron"
+      - "pg_indexes"
+    reponse: 1
+    explication: "pg_stat_activity liste les sessions, leur état et leur requête."
+  - id: q5
+    enonce: "Chaque nuit, la saisie se bloque pendant qu'un cron tourne 20 minutes. Quelle correction ?"
+    choix:
+      - "Traiter par lots courts, chacun dans sa propre transaction"
+      - "Augmenter le nombre de workers"
+      - "Passer en READ UNCOMMITTED"
+      - "Désactiver MVCC"
+    reponse: 0
+    explication: "Des transactions courtes libèrent rapidement les verrous."

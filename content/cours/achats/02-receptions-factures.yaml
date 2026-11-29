@@ -1,0 +1,88 @@
+id: achats-02
+module: achats
+niveau: debutant
+ordre: 2
+titre: Réceptions, reliquats et factures fournisseurs
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Recevoir la marchandise
+  Sur la commande confirmée, le bouton **Recevoir** ouvre la réception (`stock.picking` de type
+  Réceptions). Le magasinier saisit les quantités réellement arrivées puis **Valide**. Le stock augmente
+  et la ligne de commande affiche la **quantité reçue** (`qty_received`).
+
+  ## Réception partielle et reliquat
+  Le conteneur n'apporte que 900 m² sur 1 200. À la validation, Odoo demande :
+  - **Créer un reliquat** : une seconde réception de 300 m² reste attendue ;
+  - **Aucun reliquat** : le solde est abandonné, la ligne de commande garde 1 200 commandés et 900 reçus.
+  Choisissez « Aucun reliquat » seulement si le fournisseur a confirmé qu'il ne livrera pas le solde.
+
+  ## La politique de contrôle
+  Sur le produit, la **politique de contrôle** (`purchase_method`) fixe ce qui est facturable :
+  - **Sur quantités commandées** (`purchase`) : la facture reprend la quantité commandée ;
+  - **Sur quantités reçues** (`receive`) : elle reprend uniquement ce qui a été réceptionné.
+  Pour des marchandises, « quantités reçues » évite de payer ce qui n'est pas arrivé.
+
+  ## Créer la facture fournisseur
+  Le bouton **Créer des factures** prépare une facture fournisseur en brouillon (`account.move` de type
+  facture fournisseur) avec les quantités facturables. Le comptable compare avec la facture papier,
+  renseigne la **référence fournisseur** et la **date de facturation**, puis confirme. L'écriture crédite
+  le compte fournisseur et débite les achats (ou le compte de stock selon la valorisation).
+  Une facture peut aussi arriver avant la marchandise : elle peut être créée à partir de la commande,
+  ou rapprochée plus tard en choisissant la commande dans le champ de liaison de la facture.
+
+  ## Le contrôle à trois voies
+  Commande, réception et facture doivent concorder. Dans Odoo Enterprise, l'option **Correspondance à
+  trois voies** ajoute sur les factures fournisseurs un indicateur *Doit être payée* : la facture n'est
+  bonne à payer que si les quantités facturées ont été reçues. C'est un argument fort pour un client qui
+  importe : on ne règle pas un conteneur incomplet.
+
+  ## Statut de facturation de la commande
+  Comme en vente, la commande indique *Rien à facturer*, *À facturer* ou *Entièrement facturée*. Une
+  commande « À facturer » qui traîne signale une réception sans facture, ou une facture saisie hors commande.
+questions:
+  - id: q1
+    enonce: 900 m² reçus sur 1 200, le solde arrivera le mois prochain. Que choisissez-vous ?
+    choix:
+      - Aucun reliquat
+      - Créer un reliquat
+      - Annuler la commande
+      - Modifier la commande à 900
+    reponse: 1
+    explication: Le reliquat garde une réception de 300 m² en attente.
+  - id: q2
+    enonce: Avec la politique Sur quantités reçues, que reprend la facture fournisseur créée ?
+    choix:
+      - La quantité commandée
+      - La quantité de la facture papier
+      - La quantité reçue et non encore facturée
+      - Zéro, il faut tout saisir
+    reponse: 2
+    explication: Seul le reçu non facturé est proposé, on ne paie pas ce qui manque.
+  - id: q3
+    enonce: À quoi sert la correspondance à trois voies ?
+    choix:
+      - À vérifier que commande, réception et facture concordent avant de payer
+      - À envoyer trois relances au fournisseur
+      - À créer trois factures
+      - À choisir entre trois fournisseurs
+    reponse: 0
+    explication: Elle marque les factures bonnes à payer selon les quantités reçues.
+  - id: q4
+    enonce: Quel champ doit être renseigné sur la facture fournisseur pour faciliter le rapprochement ?
+    choix:
+      - La liste de prix
+      - L'équipe commerciale
+      - L'étiquette du fournisseur
+      - La référence de la facture du fournisseur
+    reponse: 3
+    explication: La référence fournisseur permet de retrouver la facture et d'éviter les doublons de saisie.
+  - id: q5
+    enonce: Que se passe-t-il dans le stock à la validation de la réception ?
+    choix:
+      - Rien tant que la facture n'est pas confirmée
+      - Le stock augmente et la quantité reçue est mise à jour sur la commande
+      - Le stock baisse
+      - Une facture client est créée
+    reponse: 1
+    explication: La réception validée fait entrer la marchandise et alimente qty_received.

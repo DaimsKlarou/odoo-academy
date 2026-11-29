@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LessonContent } from "@/components/lesson-content";
+import { LessonSlides } from "@/components/lesson-slides";
 import { RequireAuth } from "@/components/require-auth";
 import { ApiError, api } from "@/lib/api";
 import { moduleLabel } from "@/lib/modules";
@@ -14,144 +14,106 @@ type Lesson = {
   titre: string;
   duree_minutes: number;
   xp: number;
-  lab: string | null;
   contenu: string;
-  questions: { id: string; enonce: string; choix: string[] }[];
-};
-
-type Result = {
-  score: number;
-  passed: boolean;
-  xp_awarded: number;
-  results: { id: string; correct: boolean; bonne_reponse: number; explication: string }[];
+  lu: boolean;
+  lecture_minimale_secondes: number;
+  suivante: string | null;
 };
 
 function LessonView({ id }: { id: string }) {
+  const router = useRouter();
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [result, setResult] = useState<Result | null>(null);
-  const [sending, setSending] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [selection, setSelection] = useState("");
+  const [noteSaved, setNoteSaved] = useState<string | null>(null);
 
   useEffect(() => {
     api<Lesson>(`/academie/lecons/${id}`).then(setLesson, (e: ApiError) => setError(e.message));
   }, [id]);
 
-  async function submit() {
-    setSending(true);
-    setError(null);
+  // Sélection de texte dans le cours : proposer « Ajouter au bloc-notes ».
+  useEffect(() => {
+    const onChange = () => {
+      const current = window.getSelection();
+      const inLesson = current?.anchorNode && document.getElementById("lesson-content")?.contains(current.anchorNode);
+      setSelection(inLesson ? current.toString().trim().slice(0, 5000) : "");
+    };
+    document.addEventListener("selectionchange", onChange);
+    return () => document.removeEventListener("selectionchange", onChange);
+  }, []);
+
+  async function addToNotes() {
+    if (!lesson || !selection) return;
     try {
-      setResult(await api<Result>(`/academie/lecons/${id}/reponses`, { method: "POST", body: { answers } }));
+      await api("/notes", {
+        method: "POST",
+        body: {
+          title: lesson.titre.slice(0, 120),
+          body: `> ${selection.replace(/\n/g, "\n> ")}\n\n${moduleLabel(lesson.module)}`,
+        },
+      });
+      setNoteSaved("Ajouté au bloc-notes.");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "La correction a échoué.");
-    } finally {
-      setSending(false);
+      setNoteSaved(e instanceof ApiError ? e.message : "Ajout impossible.");
     }
+    window.getSelection()?.removeAllRanges();
   }
 
-  function retry() {
-    setResult(null);
-    setAnswers({});
+  // Fin du cours : le serveur vérifie le temps de lecture, puis ouvre la page des exercices.
+  async function finish() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/academie/lecons/${id}/lue`, { method: "POST" });
+      router.push(`/academie/${id}/exercices`);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Impossible de continuer.");
+      setBusy(false);
+    }
   }
 
   if (error && !lesson) return <p className="mx-auto max-w-3xl px-4 py-8 text-bad">{error}</p>;
   if (!lesson) return <p className="mx-auto max-w-3xl px-4 py-8 text-sm text-muted">Chargement…</p>;
 
-  const byId = Object.fromEntries((result?.results ?? []).map((r) => [r.id, r]));
-  const complete = lesson.questions.every((q) => answers[q.id] !== undefined);
-
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/academie" className="text-sm text-muted hover:text-foreground">
-        ← Cours
-      </Link>
-      <p className="label mt-4">
-        {moduleLabel(lesson.module)} · {lesson.duree_minutes} min · {lesson.xp} XP
+    <>
+      <div className="mx-auto max-w-4xl px-4 pt-4">
+        <Link href="/academie" className="text-sm text-muted hover:text-foreground">
+          ← Cours
+        </Link>
+      </div>
+      <LessonSlides
+        title={lesson.titre}
+        module={moduleLabel(lesson.module)}
+        minutes={lesson.duree_minutes}
+        xp={lesson.xp}
+        source={lesson.contenu}
+        alreadyRead={lesson.lu}
+        minSeconds={lesson.lecture_minimale_secondes}
+        onFinish={finish}
+        finishLabel="Passer aux exercices →"
+        busy={busy}
+        error={error}
+      />
+      <p className="mx-auto max-w-4xl px-4 pb-6 text-xs text-muted">
+        Astuce : flèches ← → pour naviguer ; sélectionnez un passage pour l&apos;ajouter à votre bloc-notes.
       </p>
-      <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{lesson.titre}</h1>
-      <article className="panel mt-6 p-5">
-        <LessonContent source={lesson.contenu} />
-      </article>
-
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold">Exercices</h2>
-        <p className="text-sm text-muted">70 % de bonnes réponses pour valider la leçon.</p>
-        <ol className="mt-4 space-y-4">
-          {lesson.questions.map((q, qi) => {
-            const r = byId[q.id];
-            return (
-              <li key={q.id} className="panel p-4">
-                <fieldset disabled={!!result}>
-                  <legend className="font-medium">
-                    {qi + 1}. {q.enonce}
-                  </legend>
-                  <div className="mt-3 space-y-2">
-                    {q.choix.map((choice, ci) => {
-                      const chosen = answers[q.id] === ci;
-                      const tone = r
-                        ? ci === r.bonne_reponse
-                          ? "border-ok bg-ok/10"
-                          : chosen
-                            ? "border-bad bg-bad/10"
-                            : "border-border"
-                        : chosen
-                          ? "border-brand bg-brand/10"
-                          : "border-border hover:border-brand";
-                      return (
-                        <label key={ci} className={`flex cursor-pointer gap-2 rounded-lg border p-2 text-sm ${tone}`}>
-                          <input
-                            type="radio"
-                            name={q.id}
-                            checked={chosen}
-                            onChange={() => setAnswers((a) => ({ ...a, [q.id]: ci }))}
-                          />
-                          {choice}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-                {r && (
-                  <p className={`mt-3 text-sm ${r.correct ? "text-ok" : "text-bad"}`}>
-                    {r.correct ? "✓ Juste." : "✗ Pas tout à fait."} {r.explication}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-
-        {error && <p className="mt-4 text-sm text-bad">{error}</p>}
-        {!result && (
-          <button type="button" className="btn-primary mt-6" disabled={!complete || sending} onClick={submit}>
-            {sending ? "Correction…" : "Valider mes réponses"}
-          </button>
-        )}
-        {result && (
-          <div className={`panel mt-6 border-l-4 p-5 ${result.passed ? "border-l-ok" : "border-l-bad"}`}>
-            <p className="text-lg font-semibold">
-              {result.passed ? "Leçon validée" : "Pas encore"} · {result.score} %
-            </p>
-            {result.xp_awarded > 0 && <p className="text-sm text-ok">+{result.xp_awarded} XP</p>}
-            <div className="mt-4 flex flex-wrap gap-3">
-              {!result.passed && (
-                <button type="button" className="btn-secondary" onClick={retry}>
-                  Réessayer
-                </button>
-              )}
-              {result.passed && lesson.lab && (
-                <Link href={`/labs/${lesson.lab}`} className="btn-primary">
-                  Mettre en pratique dans le lab →
-                </Link>
-              )}
-              <Link href="/academie" className="btn-secondary">
-                Retour aux cours
-              </Link>
-            </div>
-          </div>
-        )}
-      </section>
-    </div>
+      {(selection || noteSaved) && (
+        <div className="fixed right-4 bottom-20 z-40 flex items-center gap-3 md:bottom-6">
+          {noteSaved && !selection && (
+            <span className="panel px-3 py-2 text-sm" role="status">
+              {noteSaved}
+            </span>
+          )}
+          {selection && (
+            <button type="button" className="btn-primary shadow-lg" onMouseDown={(e) => e.preventDefault()} onClick={addToNotes}>
+              ✎ Ajouter au bloc-notes
+            </button>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 

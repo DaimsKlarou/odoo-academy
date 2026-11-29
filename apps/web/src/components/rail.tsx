@@ -10,6 +10,7 @@ const ITEMS: { href: string; label: string; icon: string; soon?: boolean; deskto
   { href: "/parcours", label: "Parcours", icon: "≡" },
   { href: "/academie", label: "Cours", icon: "✐" },
   { href: "/labs", label: "Labs", icon: "▣" },
+  { href: "/aventure", label: "Aventure", icon: "⛰" },
   { href: "/fiches", label: "Fiches", icon: "❐", desktop: true },
   { href: "/entrainement", label: "Entraîn.", icon: "◇", desktop: true },
   { href: "/notes", label: "Notes", icon: "✎", desktop: true },
@@ -28,7 +29,7 @@ export function Rail() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-surface md:static md:w-20 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:border-r md:py-3"
+      className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-surface md:static md:w-24 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:border-r md:py-3"
     >
       {ITEMS.map((item) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);

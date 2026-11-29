@@ -9,12 +9,13 @@ from typing import Protocol
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from app import aventure as adventure_module
 from app.config import Settings
 from app.labs import crypto
 from app.labs.catalog import LabDefinition
 from app.labs.grading import CheckResult, GradingContext, run_checks
 from app.labs.odoo_client import OdooClient
-from app.models import LabAttempt, LabSession, LabStatus, User
+from app.models import AdventureProgress, LabAttempt, LabSession, LabStatus, User
 
 logger = logging.getLogger("academy.labs")
 
@@ -162,6 +163,9 @@ def check_session(
         for client in (admin, *users.values()):
             client.close()
 
+    if lab.kind == "aventure":
+        return _score_adventure(db, lab, session, user, results, now)
+
     passed = all(result.passed for result in results)
     db.add(LabAttempt(session_id=session.id, at=now, passed=passed, results=[r.as_dict() for r in results]))
     session.last_activity_at = now
@@ -186,6 +190,49 @@ def check_session(
             user.xp += awarded
     db.commit()
     return passed, results, awarded
+
+
+def _score_adventure(
+    db: Session,
+    lab: LabDefinition,
+    session: LabSession,
+    user: User,
+    results: list[CheckResult],
+    now: datetime,
+) -> tuple[bool, list[CheckResult], int]:
+    """Correction d'un défi d'aventure : score selon les problèmes corrigés et le temps écoulé depuis l'ouverture."""
+    adventure = lab.aventure
+    problems, guards = adventure_module.split_results(results)
+    fixed = sum(1 for r in problems if r.passed)
+    collateral = any(not g.passed for g in guards)
+    seconds = max(0.0, (now - session.created_at).total_seconds())  # created_at est remis à l'ouverture du lab
+    row = db.get(AdventureProgress, (user.id, lab.id, session.odoo_version)) or AdventureProgress(
+        user_id=user.id, code=lab.id, odoo_version=session.odoo_version
+    )
+    row.attempts = (row.attempts or 0) + 1
+    score = adventure_module.compute_score(
+        adventure.points, fixed, adventure.problemes, seconds, adventure.temps_reference_minutes,
+        row.hints_used or 0, collateral,
+    )  # fmt: skip
+    row.last_score, row.last_fixed = score, fixed
+    awarded = 0
+    if score > (row.best_score or 0):
+        # L'XP suit le meilleur score : seul le gain par rapport au record précédent est accordé.
+        awarded = score - (row.best_score or 0)
+        row.best_score, row.best_fixed, row.best_seconds = score, fixed, round(seconds)
+        row.xp_awarded = (row.xp_awarded or 0) + awarded
+        user.xp += awarded
+    passed = fixed == adventure.problemes and not collateral
+    if passed and session.completed_at is None:
+        session.completed_at = now
+        if row.solved_at is None:
+            row.solved_at = now
+    db.add(row)
+    shown = adventure_module.present_results(adventure.detail, results)
+    db.add(LabAttempt(session_id=session.id, at=now, passed=passed, results=[r.as_dict() for r in shown]))
+    session.last_activity_at = now
+    db.commit()
+    return passed, shown, awarded
 
 
 def reap(db: Session, backend: LabBackend, settings: Settings, now: datetime) -> int:

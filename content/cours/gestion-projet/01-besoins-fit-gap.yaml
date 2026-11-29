@@ -1,0 +1,78 @@
+id: gestion-projet-01
+module: gestion-projet
+niveau: debutant
+ordre: 1
+titre: Recueil des besoins, ateliers et fit-gap
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Le rôle de l'intégrateur
+  Un projet Odoo ne consiste pas à installer des modules : il s'agit d'adapter le logiciel aux processus du client, et parfois les processus au logiciel. Tout commence par la compréhension du métier.
+
+  ## Préparer et animer les ateliers
+  - Un atelier par processus : *de la demande de prix au paiement client*, *de la commande fournisseur à la facture*, *stock et inventaire*, *paie*...
+  - Inviter les **utilisateurs clés** (ceux qui font le travail) et un décideur capable d'arbitrer.
+  - Partir de cas réels : un vrai bon de commande, une vraie facture, un vrai export du logiciel actuel.
+  - Montrer Odoo **standard** en direct pendant l'atelier : le client réagit mieux à un écran qu'à une question abstraite.
+  - Rédiger un compte rendu validé par le client : décisions, questions ouvertes, responsables.
+
+  ## L'analyse fit-gap
+  Pour chaque besoin, on classe :
+  - **Fit** : couvert par le standard ou le paramétrage.
+  - **Gap** : non couvert. On propose alors, dans l'ordre : adapter le processus, utiliser un module existant (officiel ou communautaire de qualité), paramétrer une automatisation, et seulement ensuite développer.
+  - Chaque gap reçoit une priorité (indispensable au démarrage, souhaitable, plus tard) et une estimation.
+
+  ## Pièges fréquents
+  - Recopier l'ancien logiciel à l'identique : on perd les bénéfices du standard et on multiplie les développements.
+  - Oublier les exigences locales : fiscalité, facture électronique, paie, formats bancaires, multi-devises.
+  - Confondre une préférence d'un utilisateur avec un besoin de l'entreprise.
+
+  ## À retenir
+  - Standard d'abord, développement en dernier recours.
+  - Tout besoin est écrit, priorisé et validé par le client.
+questions:
+- id: q1
+  enonce: Qui inviter en priorité à un atelier de recueil des besoins ?
+  choix:
+  - Uniquement le directeur informatique
+  - Les utilisateurs clés qui font le travail, et un décideur
+  - Tous les employés
+  - Seulement le développeur
+  reponse: 1
+  explication: Les utilisateurs clés connaissent le terrain ; le décideur arbitre.
+- id: q2
+  enonce: Un besoin n'est pas couvert par le standard. Quelle est la première option à étudier ?
+  choix:
+  - Modifier le code natif d'Odoo
+  - Développer immédiatement un module
+  - Voir si le processus peut s'adapter au standard ou si un module existant le couvre
+  - Abandonner le besoin
+  reponse: 2
+  explication: Le développement spécifique coûte en maintenance à chaque montée de version.
+- id: q3
+  enonce: Que signifie « fit » dans une analyse fit-gap ?
+  choix:
+  - Le besoin est abandonné
+  - Le client est satisfait
+  - Le besoin est couvert par le standard ou le paramétrage
+  - Le besoin doit être développé
+  reponse: 2
+  explication: Fit = adéquation ; gap = écart.
+- id: q4
+  enonce: Pourquoi montrer Odoo standard pendant l'atelier ?
+  choix:
+  - Pour vendre plus de licences
+  - Ce n'est pas recommandé
+  - Pour former les développeurs
+  - Pour gagner du temps de développement et obtenir des réactions concrètes
+  reponse: 3
+  explication: Un écran réel déclenche des retours précis et révèle les vrais écarts.
+- id: q5
+  enonce: Quel est le principal piège en reprenant l'ancien logiciel comme modèle ?
+  choix:
+  - Il n'y en a pas
+  - Multiplier les développements et perdre les bénéfices du standard
+  - Aller trop vite
+  - Avoir trop de formation
+  reponse: 1
+  explication: On reproduit les contournements du passé au lieu de les simplifier.

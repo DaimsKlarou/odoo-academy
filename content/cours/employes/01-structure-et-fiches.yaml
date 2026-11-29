@@ -1,0 +1,91 @@
+id: employes-01
+module: employes
+niveau: debutant
+ordre: 1
+titre: Départements, postes et fiches employés
+duree_minutes: 14
+xp: 30
+contenu: |
+  ## Poser la structure avant les personnes
+  Avant de créer le premier employé, créez la structure : **Employés › Départements** puis
+  **Employés › Configuration › Postes**. Un employé saisi sans département ni poste devra être repris plus
+  tard, et les rapports RH (effectifs par service) seront faux en attendant.
+
+  ## Les départements
+  Un département (`hr.department`) a un **nom**, un **manager** et éventuellement un **département parent**.
+  Exemple pour la société fictive *Distrib Plateau SA* : Direction générale, avec en dessous Finance,
+  Commercial et Logistique ; l'entrepôt de Yopougon est un sous-département de Logistique.
+  Le manager du département est proposé automatiquement comme manager des employés qu'on y rattache.
+
+  ## Les postes
+  Le **poste** (`hr.job`) est la fonction type : *Comptable*, *Magasinier*, *Commercial terrain*. Il sert aussi au
+  module Recrutement (postes ouverts). Le champ **Intitulé du poste** de la fiche employé est un texte libre
+  affiché sur la carte de l'employé : il peut préciser le poste (*Comptable fournisseurs*).
+
+  ## La fiche employé
+  **Employés › Nouveau** : nom, e-mail et téléphone professionnels, département, poste, **manager** et **coach**.
+  Les onglets regroupent :
+  - *Travail* : adresse et lieu de travail, horaires de travail, approbateurs (congés, présences) ;
+  - *Personnel* (droits RH requis) : adresse privée, contact d'urgence, pièce d'identité, situation familiale ;
+  - *Paramètres* : utilisateur Odoo lié, **ID de badge** et **PIN** pour le pointage.
+
+  Un employé n'est pas forcément un utilisateur Odoo : un magasinier qui ne fait que pointer n'a pas besoin de
+  licence. Liez un utilisateur seulement à ceux qui travaillent dans Odoo.
+
+  ## L'organigramme
+  Il se construit tout seul à partir du champ **Manager**. Vue *Organigramme* dans la liste des employés et
+  widget sur chaque fiche. Si l'organigramme est incohérent, c'est presque toujours un manager mal renseigné.
+
+  ## Droits
+  - Employé de base : consulte l'annuaire (informations publiques) et sa propre fiche.
+  - **Officier RH** : gère les fiches de tous les employés, y compris les données privées.
+  - **Administrateur RH** : configuration (départements, postes, types de contrat).
+
+  ## À retenir
+  Département et poste d'abord ; manager bien renseigné pour un organigramme juste ; utilisateur Odoo seulement si nécessaire.
+questions:
+- id: q1
+  enonce: Que faut-il créer avant de saisir les employés ?
+  choix:
+  - Les bulletins de paie
+  - Les départements et les postes
+  - Les factures
+  - Les congés
+  reponse: 1
+  explication: La structure (départements, postes) évite de reprendre toutes les fiches ensuite.
+- id: q2
+  enonce: À partir de quel champ Odoo construit-il l'organigramme ?
+  choix:
+  - Le département parent uniquement
+  - Le coach
+  - Le manager de l'employé
+  - L'intitulé du poste
+  reponse: 2
+  explication: L'organigramme suit la relation employé → manager.
+- id: q3
+  enonce: Un magasinier doit seulement pointer au kiosque. Faut-il lui créer un utilisateur Odoo ?
+  choix:
+  - Non, une fiche employé avec badge ou PIN suffit
+  - Oui, toujours
+  - Oui, avec droits administrateur
+  - Non, il ne peut pas être employé
+  reponse: 0
+  explication: Employé et utilisateur sont distincts ; le pointage kiosque n'exige pas d'utilisateur.
+- id: q4
+  enonce: Qui peut consulter l'adresse privée d'un employé ?
+  choix:
+  - Tous les employés
+  - Les clients du portail
+  - Personne
+  - Les officiers RH
+  reponse: 3
+  explication: Les données privées sont réservées aux droits RH.
+- id: q5
+  enonce: Quelle différence entre Poste et Intitulé du poste ?
+  choix:
+  - Aucune
+  - Le poste est une fonction type réutilisable, l'intitulé un texte libre affiché
+  - L'intitulé crée un recrutement
+  - Le poste est réservé à la paie
+  reponse: 1
+  explication: Le poste (hr.job) sert aussi au recrutement ; l'intitulé précise la fonction sur la fiche.

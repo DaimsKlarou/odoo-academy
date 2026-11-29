@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from "react";
 
-function inline(text: string): ReactNode[] {
+export function inline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g).filter(Boolean);
   return parts.map((part, i) => {
     if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;

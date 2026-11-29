@@ -1,0 +1,93 @@
+id: crm-03
+module: crm
+niveau: debutant
+ordre: 3
+titre: Gagné, perdu, restauré et analyse du pipeline
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Marquer une opportunité gagnée
+  Le bouton **Gagné** déplace l'opportunité dans l'étape marquée *Étape gagnée* et fixe sa probabilité à
+  100 %. Odoo l'affiche avec un bandeau « Gagné ». Ces affaires alimentent le chiffre réalisé du pipeline.
+
+  ## Marquer une opportunité perdue
+  Le bouton **Perdu** ouvre un assistant qui demande un **motif de perte** (`lost_reason_id`, modèle
+  `crm.lost.reason`) et une note de clôture. Techniquement, Odoo :
+  - **archive** l'opportunité (`active = False`) ;
+  - remet sa **probabilité à 0** ;
+  - conserve le motif pour les statistiques.
+  L'opportunité disparaît du pipeline mais n'est pas supprimée. Les motifs se paramètrent dans
+  *CRM › Configuration › Motifs de perte* : « Prix trop élevé », « Délai de livraison », « Concurrent »…
+  Des motifs précis sont la matière première de l'analyse commerciale ; évitez le fourre-tout « Autre ».
+
+  ## Retrouver et restaurer
+  Pour revoir les affaires perdues, utilisez le filtre **Perdu** (ou *Archivé*) dans la recherche. Si le
+  client revient, ouvrez l'opportunité et cliquez sur **Restaurer** : elle redevient active, le motif de
+  perte est effacé et elle reprend place dans le pipeline. Inutile d'en recréer une : l'historique des
+  échanges et des devis est conservé.
+
+  ## Que deviennent les devis liés ?
+  Marquer l'opportunité perdue **n'annule pas** les devis liés. Pensez à annuler le devis refusé dans
+  l'application Ventes pour qu'il ne reste pas dans les devis en cours.
+
+  ## Supprimer ou perdre ?
+  Supprimer une opportunité efface aussi son historique et fausse le taux de conversion. On réserve la
+  suppression aux erreurs de saisie (fiche créée par erreur) ; une affaire réelle non conclue est **perdue**.
+
+  ## Analyser le pipeline
+  *CRM › Rapports › Pipeline* (analyse du pipeline) ouvre `crm.lead` en graphique, tableau croisé et liste :
+  - revenu espéré par étape, par vendeur ou par équipe ;
+  - opportunités perdues regroupées par motif de perte (ajoutez le filtre Perdu) ;
+  - taux de transformation sur une période.
+  Le rapport **Activités** montre la charge et les retards des vendeurs.
+
+  ## Exemple
+  Le promoteur de Bingerville choisit finalement un concurrent moins cher. Aïcha clique sur Perdu, motif
+  « Prix trop élevé », et annule le devis. Trois mois plus tard, le concurrent ne livre pas : elle filtre
+  les opportunités perdues, restaure celle-ci et relance la négociation.
+questions:
+  - id: q1
+    enonce: Que fait techniquement Odoo quand une opportunité est marquée perdue ?
+    choix:
+      - Il la supprime
+      - Il l'archive et remet sa probabilité à 0
+      - Il la déplace dans une étape « Perdu »
+      - Il annule le client
+    reponse: 1
+    explication: Perdu = archivage (active à False) avec probabilité à 0 et motif de perte enregistré.
+  - id: q2
+    enonce: Un client perdu revient avec le même projet. Quelle est la bonne pratique ?
+    choix:
+      - Créer une nouvelle opportunité
+      - Dupliquer l'ancienne
+      - Retrouver l'opportunité via le filtre Perdu et cliquer sur Restaurer
+      - Désarchiver le client
+    reponse: 2
+    explication: Restaurer réactive l'opportunité et garde tout son historique.
+  - id: q3
+    enonce: Marquer une opportunité perdue annule-t-il ses devis ?
+    choix:
+      - Non, il faut annuler le devis dans Ventes
+      - Oui, toujours
+      - Oui, si le devis est confirmé
+      - Seulement pour l'administrateur
+    reponse: 0
+    explication: Les devis restent tels quels ; on les annule séparément pour garder des ventes propres.
+  - id: q4
+    enonce: Où configure-t-on la liste « Prix trop élevé », « Concurrent »… ?
+    choix:
+      - Dans les étiquettes de contact
+      - Dans les étapes du pipeline
+      - Dans les équipes commerciales
+      - Dans CRM, Configuration, Motifs de perte
+    reponse: 3
+    explication: Les motifs de perte (crm.lost.reason) se gèrent dans la configuration du CRM.
+  - id: q5
+    enonce: Le directeur veut savoir pourquoi on perd des affaires. Quel rapport proposez-vous ?
+    choix:
+      - Le rapport des activités
+      - L'analyse du pipeline filtrée sur Perdu et regroupée par motif de perte
+      - La liste des contacts archivés
+      - La balance comptable
+    reponse: 1
+    explication: L'analyse du pipeline regroupée par motif de perte montre les causes principales.

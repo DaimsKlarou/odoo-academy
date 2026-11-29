@@ -1,0 +1,72 @@
+id: controleurs-01
+module: controleurs
+niveau: intermediaire
+ordre: 1
+titre: 'Routes HTTP : http.route, auth et type'
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Qu'est-ce qu'un contrôleur
+  Un contrôleur répond à une URL. C'est une classe qui hérite de `odoo.http.Controller`, placée dans le dossier `controllers/` du module et importée par `__init__.py`.
+  Chaque méthode exposée porte le décorateur `@http.route`.
+
+  ## Les paramètres essentiels de http.route
+  - Le chemin : `'/catalogue/<int:produit_id>'` ; les convertisseurs `int` ou `model('product.template')` transforment le segment d'URL.
+  - `type='http'` : page ou fichier, paramètres lus dans l'URL ou le formulaire.
+  - `type='jsonrpc'` : appel JSON-RPC, utilisé par le client web. En Odoo 19, `type='json'` est un alias déprécié de `jsonrpc` ; en 17 et 18 on écrit encore `type='json'`.
+  - `methods=['POST']` : limite les verbes HTTP acceptés.
+  - `website=True` : rend la page dans le contexte du site web (menus, langue).
+
+  ## Les modes d'authentification
+  - `auth='user'` : utilisateur connecté obligatoire, le code s'exécute avec **ses** droits ; sinon redirection vers la connexion.
+  - `auth='public'` : connecté ou non ; un visiteur anonyme agit avec l'utilisateur public partagé, aux droits très limités.
+  - `auth='none'` : aucune base ni utilisateur garantis ; réservé au framework et à l'authentification.
+  - `auth='bearer'` (depuis Odoo 18) : jeton d'API dans l'en-tête `Authorization: Bearer`, avec les droits de l'utilisateur propriétaire de la clé.
+
+  ## Répondre
+  - `request.render('mon_module.template', valeurs)` pour une page QWeb.
+  - `request.make_json_response(dict)` pour renvoyer du JSON depuis une route `http`.
+  - `request.redirect('/my')` pour rediriger.
+  - `request.env` est l'environnement de l'utilisateur de la requête : les droits s'appliquent.
+
+  ## À retenir
+  - Choisissez le mode `auth` le plus strict possible ; `user` par défaut pour tout ce qui est interne.
+  - Une route `public` ne doit jamais appeler `sudo()` sur des données fournies par le visiteur sans contrôle.
+questions:
+- id: q1
+  enonce: Quel mode d'authentification exécute le code avec les droits de l'utilisateur connecté et refuse les visiteurs
+    anonymes ?
+  choix:
+  - '`auth=''none''`'
+  - '`auth=''user''`'
+  - '`auth=''anonymous''`'
+  - '`auth=''public''`'
+  reponse: 1
+  explication: '`user` exige une session et applique les droits de cet utilisateur.'
+- id: q2
+  enonce: En Odoo 19, que devient `type='json'` sur une route ?
+  choix:
+  - Une erreur bloquante
+  - Un alias déprécié de `type='jsonrpc'`
+  - Un synonyme de `type='http'`
+  - Un mode réservé au site web
+  reponse: 1
+  explication: Odoo 19 émet un avertissement de dépréciation et convertit en `jsonrpc`.
+- id: q3
+  enonce: Un visiteur non connecté ouvre une page `auth='public'`. Avec quels droits le code s'exécute-t-il ?
+  choix:
+  - Ceux du dernier utilisateur connecté
+  - Ceux de l'administrateur
+  - Ceux de l'utilisateur public partagé
+  - Aucun, la page est refusée
+  reponse: 2
+  explication: L'utilisateur public a des droits minimes ; c'est voulu.
+- id: q4
+  enonce: Quel mode d'authentification, apparu en Odoo 18, lit une clé d'API dans l'en-tête Authorization ?
+  choix:
+  - '`auth=''api''`'
+  - '`auth=''none''`'
+  - '`auth=''bearer''`'
+  - '`auth=''token''`'
+  reponse: 2
+  explication: '`bearer` authentifie par clé d''API, sans session (save_session à False par défaut).'

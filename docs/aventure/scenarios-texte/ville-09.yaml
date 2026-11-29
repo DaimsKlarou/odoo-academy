@@ -1,0 +1,223 @@
+# Défis de la ville 9 « Col-des-Automates ». Format : voir apps/api/app/aventure.py.
+ville: 9
+defis:
+  - code: V09-M01
+    domaine: "Vues XML × Héritage × Débogage"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant qu'intégratrice, je veux comprendre pourquoi la mise à jour d'un module sur mesure échoue sur la vue du devis, afin de livrer la version corrigée sans bloquer l'équipe commerciale."
+    brief: "« Depuis la mise à jour de ce matin, le serveur de recette refuse de charger notre module. Le journal dit : Element '<field name=\"x_ref_client\"/>' cannot be located in parent view. Le développeur jure que rien n'a changé chez nous. »"
+    indices:
+      - "Lisez la trace en entier : quelle vue héritée échoue, et quel élément de la vue parente l'xpath ne retrouve-t-il plus ?"
+      - "Une autre extension (ou une mise à jour du module standard) a pu supprimer, renommer ou déplacer le champ qui servait d'ancre à votre héritage."
+      - "Rendez l'héritage robuste : ancrez l'xpath sur un élément stable de la vue parente, puis rejouez la mise à jour sur une copie de la base."
+    actions:
+      - "Réancrer l'xpath de la vue héritée sur un élément stable de la vue parente, puis rejouer la mise à jour sur une copie"
+      - "Supprimer la vue héritée directement en base avec une requête SQL"
+      - "Dupliquer entièrement la vue parente dans notre module pour ne plus en dépendre"
+      - "Désactiver le chargement des vues dans le manifeste du module"
+    bonne: 0
+    mots_cles:
+      - [xpath, heritage, ancre]
+      - [vue, parente, parent]
+      - [champ, supprime, renomme, deplace, disparu]
+    explication: "L'xpath de la vue héritée vise un champ qui n'existe plus dans la vue parente (supprimé, renommé ou déplacé par une autre extension ou une mise à jour). Correction : réancrer l'héritage sur un élément stable, puis valider la mise à jour sur une copie de la base avant la production."
+    exemple_diagnostic: "L'héritage de la vue du devis échoue car l'xpath cherche un champ qui a été renommé ou supprimé dans la vue parente. Il faut réancrer l'xpath sur un élément stable et rejouer la mise à jour sur une copie."
+  - code: V09-M02
+    domaine: "Vues XML × Montée de version × Actions"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant qu'ingénieur de migration, je veux corriger un menu personnalisé qui ne s'ouvre plus après le passage en version 19, afin que les équipes retrouvent leur liste de suivi."
+    brief: "« Après la montée de version, le menu Suivi des tournées affiche une erreur dès qu'on clique. Le message parle d'un type de vue invalide : tree. Pourtant la vue existe toujours dans notre module. »"
+    indices:
+      - "Regardez à la fois la définition de la vue et l'action de fenêtre qui l'ouvre : le mode d'affichage y est listé."
+      - "Depuis la version 18, la vue liste s'écrit list : la balise tree et la valeur tree de view_mode ne sont plus acceptées."
+      - "Remplacez la balise racine par list et corrigez view_mode dans l'action, sans toucher aux données."
+    actions:
+      - "Supprimer l'action de fenêtre et recréer le menu à la main dans l'interface"
+      - "Remplacer la racine tree par list dans la vue et mettre view_mode à list,form dans l'action"
+      - "Remettre l'ancienne version d'Odoo sur le serveur"
+      - "Ajouter un second menu qui pointe vers le modèle sans vue"
+    bonne: 1
+    mots_cles:
+      - [list, liste]
+      - [tree, view_mode, mode]
+      - [action, vue]
+    explication: "Depuis Odoo 18, la vue liste se déclare avec la balise list et le mode list dans view_mode ; tree est refusé. Correction : renommer la balise racine et mettre à jour view_mode dans l'action de fenêtre, puis rejouer la mise à jour du module."
+    exemple_diagnostic: "L'action utilise encore view_mode avec tree alors que la version 19 attend list. Il faut remplacer la balise tree par list dans la vue et corriger le mode de l'action."
+  - code: V09-M03
+    domaine: "Assistants × TransientModel × Contexte"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant que développeur, je veux fiabiliser un assistant d'affectation de lots, afin qu'il traite toutes les lignes sélectionnées et pas seulement une."
+    brief: "« Notre assistant Affecter au magasinier marche en ouvrant une fiche, mais depuis la liste, quand on coche plusieurs lignes, on obtient ValueError: Expected singleton. Les utilisateurs cochent parfois 40 lignes. »"
+    indices:
+      - "Repérez la ligne de la trace : l'assistant manipule-t-il self comme un seul enregistrement, ou les enregistrements ciblés ?"
+      - "Un assistant est un TransientModel : les enregistrements sélectionnés arrivent par le contexte (active_model, active_ids), pas par self."
+      - "Chargez les enregistrements depuis active_ids dans default_get ou dans l'action de validation et bouclez sur l'ensemble."
+    actions:
+      - "Limiter le bouton aux fiches individuelles en masquant l'action sur la liste"
+      - "Passer l'assistant en AbstractModel pour qu'il accepte plusieurs enregistrements"
+      - "Ajouter .ensure_one() dans la méthode pour obtenir un message plus clair"
+      - "Lire active_ids dans le contexte de l'assistant et traiter tous les enregistrements en boucle"
+    bonne: 3
+    mots_cles:
+      - [active_ids, contexte, context, active_model]
+      - [singleton, ensure_one, plusieurs, liste]
+      - [assistant, transient, wizard]
+    explication: "L'assistant suppose un seul enregistrement alors que, depuis la liste, la sélection arrive dans le contexte (active_ids). Correction : récupérer les enregistrements via active_model et active_ids, puis traiter l'ensemble en boucle ; ne pas masquer le besoin."
+    exemple_diagnostic: "Le wizard est un TransientModel qui appelle un singleton alors que la sélection multiple passe par active_ids dans le contexte. Il faut lire les enregistrements depuis le contexte et boucler sur tous."
+  - code: V09-M04
+    domaine: "Actions automatisées × Boucles × Notifications"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant que consultant, je veux stopper une action automatisée qui inonde les clients de courriels, afin de rétablir la confiance sans perdre la relance utile."
+    brief: "« Des clients de Soprano Négoce ont reçu 30 courriels de relance en 10 minutes. L'action automatisée est déclenchée à la mise à jour d'un devis et elle écrit elle-même un champ de suivi sur ce devis. Le serveur n'est pas tombé, mais la file d'envoi est pleine. »"
+    indices:
+      - "Ouvrez l'action automatisée : sur quel déclencheur, avec quel filtre, et que fait-elle sur l'enregistrement ?"
+      - "Si l'action écrit sur le modèle qui la déclenche, chaque écriture relance l'action : c'est une boucle."
+      - "Limitez le déclencheur aux champs réellement concernés et ajoutez un filtre qui n'est plus vrai après le premier passage."
+    actions:
+      - "Doubler le nombre de workers pour absorber les envois"
+      - "Restreindre le déclencheur aux champs utiles et ajouter un domaine qui exclut les devis déjà relancés"
+      - "Supprimer le modèle de courriel pour que rien ne parte"
+      - "Purger la file des courriels chaque heure avec un cron"
+    bonne: 1
+    mots_cles:
+      - [boucle, recursif, recursion, declenche, relance]
+      - [champ, domaine, filtre, declencheur]
+      - [action, automatisee, ecrit, write, mise a jour]
+    explication: "L'action automatisée écrit sur l'enregistrement qui la déclenche, ce qui la relance à chaque mise à jour. Correction : restreindre les champs déclencheurs et poser un domaine d'exclusion (devis déjà relancé) ; vider la file des doublons après avoir stoppé la cause."
+    exemple_diagnostic: "L'action automatisée écrit un champ du devis qui la redéclenche à chaque mise à jour : c'est une boucle. Il faut limiter les champs déclencheurs et ajouter un filtre qui exclut les devis déjà relancés."
+  - code: V09-M05
+    domaine: "Cron × Traitement par lots × Journaux"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant qu'ingénieur d'exploitation, je veux comprendre pourquoi le recalcul nocturne des stocks ne s'achève jamais, afin que les rapports du matin soient fiables."
+    brief: "« Le cron de recalcul démarre à 2 h et on le voit encore actif à 8 h. Le journal affiche parfois un redémarrage de worker pour dépassement de temps, et au matin aucune ligne n'est mise à jour. »"
+    indices:
+      - "Comparez le volume traité et le temps limite des workers : le cron traite-t-il tout en une seule passe ?"
+      - "Un traitement unique de dizaines de milliers de lignes dans une seule transaction est annulé en bloc quand le worker est arrêté."
+      - "Traitez par lots avec validation entre chaque lot et reprise au prochain passage (le cron peut se reprogrammer lui-même ; Odoo 18 et 19 fournissent aussi une aide de progression)."
+    actions:
+      - "Passer le cron à une exécution toutes les minutes"
+      - "Désactiver la limite de temps des workers"
+      - "Découper le traitement en lots validés un à un, avec reprise là où le cron s'est arrêté"
+      - "Exécuter le cron avec sudo pour contourner les droits"
+    bonne: 2
+    mots_cles:
+      - [lot, lots, batch, limit]
+      - [transaction, commit, valide]
+      - [cron, temps, timeout]
+    explication: "Le cron traite tout en une seule transaction : dès que le worker dépasse sa limite de temps, tout est annulé. Correction : traiter par lots avec validation (commit) entre chaque lot et reprise au passage suivant, plutôt que relever les limites."
+    exemple_diagnostic: "Le cron traite tout dans une seule transaction et dépasse le temps limite du worker, donc tout est annulé. Il faut découper en lots avec un commit entre chaque lot."
+  - code: V09-M06
+    domaine: "Tests × TransactionCase × Droits"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant que responsable qualité, je veux un test qui reproduit le parcours d'une utilisatrice métier, afin d'éviter une livraison qui passe chez l'administrateur mais bloque en production."
+    brief: "« Les tests de CI sont verts, pourtant la magasinière de Savane Matériaux ne peut plus valider une réception : AccessError sur un champ de coût. Le développeur dit que chez lui, tout marche. »"
+    indices:
+      - "Qui exécute les tests existants ? Le superutilisateur contourne les règles d'accès et les groupes de champs."
+      - "Le code lit ou recopie un champ réservé à un groupe au nom de l'utilisateur, ce qui échoue pour un profil sans ce groupe."
+      - "Écrivez un test with_user avec un utilisateur du groupe métier, et déplacez la lecture du champ réservé côté système (sudo ciblé)."
+    actions:
+      - "Ajouter l'utilisatrice au groupe de direction pour qu'elle voie le coût"
+      - "Mettre sudo sur toutes les méthodes du module"
+      - "Retirer les tests en échec de la CI"
+      - "Écrire un test with_user avec un profil magasinier et isoler la lecture du champ réservé côté système"
+    bonne: 3
+    mots_cles:
+      - [with_user, utilisateur, metier, profil]
+      - [droits, acces, groupe, groups]
+      - [champ, reserve, restreint, sudo, test]
+    explication: "Les tests tournent en superutilisateur et masquent l'erreur d'accès sur un champ restreint. Correction : reproduire le parcours avec with_user sur un profil métier et faire les lectures ou initialisations du champ réservé côté système, de façon ciblée."
+    exemple_diagnostic: "Les tests passent en administrateur et cachent l'AccessError sur le champ restreint par groupe. Il faut un test with_user avec un profil métier et lire ce champ réservé côté système."
+  - code: V09-M07
+    domaine: "Débogage × Champs calculés × ORM"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant que développeur, je veux interpréter une trace de champ calculé pour corriger le total d'un rapport, afin que le tableau de bord n'échoue plus au chargement."
+    brief: "« En ouvrant le tableau de suivi, erreur : ValueError: Compute method failed to assign x.suivi.x_total. Ça arrive seulement pour certaines lignes, celles sans ligne de détail. »"
+    indices:
+      - "Lisez le nom du champ et du modèle dans le message : la méthode de calcul n'a pas rempli le champ pour un enregistrement."
+      - "Regardez les branches conditionnelles : pour une fiche sans ligne de détail, aucune affectation n'est exécutée."
+      - "Affectez une valeur par défaut au champ pour chaque enregistrement avant les cas particuliers et vérifiez les dépendances."
+    actions:
+      - "Passer le champ calculé en champ simple saisi à la main"
+      - "Entourer le calcul d'un try/except qui ignore l'erreur"
+      - "Affecter une valeur par défaut dans toutes les branches de la boucle, y compris sans lignes de détail"
+      - "Mettre le champ en store=True pour que l'erreur disparaisse"
+    bonne: 2
+    mots_cles:
+      - [compute, calcul, calcule]
+      - [affect, assign, valeur, defaut]
+      - [branche, boucle, condition, sans ligne, vide]
+    explication: "La méthode de calcul ne définit pas le champ pour les fiches sans lignes de détail, d'où l'erreur. Correction : initialiser le champ pour chaque enregistrement dans la boucle, quelle que soit la branche, et vérifier les depends."
+    exemple_diagnostic: "Le champ calculé n'est pas affecté dans la branche des fiches sans ligne de détail. Il faut donner une valeur par défaut dans la boucle de calcul pour tous les enregistrements."
+  - code: V09-M08
+    domaine: "Vues XML × Montée de version × Visibilité"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant que consultante en migration, je veux convertir les vues d'un module ancien vers la syntaxe actuelle, afin que les boutons s'affichent selon l'état de la commande."
+    brief: "« Après la montée de version, le module de suivi plante au chargement avec un message disant que les attributs attrs et states ne sont plus utilisés. Tous les boutons conditionnels sont concernés. »"
+    indices:
+      - "Cherchez attrs= et states= dans les vues du module : le message cible exactement cette syntaxe."
+      - "Depuis la version 17, la visibilité se règle avec des attributs directs (invisible, readonly, required) portant une expression Python."
+      - "Convertissez chaque domaine attrs en expression, par exemple invisible=\"state != 'draft'\", puis rejouez la mise à jour."
+    actions:
+      - "Déclarer les vues dans un fichier noupdate pour qu'elles ne soient plus validées"
+      - "Rétrograder le module dans son manifeste vers une ancienne version"
+      - "Convertir attrs et states en attributs invisible, readonly ou required avec une expression"
+      - "Supprimer les boutons conditionnels de toutes les vues"
+    bonne: 2
+    mots_cles:
+      - [attrs, states]
+      - [invisible, readonly, required, expression]
+      - [version, 17, migration, syntaxe]
+    explication: "Les attributs attrs et states ont été supprimés (version 17) au profit d'attributs directs portant une expression. Correction : réécrire chaque condition, par exemple invisible avec une expression sur le champ state, puis valider la mise à jour."
+    exemple_diagnostic: "Les vues utilisent encore attrs et states, supprimés depuis la version 17. Il faut les convertir en attributs invisible ou readonly avec une expression et rejouer la mise à jour."
+  - code: V09-M09
+    domaine: "Mise à jour de base existante × Données noupdate"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant que responsable de livraison, je veux comprendre pourquoi le nouveau modèle de courriel n'apparaît pas en production alors qu'il fonctionne sur la base de test, afin de livrer sans refaire d'installation."
+    brief: "« Sur la base neuve, le courriel de confirmation porte le nouveau texte. En production, après la mise à jour du module, c'est toujours l'ancien. Aucune erreur dans les journaux. »"
+    indices:
+      - "Comparez une base neuve et une base existante : le fichier de données est-il chargé de la même façon ?"
+      - "Les enregistrements déclarés sous noupdate (ou déjà modifiés à la main) ne sont pas réécrits lors d'une mise à jour de module."
+      - "Appliquez la modification par un script de migration ou une écriture explicite, sans réinstaller le module."
+    actions:
+      - "Désinstaller puis réinstaller le module en production"
+      - "Vider le cache du navigateur des utilisateurs"
+      - "Supprimer tous les modèles de courriel pour forcer la recréation"
+      - "Appliquer le changement par un script de migration ou une écriture explicite, car l'enregistrement noupdate n'est pas mis à jour"
+    bonne: 3
+    mots_cles:
+      - [noupdate]
+      - [mise a jour, existante, production, base]
+      - [migration, script, ecriture, modele]
+    explication: "L'enregistrement du modèle de courriel est en noupdate (ou personnalisé) : la mise à jour du module ne l'écrase pas sur une base existante. Correction : un script de migration ou une écriture explicite ; à tester sur une copie de production, pas seulement sur une base neuve."
+    exemple_diagnostic: "Le modèle de courriel est en noupdate, donc la mise à jour sur la base existante ne le réécrit pas. Il faut un script de migration ou une écriture explicite testée sur une copie de production."
+  - code: V09-M10
+    domaine: "Vues XML × Groupes × Héritage"
+    difficulte: avance
+    notoriete: 85
+    histoire: "En tant qu'architecte, je veux expliquer pourquoi une vue plante seulement pour certains profils, afin de corriger la dépendance entre deux extensions."
+    brief: "« L'administrateur voit parfaitement le formulaire de commande. Les vendeurs, eux, ont une erreur d'xpath introuvable à l'ouverture. Deux modules ajoutent des champs à cette vue ; l'un est réservé au groupe Responsable. »"
+    indices:
+      - "Une vue héritée portant un groupe n'est appliquée que pour les membres de ce groupe : l'arbre final dépend du profil."
+      - "Votre xpath cible un élément ajouté par l'autre vue, qui n'existe que pour le groupe Responsable."
+      - "Ancrez votre xpath sur un élément de la vue parente commune, ou donnez la même restriction de groupe à votre vue."
+    actions:
+      - "Donner le groupe Responsable à tous les vendeurs"
+      - "Ancrer l'xpath sur un élément de la vue parente commune, ou appliquer le même groupe à la vue dépendante"
+      - "Faire passer la vue en mode primaire pour qu'elle ne soit plus héritée"
+      - "Tester uniquement avec le compte administrateur, qui est le seul à tout voir"
+    bonne: 1
+    mots_cles:
+      - [groupe, groups, profil]
+      - [xpath, heritage, ancre]
+      - [vendeur, utilisateur, admin, administrateur]
+    explication: "La vue héritée de l'autre module n'est appliquée qu'au groupe Responsable ; l'xpath qui s'y accroche échoue pour les autres profils. Correction : ancrer sur la vue parente commune ou restreindre la vue dépendante au même groupe, et tester avec un utilisateur métier."
+    exemple_diagnostic: "L'xpath s'appuie sur un champ ajouté par une vue réservée à un groupe, donc il échoue pour les vendeurs mais pas pour l'administrateur. Il faut ancrer sur la vue parente commune ou appliquer le même groupe."

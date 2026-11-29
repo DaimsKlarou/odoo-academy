@@ -1,0 +1,73 @@
+id: presence-02
+module: presence
+niveau: debutant
+ordre: 2
+titre: Heures travaillées et heures supplémentaires
+duree_minutes: 14
+xp: 30
+contenu: |
+  ## Heures travaillées
+  Chaque présence calcule ses **heures travaillées** (départ moins arrivée, pauses déduites selon l'horaire).
+  La vue **Présences** (Gantt, liste, tableau croisé) montre les heures par employé, par jour, semaine ou mois.
+
+  ## Heures supplémentaires
+  Les heures supplémentaires se comparent à l'**horaire de travail** de l'employé :
+  - **Odoo 17 et 18** : un réglage société (compter les heures supplémentaires, tolérances en faveur de
+    l'entreprise et de l'employé, en minutes).
+  - **Odoo 19** : des **règles d'heures supplémentaires** regroupées en **ensembles de règles** (quotidien,
+    hebdomadaire, plages horaires, taux de majoration, tolérances) affectés aux employés.
+
+  La **validation des heures supplémentaires** peut être automatique ou soumise au manager. En validation par
+  le manager, les heures restent en attente tant qu'il ne les a pas approuvées ; elles ne partent pas en paie.
+
+  ## Tolérances : l'exemple concret
+  Un employé fictif, Koffi, a un horaire 8 h – 17 h. Il pointe à 7 h 55 et repart à 17 h 04. Avec une tolérance
+  de 15 minutes en faveur de l'entreprise, ces 9 minutes ne sont pas comptées comme heures supplémentaires.
+  Sans tolérance, chaque jour génère quelques minutes que personne ne veut valider.
+
+  ## Lien avec les congés et la paie
+  - Un jour de congé approuvé n'est pas une absence injustifiée.
+  - Si la **source des entrées de travail** de l'employé est **Présences** (au lieu de l'horaire de travail),
+    la paie est calculée sur les heures réellement pointées : un oubli de pointage devient alors une perte de
+    salaire. Ce choix se fait sur la fiche employé (onglet *Paie*) et doit être validé par les RH.
+
+  ## Rapports
+  Le tableau croisé des présences, groupé par département et par semaine, est le premier rapport demandé par les
+  chefs d'atelier ; exportez-le vers Excel si nécessaire.
+questions:
+- id: q1
+  enonce: À quoi Odoo compare-t-il les heures pointées pour calculer les heures supplémentaires ?
+  choix:
+  - Au salaire
+  - Au poste
+  - À l'horaire de travail de l'employé
+  - Aux jours fériés uniquement
+  reponse: 2
+  explication: L'écart avec l'horaire prévu donne les heures en plus ou en moins.
+- id: q2
+  enonce: Qu'apporte Odoo 19 pour les heures supplémentaires par rapport à 17/18 ?
+  choix:
+  - Rien
+  - Des règles regroupées en ensembles (seuils, taux, tolérances)
+  - La suppression des heures supplémentaires
+  - Un calcul uniquement annuel
+  reponse: 1
+  explication: Odoo 19 introduit règles et ensembles de règles d'heures supplémentaires.
+- id: q3
+  enonce: Les heures supplémentaires sont « approuvées par le manager ». Tant qu'il ne valide pas…
+  choix:
+  - Elles sont payées quand même
+  - Elles sont supprimées
+  - Elles deviennent des congés
+  - Elles restent en attente et ne sont pas retenues
+  reponse: 3
+  explication: La validation conditionne leur prise en compte.
+- id: q4
+  enonce: La source des entrées de travail est « Présences ». Quel est le risque d'un pointage oublié ?
+  choix:
+  - Des heures manquantes sur le bulletin de paie
+  - Aucun
+  - Une facture en double
+  - Un jour férié supprimé
+  reponse: 0
+  explication: La paie se base alors sur les heures réellement pointées.

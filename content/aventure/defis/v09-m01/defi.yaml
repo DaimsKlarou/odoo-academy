@@ -1,0 +1,57 @@
+id: v09-m01
+ville: 9
+titre: Les automatismes ne font plus ce qu'on leur demande
+niveau: avance
+profil: tech
+versions: [19]
+points: 180
+temps_reference_minutes: 50
+detail: 4          # dossier client complet, plusieurs doléances dont des fausses pistes, aucune piste de module
+problemes: 5
+ticket:
+  client: Matériaux Treichville SARL
+  commune: Treichville
+  interlocuteur: M. Serge Tapé, responsable organisation et systèmes
+  priorite: P2
+  message: |
+    Bonjour,
+
+    Notre administrateur est parti le mois dernier après avoir "automatisé" plein de choses dans notre
+    application. Depuis, les équipes remontent des comportements bizarres. J'ai fait le tour des services,
+    voici le recueil brut, dans l'ordre où on me l'a rapporté :
+
+    - Les commerciaux ne trouvent plus la ligne des conditions de paiement sur les devis. Certains disent
+      qu'elle était là la semaine dernière ; d'autres l'ont toujours cherchée en vain.
+    - La relance quotidienne des factures échues, que la comptabilité recevait chaque matin, ne vient plus
+      depuis plusieurs jours. Personne n'a rien changé, d'après eux.
+    - La direction devait être prévenue pour toute commande de plus de cinq millions de francs. Hier, une
+      commande de 6 millions a été confirmée dans l'indifférence générale.
+    - Des clients nous appellent, surpris : à la confirmation de leur commande, ils reçoivent un e-mail qui leur
+      réclame de "signer le devis", comme s'ils n'avaient encore rien validé.
+    - Aujourd'hui, quand une commerciale crée un nouveau devis, l'application refuse d'enregistrer, avec un
+      message sur un "doublon". Pourtant elle n'a rien dupliqué.
+    - La synchronisation avec l'ancien logiciel de caisse ne tourne plus. Nous l'avons arrêtée volontairement
+      à la migration, mais on nous demande de vérifier que tout est cohérent.
+    - Les états PDF mettent une dizaine de secondes à s'afficher. Je ne sais pas si c'est lié.
+    - Notre hébergeur redémarre le serveur chaque nuit ; ce n'est pas nouveau.
+
+    Pouvez-vous reprendre l'ensemble, corriger ce qui doit l'être et nous dire ce qu'il faut laisser tel quel ?
+    Merci de ne pas supprimer d'automatismes : nous ignorons lesquels servent encore.
+indices:
+  - "Les symptômes décrits ne relèvent pas des mêmes écrans : cherchez du côté de la personnalisation de l'interface, des tâches de fond et des règles qui réagissent aux événements, en mode développeur (menu Technique)."
+  - "Pour chaque règle automatisée, ouvrez-la et confrontez son déclencheur, son filtre et ses actions à ce que l'entreprise attend. Testez aussi ce qui s'affiche réellement à l'écran, et ce que l'application refuse d'enregistrer."
+  - "Ne supprimez rien : réactivez ce qui doit l'être, corrigez le filtre ou le modèle fautif, rétablissez la numérotation sans doublon. Laissez inchangé ce qui a été arrêté volontairement."
+explication: |
+  Cinq causes indépendantes, quatre fausses pistes.
+  1. Vue : une vue héritée du formulaire de devis masque le champ « Conditions de paiement » (attribut invisible).
+  Désactiver ou corriger cette vue le fait réapparaître.
+  2. Tâche planifiée : l'action planifiée « Relance quotidienne des factures échues » est désactivée. La réactiver.
+  3. Automatisation : la règle « Alerte commande importante » filtre sur l'état « Verrouillé » (done) au lieu de
+  « Bon de commande » (sale) : une commande confirmée ne la déclenche jamais. Corriger le filtre (état sale ou done).
+  4. Modèle d'e-mail : l'automatisation « Confirmation de commande » envoie le modèle de relance de devis
+  (« attend votre signature ») au lieu du modèle « Confirmation de commande (client) ». Rebrancher l'action sur le bon modèle.
+  5. Séquence : la séquence « Commande de vente » a été remise à 1 alors que des commandes S00001 à S00004 existent ;
+  la prochaine référence est un doublon. Mettre le prochain numéro au-delà de la dernière commande.
+  Fausses pistes : la synchronisation avec l'ancien logiciel de caisse est volontairement arrêtée (ne pas la réactiver),
+  la lenteur des PDF et le redémarrage nocturne ne relèvent pas de ces automatismes. Les protections vérifient qu'aucune
+  règle ni tâche n'a été supprimée et que la tâche arrêtée volontairement l'est restée.

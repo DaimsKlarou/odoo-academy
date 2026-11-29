@@ -1,0 +1,79 @@
+id: recrutement-01
+module: recrutement
+niveau: debutant
+ordre: 1
+titre: Postes, candidatures et étapes
+duree_minutes: 13
+xp: 30
+contenu: |
+  ## Ouvrir un poste
+  **Recrutement › Postes › Nouveau** : le poste (`hr.job`) est le même que celui du module Employés. On y
+  précise le département, le **recruteur** responsable, les **interviewers**, la **cible** (nombre de personnes à
+  recruter) et une **adresse e-mail** dédiée : chaque CV envoyé à cette adresse crée automatiquement une
+  candidature. Avec le module Site Web, l'annonce se publie sur la page *Emplois*.
+
+  Exemple fictif : *Cabinet Comptable Riviera* recrute un comptable fournisseurs pour son bureau de Cocody.
+
+  ## La candidature
+  Une candidature (`hr.applicant`) arrive par e-mail, par le site web ou par saisie manuelle. Elle porte le nom du
+  candidat, ses coordonnées, le poste, la source (site, LinkedIn, cooptation…) et le CV en pièce jointe.
+
+  Selon la version :
+  - **Odoo 17** : tout est sur la candidature ;
+  - **Odoo 18** : un modèle **Candidat** séparé (`hr.candidate`) regroupe les candidatures d'une même personne ;
+  - **Odoo 19** : le modèle Candidat a disparu ; on revient à la candidature, complétée par les **viviers de
+    talents** pour garder les bons profils sous le coude.
+
+  ## Les étapes du pipeline
+  Par défaut : *Nouveau*, *Qualification*, *Premier entretien*, *Deuxième entretien*, *Proposition de contrat*,
+  *Contrat signé*. Elles sont personnalisables et peuvent être propres à un poste. On déplace la carte du
+  candidat en glisser-déposer dans la vue kanban.
+
+  Une étape peut envoyer un **modèle d'e-mail** automatiquement (accusé de réception, convocation). L'étape finale
+  est marquée comme étape d'embauche (case *Hired Stage*, traduite de façon trompeuse « Stage qualifiant » dans
+  l'interface française) : la candidature y est comptée comme recrutée.
+
+  ## Droits
+  - **Interviewer** : voit seulement les candidatures où il est interviewer, et ne peut pas tout modifier.
+  - **Gestionnaire : gérer toutes les candidatures** : recruteur.
+  - **Administrateur** : configuration (étapes, raisons de refus, modèles).
+
+  ## À retenir
+  Un poste bien paramétré (recruteur, interviewers, e-mail) alimente tout seul le pipeline.
+questions:
+- id: q1
+  enonce: Que se passe-t-il quand un CV est envoyé à l'adresse e-mail d'un poste ?
+  choix:
+  - Rien
+  - Une candidature est créée automatiquement pour ce poste
+  - Un employé est créé
+  - Une facture est créée
+  reponse: 1
+  explication: L'alias e-mail du poste crée les candidatures.
+- id: q2
+  enonce: Quelle évolution concerne le modèle Candidat entre 18 et 19 ?
+  choix:
+  - Il apparaît en 19
+  - Il est renommé Employé
+  - Il existait en 18 et a disparu en 19 au profit des viviers de talents
+  - Il n'a jamais existé
+  reponse: 2
+  explication: Odoo 18 avait hr.candidate ; Odoo 19 revient à la candidature avec des viviers de talents.
+- id: q3
+  enonce: Que voit un utilisateur au rôle Interviewer ?
+  choix:
+  - Toutes les candidatures
+  - Rien
+  - Les bulletins de paie
+  - Les candidatures où il est interviewer
+  reponse: 3
+  explication: Le rôle est volontairement limité.
+- id: q4
+  enonce: Comment l'étape « Contrat signé » est-elle reconnue comme embauche ?
+  choix:
+  - Par la case Hired Stage de l'étape
+  - Par son nom
+  - Par sa couleur
+  - Par sa position dans la liste
+  reponse: 0
+  explication: C'est la case de l'étape, pas son libellé, qui compte.

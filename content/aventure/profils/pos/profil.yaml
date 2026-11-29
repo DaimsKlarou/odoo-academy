@@ -1,0 +1,2 @@
+# Profil « pos » : base saine d'une boutique avec caisse (point de vente, stock, comptabilité).
+odoo_modules: [l10n_ci, stock, account, point_of_sale]

@@ -1,0 +1,223 @@
+# Défis de la ville 2 « Combe-aux-Caisses » : flux Vente, retours, avoirs et stock. Format : voir apps/api/app/aventure.py.
+ville: 2
+defis:
+  - code: V02-M01
+    domaine: "Vente × Inventaire"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que responsable après-vente, je veux savoir pourquoi des carreaux défectueux retournés par un client redeviennent vendables, afin qu'ils soient mis à l'écart du stock disponible."
+    brief: "« Le client a rapporté 10 cartons fendus. Le retour est validé, mais ils apparaissent en stock disponible dans la boutique, et une autre vendeuse vient d'en promettre. »"
+    indices:
+      - "Ouvrez le transfert de retour : quel est l'emplacement de destination ?"
+      - "Par défaut, le retour remet la marchandise dans l'emplacement d'origine, donc dans le stock vendable."
+      - "Il faut diriger les articles défectueux vers un emplacement de quarantaine ou de rebut et sortir ces quantités du disponible."
+    actions:
+      - "Diriger les articles défectueux vers un emplacement de quarantaine ou de rebut"
+      - "Laisser en stock et prévenir les vendeuses oralement"
+      - "Supprimer le transfert de retour"
+      - "Réduire le prix de vente des cartons concernés"
+    bonne: 0
+    mots_cles:
+      - [retour]
+      - [defectueux, quarantaine, rebut, casse]
+      - [emplacement, stock, disponible]
+    explication: "Le retour a été reçu dans l'emplacement d'origine par défaut, donc les articles abîmés sont redevenus disponibles. Correction : définir l'emplacement de destination du retour (quarantaine ou rebut) et passer en rebut ce qui est invendable. Supprimer le transfert effacerait la trace."
+    exemple_diagnostic: "Le retour remet les cartons fendus dans l'emplacement d'origine, donc ils redeviennent disponibles. Je change l'emplacement de destination vers une zone de quarantaine ou de rebut."
+  - code: V02-M02
+    domaine: "Vente × Comptabilité"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que comptable clients, je veux comprendre pourquoi une commande reste « À facturer » alors qu'un avoir a été émis, afin que le client ne soit pas refacturé."
+    brief: "« Nous avons émis un avoir pour le retour de marchandise, mais la commande est toujours en statut « À facturer ». Le commercial veut relancer une facture. »"
+    indices:
+      - "Ouvrez l'avoir : est-il lié à la facture d'origine, ou a-t-il été saisi à la main ?"
+      - "Une note de crédit créée hors facture ne modifie pas les quantités facturées de la commande."
+      - "Annulez l'avoir isolé et recréez-le via le bouton Avoir depuis la facture d'origine, pour que les lignes de commande se mettent à jour."
+    actions:
+      - "Forcer le statut de la commande à « Rien à facturer »"
+      - "Annuler l'avoir isolé et le recréer depuis la facture d'origine avec le bouton Avoir"
+      - "Créer une nouvelle facture à zéro"
+      - "Supprimer la commande"
+    bonne: 1
+    mots_cles:
+      - [avoir, credit]
+      - [facture, origine, lie, rattache]
+      - [commande, ligne, quantite]
+    explication: "L'avoir saisi manuellement n'est pas rattaché aux lignes de commande, donc la quantité facturée reste inchangée. Correction : le recréer à partir de la facture d'origine pour que la commande reflète la réalité. Forcer le statut cacherait un écart réel."
+    exemple_diagnostic: "L'avoir a été créé à la main et n'est pas lié à la facture d'origine, donc la quantité facturée de la commande n'a pas changé. Je le recrée depuis la facture avec le bouton Avoir."
+  - code: V02-M03
+    domaine: "Vente × Inventaire"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que gestionnaire de commandes, je veux comprendre pourquoi une partie d'une livraison n'est jamais partie, afin de livrer le solde promis au client."
+    brief: "« Nous avons livré 60 cartons sur 100 commandés, le client attend le reste, mais aucune livraison complémentaire n'existe. La commande est partiellement livrée. »"
+    indices:
+      - "Consultez l'historique de la livraison : a-t-elle été validée avec ou sans reliquat ?"
+      - "Valider « sans reliquat » clôture le transfert et supprime la quantité restante à livrer."
+      - "Créez un nouveau transfert de livraison pour le solde, avec la commande comme origine, puis vérifiez la réservation."
+    actions:
+      - "Rouvrir le transfert validé et changer la quantité"
+      - "Augmenter la quantité commandée à 140"
+      - "Créer un nouveau transfert de livraison pour la quantité restante, avec la commande en origine"
+      - "Facturer les 40 cartons restants sans les livrer"
+    bonne: 2
+    mots_cles:
+      - [reliquat, backorder, solde]
+      - [livraison, transfert]
+      - [quantite, reste, restante]
+    explication: "La livraison a été validée sans créer de reliquat : la quantité restante n'est plus à livrer et rien ne la relance. Correction : créer un transfert pour le solde, lié à la commande, ou relancer l'approvisionnement. Un transfert validé ne se rouvre pas et facturer sans livrer créerait un litige."
+    exemple_diagnostic: "La livraison a été validée sans reliquat, donc la quantité restante n'est plus à livrer. Je crée un nouveau transfert de livraison pour le solde en reprenant la commande comme origine."
+  - code: V02-M04
+    domaine: "Vente × Contacts × Tarification"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que commercial, je veux comprendre pourquoi un devis n'applique pas le tarif négocié d'un client revendeur, afin de corriger les prix sans les retaper."
+    brief: "« Le client revendeur a un tarif spécial, mais le devis sorti pour lui est au prix public. J'ai pourtant mis son tarif sur sa fiche hier. »"
+    indices:
+      - "Comparez la liste de prix sur la fiche du client et celle du devis."
+      - "La liste de prix du devis est reprise à la création : changer la fiche ensuite n'actualise pas un devis existant."
+      - "Renseignez la liste de prix sur le devis puis utilisez Mettre à jour les prix pour recalculer les lignes."
+    actions:
+      - "Modifier tous les prix du devis à la main"
+      - "Supprimer le tarif public pour tous les clients"
+      - "Dupliquer le devis sans vérifier la liste de prix"
+      - "Choisir la bonne liste de prix sur le devis puis mettre à jour les prix des lignes"
+    bonne: 3
+    mots_cles:
+      - [liste de prix, tarif]
+      - [client, partenaire, fiche]
+      - [devis, commande, mettre a jour, recalcul]
+    explication: "Le devis a été créé avant que la liste de prix soit posée sur le client, donc il garde le tarif public. Correction : choisir la bonne liste de prix sur le devis et mettre à jour les prix. Saisir les prix à la main fait perdre la règle commerciale."
+    exemple_diagnostic: "Le devis a été créé avant que le tarif ne soit mis sur la fiche client et garde la liste de prix publique. Je sélectionne la bonne liste de prix sur le devis et je mets à jour les prix."
+  - code: V02-M05
+    domaine: "Inventaire × Comptabilité"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que contrôleur de gestion, je veux savoir pourquoi un retour client crée un écart de valorisation, afin de retrouver un coût cohérent avec la vente d'origine."
+    brief: "« Après les retours du mois, la valeur du stock ne colle pas avec la comptabilité : les articles rentrent à un coût différent de celui de la sortie. »"
+    indices:
+      - "Regardez comment les retours ont été créés : via l'assistant Retour de la livraison, ou comme réception manuelle ?"
+      - "Un retour lié à la livraison reprend le coût de la sortie ; une réception manuelle utilise le coût courant."
+      - "Annulez les entrées manuelles et refaites-les avec le bouton Retour sur la livraison d'origine."
+    actions:
+      - "Refaire les retours avec le bouton Retour sur la livraison d'origine"
+      - "Modifier le coût des produits dans la fiche article"
+      - "Passer une écriture comptable de régularisation sans corriger le stock"
+      - "Désactiver la valorisation du stock"
+    bonne: 0
+    mots_cles:
+      - [retour]
+      - [livraison, origine, lie]
+      - [valorisation, cout]
+    explication: "Les retours saisis comme réceptions libres ne sont pas liés à la livraison d'origine, donc valorisés au coût du jour. Correction : les recréer avec l'assistant Retour depuis la livraison. Modifier le coût du produit fausserait tout l'historique."
+    exemple_diagnostic: "Les retours ont été saisis comme des réceptions manuelles, sans lien avec la livraison d'origine, donc valorisés au coût actuel. Je les refais avec le bouton Retour depuis la livraison."
+  - code: V02-M06
+    domaine: "Vente × Inventaire × Produits"
+    difficulte: avance
+    notoriete: 50
+    histoire: "En tant que commerciale de salle d'exposition, je veux comprendre pourquoi une quantité vendue en m² est livrée avec un nombre légèrement différent, afin de sécuriser les devis de carrelage."
+    brief: "« Le client a commandé 10,5 m², la livraison indique 10,08 m² et la facture suit la livraison. Le client dit qu'il lui manque du carrelage. »"
+    indices:
+      - "Vérifiez les conditionnements du produit : combien de m² contient un carton ?"
+      - "Avec un conditionnement imposé, la livraison est arrondie à un nombre entier de cartons."
+      - "Faites commander au client un multiple de carton, ou complétez avec un carton supplémentaire avant la validation."
+    actions:
+      - "Livrer toujours moins que la commande"
+      - "Désactiver l'arrondi sur toutes les unités de l'entreprise"
+      - "Corriger la quantité sur la facture seulement"
+      - "Arrondir la quantité commandée au carton supérieur et refaire le devis"
+    bonne: 3
+    mots_cles:
+      - [carton, conditionnement]
+      - [metre, m2, surface]
+      - [arrondi, multiple, entier]
+    explication: "Le carton contient 1,44 m² : 7 cartons font 10,08 m² et 8 font 11,52 m². Une quantité qui n'est pas un multiple du carton est arrondie à la livraison, donc elle diffère de la commande. Correction : vendre au carton supérieur (ou en multiples) dès le devis. Désactiver l'arrondi sur toutes les unités serait trop large."
+    exemple_diagnostic: "Le carton contient 1,44 m² et la quantité commandée n'est pas un multiple de carton, donc la livraison est arrondie. Je recommande d'arrondir au carton supérieur dès le devis."
+  - code: V02-M07
+    domaine: "Inventaire × Configuration entrepôt"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que chef de dépôt, je veux comprendre pourquoi des livraisons restent « En attente » malgré du stock, afin de remettre le flux d'expédition en route."
+    brief: "« Les livraisons de ce matin sont bloquées en attente alors que le stock est là. Les magasiniers ne voient aucun bon de prélèvement. »"
+    indices:
+      - "Regardez la configuration de l'entrepôt : la livraison se fait-elle en une, deux ou trois étapes ?"
+      - "En deux étapes, la livraison attend la fin du prélèvement interne (pick) du même numéro."
+      - "Retrouvez et validez l'opération de prélèvement associée, la livraison deviendra prête."
+    actions:
+      - "Basculer immédiatement tous les entrepôts en livraison en une étape"
+      - "Annuler toutes les livraisons en attente"
+      - "Retrouver et valider l'opération de prélèvement qui précède la livraison"
+      - "Mettre les livraisons en brouillon"
+    bonne: 2
+    mots_cles:
+      - [etape, prelevement, pick]
+      - [livraison, expedition]
+      - [route, entrepot, configuration]
+    explication: "L'entrepôt est configuré en livraison en plusieurs étapes : la livraison attend la validation du prélèvement qui la précède. Correction : traiter le prélèvement. Si le circuit est trop lourd, on peut changer le nombre d'étapes dans la configuration de l'entrepôt, mais c'est une décision métier."
+    exemple_diagnostic: "L'entrepôt livre en deux étapes : la livraison attend la validation du prélèvement interne. Je valide le bon de prélèvement pour que la livraison passe à prête."
+  - code: V02-M08
+    domaine: "Comptabilité × Vente"
+    difficulte: intermediaire
+    notoriete: 50
+    histoire: "En tant que comptable, je veux faire rembourser un client sur la base d'un avoir validé, afin que l'avoir soit soldé et que le compte client redevienne cohérent."
+    brief: "« L'avoir est validé depuis deux semaines et le client a été remboursé par virement, mais l'avoir apparaît toujours « Non payé » et le solde client est faux. »"
+    indices:
+      - "Ouvrez l'avoir : son statut de paiement et les paiements liés."
+      - "Le virement bancaire existe-t-il dans le relevé, mais n'a-t-il pas été rapproché de l'avoir ?"
+      - "Enregistrez le paiement depuis l'avoir ou rapprochez la ligne de relevé avec l'écriture de l'avoir."
+    actions:
+      - "Supprimer l'avoir et refaire la saisie"
+      - "Laisser l'avoir non payé et ajuster le solde client à la main"
+      - "Passer l'avoir en brouillon puis en annulé"
+      - "Enregistrer le paiement sur l'avoir ou rapprocher le virement avec l'avoir"
+    bonne: 3
+    mots_cles:
+      - [avoir]
+      - [paiement, remboursement, virement]
+      - [rapprocher, rapprochement, lettrage, reconcilier]
+    explication: "Le remboursement a eu lieu en banque mais n'a pas été lettré avec l'avoir, qui reste ouvert. Correction : enregistrer le paiement sur l'avoir ou rapprocher la ligne de relevé. Annuler ou supprimer l'avoir effacerait une pièce comptable valide."
+    exemple_diagnostic: "Le virement de remboursement n'a pas été rapproché de l'avoir qui reste non payé. J'enregistre le paiement sur l'avoir ou je lettre la ligne de relevé avec lui."
+  - code: V02-M09
+    domaine: "Vente × Facturation"
+    difficulte: avance
+    notoriete: 50
+    histoire: "En tant que comptable clients, je veux comprendre pourquoi la facture finale ne déduit pas l'acompte déjà versé, afin d'éviter un double paiement."
+    brief: "« Le client a versé 30 % d'acompte, mais la facture finale demande 100 % du montant. Il refuse de payer deux fois. »"
+    indices:
+      - "Regardez la facture d'acompte : est-elle validée, ou encore en brouillon ?"
+      - "La déduction de l'acompte ne s'applique que si la facture d'acompte est comptabilisée."
+      - "Validez (ou rétablissez) la facture d'acompte, puis régénérez la facture finale avec la déduction."
+    actions:
+      - "Valider la facture d'acompte puis régénérer la facture finale avec la déduction"
+      - "Retirer 30 % du prix sur chaque ligne de commande"
+      - "Annuler l'acompte pour tout refaire en espèces"
+      - "Demander au client de payer 100 % puis rembourser plus tard"
+    bonne: 0
+    mots_cles:
+      - [acompte]
+      - [facture]
+      - [valider, comptabilis, brouillon]
+    explication: "La facture d'acompte est restée en brouillon : elle n'est donc pas déduite de la facture finale. Correction : la valider, puis régénérer la facture finale. Baisser les prix des lignes fausserait le chiffre d'affaires."
+    exemple_diagnostic: "La facture d'acompte est restée en brouillon, donc elle n'est pas déduite. Je la valide puis je régénère la facture finale avec la déduction de l'acompte."
+  - code: V02-M10
+    domaine: "Vente × Inventaire × Multi-société"
+    difficulte: avance
+    notoriete: 50
+    histoire: "En tant que responsable commercial d'un groupe, je veux comprendre pourquoi un article en stock est annoncé en rupture sur un devis, afin de rattacher la commande à l'entrepôt qui détient le stock."
+    brief: "« Le devis affiche « Pas assez de stock » pour un article que le dépôt de Vridi a en quantité. La vendeuse de Cocody pense qu'il y a un bug. »"
+    indices:
+      - "Ouvrez l'onglet Autres infos du devis : quel entrepôt est utilisé pour les disponibilités ?"
+      - "Le stock est comptabilisé par entrepôt et par société : l'entrepôt du devis peut ne pas détenir l'article."
+      - "Choisissez l'entrepôt qui détient le stock, ou prévoyez un transfert, puis recalculez la disponibilité."
+    actions:
+      - "Augmenter la quantité en stock dans l'entrepôt du devis par ajustement"
+      - "Donner à la vendeuse les droits de toutes les sociétés"
+      - "Changer l'entrepôt du devis vers celui qui détient le stock ou planifier un transfert"
+      - "Confirmer le devis malgré l'avertissement et corriger plus tard"
+    bonne: 2
+    mots_cles:
+      - [entrepot]
+      - [devis, commande]
+      - [stock, disponibilite]
+    explication: "Le devis utilise un entrepôt qui n'a pas le stock : l'avertissement est exact pour cet entrepôt. Correction : sélectionner le bon entrepôt, ou organiser un transfert entre entrepôts. Ajuster le stock sans mouvement réel fausserait l'inventaire."
+    exemple_diagnostic: "Le devis est rattaché à un entrepôt qui n'a pas l'article, l'autre dépôt l'a. Je change l'entrepôt du devis ou je planifie un transfert de stock."

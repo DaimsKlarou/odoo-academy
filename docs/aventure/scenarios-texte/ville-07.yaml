@@ -1,0 +1,224 @@
+# Défis de la ville 7 « Bastion-des-Soldes » (paie : lots, prêts, ajustements, règles, entrées de travail, structures).
+# Format : voir apps/api/app/aventure.py. Entreprises et personnes fictives ; taux de paie « à paramétrer ».
+ville: 7
+defis:
+  - code: V07-M01
+    domaine: "RH × Paie × Lots"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que gestionnaire de paie, je veux comprendre pourquoi une employée est absente du lot de bulletins généré pour le mois, afin de produire son bulletin sans fausser le reste du lot."
+    brief: "« Nous avons généré le lot de paie de la Lagune Distribution SARL à Abidjan : 41 bulletins au lieu de 42. Mme Adjoua T. n'y figure pas, alors qu'elle travaille bien chez nous depuis le début du mois. Elle apparaît pourtant dans la liste des employés. »"
+    indices:
+      - "Le lot est généré à partir des employés ayant une version (contrat) valide sur la période du lot : regardez la fiche de l'employée, onglet Paie, et ses dates."
+      - "Une version dont la date de début tombe après la période, ou sans type de structure, est ignorée silencieusement par l'assistant de génération du lot."
+      - "Corrigez la version (date de début, type de structure, salaire), puis générez le bulletin manquant depuis le lot existant sans toucher aux 41 autres."
+    actions:
+      - "Créer à la main un bulletin sans passer par la version de l'employée"
+      - "Supprimer le lot et ses 41 bulletins pour tout régénérer"
+      - "Corriger les dates et le type de structure de la version de l'employée, puis générer son bulletin dans le lot"
+      - "Mettre l'employée en « Archivé » puis la réactiver pour forcer sa prise en compte"
+    bonne: 2
+    mots_cles:
+      - [version, contrat]
+      - [date, periode]
+      - [structure, generer, assistant]
+    explication: "L'assistant de génération ne retient que les employés dont la version couvre la période du lot et porte un type de structure. Ici la date de début de la version est postérieure à la période, ou la structure est vide. On corrige la version (en 19 les données contractuelles vivent dans hr.version, en 17/18 dans hr.contract), puis on génère le bulletin manquant sans recréer le lot."
+    exemple_diagnostic: "L'employée n'a pas de version valide sur la période du lot : la date de début du contrat est postérieure ou le type de structure est vide. Je corrige la version puis je génère son bulletin avec l'assistant."
+  - code: V07-M02
+    domaine: "RH × Paie × Prêts"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que responsable RH, je veux comprendre pourquoi la retenue d'un prêt continue d'être prélevée alors qu'il devrait être soldé, afin de rembourser le salarié et d'empêcher la répétition."
+    brief: "« Le prêt de 300 000 FCFA accordé à M. Kouassi N. devait être remboursé en 6 mensualités. Nous en sommes à la 8e retenue sur son bulletin et elle continue. Il est furieux, et il a raison. »"
+    indices:
+      - "Ouvrez Paie > Ajustements de salaire (hr.salary.attachment) et regardez la durée, le montant total et l'état de la ligne du prêt."
+      - "Un ajustement de durée « illimitée » n'a pas de montant total : il se déclenche à chaque bulletin tant qu'il est « En cours »."
+      - "Renseignez le montant total (ou une date de fin) pour que l'ajustement se clôture seul, clôturez celui-ci dès maintenant, puis régularisez les deux retenues en trop."
+    actions:
+      - "Clôturer l'ajustement, corriger sa durée avec un montant total, et rembourser les retenues en trop via un ajustement inverse"
+      - "Supprimer les deux derniers bulletins validés pour effacer les retenues"
+      - "Baisser le salaire de base à la main pour compenser les retenues"
+      - "Archiver l'employé pour arrêter les prélèvements"
+    bonne: 0
+    mots_cles:
+      - [ajustement, pret, attachment]
+      - [total, duree, illimite, fin]
+      - [retenue, bulletin]
+    explication: "Le prêt a été saisi en durée illimitée, sans montant total ni date de fin : l'ajustement reste « En cours » et retient la mensualité à chaque bulletin. En 19, le montant total doit être supérieur ou égal à la mensualité sauf durée illimitée. On clôture l'ajustement, on définit montant total ou date de fin, puis on rembourse l'excédent avec un ajustement de remboursement."
+    exemple_diagnostic: "L'ajustement de salaire du prêt a été créé en durée illimitée, sans montant total ni date de fin, donc la retenue se répète à chaque bulletin. Je le clôture, je fixe le montant total et je régularise les retenues en trop."
+  - code: V07-M03
+    domaine: "RH × Paie × Bulletins"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que comptable paie, je veux corriger un bulletin validé auquel il manque une prime avant tout virement, afin de ne pas payer le salarié sur une base erronée."
+    brief: "« Le bulletin d'une vendeuse de Cocody a été validé hier. En le relisant, on s'aperçoit que la prime de rendement de 45 000 FCFA est oubliée. Aucun virement n'est parti. Peut-on corriger sans tout casser ? »"
+    indices:
+      - "Regardez l'état du bulletin : validé n'est pas payé. En 19 les états sont Brouillon, Validé, Payé, Annulé (en 17/18 on parlait de « Terminé »)."
+      - "Une entrée « Autre » (prime) est une ligne d'entrée saisie sur le bulletin ou un ajustement de salaire : elle n'est prise en compte qu'au calcul de la fiche."
+      - "Annulez le bulletin, remettez-le en brouillon, ajoutez l'entrée de la prime, puis recalculez et validez à nouveau."
+    actions:
+      - "Créer un second bulletin du même mois uniquement pour la prime"
+      - "Modifier directement les montants des lignes du bulletin validé via un export puis un import"
+      - "Ajouter la prime à la paie du mois suivant sans rien changer"
+      - "Annuler le bulletin, le remettre en brouillon, ajouter l'entrée de prime, recalculer et valider"
+    bonne: 3
+    mots_cles:
+      - [annuler, brouillon]
+      - [entree, prime, ajustement]
+      - [recalculer, calculer]
+    explication: "Tant que le bulletin n'est pas payé, on peut l'annuler puis le repasser en brouillon pour le recalculer. La prime doit passer par une entrée (ou un ajustement de salaire) : modifier les lignes à la main fausse la cohérence avec les règles. Si le bulletin avait été payé, on régulariserait sur la paie suivante."
+    exemple_diagnostic: "Le bulletin est validé mais pas payé. Je l'annule, je le remets en brouillon, j'ajoute l'entrée de prime puis je recalcule la fiche avant de la valider à nouveau."
+  - code: V07-M04
+    domaine: "RH × Paie × Règles salariales"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que consultant paie, je veux comprendre pourquoi une prime d'ancienneté s'affiche sur le bulletin sans modifier le net à payer, afin de corriger la règle sans fausser les autres calculs."
+    brief: "« Nous avons ajouté une règle « Prime d'ancienneté » : elle apparaît bien sur le bulletin avec son montant, mais le brut et le net n'ont pas bougé d'un franc. Elle est pourtant dans la catégorie Allocation. »"
+    indices:
+      - "Comparez la séquence de la nouvelle règle avec celles des règles de total (Brut, Net) dans la structure salariale."
+      - "Les règles sont évaluées dans l'ordre des séquences : les totaux ne voient que les lignes déjà calculées."
+      - "Placez la règle avant la règle de brut en réduisant sa séquence, puis recalculez un bulletin de test."
+    actions:
+      - "Ajouter le montant de la prime directement dans la formule de la règle Net"
+      - "Donner à la règle de prime une séquence inférieure à celle de la règle de brut, puis recalculer"
+      - "Changer le nom de la règle pour qu'elle soit reprise dans le total"
+      - "Dupliquer la structure salariale entière avec la prime incluse"
+    bonne: 1
+    mots_cles:
+      - [sequence, ordre]
+      - [regle, categorie]
+      - [net, brut, total]
+    explication: "Les règles sont calculées par ordre de séquence. La prime, créée avec une séquence plus grande que la règle de brut, est calculée après elle : le brut et le net ne l'incluent pas. On corrige la séquence (et on vérifie la catégorie) plutôt que de coder le montant dans la règle de net."
+    exemple_diagnostic: "La règle a une séquence supérieure à celle de la règle de brut, donc elle est évaluée après les totaux. Je réduis la séquence pour la placer avant le brut et le net, et je recalcule un bulletin."
+  - code: V07-M05
+    domaine: "RH × Entrées de travail × Paie"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que gestionnaire de paie, je veux comprendre pourquoi les jours d'absence sans solde sont payés comme du temps de travail, afin d'aligner le bulletin sur la réalité."
+    brief: "« Un magasinier a été absent 5 jours en congé sans solde en octobre, et pourtant son salaire est complet. La ligne « Congé sans solde » apparaît bien dans les jours travaillés du bulletin avec 5 jours. »"
+    indices:
+      - "Ouvrez le type d'entrée de travail utilisé par le congé sans solde et observez la section dédiée à la paie."
+      - "Le bulletin ne retire que les types d'entrée de travail marqués « non payés » pour la structure concernée."
+      - "Rattachez ce type d'entrée à la structure dans « Non payé dans les structures », puis recalculez le bulletin."
+    actions:
+      - "Modifier manuellement le nombre de jours travaillés sur la ligne du bulletin"
+      - "Supprimer le congé de l'employé pour que le bulletin ne le voie plus"
+      - "Marquer le type d'entrée de travail comme non payé dans la structure, puis recalculer le bulletin"
+      - "Donner le groupe Paie / Responsable à l'employé pour qu'il corrige lui-même"
+    bonne: 2
+    mots_cles:
+      - [entree de travail, type]
+      - [non paye, impaye, sans solde]
+      - [structure, recalcul]
+    explication: "Le jour d'absence est bien comptabilisé en entrée de travail, mais son type n'est pas déclaré non payé pour la structure : il est rémunéré comme un jour travaillé. Il faut cocher la structure sur le type d'entrée de travail, puis recalculer. Corriger à la main la ligne du bulletin serait écrasé au prochain calcul."
+    exemple_diagnostic: "Le type d'entrée de travail du congé sans solde n'est pas configuré comme non payé dans la structure, donc l'absence est payée. Je le déclare non payé pour cette structure et je recalcule le bulletin."
+  - code: V07-M06
+    domaine: "RH × Présences × Paie"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que gestionnaire de paie, je veux débloquer le calcul de bulletins refusé à cause d'entrées de travail en conflit, afin de clôturer la paie sans tronquer les heures."
+    brief: "« À la clôture de novembre, plusieurs bulletins refusent de se calculer et parlent d'entrées de travail en conflit. L'équipe voudrait simplement supprimer les congés et recommencer, mais on craint de perdre des justificatifs. »"
+    indices:
+      - "Ouvrez Paie > Entrées de travail et filtrez sur l'état « En conflit » pour la période du lot."
+      - "Un conflit apparaît quand deux entrées se chevauchent : par exemple une journée de présence et un congé validé le même jour."
+      - "Résolvez chaque conflit (ajuster la présence ou le congé), validez les entrées, puis relancez le calcul des bulletins."
+    actions:
+      - "Supprimer tous les congés du mois pour écarter les chevauchements"
+      - "Passer les bulletins en « Annulé » pour contourner le calcul"
+      - "Désactiver le calendrier de travail de ces employés"
+      - "Résoudre les chevauchements entre présence et congé dans les entrées de travail, puis relancer le calcul"
+    bonne: 3
+    mots_cles:
+      - [conflit, chevauchement]
+      - [entree de travail, entrees]
+      - [conge, absence, presence]
+    explication: "Les entrées de travail se chevauchent (présence et congé le même jour), ce qui les met « En conflit » et bloque le calcul. On corrige les entrées concernées (réduire la présence ou ajuster le congé) puis on les valide avant de recalculer. Supprimer les congés détruirait des justificatifs."
+    exemple_diagnostic: "Des entrées de travail se chevauchent, par exemple une présence et un congé le même jour, donc elles sont en conflit. Je résous chaque conflit dans les entrées de travail puis je relance le calcul."
+  - code: V07-M07
+    domaine: "RH × Paie × Structures"
+    difficulte: intermediaire
+    notoriete: 75
+    histoire: "En tant que responsable RH, je veux comprendre pourquoi les bulletins des cadres sont calculés avec la structure des employés, afin de corriger durablement sans modifier chaque bulletin."
+    brief: "« Les bulletins des cadres d'Abidjan Négoce SA sortent avec la structure « Employés » : pas de prime de responsabilité, mauvaise ventilation. Chaque mois on change la structure sur chaque bulletin à la main, et le mois suivant ça recommence. »"
+    indices:
+      - "Regardez d'où le bulletin tire sa structure : elle découle du type de structure porté par la version de l'employé."
+      - "Si le type de structure des versions est celui des employés, chaque nouveau bulletin hérite de la mauvaise structure par défaut."
+      - "Corrigez le type de structure sur la version (ou le contrat) des cadres, puis recalculez les bulletins en brouillon."
+    actions:
+      - "Corriger le type de structure sur la version des cadres, puis recalculer les bulletins en brouillon"
+      - "Ajouter la prime à la structure Employés pour tout le monde"
+      - "Continuer à changer la structure à la main chaque mois"
+      - "Supprimer la structure Employés pour forcer le choix de l'autre"
+    bonne: 0
+    mots_cles:
+      - [structure]
+      - [version, contrat]
+      - [type, defaut, herite]
+    explication: "Le bulletin dérive sa structure du type de structure de la version de l'employé (hr.version en 19, hr.contract avant). Tant que cette donnée est fausse à la source, chaque bulletin hérite de la mauvaise structure. On corrige la version puis on recalcule, plutôt que de patcher les bulletins un à un."
+    exemple_diagnostic: "La structure du bulletin vient du type de structure de la version de l'employé, qui est resté sur Employés. Je corrige le type sur la version des cadres et je recalcule les bulletins."
+  - code: V07-M08
+    domaine: "RH × Paie × Paramètres"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que consultant paie, je veux que les taux de cotisation soient modifiables sans développement, afin de suivre les changements de barème sans toucher au code des règles."
+    brief: "« Le barème de cotisation change au 1er janvier. Notre prestataire a écrit les taux en dur dans la formule de chaque règle. À chaque changement il faut modifier une dizaine de règles et on a déjà oublié une fois de les mettre toutes à jour. Quelle est la bonne méthode ? »"
+    indices:
+      - "Cherchez dans la paie les paramètres de règles (hr.rule.parameter) : ils portent une valeur par date d'effet."
+      - "Les taux officiels sont « à paramétrer » par l'entreprise selon la législation en vigueur : ne les inventez pas."
+      - "Remplacez les constantes des formules par un appel au paramètre, et ajoutez une nouvelle valeur datée à chaque changement de barème."
+    actions:
+      - "Dupliquer la structure salariale chaque année avec les nouveaux taux"
+      - "Créer un champ numérique sur chaque employé contenant son taux personnel"
+      - "Passer les taux dans des paramètres de règle avec date d'effet et les appeler depuis les formules"
+      - "Garder les taux en dur mais ajouter un commentaire de date dans la formule"
+    bonne: 2
+    mots_cles:
+      - [parametre]
+      - [date, effet, validite]
+      - [regle, formule]
+    explication: "Les paramètres de règle (hr.rule.parameter) stockent une valeur par date d'effet et sont lus dans les formules, ce qui évite de modifier les règles à chaque changement de barème. Les taux eux-mêmes restent à paramétrer selon la législation : le consultant ne les invente pas. Le calcul d'un ancien mois utilise la valeur en vigueur à sa date."
+    exemple_diagnostic: "Les taux sont codés en dur dans les formules. Je les remplace par des paramètres de règle avec une date d'effet, appelés dans les formules, et on ajoute une valeur datée à chaque changement."
+  - code: V07-M09
+    domaine: "RH × Imports × Paie"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que responsable de la migration RH, je veux comprendre pourquoi des matricules ont perdu leurs zéros initiaux après l'import, afin de corriger sans créer de doublons d'employés."
+    brief: "« Après l'import des employés, les matricules 00124 et 00907 sont devenus 124 et 907. Le fichier de la comptabilité, lui, parle toujours de 00124. Si on réimporte, on a peur d'obtenir des employés en double. »"
+    indices:
+      - "Ouvrez le fichier source : le tableur a peut-être converti la colonne en nombre avant l'enregistrement du CSV."
+      - "Le matricule est un texte : la colonne doit être au format texte pour garder ses zéros."
+      - "Réimportez en gardant la colonne « id » (identifiant externe) : l'import met à jour les fiches existantes au lieu de les dupliquer."
+    actions:
+      - "Corriger les matricules à la main, fiche par fiche, sans réimport"
+      - "Supprimer les employés importés et tout réimporter sans identifiant externe"
+      - "Ajouter des zéros par un script SQL sur tous les matricules de la base"
+      - "Reformater la colonne en texte, puis réimporter avec la colonne identifiant externe pour mettre à jour les fiches"
+    bonne: 3
+    mots_cles:
+      - [zero, texte, format]
+      - [matricule]
+      - [identifiant externe, reimport, mise a jour, id]
+    explication: "Le tableur a converti le matricule en nombre et supprimé les zéros. On reformate la colonne en texte puis on réimporte avec la colonne « id » (identifiant externe), ce qui met à jour les fiches existantes sans doublon. On teste via l'assistant d'import et non via un appel direct à load()."
+    exemple_diagnostic: "Le tableur a converti la colonne matricule en nombre, ce qui a retiré les zéros. Je mets la colonne au format texte puis je réimporte avec l'identifiant externe pour mettre à jour sans doublon."
+  - code: V07-M10
+    domaine: "RH × Paie × Banque"
+    difficulte: avance
+    notoriete: 75
+    histoire: "En tant que trésorière, je veux comprendre pourquoi le fichier de virement du lot de paie omet des salariés, afin de payer tout le monde avant la fin du mois."
+    brief: "« Le lot de paie est à l'état Terminé. Mais le fichier de virements bancaires généré ne contient que 38 lignes sur 42 salariés. Quatre personnes ne seraient donc pas payées vendredi. »"
+    indices:
+      - "Comparez les quatre employés absents du fichier avec les autres : ouvrez leur fiche, onglet Informations privées."
+      - "Le fichier de paiement s'appuie sur le compte bancaire de l'employé : sans compte, pas de ligne."
+      - "Renseignez le compte bancaire des quatre employés, puis régénérez le rapport de paiement depuis le lot avant de le marquer payé."
+    actions:
+      - "Marquer le lot comme payé pour que les quatre soient réputés réglés"
+      - "Ajouter les quatre lignes à la main dans le fichier de la banque"
+      - "Renseigner le compte bancaire des quatre employés, puis régénérer le rapport de paiement du lot"
+      - "Recréer les quatre bulletins pour qu'ils apparaissent dans le fichier"
+    bonne: 2
+    mots_cles:
+      - [compte bancaire, iban, rib]
+      - [employe, fiche]
+      - [virement, paiement, rapport]
+    explication: "Le rapport de paiement ne génère une ligne que pour les employés dotés d'un compte bancaire. Les quatre fiches n'en ont pas. On renseigne les comptes, on régénère le rapport depuis le lot, puis seulement on marque le lot comme payé. Marquer payé sans virement fausserait le suivi."
+    exemple_diagnostic: "Les quatre employés n'ont pas de compte bancaire sur leur fiche, donc ils n'apparaissent pas dans le fichier de virement. Je renseigne leur compte puis je régénère le rapport de paiement du lot."

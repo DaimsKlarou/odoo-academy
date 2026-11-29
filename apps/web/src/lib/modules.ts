@@ -21,6 +21,31 @@ export const NIVEAUX: Record<string, string> = {
   avance: "Avancé",
 };
 
+/** Modules des parcours techniques (Fondations, développement, DevOps, projet). */
+const TECH_MODULES: { code: string; label: string }[] = [
+  { code: "architecture", label: "Architecture d'Odoo" },
+  { code: "python", label: "Python pour Odoo" },
+  { code: "orm", label: "ORM" },
+  { code: "postgresql", label: "PostgreSQL" },
+  { code: "api-rest", label: "API et intégrations" },
+  { code: "modules-sur-mesure", label: "Modules sur mesure" },
+  { code: "controleurs", label: "Contrôleurs HTTP" },
+  { code: "owl", label: "OWL (front-end)" },
+  { code: "debogage", label: "Débogage" },
+  { code: "devops", label: "DevOps" },
+  { code: "securite", label: "Sécurité" },
+  { code: "gestion-projet", label: "Gestion de projet SI" },
+];
+
+/** Pistes de l'Académie, dans l'ordre conseillé. */
+export const TRACKS: { code: string; label: string; modules: string[] }[] = [
+  { code: "fondations", label: "Fondations", modules: ["architecture", "python", "orm", "postgresql", "api-rest"] },
+  { code: "fonctionnel", label: "Modules fonctionnels", modules: MODULES.map((m) => m.code) },
+  { code: "technique", label: "Développement", modules: ["modules-sur-mesure", "controleurs", "owl", "debogage"] },
+  { code: "devops", label: "DevOps et sécurité", modules: ["devops", "securite"] },
+  { code: "projet", label: "Projet SI", modules: ["gestion-projet"] },
+];
+
 export function moduleLabel(code: string): string {
-  return MODULES.find((module) => module.code === code)?.label ?? code;
+  return [...MODULES, ...TECH_MODULES].find((module) => module.code === code)?.label ?? code;
 }

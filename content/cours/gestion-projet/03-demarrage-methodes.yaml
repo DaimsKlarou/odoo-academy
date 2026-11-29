@@ -1,0 +1,79 @@
+id: gestion-projet-03
+module: gestion-projet
+niveau: intermediaire
+ordre: 3
+titre: Formation, mise en production, support et méthodes
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## Formation et conduite du changement
+  - Former d'abord les **utilisateurs clés** (formation de formateurs), qui relaient ensuite auprès de leurs équipes.
+  - Supports courts par rôle (vendeur, magasinier, comptable), sur la base de recette avec des données réalistes.
+  - Expliquer le **pourquoi** du changement, pas seulement les clics ; identifier les résistances et les relais.
+  - Associer la direction : un message clair sur la date de bascule et l'abandon de l'ancien outil.
+
+  ## La mise en production
+  - Plan de bascule écrit, minute par minute : gel de l'ancien système, dernière reprise (soldes, stocks), contrôles, ouverture.
+  - Liste de contrôle : sauvegarde, modules à jour, paramètres de production (serveur de mail, sociétés, séquences, banques), droits des utilisateurs.
+  - Critères de **retour arrière** décidés à l'avance.
+  - Démarrage de préférence en début de période (mois, exercice) pour simplifier la comptabilité.
+
+  ## Le support après démarrage
+  - Accompagnement renforcé sur site ou à distance les premières semaines (*hypercare*).
+  - Un canal unique de tickets, avec priorités (bloquant, majeur, mineur) et délais de réponse convenus.
+  - Chaque correctif suit la même discipline : analyse, proposition, accord, correction, test sur copie, déploiement.
+
+  ## Cycle en V ou agile
+  - **Cycle en V** : spécifications complètes, puis réalisation, puis recette en miroir de chaque niveau de spécification. Adapté aux périmètres stables et aux contrats au forfait.
+  - **Agile** (Scrum, Kanban) : livraisons courtes et fréquentes, priorités revues à chaque itération, démonstrations régulières. Adapté quand le besoin se précise en avançant.
+  - En pratique, les intégrateurs Odoo combinent souvent : cadrage et fit-gap au départ, puis itérations par processus (ventes, achats, stock, comptabilité), recette globale avant la bascule.
+
+  ## À retenir
+  - Les utilisateurs clés sont le levier de la formation et de l'adoption.
+  - Une bascule se prépare comme une opération : plan, contrôles, retour arrière.
+questions:
+- id: q1
+  enonce: Qui former en premier dans un projet Odoo ?
+  choix:
+  - Tous les employés en même temps
+  - Les utilisateurs clés, qui relaient ensuite
+  - Uniquement la direction
+  - Personne, l'outil est intuitif
+  reponse: 1
+  explication: La formation de formateurs crée des relais internes durables.
+- id: q2
+  enonce: Que doit contenir un plan de bascule ?
+  choix:
+  - Le prix des licences
+  - Seulement la date
+  - Les étapes détaillées, les contrôles et les critères de retour arrière
+  - La liste des développeurs
+  reponse: 2
+  explication: Une bascule improvisée multiplie les risques.
+- id: q3
+  enonce: Quand la méthode agile est-elle particulièrement adaptée ?
+  choix:
+  - Jamais pour un ERP
+  - Seulement pour le site web
+  - Quand le besoin se précise au fil du projet
+  - Quand tout est figé dès le départ
+  reponse: 2
+  explication: Les itérations courtes absorbent les changements de priorités.
+- id: q4
+  enonce: Pourquoi démarrer de préférence en début de période ?
+  choix:
+  - Parce qu'Odoo l'impose
+  - Pour payer moins de licences
+  - Ce n'est pas utile
+  - Pour simplifier la reprise comptable et les clôtures
+  reponse: 3
+  explication: Les soldes d'ouverture et les déclarations sont plus simples à établir.
+- id: q5
+  enonce: Après le démarrage, comment traiter les demandes des utilisateurs ?
+  choix:
+  - Par messages personnels au développeur
+  - Par un canal unique de tickets avec priorités
+  - En modifiant directement la production
+  - En les ignorant le premier mois
+  reponse: 1
+  explication: Un canal unique permet de prioriser et de tracer.

@@ -192,6 +192,9 @@ class LessonProgress(Base):
     best_score: Mapped[int] = mapped_column(Integer, default=0)  # pourcentage
     validated_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     xp_awarded: Mapped[int] = mapped_column(Integer, default=0)
+    # Lecture du cours en diaporama : les exercices ne s'ouvrent qu'après la dernière diapositive (anti-saut).
+    opened_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    read_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
 class PlacementAttempt(Base):
@@ -302,3 +305,22 @@ class PasswordReset(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
     used_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class AdventureProgress(Base):
+    """Progression d'un défi d'aventure (lab sur mesure) : meilleur score, temps, indices, XP déjà accordée."""
+
+    __tablename__ = "adventure_progress"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    code: Mapped[str] = mapped_column(String(16), primary_key=True)
+    odoo_version: Mapped[str] = mapped_column(String(4), primary_key=True)
+    hints_used: Mapped[int] = mapped_column(Integer, default=0)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    last_score: Mapped[int] = mapped_column(Integer, default=0)
+    last_fixed: Mapped[int] = mapped_column(Integer, default=0)
+    best_score: Mapped[int] = mapped_column(Integer, default=0)
+    best_fixed: Mapped[int] = mapped_column(Integer, default=0)
+    best_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    solved_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    xp_awarded: Mapped[int] = mapped_column(Integer, default=0)

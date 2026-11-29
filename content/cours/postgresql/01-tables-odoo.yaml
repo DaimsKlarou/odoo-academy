@@ -1,0 +1,97 @@
+id: postgresql-01
+module: postgresql
+niveau: debutant
+ordre: 1
+titre: "Les tables d'Odoo, le SQL de lecture et les sauvegardes"
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Une table par modèle
+  Chaque modèle stocké devient une table : `res.partner` → `res_partner`, `sale.order.line` →
+  `sale_order_line`. Chaque champ stocké est une colonne. On y trouve toujours :
+  - `id` : la clé primaire, un entier attribué par une séquence ;
+  - `create_uid`, `create_date` : qui a créé la ligne et quand ;
+  - `write_uid`, `write_date` : la dernière modification ;
+  - pour un Many2one comme `partner_id`, une **clé étrangère** vers `res_partner(id)`.
+
+  Les dates et heures (`Datetime`) sont stockées en **UTC** ; c'est le client web qui les affiche dans le
+  fuseau de l'utilisateur.
+
+  ## Les tables de relation
+  Un Many2many n'a pas de colonne : il utilise une table à deux colonnes, par exemple
+  `product_tag_product_template_rel (product_template_id, product_tag_id)`.
+
+  ## Lire en SQL, en lecture seule
+  Le SQL est précieux pour **analyser** une base :
+  - `SELECT state, count(*) FROM sale_order GROUP BY state;`
+  - `SELECT p.name, sum(o.amount_total) FROM sale_order o JOIN res_partner p ON p.id = o.partner_id WHERE o.state = 'sale' GROUP BY p.name;`
+
+  En revanche, **n'écrivez jamais en SQL direct** dans une base de production pour corriger des données :
+  vous contournez les droits, les champs calculés, les contraintes Python et la traçabilité. Passez par
+  l'ORM (shell Odoo ou script) et testez d'abord sur une copie.
+
+  ## Les champs particuliers
+  - Les champs **traduisibles** (nom de produit, par exemple) sont stockés en `jsonb` :
+    `{"en_US": "Tile", "fr_FR": "Carreau"}` (depuis Odoo 16).
+  - Les champs calculés **non stockés** n'existent pas en base.
+  - Le contenu des pièces jointes n'est pas dans la table `ir_attachment` mais dans le **filestore**.
+
+  ## Sauvegarder et restaurer
+  - `pg_dump -Fc -f base.dump nom_base` : sauvegarde au format personnalisé (compressé, restauration
+    sélective possible) ;
+  - `createdb nouvelle_base` puis `pg_restore -d nouvelle_base base.dump` : restauration ;
+  - sans oublier de copier le **filestore** (`filestore/nom_base` dans le dossier de données d'Odoo).
+
+  Une sauvegarde n'est valable que si vous avez **déjà testé sa restauration**. Avant de restaurer une copie
+  de production pour des tests, neutralisez les e-mails sortants et les crons qui contactent l'extérieur.
+
+  ## À retenir
+  - Modèle `a.b` → table `a_b` ; colonnes techniques `create_uid`, `write_date`…
+  - SQL pour lire et analyser, ORM pour écrire.
+  - Sauvegarde = `pg_dump` + filestore, et une restauration testée.
+questions:
+  - id: q1
+    enonce: "Dans quelle table se trouvent les lignes de commande de vente ?"
+    choix:
+      - "sale_order_line"
+      - "sale.order.line"
+      - "order_lines"
+      - "sale_order"
+    reponse: 0
+    explication: "Les points du nom de modèle deviennent des tirets bas."
+  - id: q2
+    enonce: "Quelle colonne indique la date de dernière modification d'une ligne ?"
+    choix:
+      - "create_date"
+      - "date_order"
+      - "write_date"
+      - "last_update"
+    reponse: 2
+    explication: "write_date et write_uid tracent la dernière écriture."
+  - id: q3
+    enonce: "Dans quel fuseau horaire Odoo stocke-t-il les champs Datetime ?"
+    choix:
+      - "Le fuseau du serveur"
+      - "Le fuseau de l'utilisateur"
+      - "Le fuseau de la société"
+      - "UTC"
+    reponse: 3
+    explication: "Tout est stocké en UTC et converti à l'affichage."
+  - id: q4
+    enonce: "Pourquoi éviter un UPDATE SQL direct pour corriger des données en production ?"
+    choix:
+      - "Parce que PostgreSQL l'interdit"
+      - "Parce qu'il contourne droits, calculs, contraintes Python et traçabilité"
+      - "Parce qu'il est plus lent que l'ORM"
+      - "Parce qu'il supprime le filestore"
+    reponse: 1
+    explication: "L'ORM garantit la cohérence ; le SQL direct la court-circuite."
+  - id: q5
+    enonce: "Que faut-il sauvegarder en plus du dump PostgreSQL ?"
+    choix:
+      - "Le filestore de la base"
+      - "Le cache du navigateur"
+      - "Les logs du serveur"
+      - "Rien"
+    reponse: 0
+    explication: "Les fichiers des pièces jointes sont dans le filestore, pas dans la base."

@@ -1,0 +1,2 @@
+# Profil « rh » : base saine d'une PME avec employés, congés, présences et recrutement.
+odoo_modules: [l10n_ci, hr, hr_holidays, hr_attendance, hr_recruitment]

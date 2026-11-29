@@ -14,21 +14,44 @@ def _csrf_headers(csrf):
     return {"X-CSRF-Token": csrf}
 
 
+def _read(client, csrf, clock, lesson_id):
+    """Ouvre le cours, laisse passer le temps de lecture minimal puis marque le cours comme lu."""
+    client.get(f"/academie/lecons/{lesson_id}")
+    clock.advance(seconds=120)
+    assert client.post(f"/academie/lecons/{lesson_id}/lue", headers=_csrf_headers(csrf)).status_code == 200
+
+
 def test_overview_and_lesson_hide_answers(client, make_user):
     make_user()
     login(client)
     overview = client.get("/academie").json()
     contacts = next(m for m in overview["modules"] if m["module"] == "contacts")
-    assert [les["id"] for les in contacts["lessons"]] == ["contacts-01", "contacts-02"]
+    assert [les["id"] for les in contacts["lessons"]][:2] == ["contacts-01", "contacts-02"]
     assert contacts["test"]["available"] is True
     lesson = client.get("/academie/lecons/contacts-01").json()
-    assert lesson["lab"] == "contacts-deb-1"
-    assert all("reponse" not in q for q in lesson["questions"])  # les bonnes réponses restent sur le serveur
+    assert lesson["lab"] == "contacts-deb-1" and lesson["lu"] is False and lesson["suivante"] == "contacts-02"
+    assert "questions" not in lesson  # les exercices sont sur une autre page, ouverte après la lecture
 
 
-def test_lesson_needs_70_percent_and_gives_xp_once(client, make_user, db):
+def test_exercises_unlock_only_after_reading(client, make_user, clock):
+    make_user()
+    csrf = login(client)
+    right = {q.id: q.reponse for q in COURSES.lessons["contacts-01"].questions}
+    assert client.get("/academie/lecons/contacts-01/exercices").status_code == 403
+    blocked = client.post("/academie/lecons/contacts-01/reponses", json={"answers": right}, headers=_csrf_headers(csrf))
+    assert blocked.status_code == 403  # impossible de sauter le cours en appelant l'API
+    client.get("/academie/lecons/contacts-01")
+    too_fast = client.post("/academie/lecons/contacts-01/lue", headers=_csrf_headers(csrf))
+    assert too_fast.status_code == 409  # lu en quelques secondes : refusé
+    _read(client, csrf, clock, "contacts-01")
+    exercises = client.get("/academie/lecons/contacts-01/exercices").json()
+    assert len(exercises["questions"]) == len(right) and all("reponse" not in q for q in exercises["questions"])
+
+
+def test_lesson_needs_70_percent_and_gives_xp_once(client, make_user, db, clock):
     user = make_user()
     csrf = login(client)
+    _read(client, csrf, clock, "contacts-01")
     lesson = COURSES.lessons["contacts-01"]
     wrong = {q.id: (q.reponse + 1) % len(q.choix) for q in lesson.questions}
     failed = client.post("/academie/lecons/contacts-01/reponses", json={"answers": wrong}, headers=_csrf_headers(csrf))

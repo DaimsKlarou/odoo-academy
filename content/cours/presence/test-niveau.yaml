@@ -1,0 +1,165 @@
+module: presence
+niveau: debutant
+questions:
+- id: t01
+  enonce: Quel modèle enregistre les pointages ?
+  choix:
+  - hr.leave
+  - hr.attendance
+  - hr.payslip
+  - hr.job
+  reponse: 1
+  explication: hr.attendance.
+- id: t02
+  enonce: Le mode kiosque sert à…
+  choix:
+  - Pointer sur une tablette partagée
+  - Valider les factures
+  - Recruter
+  - Publier le site
+  reponse: 0
+  explication: Tablette à l'entrée.
+- id: t03
+  enonce: Quels modes d'identification propose le kiosque ?
+  choix:
+  - E-mail uniquement
+  - Mot de passe Odoo
+  - Badge, sélection manuelle, ou les deux
+  - Aucun
+  reponse: 2
+  explication: Mode Présence.
+- id: t04
+  enonce: Le PIN employé sert à…
+  choix:
+  - Payer
+  - Calculer la TVA
+  - Ouvrir le site
+  - Confirmer l'identité au pointage
+  reponse: 3
+  explication: Contrôle anti-fraude.
+- id: t05
+  enonce: Une présence sans heure de départ est…
+  choix:
+  - Ouverte, à corriger
+  - Validée
+  - Payée
+  - Archivée
+  reponse: 0
+  explication: Pointage de départ oublié.
+- id: t06
+  enonce: Qui corrige un pointage oublié ?
+  choix:
+  - L'employé seul
+  - Un officier présence
+  - Le client
+  - Personne
+  reponse: 1
+  explication: Correction tracée par un officier.
+- id: t07
+  enonce: Les heures supplémentaires sont calculées par rapport…
+  choix:
+  - Au salaire
+  - Au poste
+  - Aux congés
+  - À l'horaire de travail
+  reponse: 3
+  explication: Écart avec l'horaire prévu.
+- id: t08
+  enonce: En Odoo 19, les heures supplémentaires se paramètrent par…
+  choix:
+  - Ensembles de règles d'heures supplémentaires
+  - Positions fiscales
+  - Listes de prix
+  - Étiquettes
+  reponse: 0
+  explication: Nouveauté 19.
+- id: t09
+  enonce: Une tolérance en faveur de l'entreprise de 15 minutes signifie…
+  choix:
+  - Les 15 premières minutes en plus ne sont pas comptées
+  - 15 minutes de pause offertes
+  - Un retard interdit
+  - Un congé de 15 minutes
+  reponse: 0
+  explication: Les petits dépassements sont ignorés.
+- id: t10
+  enonce: 'Validation des heures supplémentaires « par le manager » : avant approbation, elles sont…'
+  choix:
+  - Payées
+  - Supprimées
+  - En attente
+  - Converties en congés
+  reponse: 2
+  explication: Non retenues tant que non validées.
+- id: t11
+  enonce: Si la source des entrées de travail est « Présences », la paie repose sur…
+  choix:
+  - L'horaire théorique
+  - Les heures réellement pointées
+  - Les ventes
+  - Les congés seulement
+  reponse: 1
+  explication: Réglage sur la fiche employé.
+- id: t12
+  enonce: Que permet le Checkout automatique ?
+  choix:
+  - Fermer les présences restées ouvertes
+  - Payer les heures
+  - Créer des employés
+  - Supprimer le kiosque
+  reponse: 0
+  explication: Avec une tolérance après l'horaire.
+- id: t13
+  enonce: Qu'est-ce que la présence de systray ?
+  choix:
+  - Un rapport
+  - Un type de congé
+  - Une règle de paie
+  - Un bouton de pointage dans la barre d'Odoo
+  reponse: 3
+  explication: Pour les employés utilisateurs.
+- id: t14
+  enonce: Le lien du kiosque doit être…
+  choix:
+  - Publié sur le site web
+  - Réservé à la tablette prévue et régénéré s'il fuit
+  - Envoyé aux clients
+  - Imprimé sur les factures
+  reponse: 1
+  explication: Il permet de pointer sans connexion.
+- id: t15
+  enonce: Où est le responsable présence d'un employé ?
+  choix:
+  - Dans le plan comptable
+  - Dans le type de congé
+  - Sur la fiche employé, onglet Travail
+  - Dans le site web
+  reponse: 2
+  explication: Il limite le périmètre de l'officier.
+- id: t16
+  enonce: Une pointeuse biométrique externe s'intègre le plus simplement…
+  choix:
+  - Par import des pointages avec un identifiant unique d'employé
+  - Par saisie de factures
+  - Par le module Recrutement
+  - Impossible
+  reponse: 0
+  explication: Matricule ou badge comme clé.
+- id: t17
+  enonce: Un employé peut-il modifier ses propres présences ?
+  choix:
+  - Oui, librement
+  - Seulement le dimanche
+  - Oui s'il est client
+  - Non, il les consulte seulement
+  reponse: 3
+  explication: Seuls les officiers corrigent.
+- id: t18
+  enonce: Quel contrôle faire avant la paie ?
+  choix:
+  - Présences ouvertes et heures supplémentaires en attente
+  - Le thème du site
+  - Les étiquettes de contact
+  - Les listes de prix
+  reponse: 0
+  explication: Clôture mensuelle des présences.

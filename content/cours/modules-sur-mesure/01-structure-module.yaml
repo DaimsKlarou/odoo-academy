@@ -1,0 +1,85 @@
+id: modules-sur-mesure-01
+module: modules-sur-mesure
+niveau: debutant
+ordre: 1
+titre: Anatomie d'un module Odoo
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Un module, c'est un dossier
+  Tout développement spécifique Odoo vit dans un **module** : un dossier placé dans un chemin listé par l'option `addons_path`.
+  Odoo le détecte grâce à deux fichiers obligatoires et l'installe depuis le menu *Applications* (après *Mettre à jour la liste des applications*).
+
+  ## Les fichiers de base
+  - `__manifest__.py` : la carte d'identité du module (nom, version, dépendances, fichiers à charger).
+  - `__init__.py` : importe les sous-dossiers Python, par exemple `from . import models`.
+  - `models/` : les classes Python qui définissent ou étendent des modèles.
+  - `views/` : les vues XML (formulaire, liste, recherche), les actions et les menus.
+  - `security/` : le fichier `ir.model.access.csv` et les règles d'enregistrement.
+  - `data/` : données chargées à l'installation (séquences, paramètres, modèles de mail).
+  - `tests/` : les tests automatiques.
+
+  ## Le manifeste
+  - `name`, `version` (ex. `19.0.1.0.0` : version d'Odoo puis version du module), `license`.
+  - `depends` : la liste des modules requis, par exemple `['sale_management', 'stock']`. Une dépendance oubliée provoque des erreurs aléatoires selon l'ordre de chargement.
+  - `data` : la liste ordonnée des fichiers XML et CSV. L'ordre compte : la sécurité avant les vues, les actions avant les menus qui les appellent.
+  - `assets` : les fichiers JS, SCSS et XML OWL à injecter dans un bundle comme `web.assets_backend`.
+
+  ## Modèle, champ, vue
+  - `_name = 'x.demande'` crée un nouveau modèle (une table PostgreSQL).
+  - `_inherit = 'sale.order'` étend un modèle existant sans le copier.
+  - Un champ se déclare avec `fields.Char`, `fields.Many2one`, `fields.Monetary`, etc.
+  - Une vue XML est un enregistrement `ir.ui.view` ; une action `ir.actions.act_window` l'ouvre ; un `menuitem` affiche l'action.
+
+  ## À retenir
+  - Pas de dépendance implicite : tout module utilisé doit être dans `depends`.
+  - Sans ligne dans `ir.model.access.csv`, un nouveau modèle n'est accessible à aucun utilisateur, administrateur compris : seul le code exécuté en superutilisateur (`sudo()`) y accède.
+  - Préfixez vos modules (ex. `pk_`, `x_`) pour les distinguer des modules natifs.
+questions:
+- id: q1
+  enonce: Quels sont les deux fichiers indispensables pour qu'Odoo reconnaisse un module ?
+  choix:
+  - '`__manifest__.py` et `__init__.py`'
+  - '`setup.py` et `requirements.txt`'
+  - '`models.py` et `views.xml`'
+  - '`odoo.conf` et `__init__.py`'
+  reponse: 0
+  explication: Le manifeste décrit le module et `__init__.py` en fait un paquet Python importable.
+- id: q2
+  enonce: Votre module ajoute un champ sur les commandes de vente. Quelle déclaration utilisez-vous ?
+  choix:
+  - Une copie du fichier natif modifiée
+  - '`_name = ''sale.order''` seul'
+  - '`_inherit = ''sale.order''`'
+  - '`_table = ''sale_order''`'
+  reponse: 2
+  explication: '`_inherit` étend le modèle existant ; le code natif reste intact et la mise à jour reste possible.'
+- id: q3
+  enonce: Pourquoi l'ordre de la clé `data` du manifeste est-il important ?
+  choix:
+  - Un fichier ne peut référencer qu'un élément déjà chargé (action avant menu, groupe avant droit)
+  - Il détermine la langue du module
+  - Il fixe l'ordre d'affichage des menus
+  - Il n'a aucune importance
+  reponse: 0
+  explication: 'Les fichiers sont chargés dans l''ordre : une référence vers un identifiant pas encore créé fait
+    échouer l''installation.'
+- id: q4
+  enonce: Un vendeur obtient une erreur d'accès en ouvrant le menu d'un nouveau modèle. Cause la plus probable ?
+  choix:
+  - Il manque une ligne dans `ir.model.access.csv`
+  - Le modèle n'a pas de `_order`
+  - Le serveur doit être redémarré en mode debug
+  - Le vendeur n'a pas vidé son cache
+  reponse: 0
+  explication: Sans droit d'accès déclaré pour son groupe, aucun utilisateur ne peut lire le modèle.
+- id: q5
+  enonce: Que signifie la version `19.0.1.2.0` d'un module ?
+  choix:
+  - Module pour Odoo 19.0, en version 1.2.0
+  - Odoo 1.2 en version 19
+  - La date de publication
+  - Le numéro de base de données
+  reponse: 0
+  explication: Les deux premiers nombres reprennent la série d'Odoo, les suivants versionnent le module et déclenchent
+    les migrations.

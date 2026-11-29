@@ -1,0 +1,83 @@
+id: devops-02
+module: devops
+niveau: intermediaire
+ordre: 2
+titre: 'Production : workers, proxy inverse, HTTPS et sauvegardes'
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Le mode multi-processus
+  - `workers = 0` : mode threadé, pratique en développement mais limité en production.
+  - `workers = N` (N > 0) : mode *prefork*. Règle de départ courante : (2 x nombre de cœurs) + 1, à ajuster selon la RAM.
+  - Les notifications en temps réel (bus, discussion) passent alors par un processus dédié qui écoute sur `gevent_port` (8072 par défaut ; anciennement `longpolling_port` avant Odoo 16).
+  - `max_cron_threads` : nombre de processus pour les tâches planifiées.
+
+  ## Les limites qui protègent le serveur
+  - `limit_time_cpu` et `limit_time_real` : temps maximal d'une requête ; au-delà, le worker est tué et relancé.
+  - `limit_memory_soft` et `limit_memory_hard` : mémoire maximale par worker.
+  - `limit_request` : nombre de requêtes avant recyclage du worker.
+  - Un import ou un rapport très long dépassera ces limites : traitez-le par lots ou en tâche planifiée plutôt que d'augmenter aveuglément les valeurs.
+
+  ## Le proxy inverse (Nginx ou Caddy)
+  - Il termine **HTTPS** (certificat Let's Encrypt automatique avec Caddy), puis transmet à Odoo en HTTP local.
+  - Il route `/websocket` vers le port gevent et le reste vers le port HTTP (8069).
+  - Il ajoute les en-têtes `X-Forwarded-For`, `X-Forwarded-Proto` et `X-Forwarded-Host`.
+  - `proxy_mode = True` dans odoo.conf indique à Odoo de faire confiance à ces en-têtes. Sans lui, les URL générées et les adresses IP des journaux sont fausses ; avec lui mais **sans** proxy, n'importe qui peut usurper son adresse IP.
+  - Odoo n'écoute alors que sur `127.0.0.1` ou le réseau interne ; seul le proxy est exposé.
+  - Le proxy peut aussi limiter la taille des envois et le débit sur `/web/login`.
+
+  ## Les sauvegardes
+  - Une sauvegarde complète = **dump PostgreSQL** (`pg_dump -Fc`) **et** **filestore**. L'un sans l'autre est inutilisable.
+  - Automatisez (cron du système), chiffrez, stockez hors du serveur, gardez plusieurs générations.
+  - Testez la **restauration** régulièrement : une sauvegarde jamais restaurée n'est pas une sauvegarde.
+  - Après restauration d'une copie de test, neutralisez les envois (serveurs de mail, crons, intégrations bancaires).
+
+  ## À retenir
+  - HTTPS par le proxy, `proxy_mode` activé, Odoo jamais exposé directement.
+  - Base + filestore, hors site, restauration testée.
+questions:
+- id: q1
+  enonce: Que doit-on activer dans odoo.conf quand Odoo est derrière Nginx ou Caddy ?
+  choix:
+  - '`workers = 0`'
+  - '`without_demo = False`'
+  - '`proxy_mode = True`'
+  - '`list_db = True`'
+  reponse: 2
+  explication: Odoo lit alors les en-têtes X-Forwarded-* pour l'IP, le schéma et l'hôte.
+- id: q2
+  enonce: Vers quel port le proxy doit-il diriger `/websocket` en mode multi-processus ?
+  choix:
+  - Le port gevent (8072 par défaut)
+  - '5432'
+  - '443'
+  - '8069'
+  reponse: 0
+  explication: Le temps réel est servi par le processus gevent.
+- id: q3
+  enonce: Une sauvegarde Odoo complète comprend…
+  choix:
+  - Uniquement le dump PostgreSQL
+  - Le dump PostgreSQL et le filestore
+  - Uniquement le dossier des modules
+  - Le fichier odoo.conf
+  reponse: 1
+  explication: Sans filestore, toutes les pièces jointes et images sont perdues.
+- id: q4
+  enonce: Un import long est tué au bout de quelques minutes. Quelle option est en cause ?
+  choix:
+  - '`list_db`'
+  - '`limit_time_real`'
+  - '`dbfilter`'
+  - '`addons_path`'
+  reponse: 1
+  explication: La limite de temps réel tue le worker ; préférez traiter par lots.
+- id: q5
+  enonce: Qu'est-ce qui prouve qu'une sauvegarde est valable ?
+  choix:
+  - Son nom de fichier
+  - Le fait qu'elle soit compressée
+  - Sa taille
+  - Une restauration réussie testée régulièrement
+  reponse: 3
+  explication: Seule la restauration démontre que la sauvegarde est exploitable.

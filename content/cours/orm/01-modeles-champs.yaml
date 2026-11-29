@@ -1,0 +1,95 @@
+id: orm-01
+module: orm
+niveau: debutant
+ordre: 1
+titre: "Modèles, champs, relations et contraintes"
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## Un ORM, c'est quoi ?
+  Un **ORM** (correspondance objet-relationnel) fait le lien entre des classes Python et des tables SQL.
+  Dans Odoo, chaque **modèle** est une classe Python et devient une **table** PostgreSQL : le modèle
+  `sale.order` est stocké dans la table `sale_order`. Vous manipulez des objets ; l'ORM écrit le SQL,
+  applique les droits et gère le cache.
+
+  ## Trois sortes de modèles
+  - `models.Model` : données durables, une table en base (commandes, produits…) ;
+  - `models.TransientModel` : données temporaires des **assistants** (wizards), nettoyées automatiquement ;
+  - `models.AbstractModel` : pas de table, seulement du code partagé par héritage (ex. `mail.thread`).
+
+  Un nouveau modèle se déclare avec `_name = 'mon.palier.remise'` et une description `_description`.
+
+  ## Les champs simples
+  - `fields.Char`, `fields.Text`, `fields.Html` : du texte ;
+  - `fields.Integer`, `fields.Float`, `fields.Monetary` (avec `currency_field`) : des nombres ;
+  - `fields.Boolean`, `fields.Date`, `fields.Datetime`, `fields.Selection` ;
+  - options courantes : `string`, `required=True`, `default`, `readonly`, `index=True`, `help`.
+
+  ## Les champs relationnels
+  - `fields.Many2one('res.partner')` : un lien vers **un** enregistrement (une colonne `partner_id`) ;
+  - `fields.One2many('sale.order.line', 'order_id')` : les lignes qui pointent vers moi ; il n'y a pas de
+    colonne, c'est l'inverse d'un Many2one ;
+  - `fields.Many2many('product.tag')` : plusieurs vers plusieurs, via une **table de relation** ;
+  - `fields.Char(related='partner_id.country_id.code')` : un champ **lié** qui suit un chemin.
+
+  ## Les contraintes
+  - **Contrainte Python** : une méthode décorée par `@api.constrains('seuil', 'taux')` qui lève une
+    `ValidationError`. Exemple de règle métier : un taux de remise doit être compris entre 0 et 100, et
+    deux paliers d'un même barème ne peuvent pas avoir le même seuil.
+  - **Contrainte SQL** : vérifiée par PostgreSQL lui-même, imparable même en cas d'écriture concurrente.
+    En Odoo 19 : `_seuil_unique = models.Constraint('UNIQUE(bareme_id, seuil)', "Seuil déjà utilisé.")`.
+    En Odoo 17 et 18, la même règle s'écrit dans la liste `_sql_constraints`.
+
+  Une contrainte Python est souple (règles complexes) mais peut être contournée par deux transactions
+  simultanées ; une contrainte SQL d'unicité ne le peut pas.
+
+  ## À retenir
+  - Un modèle = une classe = une table ; `Model`, `TransientModel`, `AbstractModel`.
+  - Many2one = une colonne ; One2many = son inverse ; Many2many = une table de relation.
+  - Unicité stricte : contrainte SQL (`models.Constraint` en 19, `_sql_constraints` avant).
+questions:
+  - id: q1
+    enonce: "Dans quelle table PostgreSQL est stocké le modèle sale.order ?"
+    choix:
+      - "sale.order"
+      - "SaleOrder"
+      - "sale_order"
+      - "ir_model_sale"
+    reponse: 2
+    explication: "Odoo remplace les points par des tirets bas pour nommer la table."
+  - id: q2
+    enonce: "Quel type de modèle utiliser pour un assistant (wizard) ?"
+    choix:
+      - "models.TransientModel"
+      - "models.AbstractModel"
+      - "models.Model"
+      - "models.Wizard"
+    reponse: 0
+    explication: "Les TransientModel stockent des données temporaires, nettoyées automatiquement."
+  - id: q3
+    enonce: "Quel champ ne crée aucune colonne dans la table du modèle ?"
+    choix:
+      - "Many2one"
+      - "Char"
+      - "Date"
+      - "One2many"
+    reponse: 3
+    explication: "Le One2many est l'inverse d'un Many2one porté par l'autre table."
+  - id: q4
+    enonce: "Comment déclarer en Odoo 19 une unicité garantie par PostgreSQL ?"
+    choix:
+      - "Une méthode @api.onchange"
+      - "Un attribut models.Constraint('UNIQUE(...)', message)"
+      - "Un champ required=True"
+      - "Un test unitaire"
+    reponse: 1
+    explication: "models.Constraint remplace _sql_constraints depuis Odoo 19."
+  - id: q5
+    enonce: "Pourquoi préférer une contrainte SQL à une contrainte Python pour une unicité ?"
+    choix:
+      - "Elle résiste aussi aux écritures simultanées de deux utilisateurs"
+      - "Elle s'affiche en couleur"
+      - "Elle est plus facile à traduire"
+      - "Elle ne demande pas de mise à jour du module"
+    reponse: 0
+    explication: "PostgreSQL vérifie l'unicité au moment de l'écriture, même en concurrence."

@@ -1,0 +1,71 @@
+id: fabrication-01
+module: fabrication
+niveau: debutant
+ordre: 1
+titre: Nomenclatures, kits et postes de travail
+duree_minutes: 16
+xp: 30
+contenu: |
+  ## La nomenclature, recette du produit fini
+  Une **nomenclature** (`mrp.bom`, menu *Fabrication › Produits › Nomenclatures*) décrit ce qu'il faut pour
+  produire une quantité donnée d'un produit fini :
+  - le **produit** et la **quantité** produite (par exemple 1 table) ;
+  - les **composants** (`mrp.bom.line`) et leurs quantités : 1 plateau en bois, 4 pieds, 16 vis ;
+  - le **type** : *Fabriquer ce produit* (`normal`) ou *Kit* (`phantom`).
+  Le produit fini et les composants doivent être des produits suivis en stock pour que les quantités
+  bougent réellement.
+
+  ## Fabriquer ou kit ?
+  - **Fabriquer ce produit** : on passe par un ordre de fabrication ; le produit fini entre en stock.
+  - **Kit** : aucun ordre de fabrication. Quand on vend le kit, la livraison sort directement les
+    composants. Exemple : un « pack salle de bain » vendu comme un seul article, mais livré sous forme de
+    carrelage, colle et joints. Le kit n'a pas de stock propre.
+
+  ## La consommation des composants
+  Le champ **Consommation flexible** (`consumption`) fixe ce qui se passe si l'atelier consomme plus ou
+  moins que prévu : *Autorisé*, *Autorisé avec avertissement* (valeur par défaut, avec un récapitulatif
+  des écarts à la clôture) ou *Bloqué* (seul un administrateur de la Fabrication peut alors clôturer
+  l'ordre). Choisissez *Bloqué* seulement si les quantités sont vraiment fixes : sinon l'atelier sera
+  bloqué à chaque écart réaliste.
+
+  ## Postes de travail et opérations
+  En activant **Ordres de travail** dans *Fabrication › Configuration › Paramètres*, on décrit les
+  **postes de travail** (`mrp.workcenter`) : atelier découpe, atelier montage, avec un coût horaire. Les
+  **opérations** de la nomenclature (découper, assembler, vernir) indiquent sur quel poste et en combien
+  de minutes. Ces durées servent au planning et au coût de revient. Au niveau débutant, retenez qu'une
+  nomenclature peut exister sans opérations ; les gammes détaillées viennent au niveau intermédiaire.
+
+  ## Exemple
+  L'atelier Mobilier du Banco, à Yopougon, fabrique une table de terrasse : 1 plateau, 4 pieds métal,
+  16 vis, 0,2 litre de vernis. Opérations : montage 30 minutes au poste « Montage », vernissage
+  20 minutes au poste « Finition ».
+
+  ## Erreurs courantes
+  - Oublier un consommable (vis, vernis) : le coût de revient est sous-estimé.
+  - Créer une nomenclature de type Kit pour un produit qu'on stocke une fois assemblé.
+  - Saisir les quantités pour 10 tables en laissant la quantité produite à 1.
+questions:
+  - id: q1
+    enonce: Quel modèle décrit les composants nécessaires à un produit fini ?
+    choix: [mrp.production, mrp.workcenter, mrp.bom, stock.picking]
+    reponse: 2
+    explication: La nomenclature (mrp.bom) et ses lignes listent les composants.
+  - id: q2
+    enonce: Un pack vendu comme un article, mais livré en composants séparés sans fabrication. Quel type de nomenclature ?
+    choix: [Fabriquer ce produit, Kit, Sous-traitance, Aucune nomenclature]
+    reponse: 1
+    explication: Le kit est éclaté en composants à la livraison, sans ordre de fabrication.
+  - id: q3
+    enonce: Quel réglage permet de définir des postes de travail et des opérations ?
+    choix:
+      - L'option Ordres de travail dans les paramètres de Fabrication
+      - L'option Listes de prix
+      - Les lots et numéros de série
+      - Les équipes commerciales
+    reponse: 0
+    explication: Les ordres de travail activent postes de travail et opérations.
+  - id: q4
+    enonce: L'atelier consomme parfois un peu plus de vernis que prévu. Quel réglage de consommation éviter ?
+    choix: [Autorisé, Autorisé avec avertissement, Aucun, Bloqué]
+    reponse: 3
+    explication: Avec Bloqué, seul un administrateur peut clôturer un ordre dont la consommation diffère de la nomenclature.

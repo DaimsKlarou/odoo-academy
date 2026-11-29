@@ -1,0 +1,75 @@
+id: siteweb-01
+module: siteweb
+niveau: debutant
+ordre: 1
+titre: Pages, menus, thème et formulaires
+duree_minutes: 12
+xp: 30
+contenu: |
+  ## Créer le site
+  À l'installation de **Site Web**, un assistant demande l'objectif du site, le secteur et les couleurs, puis
+  propose un thème et des pages. Exemple fictif : *Atelier Wax de Cocody*, artisan qui vend des sacs en pagne.
+
+  ## Pages et blocs
+  Le site s'édite en direct : bouton **Modifier**, puis glisser-déposer des **blocs** (bannière, texte, images,
+  témoignages, appel à l'action). **+ Nouveau › Page** crée une page ; son adresse (URL) se choisit à la création.
+  Une page peut être publiée ou non : une page non publiée n'est visible que par les éditeurs.
+
+  ## Menus
+  **Site › Menu** (éditeur de menu) : ajoutez, renommez, réordonnez ou imbriquez les entrées ; un menu peut
+  pointer vers une page du site ou une adresse externe. Supprimer une page ne supprime pas toujours son entrée de
+  menu : vérifiez les liens après un ménage.
+
+  ## Thème
+  Le thème fixe polices, couleurs et styles de boutons pour tout le site, via le panneau **Thème** en mode
+  édition. Changez le thème au début du projet : en cours de route, il faut revoir la mise en page de chaque page.
+
+  ## Formulaire de contact
+  La page *Contactez-nous* contient un formulaire. Son action se règle dans l'éditeur : envoyer un e-mail, ou,
+  avec le module CRM, créer une **piste** dans le pipeline commercial. Testez toujours un envoi réel après la
+  mise en ligne.
+
+  ## Droits
+  - **Éditeur restreint** : modifie le contenu des pages.
+  - **Éditeur et designer** : tout le site (thème, menus, pages, paramètres).
+  - Le visiteur public ne voit que ce qui est publié.
+
+  ## À retenir
+  Thème d'abord, pages et menus ensuite, formulaire testé avant l'ouverture.
+questions:
+- id: q1
+  enonce: Qui voit une page non publiée ?
+  choix:
+  - Tout le monde
+  - Seulement les éditeurs connectés
+  - Les clients portail
+  - Personne, même les éditeurs
+  reponse: 1
+  explication: Une page non publiée reste invisible du public.
+- id: q2
+  enonce: Avec le CRM installé, que peut créer le formulaire de contact ?
+  choix:
+  - Une piste dans le pipeline
+  - Une facture
+  - Un bulletin
+  - Un employé
+  reponse: 0
+  explication: Le formulaire peut créer une piste au lieu d'un simple e-mail.
+- id: q3
+  enonce: Quand changer de thème ?
+  choix:
+  - Après la mise en ligne
+  - Jamais
+  - Chaque mois
+  - Au début du projet
+  reponse: 3
+  explication: Un changement tardif oblige à revoir la mise en page.
+- id: q4
+  enonce: Quel rôle permet de modifier thème et menus ?
+  choix:
+  - Éditeur restreint
+  - Utilisateur portail
+  - Éditeur et designer
+  - Visiteur public
+  reponse: 2
+  explication: L'éditeur restreint ne touche qu'au contenu.

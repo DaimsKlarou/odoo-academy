@@ -1,0 +1,145 @@
+module: fabrication
+niveau: debutant
+questions:
+  - id: t01
+    enonce: Quel modèle décrit la recette d'un produit fini ?
+    choix: [mrp.production, mrp.bom, mrp.unbuild, stock.picking]
+    reponse: 1
+    explication: La nomenclature (mrp.bom) liste les composants et quantités.
+  - id: t02
+    enonce: Quel modèle représente un ordre de fabrication ?
+    choix: [mrp.production, mrp.bom, mrp.workcenter, sale.order]
+    reponse: 0
+    explication: Les ordres de fabrication sont des mrp.production.
+  - id: t03
+    enonce: Une nomenclature de type Kit…
+    choix:
+      - crée un ordre de fabrication à chaque vente
+      - stocke le produit assemblé
+      - éclate le produit en composants à la livraison, sans ordre de fabrication
+      - est réservée à la sous-traitance
+    reponse: 2
+    explication: Le kit n'a pas de stock propre ; ses composants sortent à la livraison.
+  - id: t04
+    enonce: Que fait le bouton Vérifier la disponibilité ?
+    choix:
+      - Il produit le fini
+      - Il annule l'ordre
+      - Il calcule le coût
+      - Il réserve les composants disponibles en stock
+    reponse: 3
+    explication: Il réserve les composants et signale les manques.
+  - id: t05
+    enonce: À la production, où partent les composants consommés ?
+    choix:
+      - Vers l'emplacement virtuel Production
+      - Vers Clients
+      - Vers Fournisseurs
+      - Vers Ajustement d'inventaire
+    reponse: 0
+    explication: Les composants vont en Production, d'où sort le produit fini.
+  - id: t06
+    enonce: Quel statut suit Brouillon après Confirmer ?
+    choix: [Fait, Confirmé, À clôturer, Annulé]
+    reponse: 1
+    explication: L'ordre confirmé enregistre ses besoins en composants.
+  - id: t07
+    enonce: On produit 12 sur 20 et le reste plus tard. Quelle option ?
+    choix: [Aucun reliquat, Annuler, Créer un reliquat, Déconstruction]
+    reponse: 2
+    explication: Le reliquat crée un nouvel ordre pour les 8 restants.
+  - id: t08
+    enonce: Comment défaire une production déjà validée ?
+    choix:
+      - Annuler l'ordre fait
+      - Supprimer l'ordre
+      - Remettre l'ordre en brouillon
+      - Utiliser la déconstruction
+    reponse: 3
+    explication: La déconstruction (mrp.unbuild) remet les composants en stock.
+  - id: t09
+    enonce: Sur quel état d'ordre le bouton Déconstruction apparaît-il ?
+    choix: [Fait, Brouillon, Confirmé, Annulé]
+    reponse: 0
+    explication: On ne déconstruit que ce qui a été produit.
+  - id: t10
+    enonce: Un composant se casse pendant la fabrication. Que faire ?
+    choix:
+      - L'ignorer
+      - Le déclarer au rebut depuis l'ordre
+      - Modifier la nomenclature
+      - Annuler l'ordre
+    reponse: 1
+    explication: Le rebut lié à l'ordre trace la perte et son coût.
+  - id: t11
+    enonce: Un ordre brouillon devenu inutile se traite comment ?
+    choix:
+      - On le produit quand même
+      - On le déconstruit
+      - On l'annule, ce qui libère les réservations
+      - On le laisse ouvert
+    reponse: 2
+    explication: L'annulation est possible tant que rien n'a été produit.
+  - id: t12
+    enonce: Quelle option active les postes de travail et les opérations ?
+    choix:
+      - Lots et numéros de série
+      - Listes de prix
+      - Emplacements de stockage
+      - Ordres de travail
+    reponse: 3
+    explication: L'option Ordres de travail active postes et opérations.
+  - id: t13
+    enonce: À quoi sert le coût horaire d'un poste de travail ?
+    choix:
+      - Au calcul du coût de revient
+      - Au calcul de la TVA
+      - À la paie des fournisseurs
+      - À rien
+    reponse: 0
+    explication: Les temps passés sur les postes s'ajoutent au coût des composants.
+  - id: t14
+    enonce: Quel bouton met à jour le coût d'un produit fini selon sa nomenclature ?
+    choix:
+      - Tout produire
+      - Calculer le prix depuis la nomenclature
+      - Vérifier la disponibilité
+      - Planifier
+    reponse: 1
+    explication: Il additionne le coût des composants et des opérations.
+  - id: t15
+    enonce: Avec la consommation Bloqué, que se passe-t-il en cas d'écart de consommation ?
+    choix:
+      - L'ordre est annulé
+      - Rien
+      - Seul un administrateur de la Fabrication peut clôturer l'ordre
+      - Les composants sont rebutés
+    reponse: 2
+    explication: Les autres réglages autorisent l'écart, avec ou sans avertissement.
+  - id: t16
+    enonce: Un coût de revient est anormalement bas. Cause la plus probable ?
+    choix:
+      - Une liste de prix
+      - Un client archivé
+      - Un entrepôt de trop
+      - Un composant oublié dans la nomenclature ou à coût nul
+    reponse: 3
+    explication: Une nomenclature incomplète sous-estime le coût.
+  - id: t17
+    enonce: Qui peut créer des nomenclatures ?
+    choix:
+      - Fabrication / Administrateur
+      - Fabrication / Utilisateur
+      - Tout utilisateur des Ventes
+      - Le magasinier
+    reponse: 0
+    explication: La configuration relève du groupe Administrateur de la Fabrication.
+  - id: t18
+    enonce: Après production, que voit le module Inventaire ?
+    choix:
+      - Rien
+      - Les composants en baisse et le produit fini en hausse
+      - Une facture fournisseur
+      - Un retour client
+    reponse: 1
+    explication: Les mouvements de consommation et de production mettent le stock à jour.

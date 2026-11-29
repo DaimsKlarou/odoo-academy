@@ -1,0 +1,78 @@
+id: crm-01
+module: crm
+niveau: debutant
+ordre: 1
+titre: Pistes, opportunités et pipeline
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Un seul modèle, deux usages
+  Dans Odoo, pistes et opportunités sont stockées dans le même modèle : `crm.lead`. Le champ **Type**
+  (`type`) vaut `lead` pour une piste et `opportunity` pour une opportunité.
+  - Une **piste** est un contact non qualifié : une carte de visite récoltée sur un salon, un appel entrant
+    d'un inconnu. On ne sait pas encore s'il y a un vrai besoin.
+  - Une **opportunité** est un besoin qualifié, avec un montant espéré, une probabilité et une étape.
+
+  ## Activer les pistes
+  Par défaut, Odoo crée directement des opportunités. Pour travailler en deux temps, activez
+  **CRM › Configuration › Paramètres › Pistes**. Le menu *Pistes* apparaît alors, et les nouveaux
+  enregistrements naissent en type piste pour les utilisateurs concernés.
+  Conseil de consultant : n'activez les pistes que si une personne trie réellement les entrées (un
+  télévendeur, une assistante commerciale). Sinon, elles s'accumulent sans être traitées.
+
+  ## Le pipeline et ses étapes
+  Le pipeline (*CRM › Ventes › Mon pipeline*) affiche les opportunités en vue kanban, une colonne par
+  **étape** (`crm.stage`) : Nouveau, Qualifié, Proposition, Gagné. On fait avancer une carte en la glissant.
+  - Une étape peut être réservée à une **équipe commerciale** ou partagée par toutes.
+  - L'étape cochée **Étape gagnée** (`is_won`) marque les affaires conclues.
+  - Créez des étapes qui reflètent le vrai processus du client, pas plus de cinq ou six.
+
+  ## Les champs clés d'une opportunité
+  - **Client** (`partner_id`) : un contact existant ou à créer.
+  - **Revenu espéré** (`expected_revenue`) et **probabilité** : ils alimentent les prévisions.
+  - **Vendeur** (`user_id`) et **équipe commerciale** (`team_id`, modèle `crm.team`).
+  - **Date de clôture prévue**, **étiquettes**, **priorité** (étoiles).
+
+  ## Exemple
+  Céramiques du Plateau, distributeur de carrelage, reçoit sur un salon à Cocody la carte d'un promoteur
+  immobilier qui construit 40 villas à Bingerville. L'assistante crée une **piste**. Après un appel qui
+  confirme le besoin (environ 6 000 m² de carrelage), elle la convertit en **opportunité** de
+  45 000 000 FCFA, affectée à l'équipe « Projets ».
+
+  ## Erreurs courantes
+  - Tout saisir comme opportunité gagnée « pour faire propre » : le taux de conversion devient faux.
+  - Créer une étape « Perdu » : la perte est un statut (archivage), pas une étape, comme on le verra
+    dans la leçon 3.
+questions:
+  - id: q1
+    enonce: Quel modèle stocke à la fois les pistes et les opportunités ?
+    choix: [crm.stage, crm.team, crm.lead, sale.order]
+    reponse: 2
+    explication: Pistes et opportunités sont des enregistrements crm.lead, distingués par le champ type.
+  - id: q2
+    enonce: Le menu Pistes n'apparaît pas dans le CRM d'un client. Que faites-vous ?
+    choix:
+      - Activer l'option Pistes dans les paramètres du CRM
+      - Installer le module Ventes
+      - Créer une étape « Pistes »
+      - Passer l'utilisateur en administrateur
+    reponse: 0
+    explication: Les pistes sont une option du CRM (groupe crm.group_use_lead) à activer dans les paramètres.
+  - id: q3
+    enonce: Comment Odoo reconnaît-il l'étape des affaires conclues ?
+    choix:
+      - Par son nom « Gagné »
+      - Par sa position en dernière colonne
+      - Par la case Étape gagnée (is_won) cochée sur l'étape
+      - Par une probabilité saisie à 100 % à la main
+    reponse: 2
+    explication: C'est la case is_won de l'étape qui donne le sens « gagné », quel que soit son nom.
+  - id: q4
+    enonce: Quand préférer une piste à une opportunité ?
+    choix:
+      - Quand le montant dépasse un seuil
+      - Quand le contact n'est pas encore qualifié
+      - Quand le client est déjà facturé
+      - Jamais, les pistes sont obsolètes
+    reponse: 1
+    explication: La piste sert au contact non qualifié ; on la convertit en opportunité une fois le besoin confirmé.

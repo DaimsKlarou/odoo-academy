@@ -1,0 +1,87 @@
+id: employes-03
+module: employes
+niveau: debutant
+ordre: 3
+titre: Départ d'un employé et suivi de l'effectif
+duree_minutes: 12
+xp: 30
+contenu: |
+  ## Le départ d'un employé
+  On ne supprime pas un employé : on l'**archive**. L'action *Archiver* ouvre l'assistant de départ :
+  - **Raison du départ** (démission, licenciement, retraite… liste paramétrable) ;
+  - **Date de départ**, qui peut aussi fixer la date de fin du contrat ;
+  - option pour archiver l'**utilisateur Odoo** lié, afin de couper son accès ;
+  - informations complémentaires (texte libre).
+
+  Pourquoi archiver ? Les bulletins de paie, congés, présences et notes de frais passés restent rattachés à la
+  fiche. Une suppression casserait cet historique (et Odoo la bloque dès que certains documents y sont liés).
+
+  ## Ce qui se passe ailleurs
+  - Les **congés** futurs de l'employé doivent être annulés ou refusés.
+  - Le **solde de tout compte** se prépare en Paie (bulletin hors cycle).
+  - Si l'employé était **manager**, réaffectez ses subordonnés : sinon l'organigramme et les approbations de
+    congés pointent vers une personne partie.
+  - Son badge de pointage ne fonctionne plus une fois la fiche archivée.
+
+  ## Réembauche et erreur de départ
+  Un départ saisi par erreur ? Filtre **Archivés**, ouvrez la fiche, **Désarchiver**. Pour une réembauche
+  quelques années plus tard, réutilisez la même fiche plutôt que d'en créer une nouvelle : l'historique reste
+  unique.
+
+  ## Plans d'intégration et de départ
+  **Configuration › Intégration / Départ** : des plans d'activités (remise du badge, création des accès, entretien
+  de sortie, restitution du matériel) se lancent depuis la fiche et assignent chaque tâche au bon responsable.
+
+  ## Rapports
+  Liste des employés regroupée par département, par poste ou par type de contrat ; filtres sur les nouveaux
+  arrivants et les départs ; vue organigramme. C'est la base du tableau d'effectif que demandent souvent les DRH.
+
+  ## Erreur fréquente
+  Supprimer la fiche d'un ancien salarié « pour nettoyer » : impossible s'il a des documents, et dangereux
+  sinon. Archivez toujours.
+questions:
+- id: q1
+  enonce: Un salarié démissionne. Quelle action dans Odoo ?
+  choix:
+  - Supprimer sa fiche
+  - Archiver la fiche via l'assistant de départ
+  - Changer son nom
+  - Retirer son département
+  reponse: 1
+  explication: L'archivage avec raison et date de départ conserve l'historique.
+- id: q2
+  enonce: Le partant était manager de cinq personnes. Que faut-il faire ?
+  choix:
+  - Rien
+  - Supprimer les cinq fiches
+  - Archiver aussi les cinq employés
+  - Réaffecter un nouveau manager aux cinq employés
+  reponse: 3
+  explication: Sinon l'organigramme et les approbations restent rattachés à une personne partie.
+- id: q3
+  enonce: Un départ a été saisi par erreur. Comment corriger ?
+  choix:
+  - Filtre Archivés, puis Désarchiver la fiche
+  - Recréer l'employé
+  - Restaurer une sauvegarde
+  - Impossible
+  reponse: 0
+  explication: L'archivage est réversible.
+- id: q4
+  enonce: Pourquoi l'archivage est-il préférable à la suppression ?
+  choix:
+  - Il libère une licence
+  - Il est plus rapide
+  - Il conserve paie, congés et présences rattachés
+  - Il envoie un e-mail
+  reponse: 2
+  explication: L'historique RH et de paie reste consultable.
+- id: q5
+  enonce: Que permet l'option d'archivage de l'utilisateur dans l'assistant de départ ?
+  choix:
+  - De supprimer ses factures
+  - De couper son accès à Odoo
+  - De calculer son solde de tout compte
+  - De lui créer un compte portail
+  reponse: 1
+  explication: L'utilisateur archivé ne peut plus se connecter.

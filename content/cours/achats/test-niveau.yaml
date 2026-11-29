@@ -1,0 +1,137 @@
+module: achats
+niveau: debutant
+questions:
+  - id: t01
+    enonce: Quel modèle porte demandes de prix et bons de commande fournisseurs ?
+    choix: [sale.order, purchase.order, stock.picking, product.supplierinfo]
+    reponse: 1
+    explication: La demande de prix devient bon de commande en changeant de statut.
+  - id: t02
+    enonce: Où sont stockés les prix négociés avec les fournisseurs ?
+    choix: [product.supplierinfo, product.pricelist, res.partner, account.move]
+    reponse: 0
+    explication: Chaque ligne fournisseur de l'onglet Achat est un product.supplierinfo.
+  - id: t03
+    enonce: Que déclenche la confirmation d'une commande contenant des biens suivis en stock ?
+    choix:
+      - Une facture fournisseur confirmée
+      - Un paiement
+      - Une réception attendue
+      - Une livraison client
+    reponse: 2
+    explication: La réception est créée dès la confirmation.
+  - id: t04
+    enonce: Quel champ de la ligne fournisseur calcule la date de réception prévue ?
+    choix: [Le prix, La quantité minimale, La devise, Le délai de livraison]
+    reponse: 3
+    explication: Le délai en jours s'ajoute à la date de commande.
+  - id: t05
+    enonce: Une commande à 25 000 000 FCFA reste « À approuver ». Pourquoi ?
+    choix:
+      - La validation du bon de commande est active et le seuil est dépassé
+      - Le fournisseur n'a pas d'adresse
+      - Le produit n'a pas de prix de vente
+      - L'entrepôt est plein
+    reponse: 0
+    explication: Au-delà du montant minimum, un administrateur des Achats doit approuver.
+  - id: t06
+    enonce: Livraison partielle avec le solde attendu plus tard. Quelle option à la validation ?
+    choix: [Aucun reliquat, Annuler, Créer un reliquat, Retour]
+    reponse: 2
+    explication: Le reliquat garde le solde en attente de réception.
+  - id: t07
+    enonce: Politique de contrôle conseillée pour des marchandises importées ?
+    choix:
+      - Sur quantités commandées
+      - Sur quantités reçues
+      - Aucune politique
+      - Sur montant fixe
+    reponse: 1
+    explication: Sur quantités reçues, on ne facture que ce qui est arrivé.
+  - id: t08
+    enonce: Quel bouton prépare la facture fournisseur depuis la commande ?
+    choix: [Recevoir, Confirmer la commande, Envoyer par e-mail, Créer des factures]
+    reponse: 3
+    explication: Créer des factures génère une facture fournisseur en brouillon.
+  - id: t09
+    enonce: La correspondance à trois voies compare…
+    choix:
+      - commande, réception et facture
+      - trois fournisseurs
+      - trois devises
+      - trois entrepôts
+    reponse: 0
+    explication: La facture n'est à payer que si les quantités facturées ont été reçues.
+  - id: t10
+    enonce: Comment renvoyer une marchandise non conforme ?
+    choix:
+      - Par un ajustement d'inventaire
+      - Par le bouton Retour sur la réception validée
+      - En annulant la commande
+      - En supprimant la réception
+    reponse: 1
+    explication: Le retour crée un transfert vers l'emplacement Fournisseurs lié à la commande.
+  - id: t11
+    enonce: Après un retour, la facture fournisseur est confirmée. Que faut-il ?
+    choix:
+      - La supprimer
+      - La remettre en brouillon et la modifier
+      - Un avoir fournisseur
+      - Rien
+    reponse: 2
+    explication: Une facture confirmée se corrige par un avoir.
+  - id: t12
+    enonce: En Odoo 17 et 18, comment s'appelait l'état d'une commande fournisseur terminée ?
+    choix: [Verrouillé, Archivé, Clôturé, Payé]
+    reponse: 0
+    explication: L'état done (Verrouillé) existait en 17 et 18 ; Odoo 19 utilise le champ locked.
+  - id: t13
+    enonce: Un fournisseur facture en EUR, la société tient ses comptes en FCFA. Que se passe-t-il ?
+    choix:
+      - Odoo refuse la facture
+      - Il faut saisir la facture en FCFA
+      - On crée une société en EUR
+      - La facture est en EUR et convertie en FCFA dans les écritures
+    reponse: 3
+    explication: La devise d'achat du fournisseur est reprise et la comptabilité convertit au taux du jour.
+  - id: t14
+    enonce: Une demande de prix non retenue doit être…
+    choix: [supprimée, annulée, confirmée, envoyée de nouveau]
+    reponse: 1
+    explication: L'annulation garde la trace de la consultation.
+  - id: t15
+    enonce: Quelle option du retour fait baisser la quantité reçue sur la commande ?
+    choix:
+      - Mettre à jour les quantités sur les commandes
+      - Créer un reliquat
+      - Aucun reliquat
+      - Verrouiller la commande
+    reponse: 0
+    explication: Cochée par défaut, elle tient la commande à jour pour la facturation.
+  - id: t16
+    enonce: Qui consulte le rapport d'analyse des achats par défaut ?
+    choix:
+      - Tout utilisateur interne
+      - Le fournisseur
+      - Les administrateurs des Achats
+      - Les vendeurs
+    reponse: 2
+    explication: Le menu Rapports des Achats est réservé au groupe Administrateur.
+  - id: t17
+    enonce: Où l'unité d'achat se définit-elle en Odoo 19 ?
+    choix:
+      - Uniquement sur l'entrepôt
+      - Dans la liste de prix de vente
+      - Sur la fiche du fournisseur
+      - Sur la ligne de prix fournisseur du produit
+    reponse: 3
+    explication: Odoo 19 a retiré l'unité d'achat du produit ; elle se choisit sur la ligne fournisseur.
+  - id: t18
+    enonce: Une commande reste « À facturer » depuis des semaines. Que soupçonnez-vous ?
+    choix:
+      - Une réception sans facture, ou une facture saisie hors commande
+      - Une erreur de TVA
+      - Un client bloqué
+      - Une liste de prix expirée
+    reponse: 0
+    explication: Le statut de facturation révèle les réceptions non facturées ou les factures non liées.

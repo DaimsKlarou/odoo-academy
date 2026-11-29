@@ -1,20 +1,22 @@
 """Fiches de révision, entraînement libre, vitrine (médailles, trophées, certificats) et classement."""
 
 import random
-from datetime import timedelta
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.academie import Courses, Question
 from app.db import get_db
-from app.deps import get_current_user
+from app.deps import get_current_user, get_now
 from app.domain.grades import grade_for_level
-from app.models import Certificate, LabSession, LessonProgress, User
+from app.models import AdventureProgress, Certificate, LabSession, LessonProgress, User
+from app.routers.labs import user_version
 
 router = APIRouter(tags=["carrière"])
 _random = random.SystemRandom()
@@ -164,22 +166,101 @@ def showcase(
     return {**data, "points": points(data, user)}
 
 
+def week_points(db: Session, user: User, catalog: dict, since: datetime) -> int:
+    """Points gagnés depuis `since` (début de la semaine) : leçons, tickets résolus, certificats."""
+    lessons = (
+        db.scalar(
+            select(func.count())
+            .select_from(LessonProgress)
+            .where(LessonProgress.user_id == user.id, LessonProgress.validated_at >= since)
+        )
+        or 0
+    )
+    best: dict[str, str] = {}
+    for session in db.scalars(
+        select(LabSession).where(LabSession.user_id == user.id, LabSession.completed_at >= since)
+    ):
+        lab = catalog.get(session.lab_id)
+        if lab is None:
+            continue
+        metal = _metal(session, lab.ticket.sla_minutes)
+        if session.lab_id not in best or METALS.index(metal) > METALS.index(best[session.lab_id]):
+            best[session.lab_id] = metal
+    certificates = (
+        db.scalar(
+            select(func.count())
+            .select_from(Certificate)
+            .where(Certificate.user_id == user.id, Certificate.issued_at >= since)
+        )
+        or 0
+    )
+    return 10 * lessons + sum(MEDAL_POINTS[m] for m in best.values()) + 500 * certificates
+
+
+def week_start(now: datetime) -> datetime:
+    """Lundi 0 h (UTC, fuseau d'Abidjan) de la semaine en cours : les ligues repartent de zéro chaque lundi."""
+    monday = (now - timedelta(days=now.weekday())).date()
+    return datetime.combine(monday, time.min, tzinfo=UTC)
+
+
+def _mountain_board(db: Session, user: User) -> dict:
+    """Classement de la montagne d'aventure : total des meilleurs scores de défis, pseudo et points seulement."""
+    version = user_version(db, user)
+    totals = dict(
+        db.execute(
+            select(AdventureProgress.user_id, func.sum(AdventureProgress.best_score))
+            .where(AdventureProgress.odoo_version == version)
+            .group_by(AdventureProgress.user_id)
+        ).all()
+    )
+    players = db.scalars(select(User).where(User.leaderboard_opt_in.is_(True), User.pseudo.is_not(None)))
+    rows = [
+        {"pseudo": p.pseudo, "points": int(totals.get(p.id, 0) or 0), "moi": p.id == user.id}
+        for p in players
+        if totals.get(p.id)
+    ]
+    rows.sort(key=lambda r: -r["points"])
+    for rank, row in enumerate(rows, 1):
+        row["rang"] = rank
+    return {
+        "ligue": f"Montagne d'aventure · Odoo {version}",
+        "periode": "total",
+        "vue": "montagne",
+        "lignes": rows[:50],
+        "participe": bool(user.leaderboard_opt_in and user.pseudo),
+    }
+
+
 @router.get("/classement")
 def leaderboard(
     request: Request,
+    periode: Literal["semaine", "total"] = "semaine",
+    vue: Literal["ligue", "montagne"] = "ligue",
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
     courses: Courses = Depends(_courses),
 ) -> dict:
     """Ligue du grade de l'apprenant : seuls le pseudo et les points sont visibles (jamais nom ni e-mail)."""
+    if vue == "montagne":
+        return _mountain_board(db, user)
     catalog = request.app.state.lab_catalog
     players = db.scalars(
         select(User).where(
             User.leaderboard_opt_in.is_(True), User.pseudo.is_not(None), User.grade_level == user.grade_level
         )
     )
+    since = week_start(now)
     rows = [
-        {"pseudo": p.pseudo, "points": points(showcase_of(db, p, catalog, courses), p), "moi": p.id == user.id}
+        {
+            "pseudo": p.pseudo,
+            "points": (
+                week_points(db, p, catalog, since)
+                if periode == "semaine"
+                else points(showcase_of(db, p, catalog, courses), p)
+            ),
+            "moi": p.id == user.id,
+        }
         for p in players
     ]
     rows.sort(key=lambda r: -r["points"])
@@ -187,6 +268,8 @@ def leaderboard(
         row["rang"] = rank
     return {
         "ligue": grade_for_level(user.grade_level).title,
+        "periode": periode,
+        "depuis": since,
         "lignes": rows[:50],
         "participe": bool(user.leaderboard_opt_in and user.pseudo),
     }

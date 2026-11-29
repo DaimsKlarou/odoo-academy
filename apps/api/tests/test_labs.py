@@ -549,3 +549,20 @@ def test_logs_of_a_lab_being_removed_are_empty():
     backend = DockerLabBackend.__new__(DockerLabBackend)
     backend.docker = SimpleNamespace(containers=SimpleNamespace(get=lambda name: SimpleNamespace(logs=removing)))
     assert backend.logs("lab_0123456789") == []
+
+
+def test_docker_down_gives_a_503_not_a_500(app, make_user):
+    from docker.errors import DockerException
+    from fastapi.testclient import TestClient
+
+    from tests.conftest import login
+
+    def boom():
+        raise DockerException("Error while fetching server API version: Connection refused")
+
+    app.state.lab_backend = boom
+    client = TestClient(app, base_url="https://testserver", raise_server_exceptions=False)
+    make_user()
+    csrf = login(client)
+    response = client.post("/labs/contacts-deb-1/sessions", headers={"X-CSRF-Token": csrf})
+    assert response.status_code == 503 and "indisponible" in response.json()["detail"]

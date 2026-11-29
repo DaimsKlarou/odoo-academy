@@ -7,7 +7,9 @@ import { api } from "@/lib/api";
 export function LabTerminal({ sessionId }: { sessionId: string }) {
   const [lines, setLines] = useState<string[]>([]);
   const [open, setOpen] = useState(true);
-  const bottom = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const stick = useRef(true); // suivre les nouvelles lignes tant que l'on est en bas du journal
+  const last = useRef("");
 
   useEffect(() => {
     if (!open) return;
@@ -15,7 +17,12 @@ export function LabTerminal({ sessionId }: { sessionId: string }) {
     const load = async () => {
       try {
         const result = await api<{ lines: string[] }>(`/labs/sessions/${sessionId}/logs?lines=200`);
-        if (!cancelled) setLines(result.lines);
+        // Aucune mise à jour si le journal n'a pas changé : pas de rendu ni de défilement inutiles.
+        const signature = `${result.lines.length}|${result.lines[result.lines.length - 1] ?? ""}`;
+        if (!cancelled && signature !== last.current) {
+          last.current = signature;
+          setLines(result.lines);
+        }
       } catch {
         // Lab arrêté ou réseau momentanément indisponible : on réessaie au prochain tour.
       }
@@ -28,8 +35,10 @@ export function LabTerminal({ sessionId }: { sessionId: string }) {
     };
   }, [sessionId, open]);
 
+  // Défilement limité au journal (jamais la page) et seulement si l'on n'a pas remonté pour lire.
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
+    const element = box.current;
+    if (element && stick.current) element.scrollTop = element.scrollHeight;
   }, [lines]);
 
   const tone = (line: string) =>
@@ -46,14 +55,22 @@ export function LabTerminal({ sessionId }: { sessionId: string }) {
         </button>
       </div>
       {open && (
-        <div className="flex-1 overflow-y-auto px-4 py-2" role="log" aria-live="off">
+        <div
+          ref={box}
+          className="flex-1 overflow-y-auto overscroll-contain px-4 py-2"
+          role="log"
+          aria-live="off"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+          }}
+        >
           {lines.length === 0 && <p className="text-term-text/60">En attente des premières lignes…</p>}
           {lines.map((line, index) => (
             <p key={index} className={`whitespace-pre-wrap break-all ${tone(line)}`}>
               {line}
             </p>
           ))}
-          <div ref={bottom} />
         </div>
       )}
     </section>

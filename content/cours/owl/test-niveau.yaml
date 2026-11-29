@@ -1,0 +1,165 @@
+module: owl
+niveau: debutant
+questions:
+- id: t01
+  enonce: Sur quel framework repose le client web Odoo 17 à 19 ?
+  choix:
+  - jQuery seul
+  - React
+  - OWL
+  - Angular
+  reponse: 2
+  explication: OWL 2 dans les trois versions.
+- id: t02
+  enonce: De quelle classe hérite un composant OWL ?
+  choix:
+  - '`Model`'
+  - '`Controller`'
+  - '`Component`'
+  - '`Widget`'
+  reponse: 2
+  explication: '`Component` vient de `@odoo/owl`.'
+- id: t03
+  enonce: Quel hook crée un état réactif ?
+  choix:
+  - '`useState`'
+  - '`onMounted`'
+  - '`useEnv`'
+  - '`useRef`'
+  reponse: 0
+  explication: Modifier l'état redessine le composant.
+- id: t04
+  enonce: Où initialise-t-on un composant OWL ?
+  choix:
+  - Dans `constructor`
+  - Dans `setup()`
+  - Dans le template
+  - Dans `willStart` du manifeste
+  reponse: 1
+  explication: '`setup()` remplace le constructeur.'
+- id: t05
+  enonce: Quelle directive affiche une valeur échappée ?
+  choix:
+  - '`t-js`'
+  - '`t-out`'
+  - '`t-raw`'
+  - '`t-html`'
+  reponse: 1
+  explication: '`t-out` échappe sauf si la valeur est marquée sûre.'
+- id: t06
+  enonce: Quelle directive sert à boucler sur une liste ?
+  choix:
+  - '`t-loop`'
+  - '`t-map`'
+  - '`t-for`'
+  - '`t-foreach`'
+  reponse: 3
+  explication: Avec `t-as` et `t-key`.
+- id: t07
+  enonce: Quel hook charge des données avant le premier rendu ?
+  choix:
+  - '`onWillUnmount`'
+  - '`onPatched`'
+  - '`useRef`'
+  - '`onWillStart`'
+  reponse: 3
+  explication: Il accepte une fonction asynchrone.
+- id: t08
+  enonce: Quelle fonction récupère un service comme `orm` ?
+  choix:
+  - '`useService`'
+  - '`getService`'
+  - '`env.load`'
+  - '`require`'
+  reponse: 0
+  explication: '`useService(''orm'')` dans `setup()`.'
+- id: t09
+  enonce: Quel service affiche un message temporaire à l'utilisateur ?
+  choix:
+  - '`rpc`'
+  - '`orm`'
+  - '`notification`'
+  - '`router`'
+  reponse: 2
+  explication: '`notification.add(message, options)`.'
+- id: t10
+  enonce: Quel service ouvre une action ou une vue ?
+  choix:
+  - '`title`'
+  - '`hotkey`'
+  - '`action`'
+  - '`dialog`'
+  reponse: 2
+  explication: '`action.doAction(...)`.'
+- id: t11
+  enonce: Quelle clé du manifeste déclare les fichiers JS ?
+  choix:
+  - '`assets`'
+  - '`js`'
+  - '`qweb`'
+  - '`data`'
+  reponse: 0
+  explication: Par bundle, ex. `web.assets_backend`.
+- id: t12
+  enonce: Quel bundle charge le client web interne ?
+  choix:
+  - '`web.assets_backend`'
+  - '`web.assets_frontend`'
+  - '`web.assets_tests`'
+  - '`website.assets`'
+  reponse: 0
+  explication: Le backend est l'interface des utilisateurs internes.
+- id: t13
+  enonce: Quelle fonction modifie le comportement d'un composant natif ?
+  choix:
+  - '`inherit`'
+  - '`extend`'
+  - '`patch`'
+  - '`override`'
+  reponse: 2
+  explication: '`patch` depuis `@web/core/utils/patch`.'
+- id: t14
+  enonce: Quelle catégorie de registre déclare un widget de champ ?
+  choix:
+  - '`menus`'
+  - '`rules`'
+  - '`fields`'
+  - '`views`'
+  reponse: 2
+  explication: Puis `widget="nom"` dans la vue.
+- id: t15
+  enonce: Comment écoute-t-on un clic dans un template OWL ?
+  choix:
+  - '`onclick`'
+  - '`t-click`'
+  - '`@click`'
+  - '`t-on-click`'
+  reponse: 3
+  explication: Syntaxe `t-on-<événement>`.
+- id: t16
+  enonce: Que déclare `static props` ?
+  choix:
+  - Les propriétés attendues du parent
+  - Les droits d'accès
+  - Les champs du modèle
+  - Les traductions
+  reponse: 0
+  explication: Validation des props en mode debug.
+- id: t17
+  enonce: Quel paramètre d'URL charge les assets non minifiés pour déboguer ?
+  choix:
+  - '`?owl=debug`'
+  - '`?debug=assets`'
+  - '`?mode=dev`'
+  - '`?minify=0`'
+  reponse: 1
+  explication: Pratique pour lire le JS dans le navigateur.
+- id: t18
+  enonce: Un appel `orm.searchRead` depuis le navigateur respecte-t-il les droits ?
+  choix:
+  - Seulement pour l'admin
+  - Seulement hors multi-société
+  - Non
+  - Oui, ceux de l'utilisateur connecté
+  reponse: 3
+  explication: Le serveur applique droits et règles.

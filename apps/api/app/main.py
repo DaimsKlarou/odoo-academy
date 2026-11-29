@@ -6,28 +6,34 @@ En production (derrière le reverse proxy) :
     uvicorn app.main:app --proxy-headers --forwarded-allow-ips=<ip du proxy> --workers 2
 """
 
+import asyncio
 import logging
 import uuid
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from functools import cache
 
+from docker.errors import DockerException
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from app import rappels
 from app.academie import load_courses
+from app.aventure import load_towns
 from app.config import Settings
 from app.db import make_engine, make_sessionmaker
 from app.deps import CSRF_HEADER
 from app.entretiens import load_interviews
 from app.labs import service as lab_service
-from app.labs.catalog import load_catalog
+from app.labs.catalog import load_adventure_labs, load_catalog
 from app.labs.docker_backend import DockerLabBackend
 from app.routers import (
     academie,
     admin,
     auth,
+    aventure,
     carriere,
     certificats,
     chat,
@@ -41,6 +47,7 @@ from app.routers import (
 )
 
 logger = logging.getLogger("academy")
+REMINDER_PERIOD_SECONDS = 300
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -70,10 +77,30 @@ def _reconcile_labs(app: FastAPI) -> None:
         logger.exception("Réconciliation des labs impossible au démarrage (Docker injoignable ?)")
 
 
+def _send_reminders(app: FastAPI) -> None:
+    try:
+        with app.state.sessionmaker() as db:
+            sent = rappels.send_daily_reminders(db, app.state.settings, datetime.now(UTC))
+        if sent:
+            logger.info("%d rappel(s) quotidien(s) envoyé(s)", sent)
+    except Exception:
+        logger.exception("Envoi des rappels quotidiens impossible")
+
+
+async def _reminders_loop(app: FastAPI) -> None:
+    """Toutes les 5 minutes : rappels quotidiens dus (un par apprenant et par jour au plus)."""
+    while True:
+        await run_in_threadpool(_send_reminders, app)
+        await asyncio.sleep(REMINDER_PERIOD_SECONDS)
+
+
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
     await run_in_threadpool(_reconcile_labs, app)
+    task = None if app.state.settings.env == "test" else asyncio.create_task(_reminders_loop(app))
     yield
+    if task:
+        task.cancel()
 
 
 def create_app(settings: Settings | None = None, engine=None, lab_backend=None) -> FastAPI:
@@ -91,10 +118,14 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.state.settings = settings
     app.state.engine = engine or make_engine(settings.database_url)
     app.state.sessionmaker = make_sessionmaker(app.state.engine)
-    app.state.lab_catalog = load_catalog(settings.content_dir)
+    app.state.lab_catalog = {
+        **load_catalog(settings.content_dir),
+        **load_adventure_labs(settings.content_dir),
+    }
     app.state.courses = load_courses(settings.content_dir)
     app.state.interviews = load_interviews(settings.content_dir)
     app.state.fiches = carriere.load_fiches(settings.content_dir)
+    app.state.towns = load_towns(settings.content_dir)
 
     @cache
     def _lab_backend():
@@ -113,6 +144,16 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
             response.headers.setdefault(name, value)
         response.headers["X-Request-ID"] = request.state.request_id
         return response
+
+    @app.exception_handler(DockerException)
+    async def labs_unavailable(request: Request, exc: DockerException) -> JSONResponse:
+        # Docker injoignable (VM arrêtée, redémarrage) : le reste de la plateforme continue de fonctionner.
+        logger.warning("Service de labs indisponible (%s) path=%s", type(exc).__name__, request.url.path)
+        return JSONResponse(
+            {"detail": "Le service de labs est momentanément indisponible. Réessayez dans quelques minutes."},
+            status_code=503,
+            headers={**SECURITY_HEADERS, "Retry-After": "30"},
+        )
 
     @app.exception_handler(Exception)
     async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
@@ -147,6 +188,7 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.include_router(notes.router)
     app.include_router(compte.router)
     app.include_router(chat.router)
+    app.include_router(aventure.router)
     return app
 
 

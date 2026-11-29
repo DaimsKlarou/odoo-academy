@@ -1,0 +1,93 @@
+id: api-rest-01
+module: api-rest
+niveau: debutant
+ordre: 1
+titre: "HTTP et JSON : les bases de toute API"
+duree_minutes: 15
+xp: 30
+contenu: |
+  ## Une requête, une réponse
+  HTTP est un protocole **requête / réponse** : le client envoie une requête, le serveur renvoie une réponse.
+  Une requête contient :
+  - une **méthode** : `GET` (lire), `POST` (créer ou déclencher une action), `PUT` (remplacer),
+    `PATCH` (modifier en partie), `DELETE` (supprimer) ;
+  - une **URL** : `https://erp.exemple.com/json/2/res.partner/search_read` ;
+  - des **en-têtes** : `Content-Type: application/json`, `Authorization: bearer ...` ;
+  - éventuellement un **corps** (body), souvent en JSON.
+
+  La réponse contient un **code de statut**, des en-têtes et un corps.
+
+  ## Les codes de statut
+  - **2xx, succès** : `200 OK`, `201 Created`, `204 No Content` ;
+  - **3xx, redirection** : `301`, `302`, `304 Not Modified` (cache) ;
+  - **4xx, erreur du client** : `400` requête mal formée, `401` non authentifié, `403` interdit,
+    `404` introuvable, `409` conflit, `422` données invalides, `429` trop de requêtes ;
+  - **5xx, erreur du serveur** : `500` erreur interne, `502` / `504` proxy ou délai dépassé.
+
+  Un 4xx se corrige côté client (inutile de réessayer tel quel) ; un 5xx ou une coupure réseau peut se
+  réessayer, avec prudence (voir l'idempotence).
+
+  ## JSON
+  JSON est le format d'échange le plus courant : objets `{"name": "Client A"}`, tableaux `[1, 2, 3]`,
+  chaînes, nombres, `true`, `false`, `null`. Attention aux correspondances avec Python : `true` devient
+  `True`, `null` devient `None`. Et dans Odoo, un champ vide revient souvent comme `false`.
+
+  ## HTTPS
+  En production, une API passe **toujours** par HTTPS : la clé d'API voyage dans un en-tête et serait lisible
+  en clair sur le réseau avec HTTP.
+
+  ## Observer le trafic
+  - `curl -i https://...` affiche les en-têtes et le corps de la réponse ;
+  - l'onglet **Réseau** des outils du navigateur montre toutes les requêtes du client web d'Odoo, qui
+    dialogue lui-même avec le serveur en JSON.
+
+  ## À retenir
+  - Méthode + URL + en-têtes + corps ; la réponse porte un code de statut.
+  - 4xx : corriger la requête ; 5xx ou coupure : réessayer prudemment.
+  - Toujours HTTPS pour transporter une clé d'API.
+questions:
+  - id: q1
+    enonce: "Quelle méthode HTTP sert normalement à lire une ressource sans la modifier ?"
+    choix:
+      - "POST"
+      - "DELETE"
+      - "GET"
+      - "PATCH"
+    reponse: 2
+    explication: "GET lit ; il ne doit pas modifier de données."
+  - id: q2
+    enonce: "Que signifie un code 401 ?"
+    choix:
+      - "La ressource n'existe pas"
+      - "Le client n'est pas authentifié (clé absente ou invalide)"
+      - "Erreur interne du serveur"
+      - "Succès"
+    reponse: 1
+    explication: "401 : authentification manquante ou invalide ; 403 : authentifié mais interdit."
+  - id: q3
+    enonce: "Votre client reçoit un 422. Que faire ?"
+    choix:
+      - "Corriger les données envoyées avant de réessayer"
+      - "Réessayer immédiatement en boucle"
+      - "Redémarrer le serveur"
+      - "Passer en HTTP"
+    reponse: 0
+    explication: "Un 4xx est une erreur du client : réessayer à l'identique donnera le même résultat."
+  - id: q4
+    enonce: "Que devient la valeur JSON null en Python ?"
+    choix:
+      - "False"
+      - "0"
+      - "La chaîne 'null'"
+      - "None"
+    reponse: 3
+    explication: "null correspond à None ; true et false à True et False."
+  - id: q5
+    enonce: "Pourquoi une API doit-elle passer par HTTPS ?"
+    choix:
+      - "Pour aller plus vite"
+      - "Parce que JSON l'exige"
+      - "Pour chiffrer les échanges, dont la clé d'API transmise dans un en-tête"
+      - "Pour éviter les codes 404"
+    reponse: 2
+    explication: "Sans chiffrement, la clé d'API serait lisible par quiconque intercepte le trafic."

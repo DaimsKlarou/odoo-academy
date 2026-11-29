@@ -1,0 +1,86 @@
+id: fabrication-03
+module: fabrication
+niveau: debutant
+ordre: 3
+titre: Rebuts, annulation, déconstruction et coût de revient
+duree_minutes: 18
+xp: 30
+contenu: |
+  ## Le rebut en fabrication
+  Depuis l'ordre de fabrication, le bouton **Rebut** déclare un composant ou un produit fini perdu (planche
+  fendue, table rayée). Le mouvement va vers l'emplacement virtuel *Rebut* et reste lié à l'ordre. Le coût
+  du rebut est connu, et l'analyse des rebuts montre les postes ou composants problématiques.
+
+  ## Annuler un ordre de fabrication
+  - Un ordre **brouillon ou confirmé** sans production s'annule avec **Annuler** : les réservations de
+    composants sont libérées.
+  - Si une partie a déjà été produite, on ne revient pas en arrière par l'annulation : on clôture l'ordre
+    à la quantité produite (sans reliquat).
+  - Un ordre **fait** ne s'annule pas : ses mouvements de stock sont validés.
+
+  ## La déconstruction (démontage)
+  Pour défaire une production, Odoo propose la **déconstruction** (`mrp.unbuild`) : bouton
+  **Déconstruction** sur un ordre fait, ou *Fabrication › Opérations › Ordres de déconstruction*. Odoo
+  retire le produit fini du stock et **remet les composants** en stock selon la nomenclature. Exemple :
+  5 tables montées avec les mauvais pieds sont démontées ; plateaux et vis reviennent en stock, les pieds
+  aussi, puis on relance un nouvel ordre. Les composants abîmés pendant le démontage passent ensuite au
+  rebut. Avec un suivi par lot, on choisit le lot à déconstruire.
+
+  ## Le coût de revient
+  - Sur le produit fini, le bouton **Calculer le prix depuis la nomenclature** met à jour son coût à partir
+    du coût des composants et des opérations (utile en prix standard).
+  - Le rapport de **coût de la nomenclature** détaille composant par composant.
+  - À chaque ordre fait, le coût réel dépend des quantités réellement consommées et des temps passés.
+  Un coût faux vient presque toujours d'une nomenclature incomplète ou de composants à coût nul.
+
+  ## Rapports et droits
+  - *Fabrication › Rapports* : analyse de la production, consommation des composants, rebuts.
+  - **Fabrication / Utilisateur** : crée, produit et clôture les ordres.
+  - **Fabrication / Administrateur** : configure nomenclatures, postes de travail et paramètres.
+  Le chef d'atelier n'a pas besoin des droits de configuration ; le responsable méthodes, si.
+questions:
+  - id: q1
+    enonce: 5 tables ont été montées avec les mauvais pieds. Comment récupérer les composants ?
+    choix:
+      - Annuler l'ordre fait
+      - Faire un ajustement d'inventaire
+      - Une déconstruction de l'ordre fait
+      - Une livraison au fournisseur
+    reponse: 2
+    explication: La déconstruction (mrp.unbuild) retire le fini et remet les composants en stock.
+  - id: q2
+    enonce: Peut-on annuler un ordre de fabrication à l'état Fait ?
+    choix:
+      - Oui, avec Annuler
+      - Oui, en le remettant en brouillon
+      - Seulement l'administrateur
+      - Non, ses mouvements sont validés ; on utilise la déconstruction si besoin
+    reponse: 3
+    explication: Un ordre fait ne s'annule pas ; la déconstruction est le flux inverse.
+  - id: q3
+    enonce: Une planche se fend pendant la production. Quelle action laisse une trace exploitable ?
+    choix:
+      - Le bouton Rebut de l'ordre de fabrication
+      - Modifier la nomenclature
+      - Attendre l'inventaire
+      - Annuler l'ordre
+    reponse: 0
+    explication: Le rebut lié à l'ordre documente la perte et son coût.
+  - id: q4
+    enonce: Quel bouton met à jour le coût d'un produit fini à partir de sa nomenclature ?
+    choix:
+      - Vérifier la disponibilité
+      - Calculer le prix depuis la nomenclature
+      - Tout produire
+      - Déconstruction
+    reponse: 1
+    explication: Ce bouton additionne coûts des composants et des opérations.
+  - id: q5
+    enonce: Qui crée les nomenclatures et les postes de travail ?
+    choix:
+      - Fabrication / Administrateur
+      - Fabrication / Utilisateur
+      - Inventaire / Utilisateur
+      - Ventes / Utilisateur
+    reponse: 0
+    explication: La configuration de la fabrication relève du groupe Administrateur.
