@@ -532,3 +532,20 @@ def test_lab_logs_are_private(labs_client, make_user):
     make_user(email="autre@academy-demo.ci")
     login(labs_client, "autre@academy-demo.ci")
     assert labs_client.get(f"/labs/sessions/{session_id}/logs").status_code == 404
+
+
+def test_logs_of_a_lab_being_removed_are_empty():
+    """Lab arrêté pendant que le terminal lit son journal : liste vide, pas d'erreur 500."""
+    import requests
+    from docker.errors import APIError
+
+    from app.labs.docker_backend import DockerLabBackend
+
+    def removing(**_kwargs):
+        response = requests.Response()
+        response.status_code = 409
+        raise APIError("can not get logs from container which is dead or marked for removal", response=response)
+
+    backend = DockerLabBackend.__new__(DockerLabBackend)
+    backend.docker = SimpleNamespace(containers=SimpleNamespace(get=lambda name: SimpleNamespace(logs=removing)))
+    assert backend.logs("lab_0123456789") == []

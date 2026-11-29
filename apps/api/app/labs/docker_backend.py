@@ -20,7 +20,7 @@ from dataclasses import dataclass
 
 import docker
 import httpx
-from docker.errors import NotFound
+from docker.errors import APIError, NotFound
 
 from app.config import Settings
 from app.labs.catalog import LabDefinition
@@ -428,6 +428,11 @@ class DockerLabBackend:
             raw = self.docker.containers.get(name).logs(tail=lines).decode(errors="replace")
         except NotFound:
             return []
+        except APIError as exc:
+            # Lab arrêté pendant que le terminal lisait son journal : conteneur « dead or marked for removal ».
+            if exc.status_code == 409:
+                return []
+            raise
         return raw.splitlines()[-lines:]
 
     def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant"):
