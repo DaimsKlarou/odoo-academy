@@ -5,6 +5,7 @@ ordre: 1
 titre: Départements, postes et fiches employés
 duree_minutes: 14
 xp: 30
+lab: employes-deb-1
 contenu: |
   ## Poser la structure avant les personnes
   Avant de créer le premier employé, créez la structure : **Employés › Départements** puis

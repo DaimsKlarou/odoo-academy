@@ -1,0 +1,34 @@
+id: conges-deb-1
+module: conges
+niveau: debutant
+titre: "Mettre en place la gestion des congés d'une équipe"
+xp: 400
+profil: rh
+versions: [19]
+
+ticket:
+  client: Logistique Lagune SARL
+  commune: Marcory
+  interlocuteur: Mme Nadège Tano, responsable RH
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Les demandes de congés s'accumulent et nous voulons repartir sur de bonnes bases dans Odoo :
+    - Konan Assi n'a aucun droit à congé payé : accordez-lui 12 jours de « Congé payé ».
+    - Awa Sidibé a demandé trois jours de congé payé : la demande est correcte, validez-la.
+    - Yves Gnagne a demandé cinq jours, mais l'entrepôt est en inventaire à cette période : refusez sa demande
+      (ne la supprimez pas, il doit voir la réponse).
+    - Estelle Kobenan avait un congé validé qu'elle ne prendra finalement pas : annulez-le.
+    - Le 25 décembre (Noël) doit apparaître comme jour férié pour toute la société.
+    - Créez enfin un type de congé « Permission exceptionnelle » (sans allocation préalable) pour les
+      événements familiaux.
+    Merci de faire le nécessaire.
+
+objectifs:
+  - Accorder 12 jours de congé payé à Konan Assi (allocation validée)
+  - Valider la demande de congé payé d'Awa Sidibé
+  - Refuser la demande de congé d'Yves Gnagne, sans la supprimer
+  - Annuler le congé validé d'Estelle Kobenan, sans le supprimer
+  - Déclarer Noël (25 décembre) comme jour férié pour toute la société
+  - Créer le type de congé « Permission exceptionnelle », sans allocation préalable

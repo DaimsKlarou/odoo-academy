@@ -5,6 +5,7 @@ ordre: 3
 titre: Embauche, suivi et rapports
 duree_minutes: 12
 xp: 30
+lab: recrutement-deb-1
 contenu: |
   ## De la candidature à l'employé
   Quand le candidat a signé, déplacez la candidature dans l'étape d'embauche puis cliquez sur **Créer un employé**.

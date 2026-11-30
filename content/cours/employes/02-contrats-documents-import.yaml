@@ -5,6 +5,7 @@ ordre: 2
 titre: Contrats, documents et reprise d'un effectif
 duree_minutes: 15
 xp: 30
+lab: employes-deb-1
 contenu: |
   ## Contrat : ce qui change entre les versions
   - **Odoo 17 et 18** : le contrat est un document séparé (module `hr_contract`, menu *Contrats*), avec des

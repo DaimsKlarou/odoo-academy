@@ -5,6 +5,7 @@ ordre: 3
 titre: Lots, valorisation, rapports et droits
 duree_minutes: 18
 xp: 30
+lab: inventaire-deb-1
 contenu: |
   ## Lots et numéros de série
   Activez **Lots & Numéros de série** dans les paramètres, puis choisissez le **suivi** sur le produit :

@@ -5,6 +5,7 @@ ordre: 2
 titre: Activités, équipes et conversion jusqu'au devis
 duree_minutes: 15
 xp: 30
+lab: crm-deb-1
 contenu: |
   ## Planifier des activités
   Une opportunité sans prochaine action est une opportunité oubliée. Dans le chatter, **Activités**

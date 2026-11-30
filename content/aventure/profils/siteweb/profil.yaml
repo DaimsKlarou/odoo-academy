@@ -1,0 +1,2 @@
+# Profil « siteweb » : base saine d'un artisan avec site web, boutique en ligne et paiement de test.
+odoo_modules: [l10n_ci, sale_management, website, website_sale, payment_demo]

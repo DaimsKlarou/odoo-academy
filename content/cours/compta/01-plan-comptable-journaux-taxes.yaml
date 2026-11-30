@@ -5,6 +5,7 @@ ordre: 1
 titre: Plan SYSCOHADA, journaux et taxes
 duree_minutes: 15
 xp: 30
+lab: compta-deb-1
 contenu: |
   ## La localisation fait le gros du travail
   À la création d'une société ivoirienne, Odoo propose le paquet fiscal **Côte d'Ivoire** (module `l10n_ci`,

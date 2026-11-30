@@ -123,7 +123,7 @@ function Adventure() {
                   {town.defis.map((c) => (
                     <li key={c.code}>
                       <Link
-                        href={`/labs/${c.code}`}
+                        href={`/labs/${c.code}`} target="_blank" rel="noopener"
                         className={`flex h-full flex-col gap-1 rounded-xl border p-3 hover:border-brand ${
                           c.resolu ? "border-ok/50 bg-ok/10" : "border-border"
                         }`}

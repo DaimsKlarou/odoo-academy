@@ -5,6 +5,7 @@ ordre: 1
 titre: Structures, règles et paramètres de paie
 duree_minutes: 16
 xp: 30
+lab: paie-deb-1
 contenu: |
   ## La mécanique de la paie Odoo
   La paie Odoo (Enterprise) n'est pas une paie « clé en main » ivoirienne : c'est un **moteur de calcul** que l'on

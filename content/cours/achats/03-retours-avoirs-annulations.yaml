@@ -5,6 +5,7 @@ ordre: 3
 titre: Retours fournisseurs, avoirs et annulations
 duree_minutes: 18
 xp: 30
+lab: achats-deb-1
 contenu: |
   ## Retourner une marchandise non conforme
   À l'ouverture des cartons, 40 m² de carrelage sont d'une mauvaise teinte. Sur la réception validée,

@@ -5,6 +5,7 @@ ordre: 1
 titre: Pages, menus, thème et formulaires
 duree_minutes: 12
 xp: 30
+lab: siteweb-deb-1
 contenu: |
   ## Créer le site
   À l'installation de **Site Web**, un assistant demande l'objectif du site, le secteur et les couleurs, puis

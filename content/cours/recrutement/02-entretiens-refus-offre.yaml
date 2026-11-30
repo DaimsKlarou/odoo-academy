@@ -5,6 +5,7 @@ ordre: 2
 titre: Entretiens, refus et proposition
 duree_minutes: 13
 xp: 30
+lab: recrutement-deb-1
 contenu: |
   ## Planifier les entretiens
   Depuis la candidature, le bouton **Réunions** (ou *Planifier un entretien* sur la carte kanban) ouvre le calendrier : choisissez le créneau et les participants ;

@@ -143,7 +143,7 @@ function Exercises({ id }: { id: string }) {
                 </button>
               )}
               {result.passed && lesson.lab && (
-                <Link href={`/labs/${lesson.lab}`} className="btn-primary">
+                <Link href={`/labs/${lesson.lab}`} target="_blank" rel="noopener" className="btn-primary">
                   Mettre en pratique dans le lab →
                 </Link>
               )}

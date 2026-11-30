@@ -1,0 +1,2 @@
+# Profil « crm » : base saine d'une PME de négoce avec pipeline commercial (CRM, ventes, comptabilité ivoirienne).
+odoo_modules: [l10n_ci, crm, sale_management, sale_crm]

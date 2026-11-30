@@ -5,6 +5,7 @@ ordre: 2
 titre: Inventaire physique, rebuts, retours et unités
 duree_minutes: 18
 xp: 30
+lab: inventaire-deb-1
 contenu: |
   ## L'inventaire physique
   *Inventaire › Opérations › Ajustements › Inventaire physique* liste les quants. Pour compter :

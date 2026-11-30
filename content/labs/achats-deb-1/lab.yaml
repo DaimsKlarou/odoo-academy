@@ -1,0 +1,35 @@
+id: achats-deb-1
+module: achats
+niveau: debutant
+titre: Approvisionner un magasin, de la demande de prix à la facture
+xp: 400
+profil: gestion
+versions: [19]
+
+ticket:
+  client: Matériaux Treichville SARL
+  commune: Treichville
+  interlocuteur: Mme Fanta Diaby, responsable des achats
+  priorite: P2
+  sla_minutes: 45
+  message: |
+    Bonjour,
+    Nous commençons à passer nos achats dans Odoo. Voici où nous en sommes :
+    - Une demande de prix de 200 sacs de ciment est prête chez la Cimenterie de Vridi : le fournisseur a
+      accepté, il faut la confirmer en commande.
+    - Le camion n'a livré que 150 sacs. Enregistrez cette réception, mais gardez le reliquat de 50 sacs
+      en attente, il arrivera la semaine prochaine.
+    - Le fournisseur nous a envoyé sa facture : saisissez-la dans Odoo pour les 150 sacs reçus seulement.
+    - À la réception, 10 sacs étaient abîmés : renvoyez-les au fournisseur.
+    - Il ne doit évidemment pas nous les facturer : régularisez la facture avec un avoir.
+    - Enfin, la demande de prix adressée à la Ferronnerie du Plateau est abandonnée (ils sont trop chers) :
+      nous voulons la garder en historique, mais qu'elle ne soit plus active.
+    Merci de faire le nécessaire.
+
+objectifs:
+  - Confirmer la demande de prix de 200 sacs de ciment de la Cimenterie de Vridi
+  - Valider la réception de 150 sacs en conservant le reliquat de 50
+  - Enregistrer et valider la facture fournisseur des 150 sacs reçus
+  - Retourner au fournisseur les 10 sacs abîmés
+  - Établir l'avoir fournisseur rattaché à la facture pour ces 10 sacs
+  - Annuler (sans supprimer) la demande de prix de la Ferronnerie du Plateau

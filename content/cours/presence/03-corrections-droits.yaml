@@ -5,6 +5,7 @@ ordre: 3
 titre: Pointages oubliés, corrections et droits
 duree_minutes: 12
 xp: 30
+lab: presence-deb-1
 contenu: |
   ## Le pointage oublié : le ticket le plus fréquent
   Un employé a oublié de pointer son départ : sa présence reste **ouverte** (arrivée sans départ) et ses heures

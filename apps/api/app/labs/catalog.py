@@ -94,10 +94,19 @@ def _load(path: Path) -> LabDefinition:
         raise ValueError(f"{path}: le module doit être « {module} » et faire partie du programme")
     if raw["niveau"] != NIVEAUX[niveau_code]:
         raise ValueError(f"{path}: niveau incohérent avec l'identifiant")
-    for required in ("seed.py", "check.py"):
+    profile_name = raw.get("profil")
+    required_files = ("seed.py", "check.py", "solve.py") if profile_name else ("seed.py", "check.py")
+    for required in required_files:
         if not (path.parent / required).is_file():
             raise ValueError(f"{path.parent}: fichier {required} manquant")
-    versions = tuple(str(v) for v in raw.get("versions", ODOO_VERSIONS))
+    profile_dir = path.parents[2] / "aventure" / "profils" / profile_name if profile_name else None
+    if profile_dir is not None:
+        if not (profile_dir / "profil.yaml").is_file() or not (profile_dir / "base.py").is_file():
+            raise ValueError(f"{path}: profil {profile_name} introuvable")
+        modules_of_profile = tuple(
+            yaml.safe_load((profile_dir / "profil.yaml").read_text(encoding="utf-8"))["odoo_modules"]
+        )
+    versions = tuple(str(v) for v in raw.get("versions", ["19"] if profile_name else ODOO_VERSIONS))
     if not versions or any(v not in ODOO_VERSIONS for v in versions):
         raise ValueError(f"{path}: versions d'Odoo invalides {versions} (attendu : {', '.join(ODOO_VERSIONS)})")
     ticket = raw["ticket"]
@@ -107,7 +116,7 @@ def _load(path: Path) -> LabDefinition:
         niveau=raw["niveau"],
         titre=raw["titre"],
         xp=int(raw["xp"]),
-        odoo_modules=tuple(raw["odoo_modules"]),
+        odoo_modules=modules_of_profile if profile_dir is not None else tuple(raw["odoo_modules"]),
         ticket=Ticket(
             client=ticket["client"],
             commune=ticket["commune"],
@@ -120,6 +129,9 @@ def _load(path: Path) -> LabDefinition:
         directory=path.parent,
         api_key_users=tuple(raw.get("api_key_users", [])),
         versions=versions,
+        # Lab de formation en mode « profil » : base saine partagée + scénario injecté par API (comme l'aventure).
+        seed_mode="rpc" if profile_dir is not None else "shell",
+        base_script=profile_dir / "base.py" if profile_dir is not None else None,
     )
 
 

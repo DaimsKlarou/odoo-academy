@@ -134,3 +134,22 @@ def test_cannot_answer_someone_elses_test(client, make_user):
         f"/academie/tests/{test['attempt_id']}/reponses", json={"answers": {}}, headers=_csrf_headers(csrf)
     )
     assert response.status_code == 404
+
+
+def test_radar_counts_validated_lessons_per_domain(client, make_user, db, clock):
+    from app.models import LessonProgress
+
+    user = make_user()
+    for lesson in COURSES.module_lessons("contacts"):
+        db.add(
+            LessonProgress(
+                user_id=user.id, lesson_id=lesson.id, odoo_version="19", best_score=100, validated_at=clock.now
+            )
+        )
+    db.commit()
+    login(client)
+    radar = client.get("/academie/radar").json()
+    axes = {a["code"]: a for a in radar["axes"]}
+    assert len(axes) == 6 and axes["commerce"]["validees"] == len(COURSES.module_lessons("contacts"))
+    assert 0 < axes["commerce"]["pourcentage"] < 100 and axes["technique"]["pourcentage"] == 0
+    assert radar["lecons_total"] == len(COURSES.lessons)

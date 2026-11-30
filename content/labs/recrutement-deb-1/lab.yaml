@@ -1,0 +1,32 @@
+id: recrutement-deb-1
+module: recrutement
+niveau: debutant
+titre: Recruter un comptable, de l'annonce à l'embauche
+xp: 350
+profil: rh
+versions: [19]
+
+ticket:
+  client: Logistique Lagune SARL
+  commune: Marcory
+  interlocuteur: Mme Nadège Tano, responsable RH
+  priorite: P3
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nous cherchons un comptable fournisseurs pour notre service Administration (un seul poste à pourvoir).
+    Trois candidatures nous sont déjà parvenues par e-mail : Aïcha Soro, Kévin Brou et Mariam Cissé.
+    Elles sont dans Odoo mais elles ne sont rattachées à aucun poste.
+    - Il faut ouvrir le poste « Comptable fournisseurs » et y rattacher les trois candidatures.
+    - Après les entretiens, nous retenons Aïcha Soro : faites-la avancer jusqu'à la proposition de contrat.
+    - Kévin Brou ne correspond pas au profil : nous voulons le refuser avec un motif, mais garder sa trace
+      (nous ne voulons rien supprimer). Mariam Cissé reste en réserve, ne la touchez pas.
+    - Aïcha a signé son contrat : marquez-la comme embauchée et créez sa fiche employé.
+    Merci beaucoup.
+
+objectifs:
+  - Ouvrir le poste « Comptable fournisseurs » (département Administration, un poste à pourvoir)
+  - Rattacher les trois candidatures reçues à ce poste
+  - Faire avancer la candidature d'Aïcha Soro jusqu'à l'étape « Proposition de contrat »
+  - Refuser la candidature de Kévin Brou avec un motif de refus, sans la supprimer
+  - Marquer Aïcha Soro comme embauchée et créer sa fiche employé

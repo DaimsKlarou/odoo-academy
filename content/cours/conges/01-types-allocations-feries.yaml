@@ -5,6 +5,7 @@ ordre: 1
 titre: Types de congés, allocations et jours fériés
 duree_minutes: 14
 xp: 30
+lab: conges-deb-1
 contenu: |
   ## Les types de congés
   **Congés › Configuration › Types de congés** (`hr.leave.type`). Chaque type répond à trois questions :

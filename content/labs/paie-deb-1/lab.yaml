@@ -1,0 +1,33 @@
+id: paie-deb-1
+module: paie
+niveau: debutant
+titre: Produire la paie mensuelle d'une petite équipe
+xp: 450
+profil: paie
+versions: [19]
+
+ticket:
+  client: Commerce Bastion SARL
+  commune: Plateau
+  interlocuteur: Mme Sylvie Aka, comptable
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nous préparons la paie du mois pour nos six salariés. Le lot « Paie du mois » est déjà créé avec les bulletins
+    en brouillon, mais il reste plusieurs choses à régler avant les virements :
+    - Mme Aka (comptable) a une augmentation : son salaire passe à 540 000 FCFA. Son bulletin doit en tenir compte.
+    - M. Cédric Ouattara nous a demandé une avance de 30 000 FCFA, que nous retenons en trois mensualités de
+      10 000 FCFA. Elle doit apparaître sur son bulletin de ce mois
+      (le bulletin existe déjà : à vous de vérifier qu'il en tient compte).
+    - M. Bamba a deux bulletins dans le lot (doublon). Il ne doit en rester qu'un seul.
+    - Une fois tout cela corrigé, validez les bulletins du lot, puis marquez-les comme payés quand les virements partent.
+    Les taux et règles de calcul sont ceux que nous avons paramétrés nous-mêmes, ne les modifiez pas.
+    Merci d'avance.
+
+objectifs:
+  - Passer le salaire de Mme Sylvie Aka à 540 000 FCFA et recalculer son bulletin
+  - Enregistrer l'avance de M. Cédric Ouattara (30 000 FCFA en trois mensualités de 10 000) et la faire apparaître sur son bulletin
+  - Annuler le bulletin en doublon de M. Théodore Bamba (il ne doit en rester qu'un)
+  - Valider tous les bulletins du lot
+  - Marquer les bulletins du lot comme payés

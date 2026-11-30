@@ -5,6 +5,7 @@ ordre: 2
 titre: Heures travaillées et heures supplémentaires
 duree_minutes: 14
 xp: 30
+lab: presence-deb-1
 contenu: |
   ## Heures travaillées
   Chaque présence calcule ses **heures travaillées** (départ moins arrivée, pauses déduites selon l'horaire).

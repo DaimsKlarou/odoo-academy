@@ -5,6 +5,7 @@ ordre: 3
 titre: Lettrage, rapprochement et états financiers
 duree_minutes: 18
 xp: 30
+lab: compta-deb-1
 contenu: |
   ## Le lettrage
   Lettrer, c'est associer des lignes qui se compensent sur un même compte de tiers : une facture (débit 411100)

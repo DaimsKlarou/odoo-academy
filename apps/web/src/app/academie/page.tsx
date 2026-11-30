@@ -77,7 +77,7 @@ function ModuleCard({ module, open, onToggle }: { module: Module; open: boolean;
               </Link>
             )}
             {lab && (
-              <Link href={`/labs/${lab}`} className="btn-secondary">
+              <Link href={`/labs/${lab}`} target="_blank" rel="noopener" className="btn-secondary">
                 Mettre en pratique : lab →
               </Link>
             )}

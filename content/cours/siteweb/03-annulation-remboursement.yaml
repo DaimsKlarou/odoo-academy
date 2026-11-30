@@ -5,6 +5,7 @@ ordre: 3
 titre: Commande annulée, retour et remboursement
 duree_minutes: 12
 xp: 30
+lab: siteweb-deb-1
 contenu: |
   ## Annuler une commande web
   Le client se rétracte avant expédition. Depuis la commande (*Site Web › eCommerce › Commandes*), **Annuler** :

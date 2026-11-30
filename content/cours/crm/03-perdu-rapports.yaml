@@ -5,6 +5,7 @@ ordre: 3
 titre: Gagné, perdu, restauré et analyse du pipeline
 duree_minutes: 15
 xp: 30
+lab: crm-deb-1
 contenu: |
   ## Marquer une opportunité gagnée
   Le bouton **Gagné** déplace l'opportunité dans l'étape marquée *Étape gagnée* et fixe sa probabilité à

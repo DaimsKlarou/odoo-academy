@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { AuthShell, PasswordField } from "@/components/auth-shell";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
@@ -40,58 +40,53 @@ function RegisterForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-4">
+    <form onSubmit={onSubmit} className="mt-8 space-y-5">
       <label className="block">
-        <span className="text-sm font-medium">Nom affiché</span>
+        <span className="text-sm font-semibold">Nom affiché</span>
         <input name="name" required minLength={2} maxLength={80} autoComplete="nickname" className="field" />
       </label>
       <label className="block">
-        <span className="text-sm font-medium">Adresse e-mail</span>
+        <span className="text-sm font-semibold">Adresse e-mail</span>
         <input name="email" type="email" required autoComplete="email" className="field" />
       </label>
-      <label className="block">
-        <span className="text-sm font-medium">Mot de passe</span>
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={12}
-          maxLength={128}
-          autoComplete="new-password"
-          className="field"
-        />
-        <span className="mt-1 block text-xs text-muted">12 caractères minimum.</span>
-      </label>
-      <label className="block">
-        <span className="text-sm font-medium">Confirmer le mot de passe</span>
-        <input name="confirm" type="password" required autoComplete="new-password" className="field" />
-      </label>
+      <PasswordField
+        label="Mot de passe"
+        name="password"
+        autoComplete="new-password"
+        minLength={12}
+        hint="12 caractères minimum."
+      />
+      <PasswordField label="Confirmer le mot de passe" name="confirm" autoComplete="new-password" minLength={12} />
       {error && (
-        <p role="alert" className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-sm text-bad">
           {error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="btn-primary w-full">
+      <button type="submit" disabled={pending} className="btn-primary w-full py-3 text-base">
         {pending ? "Création…" : "Créer mon compte"}
       </button>
-      <p className="text-center text-sm text-muted">
-        Déjà inscrit ?{" "}
-        <Link href={`/connexion?suite=${encodeURIComponent(next)}`} className="text-brand underline">
-          Se connecter
-        </Link>
-      </p>
     </form>
+  );
+}
+
+function Screen() {
+  const next = safeNext(useSearchParams().get("suite"));
+  return (
+    <AuthShell
+      active="inscription"
+      next={next}
+      title="Créer un compte"
+      subtitle="Gratuit. Votre progression est enregistrée sur tous vos appareils."
+    >
+      <RegisterForm />
+    </AuthShell>
   );
 }
 
 export default function InscriptionPage() {
   return (
-    <div className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="text-2xl font-semibold">Créer un compte</h1>
-      <p className="mt-2 text-sm text-muted">Gratuit. Votre progression est enregistrée sur tous vos appareils.</p>
-      <Suspense>
-        <RegisterForm />
-      </Suspense>
-    </div>
+    <Suspense>
+      <Screen />
+    </Suspense>
   );
 }

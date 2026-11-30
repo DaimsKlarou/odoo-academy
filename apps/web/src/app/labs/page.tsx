@@ -49,7 +49,7 @@ function Catalogue() {
 
       {current?.claimed && (
         <Link
-          href={`/labs/${current.lab_id}`}
+          href={`/labs/${current.lab_id}`} target="_blank" rel="noopener"
           className="mt-6 flex items-center justify-between rounded-xl border border-brand bg-brand/5 p-4"
         >
           <span>
@@ -79,7 +79,7 @@ function Catalogue() {
                   {moduleLabs.map((lab) => (
                     <li key={lab.id}>
                       <Link
-                        href={`/labs/${lab.id}`}
+                        href={`/labs/${lab.id}`} target="_blank" rel="noopener"
                         className="block h-full rounded-xl border border-border bg-surface p-4 hover:border-brand"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs">

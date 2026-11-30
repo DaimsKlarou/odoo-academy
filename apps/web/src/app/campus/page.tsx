@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LeaderboardCard } from "@/components/leaderboard-card";
+import { Radar, type RadarAxis } from "@/components/radar";
 import { RequireAuth } from "@/components/require-auth";
 import { api, ApiError, type Lab, type LabSession, type Parcours } from "@/lib/api";
 import { moduleLabel, NIVEAUX } from "@/lib/modules";
@@ -16,7 +18,6 @@ type Progression = {
   today: { active_seconds: number; goal_seconds: number; goal_met: boolean };
   streak: { current: number; best: number };
 };
-
 type InterviewOverview = {
   cible: {
     title: string;
@@ -26,6 +27,32 @@ type InterviewOverview = {
     en_cours: string | null;
   } | null;
 };
+type Academie = {
+  modules: { module: string; lessons: { id: string; titre: string; duree_minutes: number; validated: boolean }[] }[];
+};
+
+const LADDER: { level: number; title: string; xp: number }[] = [
+  { level: 0, title: "Étudiant", xp: 0 },
+  { level: 1, title: "Stagiaire Odoo", xp: 0 },
+  { level: 2, title: "Consultant fonctionnel junior", xp: 1500 },
+  { level: 3, title: "Développeur Odoo junior", xp: 4000 },
+  { level: 4, title: "Consultant-développeur confirmé", xp: 7500 },
+  { level: 5, title: "Expert technique", xp: 11000 },
+  { level: 6, title: "Ingénieur DevOps Odoo", xp: 15000 },
+  { level: 7, title: "Responsable SI / architecte", xp: 30000 },
+];
+
+function Bar({ value, max, tone = "brand" }: { value: number; max: number; tone?: "brand" | "ok" }) {
+  const ratio = max > 0 ? Math.min(100, Math.round((100 * value) / max)) : 100;
+  return (
+    <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-border" role="progressbar" aria-valuenow={ratio} aria-valuemin={0} aria-valuemax={100}>
+      <div
+        className={`h-full rounded-full ${tone === "ok" ? "bg-ok" : "bg-gradient-to-r from-[#714b67] to-[#017e84]"}`}
+        style={{ width: `${ratio}%` }}
+      />
+    </div>
+  );
+}
 
 function InterviewCard({ interview }: { interview: InterviewOverview }) {
   const cible = interview.cible;
@@ -41,29 +68,17 @@ function InterviewCard({ interview }: { interview: InterviewOverview }) {
   return (
     <Link
       href="/entretien"
-      className={`panel mt-6 flex flex-wrap items-center justify-between gap-3 p-4 ${ready || cible.en_cours ? "border-brand" : ""}`}
+      className={`panel flex flex-wrap items-center justify-between gap-3 p-5 ${ready || cible.en_cours ? "border-brand" : ""}`}
     >
       <span>
         <span className="label">Entretien d&apos;embauche</span>
-        <span className="mt-1 block font-medium">Devenir {cible.title}</span>
+        <span className="mt-1 block text-lg font-bold">Devenir {cible.title}</span>
         <span className="block text-sm text-muted">{status}</span>
       </span>
       <span className={ready || cible.en_cours ? "btn-primary" : "btn-secondary"}>
         {cible.en_cours ? "Reprendre" : ready ? "Passer l'entretien" : "Voir les conditions"}
       </span>
     </Link>
-  );
-}
-
-const WIDTHS = ["w-0", "w-1/12", "w-2/12", "w-3/12", "w-4/12", "w-5/12", "w-6/12", "w-7/12", "w-8/12", "w-9/12",
-  "w-10/12", "w-11/12", "w-full"]; // prettier-ignore
-
-function Bar({ value, max }: { value: number; max: number }) {
-  const ratio = max > 0 ? Math.min(1, value / max) : 1;
-  return (
-    <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
-      <div className={`h-full rounded-full bg-brand ${WIDTHS[Math.round(ratio * 12)]}`} />
-    </div>
   );
 }
 
@@ -76,17 +91,21 @@ function Dashboard() {
   const [noProfile, setNoProfile] = useState(false);
   const [interview, setInterview] = useState<InterviewOverview | null>(null);
   const [certificates, setCertificates] = useState<{ numero: string; grade_titre: string }[]>([]);
+  const [axes, setAxes] = useState<RadarAxis[]>([]);
+  const [academie, setAcademie] = useState<Academie | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [prog, path, catalog, session, entretien, certs] = await Promise.allSettled([
+      const [prog, path, catalog, session, entretien, certs, radar, courses] = await Promise.allSettled([
         api<Progression>("/me/progression"),
         api<Parcours>("/me/parcours"),
         api<Lab[]>("/labs"),
         api<LabSession>("/labs/sessions/current"),
         api<InterviewOverview>("/entretiens"),
         api<{ numero: string; grade_titre: string }[]>("/certificats"),
+        api<{ axes: RadarAxis[] }>("/academie/radar"),
+        api<Academie>("/academie"),
       ]);
       if (cancelled) return;
       if (prog.status === "fulfilled") setProgression(prog.value);
@@ -96,126 +115,205 @@ function Dashboard() {
       if (session.status === "fulfilled" && session.value.claimed) setCurrent(session.value);
       if (entretien.status === "fulfilled") setInterview(entretien.value);
       if (certs.status === "fulfilled") setCertificates(certs.value);
+      if (radar.status === "fulfilled") setAxes(radar.value.axes);
+      if (courses.status === "fulfilled") setAcademie(courses.value);
     })();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // Prochains labs : dans l'ordre des modules du parcours recommandé.
+  // Prochaine leçon : dans l'ordre des modules du parcours recommandé, puis du programme.
   const order = parcours?.modules.map((m) => m.code) ?? [];
   const rank = (module: string) => (order.includes(module) ? order.indexOf(module) : order.length);
+  const nextLesson = [...(academie?.modules ?? [])]
+    .sort((a, b) => rank(a.module) - rank(b.module))
+    .flatMap((m) => m.lessons.map((l) => ({ ...l, module: m.module })))
+    .find((l) => !l.validated);
   const nextLabs = [...labs].sort((a, b) => rank(a.module) - rank(b.module)).slice(0, 4);
   const minutes = progression ? Math.floor(progression.today.active_seconds / 60) : 0;
   const goal = progression ? Math.round(progression.today.goal_seconds / 60) : 30;
+  const level = progression?.grade.level ?? 0;
+  const xp = progression?.xp ?? 0;
+  const name = user?.pseudo ?? user?.display_name ?? "";
+  const done = axes.reduce((n, a) => n + a.validees, 0);
+  const total = axes.reduce((n, a) => n + a.total, 0);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <p className="label">Campus</p>
-      <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">Bonjour {user?.display_name}</h1>
-      {parcours && (
-        <p className="mt-1 text-muted">
-          {parcours.poste} · Odoo {parcours.odoo_version} · objectif : {parcours.grade_cible_titre}
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <p className="label">Campus · Abidjan</p>
+      <h1 className="mt-1 text-4xl font-extrabold">Bienvenue, {user?.display_name}</h1>
+      {parcours ? (
+        <p className="mt-2 max-w-2xl text-lg text-muted">
+          Vous visez le poste de <strong className="text-foreground">{parcours.poste}</strong> sur Odoo{" "}
+          {parcours.odoo_version}. Voici votre prochaine étape pour atteindre {parcours.grade_cible_titre}.
+        </p>
+      ) : (
+        <p className="mt-2 max-w-2xl text-lg text-muted">
+          Suivez les cours, validez chaque leçon par ses exercices, puis passez l&apos;entretien d&apos;embauche.
         </p>
       )}
 
-      {noProfile && (
-        <div className="panel mt-6 border-brand p-5">
-          <p className="font-medium">Personnalisez votre parcours pour commencer.</p>
-          <Link href="/bienvenue" className="btn-primary mt-3">
-            Répondre au questionnaire
+      <div className="mt-6 flex flex-wrap gap-3">
+        {noProfile ? (
+          <Link href="/bienvenue" className="btn-primary px-6 py-3 text-base">
+            Personnaliser mon parcours
           </Link>
-        </div>
-      )}
+        ) : nextLesson ? (
+          <Link href={`/academie/${nextLesson.id}`} className="btn-primary px-6 py-3 text-base">
+            ▶ {done === 0 ? "Commencer le premier cours" : `Continuer : ${nextLesson.titre}`}
+          </Link>
+        ) : (
+          <Link href="/academie" className="btn-primary px-6 py-3 text-base">
+            Voir tous les cours
+          </Link>
+        )}
+        <Link href="/aventure" className="btn-secondary px-6 py-3 text-base">
+          ⛰️ Mode Aventure
+        </Link>
+        <Link href="/ville" className="btn-secondary px-6 py-3 text-base">
+          🏙️ La ville
+        </Link>
+      </div>
 
       {current && (
-        <Link href={`/labs/${current.lab_id}`} className="panel mt-6 flex items-center justify-between border-brand p-4">
+        <Link href={`/labs/${current.lab_id}`} target="_blank" rel="noopener" className="panel mt-6 flex items-center justify-between border-brand p-4">
           <span>
             <span className="label">Mission en cours</span>
-            <span className="mt-1 block font-medium">
-              {labs.find((l) => l.id === current.lab_id)?.titre ?? current.lab_id}
-            </span>
+            <span className="mt-1 block font-semibold">{labs.find((l) => l.id === current.lab_id)?.titre ?? current.lab_id}</span>
           </span>
           <span className="btn-primary">Reprendre</span>
         </Link>
       )}
 
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
-        <section className="panel p-5">
-          <p className="label">Grade</p>
-          <p className="mt-2 text-lg font-semibold">{progression?.grade.title ?? "…"}</p>
-          {progression?.next_grade ? (
-            <>
-              <Bar value={progression.xp} max={progression.next_grade.xp_required || 1} />
-              <p className="mt-2 text-sm text-muted">
-                {progression.xp} XP · encore {progression.xp_to_next_grade} XP puis un entretien pour devenir{" "}
-                <strong>{progression.next_grade.title}</strong>
+      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section className="panel p-6">
+              <p className="label">Mon profil</p>
+              <div className="mt-4 flex items-center gap-4">
+                <span
+                  aria-hidden
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#714b67] to-[#017e84] text-3xl font-extrabold text-white shadow-lg"
+                >
+                  {name.slice(0, 1).toUpperCase()}
+                </span>
+                <span>
+                  <span className="block text-xl font-extrabold">{user?.display_name}</span>
+                  {user?.pseudo && <span className="text-sm font-semibold text-brand">@{user.pseudo}</span>}{" "}
+                  <Link href="/reglages" className="text-sm text-muted underline">
+                    Modifier
+                  </Link>
+                </span>
+              </div>
+              <p className="mt-5 text-lg font-bold">
+                {progression?.grade.title ?? "…"} · <span className="font-mono">{xp} XP</span>
               </p>
-            </>
-          ) : (
-            <p className="mt-2 text-sm text-muted">{progression?.xp ?? 0} XP</p>
+              {progression?.next_grade ? (
+                <>
+                  <Bar value={xp} max={progression.next_grade.xp_required || 1} />
+                  <p className="mt-2 text-sm text-muted">
+                    Encore {progression.xp_to_next_grade} XP puis un entretien pour devenir{" "}
+                    <strong>{progression.next_grade.title}</strong>.
+                  </p>
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-muted">Grade maximal atteint.</p>
+              )}
+              <p className="mt-4 text-sm text-muted">
+                {done} / {total} leçons validées
+              </p>
+              <Bar value={done} max={total} tone="ok" />
+            </section>
+
+            <section className="panel p-6">
+              <p className="label">Radar des compétences</p>
+              <div className="mt-2">{axes.length > 0 ? <Radar axes={axes} /> : <p className="text-sm text-muted">Chargement…</p>}</div>
+            </section>
+          </div>
+
+          {interview && <InterviewCard interview={interview} />}
+          {certificates.length > 0 && (
+            <p className="text-sm text-muted">
+              Certificats :{" "}
+              {certificates.map((c, i) => (
+                <span key={c.numero}>
+                  {i > 0 && " · "}
+                  <Link href={`/certificats/${c.numero}`} className="text-brand underline">
+                    {c.grade_titre}
+                  </Link>
+                </span>
+              ))}
+            </p>
           )}
-        </section>
 
-        <section className="panel p-5">
-          <p className="label">Objectif du jour</p>
-          <p className="mt-2 text-lg font-semibold">
-            {minutes} / {goal} min {progression?.today.goal_met && <span className="text-ok">✓</span>}
-          </p>
-          <Bar value={minutes} max={goal} />
-          <p className="mt-2 text-sm text-muted">La régularité compte plus que la durée.</p>
-        </section>
+          <section className="panel p-6">
+            <h2 className="text-lg font-extrabold">Échelle des 7 grades</h2>
+            <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+              {LADDER.map((step) => {
+                const reached = level >= step.level;
+                return (
+                  <li
+                    key={step.level}
+                    className={`flex items-center gap-3 rounded-xl border p-3 ${
+                      level === step.level ? "border-brand bg-brand/10" : reached ? "border-ok/40" : "border-border"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-bold ${
+                        reached ? "bg-ok text-white" : "bg-border text-muted"
+                      }`}
+                    >
+                      {reached ? "✓" : step.level}
+                    </span>
+                    <span className="flex-1 text-sm font-semibold">{step.title}</span>
+                    <span className="font-mono text-xs text-muted">{step.level === 0 ? "départ" : `${step.xp} XP`}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
 
-        <section className="panel p-5">
-          <p className="label">Série</p>
-          <p className="mt-2 text-lg font-semibold">
-            {progression?.streak.current ?? 0} jour{(progression?.streak.current ?? 0) > 1 ? "s" : ""}
-          </p>
-          <p className="mt-2 text-sm text-muted">Record : {progression?.streak.best ?? 0} jours</p>
-        </section>
-      </div>
-
-      {interview && <InterviewCard interview={interview} />}
-      {certificates.length > 0 && (
-        <p className="mt-3 text-sm text-muted">
-          Certificats :{" "}
-          {certificates.map((c, i) => (
-            <span key={c.numero}>
-              {i > 0 && " · "}
-              <Link href={`/certificats/${c.numero}`} className="text-brand underline">
-                {c.grade_titre}
+          <section>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-extrabold">Vos prochains labs</h2>
+              <Link href="/labs" className="text-sm font-semibold text-brand">
+                Tous les labs →
               </Link>
-            </span>
-          ))}
-        </p>
-      )}
-
-      <section className="mt-8">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Vos prochains labs</h2>
-          <Link href="/labs" className="text-sm text-brand underline">
-            Tous les labs
-          </Link>
+            </div>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {nextLabs.map((lab) => (
+                <li key={lab.id}>
+                  <Link href={`/labs/${lab.id}`} target="_blank" rel="noopener" className="panel block h-full p-4 hover:border-brand">
+                    <span className="label">
+                      {moduleLabel(lab.module)} · {NIVEAUX[lab.niveau] ?? lab.niveau}
+                    </span>
+                    <span className="mt-1 block font-semibold">{lab.titre}</span>
+                    <span className="mt-1 block text-sm text-muted">
+                      {lab.ticket.client} · {lab.ticket.priorite} · {lab.xp} XP
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-        <p className="mt-1 text-sm text-muted">
-          Chaque module se pratique sur un vrai Odoo : c&apos;est dans les labs que vous gagnez de l&apos;expérience.
-        </p>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {nextLabs.map((lab) => (
-            <li key={lab.id}>
-              <Link href={`/labs/${lab.id}`} className="panel block h-full p-4 hover:border-brand">
-                <span className="label">
-                  {moduleLabel(lab.module)} · {NIVEAUX[lab.niveau] ?? lab.niveau}
-                </span>
-                <span className="mt-1 block font-medium">{lab.titre}</span>
-                <span className="mt-1 block text-sm text-muted">
-                  {lab.ticket.client} · {lab.ticket.priorite} · {lab.xp} XP
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+
+        <aside className="space-y-6">
+          <LeaderboardCard />
+          <section className="panel p-5">
+            <p className="label">Objectif du jour</p>
+            <p className="mt-2 text-2xl font-extrabold">
+              {minutes} / {goal} min {progression?.today.goal_met && <span className="text-ok">✓</span>}
+            </p>
+            <Bar value={minutes} max={goal} tone={progression?.today.goal_met ? "ok" : "brand"} />
+            <p className="mt-3 text-sm text-muted">
+              🔥 Série : <strong className="text-foreground">{progression?.streak.current ?? 0} jour(s)</strong> · record{" "}
+              {progression?.streak.best ?? 0}
+            </p>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

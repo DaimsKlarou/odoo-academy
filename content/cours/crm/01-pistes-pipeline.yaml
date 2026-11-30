@@ -5,6 +5,7 @@ ordre: 1
 titre: Pistes, opportunités et pipeline
 duree_minutes: 15
 xp: 30
+lab: crm-deb-1
 contenu: |
   ## Un seul modèle, deux usages
   Dans Odoo, pistes et opportunités sont stockées dans le même modèle : `crm.lead`. Le champ **Type**

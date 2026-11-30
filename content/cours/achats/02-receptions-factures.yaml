@@ -5,6 +5,7 @@ ordre: 2
 titre: Réceptions, reliquats et factures fournisseurs
 duree_minutes: 18
 xp: 30
+lab: achats-deb-1
 contenu: |
   ## Recevoir la marchandise
   Sur la commande confirmée, le bouton **Recevoir** ouvre la réception (`stock.picking` de type

@@ -5,6 +5,7 @@ ordre: 2
 titre: L'ordre de fabrication de bout en bout
 duree_minutes: 18
 xp: 30
+lab: fabrication-deb-1
 contenu: |
   ## Créer l'ordre
   *Fabrication › Opérations › Ordres de fabrication › Nouveau* (`mrp.production`). Choisissez le produit,

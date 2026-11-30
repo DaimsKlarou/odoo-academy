@@ -1,0 +1,2 @@
+# Profil « fabrication » : base saine d'un atelier de menuiserie (fabrication, stock, comptabilité ivoirienne).
+odoo_modules: [l10n_ci, stock, mrp]

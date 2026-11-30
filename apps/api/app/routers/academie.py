@@ -54,6 +54,36 @@ def _last_attempt(db: Session, user: User, module: str, version: str) -> Placeme
     )
 
 
+RADAR_AXES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("fondations", "Fondations", ("architecture", "python", "orm", "postgresql", "api-rest")),
+    ("commerce", "Ventes et achats", ("contacts", "crm", "ventes", "achats")),
+    ("logistique", "Stock et fabrication", ("inventaire", "fabrication")),
+    ("compta", "Comptabilité", ("compta",)),
+    ("rh", "RH et paie", ("employes", "conges", "presence", "recrutement", "paie")),
+    ("technique", "Technique", ("modules-sur-mesure", "controleurs", "owl", "debogage", "devops", "securite")),
+)
+
+
+@router.get("/radar")
+def radar(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    courses: Courses = Depends(_courses),
+) -> dict:
+    """Radar de compétences : part des leçons validées dans chaque domaine (pour la version d'Odoo de l'apprenant)."""
+    progress = _progress(db, user, user_version(db, user))
+    validated = {lesson_id for lesson_id, row in progress.items() if row.validated_at}
+    axes = []
+    for code, label, modules in RADAR_AXES:
+        lessons = [les for les in courses.lessons.values() if les.module in modules]
+        done = sum(1 for les in lessons if les.id in validated)
+        axes.append(
+            {"code": code, "label": label, "validees": done, "total": len(lessons),
+             "pourcentage": round(100 * done / len(lessons)) if lessons else 0}
+        )  # fmt: skip
+    return {"axes": axes, "lecons_validees": len(validated), "lecons_total": len(courses.lessons)}
+
+
 @router.get("")
 def overview(
     user: User = Depends(get_current_user),

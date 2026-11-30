@@ -5,6 +5,7 @@ ordre: 1
 titre: Entrepôts, emplacements et opérations
 duree_minutes: 18
 xp: 30
+lab: inventaire-deb-1
 contenu: |
   ## La logique d'Odoo : tout est mouvement
   Odoo ne « modifie » jamais une quantité en stock : il **déplace** des produits d'un emplacement à un

@@ -5,6 +5,7 @@ ordre: 2
 titre: Demander, approuver, refuser et annuler
 duree_minutes: 14
 xp: 30
+lab: conges-deb-1
 contenu: |
   ## Demander un congé
   L'employé passe par **Congés › Mon temps** : il choisit le type, les dates, éventuellement la demi-journée

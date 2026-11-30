@@ -1,0 +1,36 @@
+id: crm-deb-1
+module: crm
+niveau: debutant
+titre: Monter le pipeline d'une PME et suivre une opportunité jusqu'au devis
+xp: 350
+profil: crm
+versions: [19]
+
+ticket:
+  client: Distribution Marcory SARL
+  commune: Marcory
+  interlocuteur: Mme Aminata Koné, responsable commerciale
+  priorite: P3
+  sla_minutes: 40
+  message: |
+    Bonjour,
+    Nous vendons du mobilier de bureau et nous voulons arrêter de suivre nos affaires dans des cahiers.
+    - Nous recevons beaucoup de contacts de salons : nous voulons pouvoir les trier avant de les transformer
+      en affaires (activez les pistes).
+    - Notre pipeline manque d'une étape « Négociation » entre « Proposition » et « Gagné ».
+    - La piste « Cabinet Kouassi - 10 fauteuils » a été qualifiée au téléphone : elle doit devenir une
+      opportunité rattachée au client Cabinet Kouassi & Associés.
+    - L'opportunité « Hôtel Lagune - ameublement chambres » est prête : préparez-lui un devis depuis la fiche.
+    - L'opportunité « Clinique Riviera - armoires » est perdue (budget gelé) : marquez-la perdue avec un motif,
+      sans la supprimer.
+    - À l'inverse, le « Restaurant Le Maquis de Yopougon » a rappelé : l'affaire archivée comme perdue doit
+      revenir dans le pipeline.
+    Merci de faire le nécessaire.
+
+objectifs:
+  - Activer la gestion des pistes dans les paramètres du CRM
+  - Ajouter l'étape « Négociation » au pipeline, avant « Gagné »
+  - Convertir la piste du Cabinet Kouassi en opportunité rattachée au client
+  - Créer un devis depuis l'opportunité de l'Hôtel Lagune
+  - Marquer perdue l'opportunité de la Clinique Riviera avec un motif (sans la supprimer)
+  - Réactiver l'opportunité du Restaurant Le Maquis de Yopougon

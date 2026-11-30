@@ -1,0 +1,33 @@
+id: compta-deb-1
+module: compta
+niveau: debutant
+titre: "Tenir la comptabilité d'un mois, factures, paiements et corrections"
+xp: 450
+profil: gestion
+versions: [19]
+
+ticket:
+  client: Matériaux Treichville SARL
+  commune: Treichville
+  interlocuteur: Mme Rose Kouassi, comptable
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Je prépare la clôture du mois et il reste du travail à finir dans Odoo :
+    - La facture du fournisseur Cimenterie de Vridi (400 000 F HT) est saisie mais pas encore validée.
+      Il faut la comptabiliser, puis enregistrer notre virement pour qu'elle apparaisse payée.
+    - BTP Cocody SARL nous a réglé sa facture de 325 000 F HT par virement : le paiement n'est pas encore
+      enregistré, la facture apparaît toujours impayée.
+    - Une facture de 200 000 F HT a été émise par erreur à la Quincaillerie Adjamé, qui n'a rien commandé.
+      Elle est validée : ne la supprimez pas (le numéro doit rester), mais il faut l'annuler proprement.
+    - Nous avons renvoyé 10 barres de fer à la Ferronnerie du Plateau (3 000 F l'unité) : leur facture
+      d'achat doit être corrigée par un avoir de 30 000 F HT, rattaché à cette facture.
+    Merci de passer tout ça en écriture.
+
+objectifs:
+  - Valider (comptabiliser) la facture de la Cimenterie de Vridi
+  - Enregistrer le paiement de la facture de la Cimenterie de Vridi
+  - Enregistrer le paiement reçu de BTP Cocody SARL
+  - Annuler par un avoir la facture émise par erreur à la Quincaillerie Adjamé, sans la supprimer
+  - Établir l'avoir fournisseur de 30 000 F HT rattaché à la facture de la Ferronnerie du Plateau

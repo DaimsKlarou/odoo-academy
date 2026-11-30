@@ -1,0 +1,36 @@
+id: fabrication-deb-1
+module: fabrication
+niveau: debutant
+titre: Produire un article fini à partir de ses composants
+xp: 450
+profil: fabrication
+versions: [19]
+
+ticket:
+  client: Menuiserie Marcory SARL
+  commune: Marcory
+  interlocuteur: M. Kouadio Brou, chef d'atelier
+  priorite: P2
+  sla_minutes: 50
+  message: |
+    Bonjour,
+    Nous fabriquons des bureaux et des chaises et nous passons notre production sous Odoo :
+    - Nous n'avons pas encore de nomenclature pour la « Chaise d'atelier » : une chaise = 1 assise de chaise,
+      4 pieds métalliques et 8 vis à bois.
+    - L'ordre de fabrication de 10 bureaux standard est terminé à l'atelier : enregistrez la production.
+    - Sur l'ordre de fabrication en cours (5 bureaux), 2 plateaux se sont fendus : déclarez-les en rebut
+      depuis l'ordre, ils ne sont plus utilisables.
+    - Un ordre de fabrication de 30 bureaux a été lancé par erreur : annulez-le (gardez-en la trace).
+    - Sur le lot de 5 bureaux déjà fabriqué, 2 sont revenus défectueux du client : démontez-les pour
+      récupérer les composants.
+    - Le coût des bureaux nous semble faux : la vis à bois est à 0 F dans Odoo alors qu'elle coûte 25 F
+      pièce.
+    Merci de faire le nécessaire.
+
+objectifs:
+  - Créer la nomenclature de la Chaise d'atelier (1 assise, 4 pieds, 8 vis)
+  - Terminer l'ordre de fabrication de 10 bureaux standard
+  - Déclarer en rebut 2 plateaux depuis l'ordre de fabrication en cours
+  - Annuler (sans supprimer) l'ordre de fabrication de 30 bureaux lancé par erreur
+  - Démonter 2 des 5 bureaux du lot déjà fabriqué
+  - Corriger le coût de la vis à bois (25 F)

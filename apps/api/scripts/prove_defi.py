@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 from app import aventure  # noqa: E402
 from app.config import Settings  # noqa: E402
-from app.labs.catalog import load_adventure_labs  # noqa: E402
+from app.labs.catalog import load_adventure_labs, load_catalog  # noqa: E402
 from app.labs.docker_backend import DockerLabBackend  # noqa: E402
 from app.labs.grading import GradingContext, run_checks  # noqa: E402
 
@@ -34,7 +34,7 @@ def _show(title: str, results) -> None:
 
 def prove(code: str, version: str) -> bool:
     settings = Settings()
-    labs = load_adventure_labs(settings.content_dir)
+    labs = {**load_catalog(settings.content_dir), **load_adventure_labs(settings.content_dir)}
     if code not in labs:
         print(f"Défi inconnu : {code} (disponibles : {', '.join(sorted(labs)) or 'aucun'})")
         return False
@@ -56,7 +56,7 @@ def prove(code: str, version: str) -> bool:
         before = run_checks(lab, ctx, version)
         _show("AVANT correction (les problèmes doivent échouer)", before)
         problems, guards = aventure.split_results(before)
-        if len(problems) != lab.aventure.problemes:
+        if lab.aventure is not None and len(problems) != lab.aventure.problemes:
             print(f"ERREUR : {len(problems)} vérification(s) de problème, {lab.aventure.problemes} annoncée(s)")
             return False
         if any(p.passed for p in problems):
@@ -75,8 +75,12 @@ def prove(code: str, version: str) -> bool:
         _show("APRÈS correction (tout doit réussir)", after)
         ok = all(r.passed for r in after)
         if ok:
-            full = aventure.compute_score(
-                lab.aventure.points, len(problems), len(problems), 0, lab.aventure.temps_reference_minutes, 0, False
+            full = (
+                aventure.compute_score(
+                    lab.aventure.points, len(problems), len(problems), 0, lab.aventure.temps_reference_minutes, 0, False
+                )
+                if lab.aventure
+                else f"{lab.xp} XP"
             )
             print(f"\nPREUVE FAITE : {code} (Odoo {version}) — score maximal {full}")
         else:

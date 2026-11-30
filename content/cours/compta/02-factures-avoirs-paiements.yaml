@@ -5,6 +5,7 @@ ordre: 2
 titre: Factures, avoirs et paiements
 duree_minutes: 18
 xp: 30
+lab: compta-deb-1
 contenu: |
   ## Facture client : du brouillon à la comptabilisation
   **Comptabilité › Clients › Factures › Nouveau** (ou depuis une commande de vente). Tant qu'elle est en

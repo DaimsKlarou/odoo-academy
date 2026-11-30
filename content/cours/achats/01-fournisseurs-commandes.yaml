@@ -5,6 +5,7 @@ ordre: 1
 titre: Fournisseurs, prix d'achat et commandes
 duree_minutes: 16
 xp: 30
+lab: achats-deb-1
 contenu: |
   ## Les prix fournisseurs
   Un fournisseur est un contact comme un autre. Ce qui le relie au produit, c'est la ligne de prix

@@ -5,6 +5,7 @@ ordre: 1
 titre: 'Pointer : kiosque, application et import'
 duree_minutes: 12
 xp: 30
+lab: presence-deb-1
 contenu: |
   ## Trois façons de pointer
   Une présence (`hr.attendance`) est un couple **arrivée / départ** pour un employé. On l'enregistre :

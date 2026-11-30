@@ -1,0 +1,36 @@
+id: inventaire-deb-1
+module: inventaire
+niveau: debutant
+titre: Organiser un entrepôt et traiter réceptions, livraisons et retours
+xp: 400
+profil: gestion
+versions: [19]
+
+ticket:
+  client: Matériaux Treichville SARL
+  commune: Treichville
+  interlocuteur: M. Ibrahim Touré, chef magasinier
+  priorite: P2
+  sla_minutes: 45
+  message: |
+    Bonjour,
+    Je prends la tête du magasin et je veux mettre de l'ordre dans Odoo :
+    - Le ciment doit avoir sa propre zone : créez un emplacement « Rayon Ciment » à l'intérieur de notre
+      stock principal.
+    - Un camion de la Cimenterie de Vridi est arrivé avec 100 sacs de ciment : validez la réception.
+    - Nous avons préparé la livraison de 50 sacs de ciment pour BTP Cocody SARL : validez-la.
+    - Le client en a rendu 10 le lendemain (emballage déchiré) : enregistrez ce retour pour que le stock
+      soit exact.
+    - J'ai compté les barres de fer à béton hier : il y en a 285 en rayon, Odoo en annonce 300. Corrigez le
+      stock par un inventaire physique.
+    - L'ancienne zone « Zone Yopougon (ancienne) » n'existe plus physiquement : nous voulons la retirer des
+      listes sans perdre l'historique.
+    Merci de faire le nécessaire.
+
+objectifs:
+  - Créer l'emplacement « Rayon Ciment » dans le stock principal
+  - Valider la réception de 100 sacs de ciment de la Cimenterie de Vridi
+  - Valider la livraison de 50 sacs de ciment à BTP Cocody SARL
+  - Enregistrer le retour de 10 sacs depuis la livraison
+  - Corriger le stock de fer à béton à 285 par un inventaire physique
+  - Archiver (sans supprimer) l'ancien emplacement « Zone Yopougon (ancienne) »

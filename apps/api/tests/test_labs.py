@@ -566,3 +566,17 @@ def test_docker_down_gives_a_503_not_a_500(app, make_user):
     csrf = login(client)
     response = client.post("/labs/contacts-deb-1/sessions", headers={"X-CSRF-Token": csrf})
     assert response.status_code == 503 and "indisponible" in response.json()["detail"]
+
+
+def test_every_module_has_a_beginner_lab_linked_from_its_lessons():
+    from app.academie import load_courses
+    from app.labs.catalog import MODULES, load_catalog
+
+    catalog = load_catalog(REPO_CONTENT)
+    courses = load_courses(REPO_CONTENT)
+    assert {lab.module for lab in catalog.values()} == set(MODULES)
+    for module in MODULES:
+        assert f"{module}-deb-1" in catalog
+        lessons = courses.module_lessons(module)
+        assert lessons and all(les.lab in catalog for les in lessons), f"{module} : leçon sans lab valide"
+    assert all(lab.versions for lab in catalog.values() if lab.seed_mode == "rpc")

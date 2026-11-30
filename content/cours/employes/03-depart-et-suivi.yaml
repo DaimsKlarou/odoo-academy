@@ -5,6 +5,7 @@ ordre: 3
 titre: Départ d'un employé et suivi de l'effectif
 duree_minutes: 12
 xp: 30
+lab: employes-deb-1
 contenu: |
   ## Le départ d'un employé
   On ne supprime pas un employé : on l'**archive**. L'action *Archiver* ouvre l'assistant de départ :

@@ -1,0 +1,33 @@
+id: employes-deb-1
+module: employes
+niveau: debutant
+titre: "Structurer les ressources humaines d'une PME"
+xp: 300
+profil: rh
+versions: [19]
+
+ticket:
+  client: Logistique Lagune SARL
+  commune: Vridi
+  interlocuteur: Mme Nadège Tano, responsable RH
+  priorite: P3
+  sla_minutes: 90
+  message: |
+    Bonjour,
+    Nous créons un service de maintenance pour nos chariots et notre entrepôt. Pouvez-vous mettre à jour Odoo :
+    - Créer le département « Maintenance », dirigé par Yves Gnagne.
+    - Créer le poste « Technicien de maintenance ».
+    - Salif Koffi vient d'être saisi mais sa fiche est vide : il rejoint la Maintenance comme technicien
+      de maintenance, sous la responsabilité d'Yves Gnagne.
+    - Konan Assi dépend désormais d'Yves Gnagne et non plus de moi.
+    - L'adresse e-mail professionnelle d'Awa Sidibé manque : awa.sidibe@logistique-lagune.example.
+    - Estelle Kobenan a quitté l'entreprise vendredi dernier. Nous voulons garder son historique.
+    Merci.
+
+objectifs:
+  - Créer le département « Maintenance » dirigé par Yves Gnagne
+  - Créer le poste « Technicien de maintenance »
+  - Compléter la fiche de Salif Koffi (département, poste, responsable)
+  - Rattacher Konan Assi à son nouveau responsable, Yves Gnagne
+  - Renseigner l'e-mail professionnel d'Awa Sidibé
+  - Enregistrer le départ d'Estelle Kobenan en archivant sa fiche, sans la supprimer

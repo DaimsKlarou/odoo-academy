@@ -5,6 +5,7 @@ ordre: 3
 titre: Soldes, droits et lien avec la paie
 duree_minutes: 12
 xp: 30
+lab: conges-deb-1
 contenu: |
   ## Suivre les soldes
   - **Congés › Management › Congés** et **Allocations** : listes filtrables par statut, type, département.

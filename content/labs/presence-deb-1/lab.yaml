@@ -1,0 +1,32 @@
+id: presence-deb-1
+module: presence
+niveau: debutant
+titre: "Suivre les présences d'un atelier"
+xp: 350
+profil: rh
+versions: [19]
+
+ticket:
+  client: Logistique Lagune SARL
+  commune: Yopougon
+  interlocuteur: M. Yves Gnagne, chef d'équipe entrepôt
+  priorite: P3
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nous voulons fiabiliser le pointage de l'entrepôt :
+    - Awa Sidibé a oublié de pointer sa sortie avant-hier : son pointage reste ouvert. Elle est partie à 17 h,
+      corrigez-le (ne supprimez pas la ligne).
+    - Konan Assi n'a pas pointé du tout la semaine dernière le mardi alors qu'il était présent de 8 h à 18 h :
+      ajoutez le pointage manquant.
+    - Nous voulons voir les heures supplémentaires de chacun dans Odoo : activez leur affichage.
+    - Konan Assi n'a pas de badge : donnez-lui le numéro de badge 2026001.
+    - Estelle Kobenan veut pointer au kiosque avec un code personnel : attribuez-lui le code PIN 4821.
+    Merci.
+
+objectifs:
+  - Corriger le pointage de sortie oublié d'Awa Sidibé (17 h), sans supprimer la ligne
+  - Ajouter le pointage manquant de Konan Assi (8 h à 18 h, mardi dernier)
+  - Activer l'affichage des heures supplémentaires
+  - Attribuer le badge 2026001 à Konan Assi
+  - Attribuer le code PIN 4821 à Estelle Kobenan

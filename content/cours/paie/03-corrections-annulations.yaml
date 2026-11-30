@@ -5,6 +5,7 @@ ordre: 3
 titre: Corriger, annuler et régulariser
 duree_minutes: 14
 xp: 30
+lab: paie-deb-1
 contenu: |
   ## Corriger un bulletin encore en brouillon
   Tant que le bulletin est en **Brouillon**, corrigez la donnée source (prestation, entrée salariale, salaire) puis

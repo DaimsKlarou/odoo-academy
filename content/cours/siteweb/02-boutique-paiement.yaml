@@ -5,6 +5,7 @@ ordre: 2
 titre: Boutique en ligne et paiement de test
 duree_minutes: 14
 xp: 30
+lab: siteweb-deb-1
 contenu: |
   ## Publier les produits
   La boutique (module eCommerce) s'appuie sur les produits de Ventes. Sur la fiche produit : **Publié sur le

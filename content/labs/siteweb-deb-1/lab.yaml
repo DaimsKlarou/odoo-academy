@@ -1,0 +1,33 @@
+id: siteweb-deb-1
+module: siteweb
+niveau: debutant
+titre: Mettre en ligne la boutique d'un artisan
+xp: 400
+profil: siteweb
+versions: [19]
+
+ticket:
+  client: Atelier Kenté Cocody
+  commune: Cocody
+  interlocuteur: Mme Affoué Kouadio, gérante
+  priorite: P3
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nous sommes un petit atelier de tissage et nous voulons enfin ouvrir notre site. Odoo est installé, mais
+    le site s'appelle encore « My Website » et rien n'est prêt :
+    - Le site doit porter le nom « Atelier Kenté ».
+    - Nos clients doivent pouvoir nous joindre : renseignez l'e-mail contact@atelier-kente.example.test
+      et le téléphone de l'atelier dans les informations de la société.
+    - Nous voulons une page « À propos » (notre histoire) accessible depuis le menu du site.
+    - Nos trois articles (pagne Kenté, sac en raphia, coussin brodé) sont dans Odoo mais invisibles sur la boutique :
+      publiez-les.
+    - Dernier point : Mme Awa Gnahoré a commandé sur le site un coussin brodé, payé et facturé, mais elle a changé
+      d'avis. Nous devons la rembourser : l'argent est rendu et la facture est corrigée dans les règles.
+    Merci !
+objectifs:
+  - Renommer le site web « Atelier Kenté »
+  - Renseigner l'e-mail et le téléphone de la société (informations de contact du site)
+  - Créer la page « À propos », l'ajouter au menu du site et la publier
+  - Publier les trois articles sur la boutique en ligne
+  - Rembourser Mme Awa Gnahoré par un avoir sur sa facture, sans supprimer la commande
