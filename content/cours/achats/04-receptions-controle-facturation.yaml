@@ -1,0 +1,128 @@
+id: achats-04
+module: achats
+niveau: debutant
+ordre: 4
+titre: Réceptions, reliquats et contrôle de facturation
+duree_minutes: 25
+xp: 40
+lab: achats-deb-1
+contenu: |
+  ## Le besoin métier : ne payer que ce qui est arrivé
+  Un conteneur de carrelage arrive au port de Vridi : 400 m² sur les 600 m² commandés, le reste suivra dans trois semaines. Le fournisseur, lui, a déjà envoyé une facture pour 600 m². Que doit enregistrer le magasinier ? Que doit payer le comptable ? Et comment la responsable des achats sait-elle qu'il manque 200 m² ?
+
+  Cette leçon relie trois mondes : la **réception** physique dans le stock, la **quantité reçue** portée par la ligne de commande, et la **politique de contrôle** qui décide ce que l'on a le droit de facturer. Un réglage pour chaque produit, trois lignes de statut sur la commande, et l'on retrouve la vérité de terrain.
+
+  ## Le mécanisme : de la commande à la quantité reçue
+  À la confirmation, Odoo crée un transfert de type **Réceptions** pour les produits de type *Biens*. On l'ouvre depuis le bouton **Réception** de la commande ou depuis **Inventaire › Opérations › Transferts › Réceptions**. Le magasinier saisit les quantités reçues, puis clique sur **Valider**.
+  - **Quantité reçue** : la ligne de commande additionne les quantités validées sur ses mouvements de stock. Elle peut dépasser la quantité commandée si l'on réceptionne plus.
+  - **Statut de réception** : *Non reçu*, *Partiellement reçu*, *Entièrement reçu*. Il se lit sur les transferts : dès que tous sont terminés ou annulés, la commande est *Entièrement reçue*.
+  - **Livrer à** : l'opération de réception choisie sur la commande, donc l'entrepôt qui recevra. Elle n'est plus modifiable après confirmation.
+  - **Date effective** : la date de validation de la réception, comparée à l'arrivée prévue pour détecter les retards.
+  Le détail des étapes de réception (une, deux ou trois étapes) se règle dans l'entrepôt : voir la leçon Types d'opérations, transferts et statuts du module Inventaire.
+
+  ## Valider une réception pas à pas
+  1. Ouvrez la commande confirmée et cliquez sur le bouton **Réception**, ou la liste **Inventaire › Opérations › Transferts › Réceptions**.
+  2. Comparez le bordereau de livraison à la demande de la réception : produit, quantité, état des cartons.
+  3. Saisissez les quantités réellement reçues dans la colonne des quantités. Ne recopiez pas la demande par réflexe.
+  4. Cliquez sur **Valider**. Si vous avez reçu moins que prévu, Odoo affiche **Créer un reliquat ?** et vous laisse choisir.
+  5. Choisissez **Créer un reliquat** si le solde doit arriver plus tard : une nouvelle réception, intitulée *Reliquat de* la première, attend la suite.
+  6. Choisissez **Aucun reliquat** si le fournisseur ne livrera jamais le solde : la quantité restante est annulée.
+  7. Revenez sur la commande : la quantité reçue et le statut de réception sont à jour.
+
+  ## La politique de contrôle de facturation
+  La politique répond à la question « sur quelle quantité le comptable peut-il facturer ? ». Elle se règle **par produit**, dans l'onglet **Achats**, section **Facturation**, champ **Politique de contrôle**. Seuls les administrateurs des Achats la voient.
+  - **Sur base des quantités commandées** : on peut facturer toute la quantité commandée dès la confirmation. Convient aux services et aux abonnements.
+  - **Sur base des quantités reçues** : on ne facture que ce qui a été réceptionné. C'est la valeur appliquée par défaut aux biens.
+  Les services reçoivent par défaut la politique sur quantités commandées, car ils ne passent pas par une réception. La ligne de commande affiche la quantité **Facturée** à côté de la quantité **Reçue** : l'écart entre les deux est ce qui reste à facturer.
+
+  ## Le statut de facturation de la commande
+  - **Rien à facturer** : aucune quantité n'est facturable pour l'instant, et aucune facture n'existe.
+  - **Factures en attente** : une quantité reste à facturer, ou une facture dépasse ce qui était facturable.
+  - **Entièrement facturé** : tout ce qui devait l'être l'a été, et au moins une facture existe.
+  Au moment de la confirmation, une commande de biens sous politique « reçues » reste sur *Rien à facturer* jusqu'à la première réception. Sous politique « commandées », elle passe tout de suite sur *Factures en attente*.
+
+  ## Exemple chiffré : 400 m² sur 600
+  Commande de 600 m² à 5 500 FCFA le m² hors taxes, soit 3 300 000 FCFA.
+  1. Sous politique « reçues », avant toute livraison : statut de facturation *Rien à facturer*.
+  2. Le magasinier valide 400 m² et crée un reliquat : réception *Partiellement reçu*, quantité facturable 400, soit 2 200 000 FCFA hors taxes (2 596 000 FCFA avec la TVA à 18 %).
+  3. Le fournisseur envoie une facture de 3 300 000 FCFA pour 600 m². Elle dépasse de 1 100 000 FCFA ce qui est facturable : le comptable ne la valide pas sans un échange avec l'acheteuse.
+  4. Trois semaines plus tard, les 200 m² arrivent et le reliquat est validé : réception *Entièrement reçu*, facturable complet.
+  Sous politique « commandées », la facture de 600 m² aurait été acceptée dès le début : plus simple pour un service, risqué pour une marchandise.
+
+  ## Cas particuliers
+  - **Aucun reliquat** : validée sans reliquat, la commande affiche *Entièrement reçu* même s'il manque 200 m², car le statut suit l'état des transferts et non les quantités. Contrôlez la colonne **Reçu** avant de conclure.
+  - **Réception supérieure à la commande** : la ligne affiche une quantité reçue supérieure à la quantité commandée. Convenez avec le fournisseur de la facturation de l'excédent avant de valider.
+  - **Facture avant livraison** : un fournisseur qui exige un acompte facture avant l'arrivée. Sous politique « reçues », il faut alors saisir la facture à la main et la rapprocher de la commande (leçon suivante).
+  - **Retard** : si l'arrivée prévue est dépassée et que la commande n'est pas reçue, la date est signalée en rouge dans la liste. Le bouton **Taux dans les temps** de la fiche fournisseur résume sa ponctualité.
+
+  ## Bonne pratique : politique « reçues » pour la marchandise, « commandées » pour les services
+  Vérifiez la politique sur chaque famille de produits lors de la configuration. La raison est simple : la comptabilité ne règle que ce qui est entré en stock, et la facture d'un transport ou d'un abonnement ne dépend d'aucune réception. Un lot de produits mal réglé crée soit des factures bloquées, soit des paiements sans marchandise.
+
+  ## Erreur à éviter : valider « tout reçu » pour faire disparaître la réception
+  Symptôme : le stock affiche 600 m² alors que 400 sont sur le quai, le statut de réception passe à *Entièrement reçu* et la facture complète est acceptée sans contrôle. Le correctif : saisir la quantité réelle, créer un reliquat pour le solde, et ne recopier la demande que si le contrôle physique l'a confirmée. Une réception validée par erreur se corrige ensuite par un retour ou un ajustement d'inventaire, beaucoup plus lourds qu'une saisie juste.
+
+  ## Au client : expliquer le contrôle de réception
+  « Odoo ne vous laisse payer que ce qui est réellement arrivé dans votre dépôt. Le magasinier enregistre ce qu'il reçoit, et la commande se met à jour. Si le fournisseur livre en deux fois, la deuxième livraison est suivie séparément. Pour les services, comme le transport, la facture suit simplement la commande. »
+
+  ## À retenir
+  - Une commande de biens crée une réception ; le magasinier la valide avec les quantités réelles.
+  - La quantité reçue de la ligne additionne les mouvements validés.
+  - Reliquat : *Créer un reliquat* garde le solde, *Aucun reliquat* l'annule.
+  - La politique de contrôle se règle par produit : « reçues » pour les biens, « commandées » pour les services.
+  - Le statut de facturation se lit sur la commande : Rien à facturer, Factures en attente, Entièrement facturé.
+  - Le statut de réception suit l'état des transferts, pas les quantités : lisez la colonne Reçu.
+questions:
+  - id: q1
+    enonce: Un camion livre 400 m² sur 600 m² commandés ; le solde arrive dans trois semaines. Que choisissez-vous à la validation de la réception ?
+    choix:
+      - Valider 600 m² pour éviter un second transfert
+      - Aucun reliquat
+      - Créer un reliquat
+      - Annuler la commande
+    reponse: 2
+    explication: Le reliquat crée une seconde réception pour les 200 m² attendus ; Aucun reliquat annulerait le solde.
+  - id: q2
+    enonce: Politique sur quantités reçues. 400 m² sont reçus sur 600, le fournisseur facture 600 m². Que propose Odoo pour la facturation ?
+    choix:
+      - 400 m², la quantité reçue
+      - 0 m², tant que la commande n'est pas soldée
+      - Le prix de vente
+      - 600 m², la quantité commandée
+    reponse: 0
+    explication: Sous politique « reçues », la quantité à facturer est la quantité reçue moins la quantité déjà facturée.
+  - id: q3
+    enonce: Un magasinier a validé la réception sans reliquat alors qu'il manquait 200 m². La commande affiche pourtant Entièrement reçu. Pourquoi ?
+    choix:
+      - Le fournisseur a confirmé la livraison complète
+      - La politique de contrôle est mal réglée
+      - C'est un bug d'Odoo
+      - Le statut suit l'état des transferts, tous terminés ou annulés, pas les quantités
+    reponse: 3
+    explication: Tous les transferts étant terminés ou annulés, la commande est Entièrement reçue ; seule la colonne Reçu révèle l'écart.
+  - id: q4
+    enonce: Quelle politique de contrôle est appliquée par défaut à un produit de type Biens ?
+    choix:
+      - Sur base des quantités commandées
+      - Sur base des quantités reçues
+      - Aucune politique
+      - Elle dépend de l'entrepôt
+    reponse: 1
+    explication: Les biens suivent la politique sur quantités reçues ; les services reçoivent la politique sur quantités commandées.
+  - id: q5
+    enonce: Un client facture mensuellement un abonnement de maintenance (produit de type Service) et veut payer chaque mois sans réception. Que vérifiez-vous ?
+    choix:
+      - Qu'une réception est créée chaque mois
+      - Que la commande est verrouillée
+      - Que le fournisseur a une devise étrangère
+      - Que la politique de contrôle du produit est sur quantités commandées
+    reponse: 3
+    explication: "Un service ne génère pas de réception : la politique sur quantités commandées permet de le facturer sans attendre."
+  - id: q6
+    enonce: Qui voit le champ Politique de contrôle dans l'onglet Achats d'un produit ?
+    choix:
+      - Les administrateurs des Achats
+      - Les magasiniers
+      - Les fournisseurs
+      - Tous les utilisateurs internes
+    reponse: 0
+    explication: Ce champ est réservé au groupe Achats / Administrateur ; un acheteur simple ne le voit pas.

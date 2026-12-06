@@ -1,0 +1,132 @@
+id: inventaire-02
+module: inventaire
+niveau: debutant
+ordre: 2
+titre: Types d'opérations, transferts et statuts
+duree_minutes: 25
+xp: 30
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : un flux qui colle au dépôt
+  Céramiques du Plateau reçoit un conteneur de 2 000 m² au port d'Abidjan. Le camion décharge devant le dépôt de Vridi, les cartons attendent sur une aire de déchargement, une personne contrôle les casses, puis un cariste range en rayon. Côté sortie, un client demande 300 m² pour un chantier alors qu'il n'en reste que 200 : que livre-t-on, et quand ?
+
+  Odoo répond avec deux idées. Le **type d'opération** décrit un genre de travail (réception, livraison, transfert interne). Le **transfert** est le document concret qui porte ce travail et passe par des **statuts**. Les étapes (une, deux ou trois) sont un réglage de l'entrepôt qui ajoute ou retire des transferts dans le flux.
+
+  ## Transfert, mouvement et type d'opération
+  Un **transfert** (`stock.picking`) regroupe un ou plusieurs **mouvements** (`stock.move`), un par produit. Quand on le prépare, Odoo détaille chaque mouvement en **lignes** (`stock.move.line`) : emplacement exact, lot, colis. Le **type d'opération** (`stock.picking.type`) fixe le code du travail (Réception, Livraison, Interne), la séquence du numéro, les emplacements par défaut et plusieurs règles de comportement.
+
+  Un entrepôt à une étape possède trois types utiles : *Réceptions* (`IN`), *Bons de livraison* (`OUT`) et *Transferts internes* (`INT`). Les étapes supplémentaires ajoutent *Contrôle qualité* (`QC`), *Stockage* (`STOR`), *Transfert* (`PICK`, le prélèvement) et *Colis* (`PACK`).
+
+  ## Les statuts d'un transfert
+  - **Brouillon** : non confirmé, aucune réservation.
+  - **En attente d'une autre opération** : il attend qu'un transfert précédent soit terminé.
+  - **En attente** : il attend la disponibilité des produits.
+  - **Prêt** : les quantités sont réservées, le magasinier peut traiter.
+  - **Terminé** : validé, les quants ont bougé.
+  - **Annulé**.
+
+  La différence entre *En attente* et *Prêt* dépend de la **politique d'expédition**. Avec *Aussi vite que possible*, le transfert est Prêt dès qu'un produit est réservé. Avec *Quand tous les articles sont prêts*, il reste En attente tant que tout n'est pas réservé. Un transfert validé ne se modifie plus : on corrige par un retour ou un ajustement (leçon 6).
+
+  ## La réservation
+  **Réserver** signifie mettre de côté des quantités pour un transfert précis : elles ne sont plus proposées aux autres. Le réglage *Méthode de réservation* du type d'opération propose *À la confirmation*, *Manuellement* ou *Avant la date prévue*. Il est masqué sur les réceptions, qui ne réservent rien. Les boutons *Vérifier la disponibilité* et *Annuler la réservation* du transfert permettent d'agir à la main.
+
+  Exemple chiffré. Le stock de Vridi est de 300 m². La commande A de 200 m² est confirmée la première : 200 m² réservés, statut Prêt. La commande B de 200 m² arrive ensuite : il ne reste que 100 m² libres. Avec *Aussi vite que possible*, B est Prêt pour 100 m² ; avec *Quand tous les articles sont prêts*, B reste En attente.
+
+  ## Réceptions en 1, 2 ou 3 étapes
+  Le réglage *Réceptions* de l'entrepôt choisit le chemin des marchandises entrantes.
+  - **Recevoir et stocker (1 étape)** : Fournisseur → `VRI/Stock`. Un seul transfert.
+  - **Recevoir puis stocker (2 étapes)** : Réception Fournisseur → Entrée, puis transfert *Stockage* Entrée → Stock.
+  - **Recevoir, Contrôle qualité, puis stocker (3 étapes)** : Réception → Entrée, transfert *Contrôle qualité* Entrée → Contrôle qualité, puis *Stockage* vers le stock.
+
+  Les transferts suivants se créent tout seuls à la validation du précédent. Le contrôle qualité d'Odoo Community est un simple transfert vers un emplacement dédié ; les points de contrôle formalisés viennent du module *Qualité*, fonction Enterprise.
+
+  ## Livraisons en 1, 2 ou 3 étapes
+  Le réglage *Expéditions* fonctionne en miroir.
+  - **Livrer (étape 1)** : le bon de livraison va de `VRI/Stock` vers Client.
+  - **Choisir puis livrer (2 étapes)** : un transfert *Transfert* (prélèvement) amène la marchandise de Stock vers Sortie, puis le bon de livraison part de Sortie vers Client.
+  - **Choisir, emballer, puis livrer (3 étapes)** : prélèvement Stock → Zone de colisage, transfert *Colis* vers Sortie, puis livraison.
+
+  À la confirmation de la commande, Odoo crée toute la chaîne. Le bon de livraison reste **En attente d'une autre opération** tant que le prélèvement n'est pas terminé.
+
+  ## Configuration pas à pas
+  1. Dans *Inventaire › Configuration › Paramètres*, cochez **Routes en plusieurs étapes** (elle active aussi *Emplacements de stockage*). Enregistrez.
+  2. Ouvrez *Inventaire › Configuration › Gestion de l'entrepôt › Entrepôts*, puis l'entrepôt, onglet *Configuration de l'entrepôt*, groupe *Expéditions*.
+  3. Choisissez *Réceptions* et *Expéditions* selon l'organisation réelle. Enregistrez : Odoo crée les emplacements Entrée, Contrôle qualité, Sortie, Zone de colisage et les types d'opérations manquants.
+  4. Contrôlez *Configuration › Gestion de l'entrepôt › Types d'opérations* : *Méthode de réservation*, *Créer un reliquat* (*Me demander*, *Toujours* ou *Jamais*), emplacements par défaut.
+  5. Testez avec une réception fictive, puis une livraison, et vérifiez les transferts générés avant de former les utilisateurs.
+
+  ## Reliquats et politique d'expédition
+  Quand on valide un transfert avec moins que la demande, Odoo ouvre la fenêtre *Créer un reliquat ?* avec deux boutons : **Créer un reliquat** (le solde devient un nouveau transfert) et **Aucun reliquat** (le solde est abandonné). Le champ *Créer un reliquat* du type d'opération peut imposer *Toujours* ou *Jamais* au lieu de *Me demander*.
+
+  Exemple chiffré. Une commande demande 300 m² de carrelage et 20 sacs de colle ; il y a 200 m² et 20 sacs. Avec *Aussi vite que possible*, le transfert est Prêt ; le magasinier livre 200 m² et 20 sacs, et crée un reliquat de 100 m². Avec *Quand tous les articles sont prêts*, rien ne part tant que les 300 m² ne sont pas réservés. Le choix par défaut se fait dans les paramètres (*Politique de transfert*), puis se modifie sur chaque commande et chaque transfert via *Politique d'expédition*.
+
+  ## Bonne pratique : n'ajouter une étape que si une personne la fait
+  Une étape = un document de plus, donc du temps et des clics. N'activez la réception en 2 étapes que s'il y a une aire de déchargement et une personne chargée de ranger. N'activez le contrôle qualité en 3 étapes que si quelqu'un contrôle réellement avant le rangement. Même logique pour le prélèvement et le colisage. Un petit dépôt reste en 1 étape.
+
+  ## Erreur à éviter : imposer 3 étapes partout par précaution
+  Symptôme : chaque commande génère trois documents, les livraisons restent **En attente d'une autre opération**, les magasiniers valident tout d'un seul clic en fin de journée et les quantités de la zone Sortie ne reflètent plus rien. Correctif : revenir à *Livrer (étape 1)* ou *Choisir puis livrer* après avoir terminé ou annulé les transferts en cours, et ne garder que les étapes réellement exécutées.
+
+  ## Au client : « Chaque étape est un vrai geste de votre équipe »
+  « Dans Odoo, un document correspond à un geste physique. Réception, contrôle, rangement, préparation, expédition : vous choisissez combien de gestes vous voulez tracer. Plus il y en a, plus vous savez précisément où est la marchandise, mais plus il y a de validations à faire. Nous commençons simple et nous ajoutons une étape seulement quand votre équipe en a besoin. »
+
+  ## À retenir
+  - Le type d'opération décrit un genre de travail ; le transfert est le document qui le porte.
+  - Statuts : Brouillon, En attente d'une autre opération, En attente, Prêt, Terminé, Annulé.
+  - La réservation met des quantités de côté pour un transfert ; la politique d'expédition décide si l'on livre en partie.
+  - Réceptions et expéditions se règlent sur l'entrepôt, de 1 à 3 étapes, après activation des *Routes en plusieurs étapes*.
+  - Un reliquat garde le solde à livrer ; *Aucun reliquat* l'abandonne.
+questions:
+  - id: q1
+    enonce: "Un client commande 300 m² alors que 200 m² sont réservés. La politique d'expédition est « Quand tous les articles sont prêts ». Quel est le statut du bon de livraison ?"
+    choix:
+      - "Prêt, avec 200 m² à livrer"
+      - "Brouillon"
+      - "En attente, tant que tout n'est pas réservé"
+      - "Terminé"
+    reponse: 2
+    explication: "Avec cette politique, le transfert ne devient Prêt qu'une fois tous les produits réservés. Avec « Aussi vite que possible », il serait Prêt dès le premier produit réservé."
+  - id: q2
+    enonce: "Le dépôt passe en livraison à 2 étapes. Un bon de livraison reste « En attente d'une autre opération ». Que faut-il faire ?"
+    choix:
+      - "Valider d'abord le transfert de prélèvement qui l'alimente"
+      - "Annuler le bon de livraison"
+      - "Créer un reliquat"
+      - "Passer le produit en rebut"
+    reponse: 0
+    explication: "Le bon de livraison part de la zone Sortie : il attend que le prélèvement Stock → Sortie soit terminé."
+  - id: q3
+    enonce: "Que crée Odoo quand on valide une réception en 3 étapes ?"
+    choix:
+      - "Directement l'entrée en stock"
+      - "Un transfert Contrôle qualité de Entrée vers Contrôle qualité"
+      - "Une livraison vers Client"
+      - "Un ajustement d'inventaire"
+    reponse: 1
+    explication: "En 3 étapes, la réception met la marchandise dans Entrée, puis un transfert Contrôle qualité, puis Stockage vers le stock."
+  - id: q4
+    enonce: "Livraison de 200 m² sur 300 : le solde doit partir la semaine prochaine. Que choisissez-vous dans la fenêtre « Créer un reliquat ? »"
+    choix:
+      - "Aucun reliquat"
+      - "Annuler le transfert"
+      - "Marquer comme à faire"
+      - "Créer un reliquat"
+    reponse: 3
+    explication: "Créer un reliquat génère un nouveau transfert pour les 100 m² restants. Aucun reliquat abandonnerait le solde."
+  - id: q5
+    enonce: "Un petit dépôt de quatre personnes demande un « circuit professionnel » avec réception en 3 étapes. Que recommandez-vous ?"
+    choix:
+      - "Activer les 3 étapes, c'est le plus sûr"
+      - "Rester en 1 étape et n'ajouter une étape que si quelqu'un l'exécute"
+      - "Créer un entrepôt par étape"
+      - "Désactiver la réservation"
+    reponse: 1
+    explication: "Chaque étape ajoute un document à valider. Sans personne pour contrôler ou ranger, les étapes sont validées d'un coup et perdent leur intérêt."
+  - id: q6
+    enonce: "Où règle-t-on la réception en 2 étapes pour un entrepôt ?"
+    choix:
+      - "Dans la fiche produit, onglet Inventaire"
+      - "Dans la commande d'achat"
+      - "Dans l'entrepôt, onglet Configuration de l'entrepôt, après avoir activé Routes en plusieurs étapes"
+      - "Dans la fiche du fournisseur"
+    reponse: 2
+    explication: "Le réglage Réceptions est porté par l'entrepôt et n'apparaît que si le paramètre Routes en plusieurs étapes est activé."

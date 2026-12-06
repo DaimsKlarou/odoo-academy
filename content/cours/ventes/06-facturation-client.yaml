@@ -1,0 +1,185 @@
+id: ventes-06
+module: ventes
+niveau: debutant
+ordre: 6
+titre: La facturation client, des acomptes au paiement
+duree_minutes: 25
+xp: 40
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : facturer juste, ni trop tôt, ni trop tard
+  Céramiques du Plateau livre un chantier en trois semaines. Le promoteur veut verser un acompte à la
+  commande, payer ce qui est livré, et recevoir une facture claire à chaque étape. Aujourd'hui, la
+  comptable ressaisit les livraisons dans son logiciel : elle facture parfois deux fois la même palette,
+  parfois pas du tout, et l'acompte reçu en début de chantier se retrouve perdu entre deux écritures.
+
+  La facturation Odoo repart de la commande. Elle sait ce qui a été commandé, livré, déjà facturé et déjà
+  payé. Le consultant doit régler trois choses : la **règle** qui rend une quantité facturable, la **forme**
+  de la facture (complète, partielle, acompte) et le **suivi** jusqu'au paiement.
+
+  ## Le mécanisme : la quantité à facturer
+  Sur chaque ligne de commande, Odoo calcule une **quantité à facturer** :
+  - si le produit est facturé sur les **quantités commandées**, c'est la quantité commandée moins la
+    quantité déjà facturée ;
+  - s'il est facturé sur les **quantités livrées**, c'est la quantité livrée moins la quantité déjà
+    facturée (leçon 2).
+
+  La somme de ces lignes donne le **statut de la facture** de la commande : **Rien à facturer** (rien de
+  facturable, ou commande non confirmée), **À facturer** (une quantité est à facturer), **Entièrement
+  facturé**, ou **Opportunité de vente incitative** (un produit facturé sur les quantités commandées a été
+  livré en plus grande quantité que prévu).
+
+  Une facture déjà créée **en brouillon** compte comme facturée : la quantité qu'elle porte n'est plus à
+  facturer. Annuler le brouillon libère la quantité.
+
+  ## Créer la facture : l'assistant
+  Sur la commande confirmée, le bouton **Créer une facture** ouvre un assistant. Il propose trois façons de
+  facturer :
+  - **Facture normale** : toutes les lignes à facturer, selon leur politique ;
+  - **Acompte (pourcentage)** : par exemple 30 % de la commande ;
+  - **Acompte (montant fixe)** : un montant en FCFA.
+
+  Le bouton **Créer brouillon** produit la facture (`account.move`) en **brouillon** et l'ouvre. Rien n'est
+  comptabilisé : on relit, on corrige la date de facturation ou les lignes, puis on clique sur **Confirmer**.
+  La facture reçoit alors son numéro et son écriture. La commande garde un bouton **Factures** et un message
+  de suivi. Si aucune ligne n'est facturable, Odoo refuse de créer la facture.
+
+  ## Les acomptes : encaisser avant de livrer
+  Un acompte crée une section **Acomptes** sur la commande, avec une ligne propre à ce versement, et une
+  facture d'acompte. Ne la supprimez pas à la main : elle porte le montant versé.
+
+  Le **compte d'acompte** se règle dans *Comptabilité › Configuration › Paramètres*, dans le bloc des
+  comptes de produits (**Compte d'acompte**). On y met un compte de passif de type « avances reçues » ;
+  s'il est vide, Odoo utilise le compte de revenus du produit. Le traitement de la TVA sur un acompte relève
+  du comptable : à valider avec lui avant le démarrage.
+
+  À la création de la facture suivante, les acomptes sont **automatiquement déduits** : une section
+  **Acomptes** apparaît en bas de la facture avec des lignes négatives du montant versé. Le client voit
+  ainsi ce qu'il a déjà payé.
+
+  ## Après la facture : confirmer, envoyer, payer
+  - **Confirmer** valide la facture : numéro, écriture au journal des ventes (411 au débit, 701 et 4431 au
+    crédit), échéance calculée par les **Conditions de paiement**.
+  - **Envoyer** la transmet au client (e-mail et PDF) ; **Imprimer** produit le PDF.
+  - **Payer** ouvre l'enregistrement du paiement : journal (banque ou caisse), montant, date.
+
+  Le **statut du paiement** de la facture suit : **Non payé**, **En cours de paiement**, **Partiellement
+  réglé** puis **Payé**. La commande n'a pas de statut de paiement propre : on le lit sur ses factures. Si un
+  **Journal de facturation** est défini sur la commande, la facture s'y inscrit ; sinon Odoo prend le
+  journal de ventes de plus petite séquence.
+
+  ## Configuration pas à pas : facturer avec acompte
+  1. *Ventes › Configuration › Paramètres › Facturation* : choisissez la **Politique de facturation** par
+     défaut, puis surchargez-la sur les produits qui font exception.
+  2. *Comptabilité › Configuration › Paramètres* : renseignez le **Compte d'acompte** (avances reçues).
+  3. Fiche client, onglet **Ventes & Achats** : choisissez des **Conditions de paiement** (par exemple 30
+     jours).
+  4. Sur la commande confirmée, cliquez sur **Créer une facture**, choisissez **Acompte (pourcentage)** à
+     30 %, puis **Créer brouillon**.
+  5. Contrôlez la facture, cliquez sur **Confirmer**, puis **Payer** quand le client verse l'acompte.
+  6. Après la livraison, cliquez à nouveau sur **Créer une facture**, **Facture normale** : l'acompte est
+     déduit.
+
+  ## Exemple chiffré : un chantier facturé en trois temps
+  Commande : 300 m² de carrelage à 8 500 FCFA (2 550 000) et 60 sacs de colle à 6 500 (390 000), soit
+  2 940 000 HT, TVA 529 200, 3 469 200 FCFA TTC. Politique : quantités livrées. La livraison se fait en deux
+  temps : 200 m² et 60 sacs d'abord, les 100 m² restants ensuite.
+  - **Facture 1, acompte de 30 %** à la confirmation : 882 000 HT, TVA 158 760, soit 1 040 760 FCFA.
+  - **Facture 2, après la première livraison** (1 700 000 + 390 000 = 2 090 000 HT) moins l'acompte de
+    882 000 : 1 208 000 HT, TVA 217 440, soit 1 425 440 FCFA.
+  - **Facture 3, après livraison des 100 m²** : 850 000 HT, TVA 153 000, soit 1 003 000 FCFA.
+  - Contrôle : 1 040 760 + 1 425 440 + 1 003 000 = 3 469 200 FCFA, le total de la commande.
+
+  ## Cas particuliers
+  - **Facturer plusieurs commandes d'un client** : dans la liste des commandes, sélectionnez-les puis
+    l'action **Créer facture(s)**. La case **Facturation consolidée** (active par défaut) regroupe en une
+    facture les commandes du même client et des mêmes adresses. Les acomptes ne se facturent que commande
+    par commande.
+  - **Brouillon existant** : l'assistant avertit de l'existence de **Factures brouillon** pour la commande.
+  - **Facture de service au forfait** : politique commandée, facturable dès la confirmation.
+  - **Quantité livrée en trop** sur un produit facturé à la commande : statut *Opportunité de vente
+    incitative*, sans facture automatique.
+  - **Erreur sur une facture confirmée** : **Remettre en brouillon** si le comptable l'autorise, sinon un
+    **Avoir** (leçon 7).
+
+  ## Bonne pratique : un acompte déduit, jamais bricolé
+  Passez toujours par l'assistant pour l'acompte, et laissez Odoo le déduire de la facture suivante. La
+  raison : la déduction repose sur la ligne d'acompte et sur la section **Acomptes**, et c'est ce qui permet
+  de relire l'historique d'un chantier. Faites contrôler le **Compte d'acompte** par la comptable avant la
+  première facture réelle.
+
+  ## Erreur à éviter : créer une facture avant la livraison avec la politique « livrées »
+  Un vendeur clique sur **Créer une facture**, **Facture normale**, juste après la confirmation, pour un
+  produit facturé sur les quantités livrées. Symptôme : Odoo refuse de créer la facture, car rien n'est
+  facturable. Le vendeur est alors tenté de modifier la politique du produit. Correctif : facturez un **acompte** avant la livraison, puis la facture normale après la livraison.
+  Ne changez pas la politique sur la fiche pour débloquer une seule commande.
+
+  ## Au client : comment lui expliquer la facturation
+  « Vous ne payez que ce qui est commandé ou livré, selon ce que nous avons convenu. Si vous voulez verser
+  un acompte, la facture est émise tout de suite et son montant est déduit automatiquement de la facture
+  suivante. À chaque livraison, une facture montre les quantités et ce que vous avez déjà versé, avec
+  l'échéance de paiement. »
+
+  ## À retenir
+  - La quantité à facturer dépend de la politique du produit : commandée ou livrée.
+  - Le statut de la facture : Rien à facturer, À facturer, Entièrement facturé, Opportunité de vente
+    incitative.
+  - Créer une facture produit un brouillon : on relit, puis on clique sur Confirmer, puis sur Payer.
+  - Les acomptes se facturent par l'assistant ; ils sont déduits de la facture suivante, sous la section
+    Acomptes.
+  - Un brouillon compte déjà comme facturé : annulez-le pour libérer la quantité.
+questions:
+  - id: q1
+    enonce: "Un produit est facturé sur les quantités livrées. Le promoteur vient de confirmer sa commande et veut verser tout de suite 30 %. Que faites-vous ?"
+    choix:
+      - "Changer la politique du produit en quantités commandées"
+      - "Créer une facture normale, qui sera à zéro"
+      - "Créer une facture avec Acompte (pourcentage) à 30 %"
+      - "Attendre la livraison pour tout facturer"
+    reponse: 2
+    explication: "L'acompte est indépendant de la livraison : l'assistant crée la ligne d'acompte et la facture, qui sera déduite de la facture suivante."
+  - id: q2
+    enonce: "Après la livraison de 200 m² sur 300 m², sur un produit facturé sur les quantités livrées, que contient une Facture normale ?"
+    choix:
+      - "Les 300 m² commandés"
+      - "Seulement les acomptes"
+      - "Les 100 m² restants"
+      - "Les 200 m² livrés, moins les acomptes déjà versés"
+    reponse: 3
+    explication: "La quantité à facturer est la quantité livrée moins celle déjà facturée ; les acomptes sont déduits dans une section dédiée."
+  - id: q3
+    enonce: "Le vendeur a créé une facture normale en brouillon, puis la commande indique « Rien à facturer ». Il veut refaire la facture. Que faites-vous ?"
+    choix:
+      - "Annuler ou supprimer le brouillon pour libérer la quantité, puis recréer la facture"
+      - "Recréer une commande identique"
+      - "Confirmer le brouillon et créer un avoir immédiatement"
+      - "Modifier la politique de facturation du produit"
+    reponse: 0
+    explication: "Une facture brouillon compte comme facturée ; tant qu'elle existe, la quantité n'est plus à facturer."
+  - id: q4
+    enonce: "Où règle-t-on le compte qui reçoit les factures d'acompte ?"
+    choix:
+      - "Dans Ventes, sur la fiche de l'équipe commerciale"
+      - "Dans Comptabilité › Configuration › Paramètres, avec le Compte d'acompte"
+      - "Dans la fiche du client"
+      - "Dans les conditions de paiement"
+    reponse: 1
+    explication: "Le Compte d'acompte est un réglage de la société, au bloc des comptes de produits ; à défaut, Odoo utilise le compte de revenus du produit."
+  - id: q5
+    enonce: "La comptable doit facturer en une seule fois trois commandes du même client, mêmes adresses. Quelle option de l'assistant utilise-t-elle ?"
+    choix:
+      - "Acompte (montant fixe)"
+      - "Déduire les acomptes"
+      - "Facturation consolidée"
+      - "Opportunité de vente incitative"
+    reponse: 2
+    explication: "Depuis la liste des commandes, la case Facturation consolidée crée une seule facture pour les commandes du même client et des mêmes adresses."
+  - id: q6
+    enonce: "Un produit facturé sur les quantités commandées a été livré en 130 m² pour 100 m² commandés. Que montre le statut de la facture de la commande ?"
+    choix:
+      - "Opportunité de vente incitative, une fois les 100 m² facturés"
+      - "Entièrement facturé"
+      - "Rien à facturer"
+      - "Une erreur bloquante"
+    reponse: 0
+    explication: "Pour un produit facturé sur les quantités commandées, une livraison supérieure à la commande, une fois la quantité commandée facturée, donne ce statut."

@@ -1,0 +1,124 @@
+id: compta-05
+module: compta
+niveau: debutant
+ordre: 5
+titre: Paiements, avoirs et annulations
+duree_minutes: 25
+xp: 40
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : encaisser, rembourser, corriger sans casser la comptabilité
+  Matériaux du Banco SARL a facturé 1 475 000 FCFA toutes taxes comprises à Bâtir Cocody SARL. Le client règle en deux virements, conteste ensuite 50 000 FCFA hors taxes de carrelage cassé, et un autre chantier réclame l'annulation complète d'une facture. Chaque situation a son outil : le **paiement** pour encaisser, l'**avoir** pour réduire ou annuler une facture déjà comptabilisée, la **remise en brouillon** pour une erreur détectée à temps.
+
+  Le consultant doit savoir choisir le bon outil, car un mauvais choix laisse des soldes qui ne s'annulent pas ou des numéros manquants. Cette leçon vous donne la règle de décision et les écrans correspondants.
+
+  ## Le mécanisme : un paiement est une pièce qui se lettre avec la facture
+  Un paiement est lui aussi une pièce comptable, rangée dans un journal de banque ou de caisse. Il crédite le compte client 411100 (ou débite le fournisseur 401100) et vient se **lettrer** avec la ligne de la facture : lettrées ensemble, les deux lignes se soldent.
+
+  Les états d'un paiement : **Brouillon**, **En cours de traitement**, **Payé**, **Annulée** et **Rejeté**. L'état de la facture suit : **Non payé**, **En cours de paiement**, **Payé**, **Partiellement réglé**. Avec Comptabilité Enterprise, la facture reste **En cours de paiement** tant que le paiement n'est pas rapproché d'une ligne de relevé ; avec la version Community, elle passe directement à **Payé**. Une réserve : si la méthode de paiement du journal n'a pas de compte de paiements en suspens, Odoo ne génère aucune écriture de paiement (leçon 2).
+
+  ## Configuration pas à pas : enregistrer un paiement
+  1. Ouvrez la facture comptabilisée dans **Comptabilité › Clients › Factures** (ou **Fournisseurs › Factures fournisseurs**).
+  2. Cliquez sur **Payer**. L'assistant propose le **Journal**, le **Mode de paiement**, le **Montant** et la **Date de règlement**.
+  3. Contrôlez le journal : banque ou caisse selon l'argent reçu. Un mauvais journal est l'erreur la plus fréquente.
+  4. Renseignez le **Mémo** (référence du virement ou du chèque).
+  5. Si le montant diffère du solde, choisissez l'**Écart de règlement** : *Laisser ouvert* ou *Marquer comme entièrement payé* avec le compte où comptabiliser la différence.
+  6. Cliquez sur **Créer un paiement**. Pour plusieurs factures du même client, sélectionnez-les dans la liste puis **Payer** : l'option **Regrouper les paiements** fusionne les règlements d'un même tiers.
+
+  ## Un exemple chiffré : paiement partiel puis avoir partiel
+  Le client paie 500 000 FCFA sur 1 475 000. Écriture : débit **Paiements entrants en suspens** 500 000 ; crédit 411100 500 000. La facture passe à **Partiellement réglé** et il reste 975 000 à encaisser.
+
+  Le carrelage cassé donne lieu à un avoir de 50 000 hors taxes, soit 9 000 de TVA et 59 000 au total. Écriture de l'avoir : débit 701100 Ventes 50 000 ; débit 443100 TVA facturée 9 000 ; crédit 411100 59 000. Si l'avoir est lettré avec la facture, le reste dû tombe à 916 000. L'avoir réduit les ventes et la TVA collectée, ce que ne ferait jamais un simple paiement.
+
+  ## L'avoir : le bouton qui corrige sans effacer
+  Sur une facture comptabilisée, le bouton **Avoir** ouvre un assistant avec le **Motif affiché sur l'avoir**, le **Journal** et la **Date d'extourne**. Deux boutons font des choses différentes :
+  - **Extourner** : crée un avoir **en brouillon**, que vous ajustez (montant partiel, lignes) avant de le confirmer. Il n'est pas lettré d'office ;
+  - **Extourner et créer une facture** : crée un avoir comptabilisé et lettré qui annule la facture, plus une nouvelle facture en brouillon à corriger.
+
+  Les avoirs de vente et d'achat portent leur propre série si la case **Séquence dédiée aux avoirs** est cochée. Côté fournisseur, l'équivalent s'appelle **Notes de crédit**.
+
+  ## Cas particuliers : fournisseur, devise, paiement groupé
+  Le paiement d'une facture fournisseur suit le même assistant **Payer**, avec le journal de banque et le mode de paiement. L'écriture est inverse : débit 401100 Fournisseurs, crédit **Paiements sortants en suspens**. Pour régler plusieurs factures d'un même fournisseur, sélectionnez-les dans la liste et activez **Regrouper les paiements** : un seul virement sort de la banque.
+
+  Pour une facture en euro, le taux du jour du règlement peut différer du taux du jour de la facture. Exemple : la facture de 1 180 EUR a été comptabilisée à 650 FCFA l'euro, soit 767 000 FCFA. Réglée à 660 FCFA, elle coûte 778 800 FCFA. L'écart de 11 800 FCFA est une **perte de change** : Odoo le passe automatiquement dans le journal **Différence de change**, vers les comptes de gains et de pertes de change de la localisation (776 et 676). Le fournisseur est bien soldé ; seul l'écart de taux apparaît en charge.
+
+  Enfin, un paiement reçu avant la facture, ou un avoir non encore utilisé, n'est pas perdu : il reste ouvert sur le compte du tiers. Sur la facture suivante du même client, Odoo affiche un bandeau de **crédits en circulation** (ou **débits en circulation** côté fournisseur) pour l'appliquer d'un clic.
+
+  ## Annuler, remettre en brouillon ou extourner : la règle de décision
+  - **Erreur détectée le jour même, facture non envoyée, période ouverte** : **Remettre en brouillon**, corriger, **Confirmer** de nouveau. Possible tant que la pièce n'est pas sécurisée par hachage et que sa période n'est pas verrouillée.
+  - **Facture envoyée ou comptabilisée depuis longtemps** : **Avoir** ou **Extourner**.
+  - **Brouillon inutile** : **Annuler** l'enregistrement.
+  - **Paiement erroné** : annuler le paiement le détache de la facture, qui redevient due ; si la période est verrouillée, on passe un nouveau mouvement plutôt que de modifier l'ancien.
+
+  Odoo signale aussi les **crédits en circulation** ou **débits en circulation** : un paiement ou un avoir non lettré qu'on peut appliquer à une facture ouverte du même tiers.
+
+  ## Bonne pratique : choisir le journal avant d'enregistrer le paiement
+  Avant de cliquer sur Créer un paiement, relisez le journal et le mode de paiement : un virement va dans le journal de banque, des espèces dans la caisse. Raison : le paiement se rapproche ensuite d'une ligne du relevé de cette banque ; dans un mauvais journal, il restera sans correspondance.
+
+  ## Erreur à éviter : annuler au lieu d'émettre un avoir
+  Symptôme : après avoir « annulé » une facture de 1 475 000 FCFA envoyée au client, le client l'a toujours dans ses papiers, le numéro manque dans votre suite, et le solde client ne correspond plus à ses propres relevés. Cause : une facture déjà transmise a été annulée ou remise en brouillon puis supprimée. Correctif : l'avoir, qui garde la piste d'audit et neutralise ventes, TVA et créance par une écriture inverse.
+
+  ## Au client : comment lui expliquer les corrections
+  « Quand un client vous paie, nous associons son paiement à sa facture et la facture se solde. Si une facture doit être corrigée après son envoi, nous émettons un avoir : c'est le document officiel qui l'annule en partie ou en totalité. Rien n'est effacé, donc vos auditeurs retrouvent toujours l'historique complet. »
+
+  ## À retenir
+  - Un paiement est une pièce comptable qui se lettre avec la facture ; le journal choisi détermine son rapprochement.
+  - Un paiement partiel laisse la facture en **Partiellement réglé** ; le reste dû se lit sur la facture.
+  - L'avoir réduit les ventes et la TVA collectée ; **Extourner** crée un brouillon, **Extourner et créer une facture** corrige en un clic.
+  - Remettre en brouillon n'est possible qu'hors hachage et hors période verrouillée.
+  - Facture envoyée ou ancienne : on émet un avoir, on ne supprime jamais.
+questions:
+  - id: q1
+    enonce: "Bâtir Cocody règle 500 000 FCFA sur une facture de 1 475 000 FCFA. Quel est l'état de la facture et le solde restant dû ?"
+    choix:
+      - "Payé, 0 FCFA"
+      - "Partiellement réglé, 975 000 FCFA"
+      - "Non payé, 1 475 000 FCFA"
+      - "Annulé, 975 000 FCFA"
+    reponse: 1
+    explication: "Le paiement partiel se lettre pour 500 000 et laisse 975 000 dus ; l'état de règlement est Partiellement réglé."
+  - id: q2
+    enonce: "Une facture de vente comptabilisée et envoyée contient 50 000 FCFA hors taxes de trop. Que faites-vous ?"
+    choix:
+      - "Je la supprime et j'en refais une"
+      - "Je modifie la ligne directement sans trace"
+      - "J'émets un avoir partiel de 50 000 hors taxes plus 9 000 de TVA"
+      - "J'enregistre un paiement de 59 000 FCFA"
+    reponse: 2
+    explication: "L'avoir réduit les ventes (701100) et la TVA collectée (443100) ; un paiement ne corrige que la créance, pas la vente."
+  - id: q3
+    enonce: "Après avoir enregistré un virement dans le journal de caisse par erreur, que constatez-vous au rapprochement bancaire ?"
+    choix:
+      - "Le virement n'a aucune ligne de relevé à laquelle se rapprocher"
+      - "Odoo corrige le journal tout seul"
+      - "Le solde client est automatiquement faux"
+      - "La facture passe à Annulé"
+    reponse: 0
+    explication: "Le paiement est dans la caisse alors que le relevé de la banque contient le virement : les deux ne se rejoignent jamais."
+  - id: q4
+    enonce: "Quel bouton de l'assistant d'avoir crée un avoir comptabilisé et lettré plus une nouvelle facture en brouillon ?"
+    choix:
+      - "Extourner"
+      - "Annuler"
+      - "Remettre en brouillon"
+      - "Extourner et créer une facture"
+    reponse: 3
+    explication: "Cette option annule la facture par un avoir lettré et prépare un brouillon de nouvelle facture à corriger."
+  - id: q5
+    enonce: "Une facture du jour, jamais envoyée, a un mauvais client. La période est ouverte et la pièce n'est pas sécurisée par hachage. Quelle est la méthode la plus simple ?"
+    choix:
+      - "Émettre un avoir total"
+      - "La remettre en brouillon, corriger le client puis la confirmer de nouveau"
+      - "Changer le plan comptable"
+      - "Archiver le client"
+    reponse: 1
+    explication: "Tant que la pièce n'est ni hachée ni dans une période verrouillée, remettre en brouillon est permis et évite un avoir inutile."
+  - id: q6
+    enonce: "Un client verse 1 480 000 FCFA pour une facture de 1 475 000. Quelle option de l'assistant Payer règle l'écart de 5 000 ?"
+    choix:
+      - "Le mode de paiement"
+      - "La date de règlement"
+      - "Le regroupement des paiements"
+      - "L'écart de règlement, avec un compte de comptabilisation de la différence"
+    reponse: 3
+    explication: "L'écart de règlement permet de laisser ouvert ou de solder la différence sur le compte choisi."

@@ -1,7 +1,7 @@
 """Routes des labs : catalogue, démarrage, correction, arrêt."""
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel
@@ -84,6 +84,11 @@ class LabSessionOut(BaseModel):
     completed_at: datetime | None
     xp_awarded: int
     last_attempt: AttemptOut | None
+    # File d'attente (status « queued ») : rang (1 = prochain) et nombre de personnes en attente.
+    queue_position: int | None = None
+    queue_size: int | None = None
+    # Date à laquelle le lab sera supprimé faute d'activité (status « running » ou « sleeping »).
+    idle_deadline: datetime | None = None
 
 
 class CheckResponse(BaseModel):
@@ -157,7 +162,31 @@ def _session_out(db: Session, settings: Settings, session: LabSession) -> LabSes
         completed_at=session.completed_at,
         xp_awarded=session.xp_awarded,
         last_attempt=AttemptOut(at=attempt.at, passed=attempt.passed, results=attempt.results) if attempt else None,
+        queue_position=service.queue_position(db, session) if session.status == LabStatus.QUEUED else None,
+        queue_size=service.queue_length(db) if session.status == LabStatus.QUEUED else None,
+        idle_deadline=(
+            session.last_activity_at + timedelta(minutes=settings.labs_idle_minutes)
+            if session.status in (LabStatus.RUNNING, LabStatus.SLEEPING)
+            else None
+        ),
     )
+
+
+def _promote(request: Request, db: Session, settings: Settings, now: datetime) -> None:
+    """Attribue les places libérées aux apprenants en file : la file avance dès qu'un lab s'arrête."""
+    service.promote_queue(
+        db, request.app.state.sessionmaker, settings, _backend(request), request.app.state.lab_catalog, now
+    )
+
+
+def _resume(
+    request: Request, background: BackgroundTasks, db: Session, settings: Settings, session: LabSession, now: datetime
+) -> LabSessionOut:
+    """Reprise d'un lab en veille : redémarrage immédiat s'il y a de la place, sinon mise en file."""
+    session = service.resume_session(db, settings, session, now)
+    if session.status == LabStatus.STARTING:
+        background.add_task(service.run_resume, request.app.state.sessionmaker, settings, _backend(request), session.id)
+    return _session_out(db, settings, session)
 
 
 def _own_session(db: Session, session_id: uuid.UUID, user: User) -> LabSession:
@@ -225,6 +254,13 @@ def start_lab(
     if prepared is not None and not prepared.claimed and prepared.lab_id == lab.id and prepared.odoo_version == version:
         # Le lab a été préparé pendant la lecture du ticket : accès immédiat (ou presque).
         return _session_out(db, settings, service.claim_session(db, settings, prepared, now))
+    if (
+        prepared is not None
+        and prepared.status == LabStatus.SLEEPING
+        and prepared.lab_id == lab.id
+        and prepared.odoo_version == version
+    ):
+        return _resume(request, background, db, settings, prepared, now)  # « Démarrer » reprend le lab en veille
     try:
         session = service.create_session(db, settings, user, lab, now, version, backend=backend)
     except service.LabAlreadyActiveError as exc:
@@ -235,7 +271,8 @@ def start_lab(
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "Tous les labs sont occupés, réessayez dans quelques minutes."
         ) from exc
-    background.add_task(service.run_start, request.app.state.sessionmaker, settings, backend, lab, session.id)
+    if session.status == LabStatus.STARTING:  # « queued » : la file démarrera le lab quand une place se libère
+        background.add_task(service.run_start, request.app.state.sessionmaker, settings, backend, lab, session.id)
     return _session_out(db, settings, session)
 
 
@@ -280,12 +317,30 @@ def current_session(
 ) -> LabSessionOut:
     backend = _backend(request)
     service.reap(db, backend, settings, now)
+    _promote(request, db, settings, now)
     session = service.active_session(db, user.id)
     if session is None or not service.ensure_alive(db, backend, session):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Aucun lab en cours")
-    session.last_activity_at = now  # la page du lab ouverte compte comme une activité
-    db.commit()
+    # Consulter la page ne compte pas comme une activité : seul le trafic réel d'Odoo, une correction ou une
+    # reprise maintiennent le lab en vie (sinon un onglet oublié garderait un lab pendant des heures).
     return _session_out(db, settings, session)
+
+
+@router.post("/sessions/{session_id}/resume", response_model=LabSessionOut, dependencies=[Depends(require_csrf)])
+def resume_lab(
+    session_id: uuid.UUID,
+    request: Request,
+    background: BackgroundTasks,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    now: datetime = Depends(get_now),
+) -> LabSessionOut:
+    """Reprend un lab mis en veille (conteneur arrêté pour libérer la mémoire, base conservée)."""
+    session = _own_session(db, session_id, user)
+    if session.status != LabStatus.SLEEPING:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ce lab n'est pas en veille")
+    return _resume(request, background, db, settings, session, now)
 
 
 @router.post("/sessions/{session_id}/check", response_model=CheckResponse, dependencies=[Depends(require_csrf)])
@@ -335,8 +390,11 @@ def stop_lab(
     request: Request,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    now: datetime = Depends(get_now),
 ) -> Response:
     session = _own_session(db, session_id, user)
     if session.status in service.ACTIVE:
         service.stop_session(db, _backend(request), session)
+        _promote(request, db, settings, now)  # la place libérée va tout de suite au premier de la file
     return Response(status_code=status.HTTP_204_NO_CONTENT)

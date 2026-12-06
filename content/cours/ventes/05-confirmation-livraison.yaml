@@ -1,0 +1,189 @@
+id: ventes-05
+module: ventes
+niveau: debutant
+ordre: 5
+titre: Confirmation de la commande et livraison
+duree_minutes: 25
+xp: 40
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : promettre une date, puis la tenir
+  Le promoteur confirme sa commande de 300 m² de carrelage. Le vendeur promet « une livraison jeudi ».
+  Dans l'entrepôt, le magasinier ne voit que 200 m² en stock. S'il livre 200 m² sans rien noter, personne ne
+  sait que 100 m² restent dus, le client attend et la facture est établie sur la mauvaise quantité.
+
+  La confirmation d'une commande est le moment où le vendeur s'engage et où l'entreprise doit agir. Le
+  consultant doit configurer ce passage de relais : la date promise, la façon de livrer (tout d'un coup ou
+  au fur et à mesure), le suivi des quantités réellement livrées et la gestion du reste à livrer.
+
+  ## Ce que fait la confirmation
+  Au clic sur **Confirmer**, le devis passe à **Commande client** et le module **Inventaire** reçoit un
+  besoin pour chaque ligne de **bien** (`sale_stock`). Odoo applique les règles d'approvisionnement du produit
+  et crée un **bon de livraison** : `stock.picking`, visible par le bouton **Livraison** de la commande et
+  dans *Inventaire › Opérations › Livraisons*.
+
+  Si le stock est disponible, le bon est **Prêt** : les quantités sont réservées. S'il ne l'est pas, le bon
+  reste **En attente**. Les lignes de **service** ne génèrent aucune livraison.
+
+  Dès que le magasinier valide le bon, la **quantité livrée** de chaque ligne se met à jour. Elle alimente
+  le **statut de livraison** : **Non livré** (rien n'est parti), **A commencé**, **Partiellement livré** et
+  **Entièrement livré**. Ce statut a un rôle direct sur la facturation si le produit se facture sur les
+  quantités livrées (leçon 6).
+
+  ## Dates et délais : la date promise
+  Trois réglages composent la date prévue de livraison :
+  - **Délai de livraison au client** sur la fiche produit (onglet **Inventaire**), en jours : c'est le délai
+    promis entre la confirmation et la livraison ;
+  - **Jours de sécurité à la vente** de la société (*Inventaire › Configuration › Paramètres*, case **Délai
+    de sécurité**) : Odoo planifie la livraison ce nombre de jours plus tôt que la date promise, pour garder
+    une marge ;
+  - **Date de livraison** sur le devis (onglet **Autres informations**, groupe **Expédition**) : si elle est
+    renseignée, c'est elle qui sert d'échéance à la place des délais produits.
+
+  La **Date prévue** s'affiche sur la commande ; la **Date effective** est celle de la première livraison
+  terminée. Quand un bon de livraison est en retard, une alerte de replanification apparaît sur la commande.
+
+  ## Politique d'expédition et entrepôt
+  Dans l'onglet **Autres informations**, la **Politique d'expédition** a deux valeurs :
+  - **Aussi vite que possible** : la livraison démarre avec ce qui est disponible ; la date prévue suit le
+    délai le plus court des lignes ;
+  - **Quand tous les articles sont prêts** : rien ne part tant que tout n'est pas disponible ; la date
+    prévue suit le délai le plus long.
+
+  Le défaut se règle dans *Inventaire › Configuration › Paramètres* (**Quand commencer la livraison**). La
+  politique et l'**Entrepôt** ne se modifient plus une fois la commande confirmée. L'entrepôt par défaut
+  vient des préférences du vendeur (**Entrepôt par défaut**) quand l'entreprise a plusieurs entrepôts.
+
+  ## Le travail du magasinier et les livraisons partielles
+  Le magasinier ouvre le bon dans *Inventaire › Opérations › Livraisons*, vérifie les quantités et clique sur
+  **Valider**. Quand il a préparé moins que la **Demande**, Odoo ouvre un assistant avec deux boutons :
+  **Créer un reliquat** et **Aucun reliquat**.
+  - **Créer un reliquat** crée un second bon pour le reste ; la commande reste *Partiellement livrée*.
+  - **Aucun reliquat** annule le reste : la commande ne sera plus livrée pour ces quantités.
+
+  Le vendeur n'a rien à faire : il suit l'avancement sur la commande (boutons **Livraison**, colonne
+  **Quantité livrée** des lignes, statut de livraison). Sur le devis, une icône de prévision de stock
+  s'affiche sur les lignes de produits suivis en stock, en rouge quand la quantité ne sera pas disponible à
+  la date prévue.
+
+  ## Configuration pas à pas : préparer la livraison
+  1. *Inventaire › Configuration › Paramètres* : choisissez la **Politique d'expédition** par défaut et
+     cochez **Délai de sécurité** (1 jour, par exemple), puis enregistrez.
+  2. Fiche produit, onglet **Inventaire** : renseignez le **Délai de livraison au client** (3 jours pour le
+     carrelage).
+  3. Fiche utilisateur du vendeur (préférences) : choisissez l'**Entrepôt par défaut**, si plusieurs
+     entrepôts existent.
+  4. Créez un devis de test de 300 m² avec 200 m² en stock : lisez la **Date prévue** et l'icône de
+     prévision de stock.
+  5. Confirmez, ouvrez **Livraison**, validez 200 m² et choisissez **Créer un reliquat**.
+  6. Revenez sur la commande : vérifiez le statut **Partiellement livré** et la **Quantité livrée** de 200.
+
+  ## Exemple chiffré : une commande livrée en deux fois
+  La commande du promoteur : 300 m² de carrelage à 8 500 FCFA, soit 2 550 000 FCFA hors taxes, avec une
+  politique **Aussi vite que possible**. Le stock est de 200 m².
+  - Confirmation le 10 ; délai client 3 jours : date promise le 13 ; avec 1 jour de sécurité, la livraison
+    est planifiée au 12.
+  - Livraison 1 : 200 m², 1 700 000 HT, TVA 306 000, soit 2 006 000 FCFA ; le statut passe à *Partiellement
+    livré*.
+  - Après réception de marchandise, livraison 2 : 100 m², 850 000 HT, TVA 153 000, soit 1 003 000 FCFA ; le
+    statut passe à *Entièrement livré*.
+  - Total : 2 006 000 + 1 003 000 = 3 009 000 FCFA, soit 2 550 000 hors taxes plus 459 000 de TVA.
+
+  Avec **Quand tous les articles sont prêts**, aucun camion ne part avant le jour où les 300 m² sont
+  disponibles.
+
+  ## Cas particuliers
+  - **Augmenter la quantité d'une commande confirmée** : Odoo lance un nouveau besoin pour la différence.
+  - **Diminuer sous la quantité déjà livrée** : Odoo refuse et demande de créer un retour dans l'Inventaire
+    (leçon 7).
+  - **Changer l'adresse de livraison** pendant qu'une livraison est ouverte : Odoo affiche un avertissement
+    sur les bons concernés.
+  - **Commande sans stock** : la confirmation reste possible ; le bon attend la marchandise, signalé par la
+    prévision en rouge.
+  - **Biens non suivis en stock** : la commande génère quand même un bon de livraison, sans suivi de
+    quantités.
+  - **Services** : pas de bon de livraison ; la quantité se saisit à la main ou vient d'un projet.
+  - **Aucun reliquat** : le statut de livraison peut afficher *Entièrement livré* alors que la quantité
+    livrée reste inférieure à la quantité commandée.
+
+  ## Bonne pratique : une date de livraison réaliste, vérifiée avant de confirmer
+  Renseignez les délais produits, gardez un jour de sécurité et regardez la prévision de stock sur le devis
+  avant de promettre une date. La raison : la date que le client lit est celle que le magasin planifie ; une
+  promesse faite sans voir le stock devient un retard. Si le client exige une date précise, saisissez-la dans
+  **Date de livraison** au lieu de la noter en commentaire.
+
+  ## Erreur à éviter : valider une livraison partielle sans reliquat
+  Le magasinier ne prépare que 200 m² sur 300 et clique sur **Aucun reliquat** par habitude. Symptôme : la
+  commande affiche *Entièrement livré*, le client réclame ses 100 m² et aucune livraison n'est prévue.
+  Correctif : choisissez **Créer un reliquat** sauf annulation décidée avec le vendeur. Si le reste a été
+  refusé par erreur, prévenez le responsable des ventes pour qu'il le relance clairement, par exemple par une
+  nouvelle commande.
+
+  ## Au client : comment expliquer la livraison
+  « Dès que vous confirmez, notre magasin reçoit l'ordre de préparer votre marchandise et une date de
+  livraison vous est annoncée. Si tout n'est pas disponible, nous pouvons livrer en deux fois ou attendre
+  d'avoir tout : c'est vous qui choisissez. À chaque livraison, la quantité réellement partie est enregistrée
+  et vous ne payez que ce qui est livré. »
+
+  ## À retenir
+  - La confirmation crée un bon de livraison pour les biens ; les services n'en ont pas.
+  - La date prévue vient du délai client du produit, du délai de sécurité et de la Date de livraison.
+  - La politique d'expédition choisit entre livrer au fur et à mesure et tout livrer d'un coup ; elle se
+    fige à la confirmation.
+  - Valider moins que la demande ouvre l'assistant : Créer un reliquat garde le reste à livrer.
+  - La quantité livrée et le statut de livraison guident la facturation de la leçon suivante.
+questions:
+  - id: q1
+    enonce: "Le magasinier a préparé 200 m² sur 300 m² commandés et clique sur Valider. Quel choix garde une trace des 100 m² restants ?"
+    choix:
+      - "Aucun reliquat"
+      - "Annuler la réservation"
+      - "Créer un reliquat"
+      - "Mettre à jour les prix"
+    reponse: 2
+    explication: "Créer un reliquat génère un second bon de livraison pour le reste ; Aucun reliquat annule la quantité manquante."
+  - id: q2
+    enonce: "Le client exige de recevoir les 300 m² en une seule fois, jamais en deux. Que réglez-vous avant de confirmer ?"
+    choix:
+      - "La Politique d'expédition à « Quand tous les articles sont prêts »"
+      - "La liste de prix du client"
+      - "Le Délai de livraison au client à 0 jour"
+      - "La case Remises dans les paramètres"
+    reponse: 0
+    explication: "Avec cette politique, la livraison ne part pas tant que tous les articles ne sont pas disponibles ; le réglage se fige à la confirmation."
+  - id: q3
+    enonce: "Une commande confirmée porte sur 150 m², dont 100 m² déjà livrés. Le vendeur veut ramener la ligne à 80 m². Que se passe-t-il ?"
+    choix:
+      - "La ligne passe à 80 m² et le client est remboursé"
+      - "La livraison déjà faite est annulée"
+      - "Rien : la quantité est modifiée sans contrôle"
+      - "Odoo refuse et demande de créer un retour dans l'Inventaire"
+    reponse: 3
+    explication: "On ne peut pas diminuer la quantité commandée sous la quantité déjà livrée ; il faut matérialiser le retour de marchandise."
+  - id: q4
+    enonce: "Le client demande une livraison précise le 20 du mois, quels que soient les délais habituels. Où l'enregistrez-vous ?"
+    choix:
+      - "Dans la Référence client"
+      - "Dans le champ Date de livraison, onglet Autres informations"
+      - "Dans les Conditions de paiement"
+      - "Dans la note du devis uniquement"
+    reponse: 1
+    explication: "La Date de livraison, si elle est renseignée, remplace les délais produits comme échéance de planification de la livraison."
+  - id: q5
+    enonce: "Une commande de 300 m² a été livrée à hauteur de 200 m², avec un reliquat en attente. Quel statut de livraison affiche-t-elle ?"
+    choix:
+      - "Non livré"
+      - "Entièrement livré"
+      - "Partiellement livré"
+      - "Annulé"
+    reponse: 2
+    explication: "Une livraison terminée et un reliquat encore ouvert donnent le statut Partiellement livré ; Entièrement livré exige que tous les bons soient terminés ou annulés."
+  - id: q6
+    enonce: "Une commande ne contient que du transport et de la pose. Le magasinier ne voit aucun bon de livraison. Est-ce une anomalie ?"
+    choix:
+      - "Non, les lignes de service ne génèrent aucune livraison"
+      - "Oui, il faut recréer la commande"
+      - "Oui, il faut cocher Suivre l'inventaire sur les services"
+      - "Oui, il faut changer la politique d'expédition"
+    reponse: 0
+    explication: "Seuls les biens passent par l'entrepôt ; les services se suivent par leur propre quantité livrée."

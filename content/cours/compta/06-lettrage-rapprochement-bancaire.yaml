@@ -1,0 +1,116 @@
+id: compta-06
+module: compta
+niveau: debutant
+ordre: 6
+titre: Lettrage et rapprochement bancaire
+duree_minutes: 30
+xp: 45
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : prouver que la comptabilité correspond à la banque
+  À la fin du mois, le directeur de Matériaux du Banco SARL demande deux preuves. La première : « Quelles factures mes clients n'ont-ils pas encore payées ? » La seconde : « Le solde de ma banque dans Odoo est-il celui que m'annonce la Banque Lagunaire ? » Les deux se règlent par un même geste, qui associe des lignes entre elles.
+
+  Le **lettrage** associe, sur un compte de tiers, les lignes qui se compensent : une facture (débit 411100) et son paiement (crédit 411100). Le **rapprochement bancaire** associe chaque ligne du relevé de la banque à la facture ou au paiement qu'elle règle. Le rapprochement bancaire en écran dédié est une fonction **Enterprise** ; le lettrage existe aussi dans la version Community.
+
+  ## Le mécanisme : trois niveaux, un vocabulaire
+  Une ligne du **relevé** est une transaction de la banque. Au rapprochement, elle est associée à des lignes d'Odoo. Le vocabulaire à retenir :
+  - **Lettrage intégral** : les lignes associées se soldent à zéro, un numéro **Lettrage #** s'affiche sur les écritures ;
+  - **Rapprochement partiel** : le total n'est pas nul, un reste demeure ouvert (acompte, solde de facture) ;
+  - **Annuler le lettrage** : sépare à nouveau les lignes, en cas d'erreur.
+
+  Le rapprochement fait passer la contrepartie de la ligne de relevé du **Compte d'attente de la banque** vers le **compte de paiements en suspens**, qui se solde avec le paiement (leçon 2). Vous ne saisissez aucune écriture : Odoo remplace lui-même la ligne d'attente.
+
+  ## Configuration pas à pas : brancher une banque et ses règles
+  1. **Comptabilité › Tableau de bord** : sur la carte du journal de la Banque Lagunaire, cliquez sur **Configuration de la banque** si le journal n'est pas encore relié à un compte (leçon 2).
+  2. Importez le relevé avec **Importer un fichier**. Formats acceptés : CSV, XLS, XLSX, OFX, QIF, CAMT. Une même transaction ne peut être importée qu'une seule fois : Odoo ignore les doublons.
+  3. Cliquez sur **Transactions** ou sur **N à lettrer** pour ouvrir l'écran de rapprochement.
+  4. Dans l'écran de rapprochement, le bouton **Gérer modèles** ouvre les **Modèles de rapprochement** (`account.reconcile.model`) pour créer des règles : déclenchement **Manuel** ou **Automatisée**, filtres par journal, montant, libellé ou partenaire, et lignes de contrepartie.
+  5. Pour des frais de tenue de compte, créez un modèle dont la ligne vise un compte de charge bancaire (classe 6) ; testez-le sur une vraie ligne avant de passer en automatisé.
+  6. Pour les mouvements internes (caisse vers banque), servez-vous du modèle **Virements internes**, qui écrit sur le compte de transfert 585.
+
+  ## Le rapprochement au quotidien
+  Sur l'écran, chaque ligne de relevé propose une correspondance. Les boutons clés : **Réconcilier**, pour valider ; **Client**, **Fournisseur** et **Compte** pour affecter la ligne ; **Charger facture** pour chercher une pièce ; **Révisé** pour marquer la ligne contrôlée ; **Supprimer transaction**. Les filtres **Lettré**, **Non lettré** et **À vérifier** isolent le travail restant. Le tableau de bord résume : **Solde**, **Dernier relevé**, **N à lettrer**, **N à vérifier**.
+
+  Pour le lettrage des comptes de tiers hors banque, passez par **Comptabilité › Clôture › Réconcilier** (éléments à lettrer) ou par la fiche du partenaire. Le **Lettrage automatique** propose des paires évidentes.
+
+  ## Un exemple chiffré : le relevé de la Banque Lagunaire
+  Solde d'ouverture 3 000 000 FCFA. Mouvements du mois : encaissement client de 1 475 000, paiement fournisseur de 944 000, frais bancaires de 15 000. Solde de clôture : 3 000 000 + 1 475 000 − 944 000 − 15 000 = 3 516 000. Rapprochement : le virement de 1 475 000 se lettre avec la facture de Bâtir Cocody ; les 944 000 avec la facture fournisseur ; les 15 000 de frais passent par un modèle vers un compte de charge. Un deuxième paiement fournisseur de 200 000, enregistré dans Odoo mais encore absent du relevé, reste un **paiement sortant en suspens** : le rapport de rapprochement le liste à part, jusqu'à ce que la banque le débite.
+
+  ## Cas particuliers et rapport de rapprochement
+  Le lien **Rapport** de la carte bancaire ouvre le **Rapport des rapprochements bancaires** : **Solde bancaire**, **Solde du dernier relevé**, **Transactions sans relevé**, **Opérations diverses**, **Paiements entrants en suspens** et **Paiements sortants en suspens**. Il explique chaque écart entre Odoo et la banque. Cas fréquents : un client règle plusieurs factures en un virement (on lettre la ligne avec toutes les factures) ; un paiement partiel (rapprochement partiel) ; une ligne sans pièce (on cherche le justificatif, on ne force pas).
+
+  Attention à un piège de configuration : le modèle **Frais bancaires** livré par défaut cherche le texte anglais « Bank Fees » dans le libellé et n'a pas de compte préparamétré. Avec un relevé en français (« FRAIS DE TENUE DE COMPTE »), il ne se déclenche pas : adaptez son libellé et son compte.
+
+  ## Repérer un paiement saisi en double
+  Une anomalie revient chez les clients : un paiement enregistré deux fois, une fois depuis la facture et une fois par une saisie manuelle. La facture se solde avec le premier ; le second reste non lettré sur le compte client, et le client paraît avoir une avance qui n'existe pas. Signes visibles : un **crédit en circulation** proposé sur la facture suivante du même client, et une ligne du relevé qui ne trouve qu'un seul des deux paiements. Pour corriger, ouvrez les écritures du compte 411100 du client, repérez les lignes sans numéro de **Lettrage #**, puis **Annuler le lettrage** si une association est erronée et annulez le paiement en trop. Contrôlez ensuite que la ligne de relevé est associée au bon paiement.
+
+  ## Bonne pratique : rapprocher chaque semaine, pas chaque trimestre
+  Importez le relevé et rapprochez au moins une fois par semaine ; traitez en priorité **À vérifier**. Raison : une petite file de lignes se règle en quelques minutes avec les modèles automatiques, alors qu'un trimestre de relevés cumulés cache les erreurs de journal ou de montant.
+
+  ## Erreur à éviter : forcer une ligne sur le compte d'attente
+  Symptôme : le **Compte d'attente de la banque** garde un solde de plusieurs millions de FCFA, des factures restent « En cours de paiement » et le rapport de rapprochement ne tombe pas à zéro. Cause : des lignes de relevé ont été validées sans pièce, pour « faire disparaître » la file. Correctif : pour chaque ligne, retrouver la facture, le paiement ou la nature de l'opération ; créer le paiement manquant, ou le modèle de contrepartie, puis lettrer.
+
+  ## Au client : comment lui expliquer le rapprochement
+  « Chaque ligne de votre relevé de banque est associée à la facture qu'elle règle. Quand toutes les lignes sont associées, votre solde dans Odoo est celui de la banque, au franc près, et vos factures payées sont soldées. Les écarts éventuels sont expliqués dans un rapport : c'est un contrôle de fin de mois, pas un casse-tête. »
+
+  ## À retenir
+  - Lettrer, c'est associer sur un même compte de tiers des lignes qui se compensent ; le résultat s'affiche par un numéro de lettrage.
+  - Le rapprochement bancaire associe les lignes du relevé aux factures et paiements (fonction Enterprise).
+  - Les modèles de rapprochement automatisent frais, virements internes et cas récurrents ; on les teste avant de les automatiser.
+  - Le Rapport des rapprochements bancaires explique l'écart par les paiements en suspens.
+  - Aucun solde ne doit rester sur le compte d'attente de la banque à la clôture.
+questions:
+  - id: q1
+    enonce: "Que signifie lettrer une facture et un paiement ?"
+    choix:
+      - "Les supprimer pour alléger la comptabilité"
+      - "Les associer sur un même compte de tiers, parce qu'ils se compensent"
+      - "Les envoyer au client"
+      - "Les copier dans un autre journal"
+    reponse: 1
+    explication: "Le lettrage associe des lignes qui se soldent sur le compte 411100 ou 401100 ; la facture est alors payée."
+  - id: q2
+    enonce: "Le relevé de la banque indique 3 516 000 FCFA. Un paiement fournisseur de 200 000 FCFA enregistré hier dans Odoo n'y figure pas encore. Où le retrouvez-vous dans le Rapport des rapprochements bancaires ?"
+    choix:
+      - "Dans le Compte d'attente de la banque"
+      - "Dans les Paiements entrants en suspens"
+      - "Dans les Paiements sortants en suspens"
+      - "Dans la TVA récupérable"
+    reponse: 2
+    explication: "Tant que la banque ne l'a pas débité, un paiement sortant saisi dans Odoo reste en suspens ; le rapport le liste à part pour expliquer l'écart."
+  - id: q3
+    enonce: "Les frais de tenue de compte arrivent chaque mois avec le libellé « FRAIS TENUE DE COMPTE ». Que mettez-vous en place ?"
+    choix:
+      - "Un modèle de rapprochement qui cible ce libellé et un compte de charge bancaire"
+      - "Une position fiscale"
+      - "Une facture client mensuelle"
+      - "Une nouvelle taxe"
+    reponse: 0
+    explication: "Le modèle de rapprochement reconnaît le libellé et propose la contrepartie ; on le teste avant de l'automatiser."
+  - id: q4
+    enonce: "Le modèle « Frais bancaires » livré avec Odoo ne s'applique jamais à un relevé en français. Pourquoi ?"
+    choix:
+      - "Les modèles livrés ne fonctionnent qu'en Enterprise"
+      - "Son filtre cherche le texte anglais « Bank Fees » dans le libellé et il n'a pas de compte préparamétré"
+      - "La banque n'est pas rattachée à un journal"
+      - "La TVA est incorrecte"
+    reponse: 1
+    explication: "Le filtre de libellé est en anglais ; il faut l'adapter au vocabulaire de la banque et choisir le compte de charge."
+  - id: q5
+    enonce: "Le compte d'attente de la banque affiche 3 200 000 FCFA au 30 du mois. Que faites-vous ?"
+    choix:
+      - "Une écriture manuelle pour le ramener à zéro"
+      - "Je valide toutes les lignes en bloc pour vider la file"
+      - "Je reprends les lignes une à une et je les associe à leurs factures, paiements ou modèles"
+      - "Je change de journal bancaire"
+    reponse: 2
+    explication: "Le solde d'attente est du travail non fini ; le masquer par une écriture ou une validation sans pièce cache l'erreur."
+  - id: q6
+    enonce: "Un client règle trois factures par un seul virement de 1 800 000 FCFA. Comment rapprochez-vous la ligne du relevé ?"
+    choix:
+      - "Je l'ignore et je saisis trois paiements"
+      - "Je crée trois relevés distincts"
+      - "Je supprime deux factures"
+      - "Je l'associe aux trois factures dans le même rapprochement"
+    reponse: 3
+    explication: "Une ligne de relevé peut être associée à plusieurs lignes de tiers ; le lettrage solde alors les trois factures ensemble."

@@ -1,0 +1,121 @@
+id: achats-06
+module: achats
+niveau: debutant
+ordre: 6
+titre: Réapprovisionnement et achats automatiques
+duree_minutes: 25
+xp: 40
+lab: achats-deb-1
+contenu: |
+  ## Le besoin métier : ne plus commander « au feeling »
+  Chez Céramiques du Plateau, le grès cérame se vend vite. Quand le stock tombe trop bas, un chantier est retardé ; quand on commande trop, l'argent dort au dépôt de Yopougon. La responsable des achats ne veut pas contrôler à la main 600 références chaque lundi. Elle veut qu'Odoo prépare lui-même les demandes de prix dès que le stock prévu passe sous un seuil, en tenant compte du délai du fournisseur.
+
+  Ce mécanisme s'appelle le **réapprovisionnement**. Il relie trois éléments : une **règle** (minimum, maximum), la route **Acheter** de l'entrepôt et un **tarif fournisseur** (leçon 2). Cette leçon traite le côté Achats ; le fonctionnement des routes et des règles de stock est détaillé dans la leçon Routes et règles de stock du module Inventaire, que nous ne reprenons pas ici.
+
+  ## Le mécanisme : du besoin à la demande de prix
+  Stock prévu sous le minimum → Règle de réapprovisionnement → Route Acheter → Demande de prix brouillon
+
+  Le **stock prévu** est le stock disponible, plus les réceptions attendues, moins les sorties prévues. Quand il passe sous la quantité minimale, Odoo calcule la quantité à commander pour revenir au maximum. Il tient compte des demandes de prix déjà en cours (brouillon, envoyée ou à approuver) pour ne pas commander deux fois. La commande est ensuite générée en **brouillon** : un acheteur la contrôle, l'envoie et la confirme. Odoo prépare, il ne décide pas à votre place.
+
+  ## Préparer le produit pas à pas
+  1. Ouvrez la fiche produit (**Achats › Produits › Produits**) et vérifiez le type *Biens* avec **Suivre l'inventaire** coché, ainsi que la case **Achats**.
+  2. Vérifiez l'entrepôt : dans **Inventaire › Configuration › Gestion de l'entrepôt › Entrepôts**, l'option **Acheter pour réapprovisionner** doit être cochée. C'est le cas par défaut sur l'entrepôt principal. La route **Acheter** appartient à l'entrepôt : elle ne se coche pas sur le produit.
+  3. Dans l'onglet **Achats**, vérifiez le tarif fournisseur : un fournisseur, un prix, un délai. Sans ligne valide, aucune commande ne sera créée.
+  4. Ouvrez **Inventaire › Opérations › Approvisionnement › Réassort** (réservé aux responsables de stock) et créez une ligne : le produit, l'emplacement, les quantités **Min** et **Max**.
+  5. Choisissez le **Déclencheur** : *Automatique* pour que le planificateur crée la demande seul, *Manuelle* pour la voir dans la liste et cliquer sur **Commander**.
+  6. Au besoin, indiquez un **Multiple** : une unité (carton, palette) dans laquelle la quantité est arrondie à l'entier supérieur.
+  7. Lancez le test : pour une règle manuelle, cliquez sur **Commander** et ouvrez la demande de prix créée.
+
+  ## Le planificateur et les délais
+  Le planificateur est une action planifiée appelée **Approvisionnement : lancer le planificateur**, exécutée une fois par jour. Elle traite les règles en déclencheur automatique. Les règles manuelles se déclenchent avec le bouton **Commander** de la liste Réassort.
+  Odoo programme la commande en partant de la date de réception voulue, moins le **Délai** du fournisseur de la ligne de prix. Le paramètre **Jours pour acheter**, dans **Inventaire › Configuration › Paramètres** (section Planification avancée), ajoute la marge dont l'équipe a besoin pour confirmer la commande. Ces délais s'additionnent : plus ils sont longs, plus Odoo commande tôt.
+
+  ## Exemple chiffré : une règle min/max
+  Le grès cérame 60 × 60 a une règle : minimum 100 m², maximum 400 m², multiple en cartons de 1,44 m².
+  1. Stock prévu de 120 m² : la règle n'agit pas, car 120 est supérieur au minimum de 100.
+  2. Après une grosse vente, le stock prévu tombe à 80 m². Il passe sous le minimum.
+  3. Odoo calcule 400 − 80 = 320 m² à commander. Arrondi à l'entier supérieur de cartons de 1,44 m² : 320 ÷ 1,44 = 222,2, soit 223 cartons, ou 321,12 m².
+  4. Une demande de prix de 223 cartons est créée chez le fournisseur de tête, au prix de sa ligne de tarif.
+  5. Le lendemain, le stock prévu intègre les 223 cartons attendus : Odoo ne recommande pas.
+  La règle n'est donc ni une alarme ni une garantie : c'est un calcul qui s'appuie sur la qualité du stock prévu et du tarif.
+
+  ## Regrouper les demandes de prix et les lire
+  Le réapprovisionnement ajoute les lignes à une demande de prix **brouillon** du même fournisseur, quand l'opération de réception, la société, l'acheteur et la devise sont identiques. Le réglage **Grouper les demandes de prix** de la fiche fournisseur (onglet Ventes & Achats) fixe la règle : *Sur commande* regroupe les besoins de réapprovisionnement, sauf ceux liés à une commande client (MTO), *Quotidien* ceux dont l'arrivée prévue tombe le même jour, *Hebdomadaire* la même semaine, *Toujours* sans condition de date.
+  Pour savoir d'où vient une demande automatique, ouvrez-la et lisez le champ **Source** : il porte la référence du besoin, comme la règle de réapprovisionnement ou la commande client. Une demande qui regroupe plusieurs besoins liste plusieurs sources. La date de commande est déjà calculée avec le délai fournisseur : c'est la date limite pour confirmer et tenir l'arrivée prévue.
+
+  ## Commande sur demande et livraison directe
+  - **Réapprovisionner sur commande (MTO)** : option du module Achats (section Logistique, si Ventes est installé). Elle ajoute une route qui déclenche une demande de prix dès qu'une commande client est confirmée, avec un lien direct entre les deux documents.
+  - **Dropshipping** : autre option de la même section. Le fournisseur livre directement chez le client. La demande de prix créée porte alors l'adresse de livraison du client, au lieu de celle du dépôt.
+  Ces deux flux se déclenchent par la vente, pas par le niveau de stock : on les réserve aux produits sur commande ou aux gros volumes.
+
+  ## Bonne pratique : régler min et max à partir du délai, pas au hasard
+  Le minimum doit couvrir la consommation moyenne pendant le délai du fournisseur, plus une marge de sécurité. Pour un fournisseur à 45 jours qui écoule 80 m² par semaine, le minimum sera nettement supérieur à celui d'un grossiste à 3 jours. La raison : un minimum trop bas déclenche la commande quand il est déjà trop tard, un minimum trop haut immobilise de la trésorerie.
+
+  ## Erreur à éviter : une règle sans tarif fournisseur valide
+  Symptôme : le bouton Commander affiche une erreur « Il n'y a pas de prix fournisseur correspondant… (aucun fournisseur défini, quantité minimale non atteinte, dates non valides) », ou le planificateur ne crée rien. Le correctif : compléter la liste des fournisseurs du produit, vérifier les dates de validité et la quantité minimale, puis relancer.
+
+  ## Au client : expliquer le réapprovisionnement
+  « Vous fixez, pour chaque produit, un niveau en dessous duquel il faut recommander et un niveau à atteindre. Odoo surveille le stock en tenant compte de ce qui est déjà commandé et de ce qui est promis aux clients. Quand il faut recommander, il prépare la demande de prix à votre place, avec le prix et le délai du fournisseur. Votre acheteuse la vérifie et l'envoie : le contrôle reste humain. »
+
+  ## À retenir
+  - Une règle min/max, l'option Acheter pour réapprovisionner de l'entrepôt et un tarif fournisseur valide forment le trio indispensable.
+  - Odoo commande jusqu'au maximum quand le stock prévu passe sous le minimum, en arrondissant au Multiple.
+  - Les demandes de prix en cours comptent déjà dans le stock prévu : pas de doublon.
+  - Le planificateur tourne chaque jour pour le déclencheur Automatique ; Manuelle utilise le bouton Commander.
+  - Le champ Source d'une demande indique le besoin à l'origine de la commande.
+  - MTO et dropshipping se déclenchent par la vente, pas par le niveau de stock.
+questions:
+  - id: q1
+    enonce: Minimum 100 m², maximum 400 m², stock prévu de 80 m². Combien Odoo propose-t-il de commander, sans multiple ?
+    choix:
+      - 20 m²
+      - 100 m²
+      - 320 m²
+      - 400 m²
+    reponse: 2
+    explication: "Odoo vise le maximum à partir du stock prévu : 400 − 80 = 320 m²."
+  - id: q2
+    enonce: Le stock prévu est de 120 m² avec un minimum de 100 m². La responsable s'étonne qu'aucune demande de prix ne soit créée. Que répondez-vous ?
+    choix:
+      - Le stock prévu n'est pas sous le minimum, donc rien à commander
+      - Le planificateur ne tourne pas le week-end
+      - Le produit n'a pas de tarif
+      - La règle est cassée, il faut la recréer
+    reponse: 0
+    explication: La règle agit uniquement quand le stock prévu passe sous le minimum.
+  - id: q3
+    enonce: Le bouton Commander d'une règle affiche « aucun prix fournisseur correspondant ». Que faites-vous ?
+    choix:
+      - Vous supprimez la règle
+      - Vous changez la route en MTO
+      - Vous baissez le minimum
+      - Vous complétez ou corrigez la liste des fournisseurs du produit (prix, dates, quantité minimale)
+    reponse: 3
+    explication: Sans ligne fournisseur valide, Odoo ne peut ni choisir un fournisseur ni fixer un prix.
+  - id: q4
+    enonce: Le planificateur a déjà créé une demande de prix brouillon de 223 cartons pour la règle. Le lendemain, le stock prévu est toujours bas. Que se passe-t-il ?
+    choix:
+      - Odoo crée une deuxième demande identique
+      - Odoo tient compte des quantités de la demande en cours et ne recommande pas
+      - Odoo supprime la première demande
+      - Odoo envoie un e-mail au fournisseur
+    reponse: 1
+    explication: Les demandes de prix brouillon, envoyées ou à approuver comptent comme quantités en cours.
+  - id: q5
+    enonce: Votre fournisseur livre en 45 jours, un autre en 3 jours. Quelle conséquence sur les règles de réapprovisionnement ?
+    choix:
+      - Seul le fournisseur le plus rapide est retenu
+      - La règle devient manuelle
+      - Aucune, le délai n'intervient pas
+      - Le délai avance la date de commande, donc le minimum doit couvrir la consommation pendant ce délai
+    reponse: 3
+    explication: Odoo retire le délai du fournisseur de la date de réception voulue ; un délai long impose un minimum plus élevé.
+  - id: q6
+    enonce: En lisant une demande de prix automatique, vous voulez savoir quel besoin l'a déclenchée. Où regardez-vous ?
+    choix:
+      - Dans l'onglet Autres informations, champ Source
+      - Dans le journal comptable
+      - Dans la fiche du fournisseur
+      - Dans le rapport d'analyse des achats uniquement
+    reponse: 0
+    explication: Le champ Source reprend la référence du document ou de la règle à l'origine de la demande.

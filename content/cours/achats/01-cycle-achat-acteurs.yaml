@@ -1,0 +1,128 @@
+id: achats-01
+module: achats
+niveau: debutant
+ordre: 1
+titre: Le cycle d'achat et ses acteurs
+duree_minutes: 25
+xp: 40
+lab: achats-deb-1
+contenu: |
+  ## Le besoin métier : acheter sans perdre le fil
+  Céramiques du Plateau, à Abidjan, vend du carrelage, de la colle et des plinthes. Chaque semaine, la responsable des achats passe une dizaine de commandes : un fabricant européen pour le carrelage, un cimentier local pour la colle, un transitaire pour le dédouanement. Sans méthode, les questions s'accumulent : qui a commandé quoi, à quel prix, pour quelle date ? La marchandise est-elle arrivée ? La facture reçue correspond-elle à la commande ? A-t-on déjà payé ?
+
+  Le module Achats répond à ces questions en reliant **un seul fil** du besoin jusqu'au paiement. Chaque étape produit un document, chaque document garde la trace du précédent, et chaque acteur ne voit et ne fait que ce qui relève de son métier. Cette leçon pose le cadre : les étapes, les documents, les personnes, et la fiche fournisseur qui sert de point de départ à tout le reste.
+
+  ## Le cycle d'achat de bout en bout
+  Besoin → Demande de prix → Bon de commande → Réception → Facture fournisseur → Paiement
+
+  Dans Odoo, le même objet `purchase.order` porte la demande de prix et le bon de commande : seul son statut change. La réception est un transfert de stock (`stock.picking`) créé automatiquement. La facture fournisseur est une pièce comptable (`account.move`). Tout est relié : depuis la commande, on retrouve la réception et les factures ; depuis la facture, on retrouve la commande d'origine.
+
+  ## Qui fait quoi
+  - **L'acheteur** : droit *Achats / Utilisateur*. Il prépare les demandes de prix, les envoie au fournisseur, les confirme et suit les livraisons.
+  - **Le responsable des achats** : droit *Achats / Administrateur*. Il approuve les commandes au-dessus du seuil, débloque une commande verrouillée, consulte les rapports et configure le module.
+  - **Le magasinier** : droits Inventaire. Il reçoit la marchandise et valide la réception. L'acheteur ne le remplace pas : ce sont deux droits distincts.
+  - **Le comptable** : droit de facturation. Lui seul confirme la facture fournisseur et enregistre le paiement.
+  - **Le fournisseur** : il reçoit la demande de prix par e-mail et renvoie un accord, puis une facture qu'il faut rapprocher de la commande.
+
+  ## Ce qui se passe dans les autres modules
+  - **À la confirmation** : pour les produits de type *Biens*, Odoo crée une réception attendue dans Inventaire. Les services ne génèrent aucune réception. Les quantités attendues apparaissent dans les prévisions de stock.
+  - **À la réception** : le stock augmente quand le magasinier valide le transfert. La commande affiche alors sa quantité reçue et son statut de réception (*Non reçu*, *Partiellement reçu*, *Entièrement reçu*).
+  - **À la facture** : la facture est créée en brouillon, puis confirmée par le comptable. La commande affiche son statut de facturation : *Rien à facturer*, *Factures en attente* ou *Entièrement facturé*.
+  - **Au paiement** : la facture passe à *Payé*. La commande n'a pas de statut de paiement : on le lit sur la facture.
+
+  ## Configurer la fiche fournisseur pas à pas
+  1. Ouvrez **Achats › Commandes › Fournisseurs** et cliquez sur **Nouveau**. Choisissez *Société* et saisissez la raison sociale, l'adresse, le pays, le téléphone, l'e-mail de commande et le numéro de TVA ou de contribuable.
+  2. Dans l'onglet **Ventes & Achats**, section **Achats**, choisissez l'**Acheteur** habituel : il sera proposé sur les demandes de prix de ce fournisseur.
+  3. Renseignez les **Conditions de paiement** convenues (par exemple 30 jours fin de mois) : elles seront recopiées sur chaque commande et sur chaque facture.
+  4. Si le fournisseur facture en euros, choisissez **Devise du fournisseur** : EUR. Ce champ n'apparaît que si la gestion multidevise est activée.
+  5. Dans l'onglet **Comptabilité**, vérifiez le **Compte fournisseur** : avec le plan SYSCOHADA, c'est le compte 4011 Fournisseurs.
+  6. Enregistrez, puis testez avec une demande de prix de quelques lignes pour vérifier que l'acheteur, la devise et les conditions de paiement sont bien repris.
+
+  ## Les statuts d'une commande
+  - **Demande de prix** : brouillon, modifiable librement, sans effet sur le stock ni sur la comptabilité.
+  - **Envoyé** : la demande a été envoyée par e-mail au fournisseur.
+  - **À approuver** : la commande dépasse le seuil de validation et attend un responsable.
+  - **Bon de commande fournisseur** : la commande est confirmée, la réception est créée.
+  - **Annulé** : la commande n'a plus d'effet. Elle reste consultable.
+  Depuis Odoo 19, il n'existe plus de statut *Terminé* : une commande verrouillée reste « Bon de commande » avec un cadenas (champ `locked`). Le verrouillage automatique se règle dans **Achats › Configuration › Paramètres**, option **Verrouiller les commandes confirmées**.
+
+  ## Exemple chiffré : de la commande au paiement
+  Céramiques du Plateau commande 600 m² de carrelage à 5 500 FCFA le m², hors taxes.
+  1. Montant hors taxes : 600 × 5 500 = 3 300 000 FCFA. TVA à 18 % : 594 000 FCFA. Total : 3 894 000 FCFA.
+  2. À la confirmation, une réception de 600 m² est attendue au dépôt de Yopougon.
+  3. Le camion livre 400 m² : le magasinier valide, le statut devient *Partiellement reçu*.
+  4. Le fournisseur facture le tout. À la saisie de la facture, le comptable écrit au débit le compte de charge de la catégorie (par défaut 6011) pour 3 300 000, au débit 4452 TVA récupérable pour 594 000, et au crédit 4011 Fournisseurs pour 3 894 000.
+  5. Le paiement à 30 jours solde le compte 4011.
+  Avec la valorisation automatique du stock, le débit va au compte de stock : voir la leçon Lots, valorisation, rapports et droits du module Inventaire.
+
+  ## Bonne pratique : une fiche fournisseur complète avant la première commande
+  Renseignez acheteur, conditions de paiement, devise et compte fournisseur dès la création. La raison est simple : ces valeurs sont recopiées sur toutes les commandes et factures à venir. Une fiche complète évite des corrections ligne par ligne et garantit des échéances de paiement correctes dès la première facture.
+
+  ## Erreur à éviter : créer le même fournisseur deux fois
+  Symptôme : la facture arrive sous un nom légèrement différent (« Matériaux du Banco » et « Mat. du Banco »), la commande ne se rapproche pas de la facture, et le solde fournisseur est réparti sur deux fiches. Le correctif : rechercher avant de créer, fusionner les doublons avec l'action **Fusionner** de la liste des contacts (menu Actions), et imposer une règle de nommage unique à toute l'équipe.
+
+  ## Au client : expliquer le cycle d'achat
+  « Chaque achat suit toujours le même chemin : on demande un prix, on commande, on réceptionne, puis on paie ce qui est arrivé. À chaque étape, Odoo crée un document relié au précédent. Vous voyez donc à tout moment ce qui est commandé, ce qui est arrivé et ce qui reste à payer. Chacun voit seulement son propre travail : l'acheteur commande, le magasinier réceptionne, le comptable paie. »
+
+  ## À retenir
+  - Le cycle complet est : demande de prix, bon de commande, réception, facture, paiement.
+  - Une commande est un `purchase.order` ; son statut change, elle ne se recopie pas.
+  - La confirmation crée une réception pour les biens, jamais pour les services.
+  - Acheteur, magasinier et comptable ont des droits différents : testez avec chacun.
+  - Depuis Odoo 19, une commande verrouillée garde le statut Bon de commande.
+  - La fiche fournisseur (acheteur, conditions de paiement, devise, compte) conditionne toute la suite.
+questions:
+  - id: q1
+    enonce: Un acheteur confirme une commande de 600 m² de carrelage (produit de type Biens). Que voit immédiatement le magasinier ?
+    choix:
+      - Rien tant que la facture n'est pas reçue
+      - Une facture fournisseur à valider
+      - Une réception attendue dans Inventaire
+      - Un paiement en attente
+    reponse: 2
+    explication: La confirmation crée un transfert de réception pour les biens suivis ; la facture et le paiement viennent plus tard.
+  - id: q2
+    enonce: Une commande de prestation de transport (produit de type Service) est confirmée. Quelle est la conséquence ?
+    choix:
+      - Aucune réception n'est créée
+      - La commande passe à Terminé
+      - Le fournisseur est supprimé
+      - Une réception est créée comme pour les biens
+    reponse: 0
+    explication: Seuls les produits de type Biens génèrent une réception ; un service se facture sans passer par le stock.
+  - id: q3
+    enonce: Votre acheteuse possède uniquement le droit Achats / Utilisateur et ne trouve pas le bouton Confirmer sur une facture fournisseur. Que faites-vous ?
+    choix:
+      - Vous supprimez la facture
+      - Vous désactivez la double validation
+      - Vous lui donnez le droit Achats / Administrateur
+      - Vous lui donnez le droit de facturation, ou la facture est confirmée par le comptable
+    reponse: 3
+    explication: Confirmer une facture relève du droit de facturation ; le droit Achats Administrateur ne le remplace pas.
+  - id: q4
+    enonce: Où règle-t-on les conditions de paiement habituelles d'un fournisseur pour qu'elles soient reprises sur ses commandes ?
+    choix:
+      - Dans l'onglet Achat de chaque produit
+      - Sur la fiche fournisseur, onglet Ventes & Achats, section Achats
+      - Dans les paramètres de l'entrepôt
+      - Sur la réception
+    reponse: 1
+    explication: La fiche fournisseur porte acheteur, conditions de paiement et devise, recopiés sur les nouveaux documents.
+  - id: q5
+    enonce: Un client habitué à Odoo 17 cherche le statut Terminé sur une commande d'Odoo 19. Que lui répondez-vous ?
+    choix:
+      - Il faut activer le mode développeur
+      - La commande est archivée automatiquement
+      - Il est dans le menu Rapports
+      - Il n'existe plus ; la commande verrouillée reste au statut Bon de commande avec un cadenas
+    reponse: 3
+    explication: Odoo 19 remplace l'ancien statut done par le champ locked sur une commande qui reste confirmée.
+  - id: q6
+    enonce: En préparant l'import, vous découvrez deux fiches pour le même cimentier, avec des commandes sur chacune. Que faites-vous ?
+    choix:
+      - Vous fusionnez les deux fiches avec l'action Fusionner de la liste des contacts
+      - Vous laissez les deux et choisissez au hasard
+      - Vous renommez l'une des deux en « ancien »
+      - Vous supprimez la fiche la plus récente
+    reponse: 0
+    explication: La fusion regroupe commandes, factures et solde sur une seule fiche ; supprimer ou renommer laisse l'historique éclaté.

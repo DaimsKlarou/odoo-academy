@@ -10,7 +10,7 @@ export function inline(text: string): ReactNode[] {
     if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`")) {
       return (
-        <code key={i} className="rounded bg-background px-1 font-mono text-[0.9em]">
+        <code key={i}>
           {part.slice(1, -1)}
         </code>
       );
@@ -28,7 +28,7 @@ export function LessonContent({ source }: { source: string }) {
   const flush = () => {
     if (paragraph.length) {
       blocks.push(
-        <p key={blocks.length} className="mt-3 leading-relaxed">
+        <p key={blocks.length}>
           {inline(paragraph.join(" "))}
         </p>,
       );
@@ -36,7 +36,7 @@ export function LessonContent({ source }: { source: string }) {
     }
     if (list.length) {
       blocks.push(
-        <ul key={blocks.length} className="mt-3 list-disc space-y-1 pl-5">
+        <ul key={blocks.length}>
           {list.map((item, i) => (
             <li key={i}>{inline(item)}</li>
           ))}
@@ -51,7 +51,7 @@ export function LessonContent({ source }: { source: string }) {
     if (line.startsWith("## ")) {
       flush();
       blocks.push(
-        <h2 key={blocks.length} className="mt-6 text-lg font-semibold">
+        <h2 key={blocks.length}>
           {line.slice(3)}
         </h2>,
       );
@@ -68,5 +68,5 @@ export function LessonContent({ source }: { source: string }) {
     }
   }
   flush();
-  return <div className="text-sm">{blocks}</div>;
+  return <div className="lesson-prose text-[0.95rem]">{blocks}</div>;
 }

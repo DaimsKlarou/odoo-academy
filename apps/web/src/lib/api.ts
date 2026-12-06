@@ -129,7 +129,8 @@ export type LabSession = {
   id: string;
   lab_id: string;
   odoo_version: string;
-  status: "starting" | "running" | "stopped" | "failed";
+  // « queued » : en file d'attente (plateforme pleine) ; « sleeping » : mis en veille faute de trafic (reprise en ~15 s).
+  status: "queued" | "starting" | "running" | "sleeping" | "stopped" | "failed";
   phase: string | null;
   claimed: boolean;
   url: string | null;
@@ -140,7 +141,24 @@ export type LabSession = {
   completed_at: string | null;
   xp_awarded: number;
   last_attempt: { at: string; passed: boolean; results: CheckResult[] } | null;
+  queue_position: number | null; // rang dans la file (1 = prochain), seulement si status = « queued »
+  queue_size: number | null;
+  idle_deadline: string | null; // moment où le lab sera supprimé s'il reste inutilisé
 };
+
+/** Libellé court de l'état d'un lab, pour les pastilles des listes. */
+export function labStateLabel(status: LabSession["status"]): string {
+  switch (status) {
+    case "running":
+      return "prêt";
+    case "queued":
+      return "en file d'attente";
+    case "sleeping":
+      return "en veille";
+    default:
+      return "en démarrage";
+  }
+}
 
 export type CheckResponse = {
   passed: boolean;

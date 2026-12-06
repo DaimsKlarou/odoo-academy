@@ -1,0 +1,131 @@
+id: achats-05
+module: achats
+niveau: debutant
+ordre: 5
+titre: Factures fournisseur et rapprochement à trois
+duree_minutes: 25
+xp: 40
+lab: achats-deb-1
+contenu: |
+  ## Le besoin métier : payer la bonne facture, une seule fois
+  Le fournisseur de carrelage envoie sa facture : 2 200 000 FCFA hors taxes pour les 400 m² livrés. Le comptable de Céramiques du Plateau doit répondre à quatre questions avant de payer. La facture correspond-elle à une vraie commande ? Les quantités facturées sont-elles celles qui sont arrivées ? Le prix est-il celui qui a été négocié ? A-t-elle déjà été saisie ?
+
+  Un rapprochement à trois, entre la **commande**, la **réception** et la **facture**, répond à ces questions. Dans Odoo, le lien se fait ligne par ligne : chaque ligne de facture pointe vers la ligne de commande dont elle provient. Cette leçon explique comment créer la facture, ce qu'Odoo contrôle seul, ce qui relève d'une option Enterprise, et quelles écritures comptables en résultent.
+
+  ## Trois façons de créer la facture
+  - **Depuis la liste des commandes** : dans **Achats › Commandes › Bons de commande fournisseur**, cochez une ou plusieurs commandes et cliquez sur **Créer des factures**. Odoo prépare une facture brouillon par fournisseur et par devise, avec les quantités à facturer.
+  - **Depuis une facture saisie à la main** : dans la facture brouillon, le champ **Saisie automatique** (sélectionner un document d'achat) reprend les lignes d'une commande ou d'une ancienne facture.
+  - **Depuis le rapprochement** : le bouton **Rapprochement des factures** de la commande, ou **Rapprochement des factures d'achat** sur la facture, ouvre une liste de lignes d'achat et de lignes de facture. Le bouton **Faire correspondre** les relie, ou prépare une facture brouillon si aucune ligne n'est encore saisie.
+  Le bouton de rapprochement de la commande demande le droit de facturation, et seul le comptable peut confirmer une facture : l'acheteur voit la commande et ses factures, sans les valider.
+
+  ## Configurer et saisir la facture pas à pas
+  1. Ouvrez **Comptabilité › Fournisseurs › Factures fournisseurs**, ou utilisez **Créer des factures** depuis la commande.
+  2. Vérifiez le **Fournisseur** et saisissez sa **Référence facture** : c'est son numéro de facture, indispensable pour le rapprochement et pour détecter les doublons.
+  3. Renseignez la **Date** de facture et vérifiez l'**Échéance**, déduite des conditions de paiement de la commande.
+  4. Contrôlez chaque ligne : quantité, prix unitaire, taxes. Les taxes viennent du produit et de la position fiscale du fournisseur. Pour la Côte d'Ivoire, la TVA à 18 % d'achat est reprise.
+  5. Contrôlez les comptes de charge de chaque ligne : ils viennent de la catégorie du produit.
+  6. Cliquez sur **Confirmer** : la facture passe de *Brouillon* à *Comptabilisé*. Le comptable seul le fait, avec le droit de facturation.
+  7. De retour sur la commande, le statut de facturation passe à *Entièrement facturé* si tout ce qui était facturable l'est.
+
+  ## Ce qu'Odoo contrôle seul
+  Dans les standards, le contrôle repose sur la **politique de contrôle** de la leçon précédente : une facture créée depuis la commande ne propose que la quantité facturable. Une facture saisie à la main peut dépasser ce chiffre : la commande passe alors sur **Factures en attente**, et le signal est visible dans le statut de facturation. Odoo avertit aussi quand une même référence fournisseur existe déjà pour ce fournisseur, ce qui évite le double paiement.
+
+  ## La correspondance à trois voies (Enterprise)
+  L'option **Correspondance à trois voies** se trouve dans **Achats › Configuration › Paramètres**, section **Facturation** : « S'assurer de payer uniquement les factures des marchandises commandées et reçues ». Elle repose sur le module Enterprise `account_3way_match`.
+  Une fois active, chaque facture fournisseur porte un champ **Doit être payée** :
+  - **Oui** : les quantités facturées ne dépassent pas ce qui peut l'être, et le prix est celui de la commande.
+  - **Non** : la facture ne correspond à aucune réception.
+  - **Exception** : il y a un écart de quantité ou de prix entre la commande et la facture.
+  Le comptable peut cocher **Forcer le statut** pour imposer sa décision. La liste des factures propose les filtres **Factures à payer** et **Factures en Exception**. Sans l'option, tout reste possible mais manuel : le contrôle visuel du comptable remplace le signal automatique.
+
+  ## Les écritures comptables d'une facture
+  - **Au débit** : le compte de charge de la catégorie du produit, par défaut 6011 *Achats de biens dans la région*, pour le montant hors taxes. Avec la valorisation automatique du stock, le débit va au compte de stock : voir la leçon Lots, valorisation, rapports et droits du module Inventaire.
+  - **Au débit** : le compte 4452 *T.V.A. recouvrable sur les achats* pour la TVA.
+  - **Au crédit** : le compte fournisseur de la fiche, par défaut 4011 *Fournisseurs*, pour le total TTC.
+  - **Au paiement** : débit 4011, crédit du compte de banque (521) ou de caisse (571) du journal de paiement.
+
+  ## Exemple chiffré : de la facture au paiement
+  Facture du fournisseur pour 400 m² à 5 500 FCFA hors taxes.
+  1. Montant hors taxes : 400 × 5 500 = 2 200 000 FCFA. TVA à 18 % : 396 000 FCFA. Total TTC : 2 596 000 FCFA.
+  2. Confirmation de la facture : débit 6011 de 2 200 000, débit 4452 de 396 000, crédit 4011 de 2 596 000.
+  3. Le comptable clique sur **Payer** à l'échéance : débit 4011 de 2 596 000, crédit du compte de banque de 2 596 000.
+  4. La facture passe à *Payé* ou *En cours de paiement* selon le rapprochement bancaire.
+  Si le fournisseur avait facturé 5 800 FCFA le m² : 400 × 5 800 = 2 320 000 FCFA hors taxes, soit 120 000 FCFA de plus que la commande. Le comptable ne confirme pas : il demande une facture corrigée ou un avoir, ou l'acheteuse accepte le nouveau prix et met à jour le tarif.
+
+  ## Payer la facture pas à pas
+  1. Ouvrez la facture comptabilisée et cliquez sur **Payer**.
+  2. Choisissez le **Journal** de paiement (banque ou caisse) et la **Date**.
+  3. Contrôlez le montant : il est proposé pour le solde. Réduisez-le pour un paiement partiel.
+  4. Validez : la facture passe à *Payé*, *Partiellement réglé* ou *En cours de paiement*.
+
+  ## Bonne pratique : toujours saisir la référence fournisseur et partir de la commande
+  Créez la facture depuis la commande ou avec **Saisie automatique** plutôt que de la ressaisir. La raison : le lien ligne à ligne alimente le statut de facturation, évite les écarts de prix et les doublons, et permet d'analyser les achats par fournisseur. La référence fournisseur est la clé qui fait remonter un doublon.
+
+  ## Erreur à éviter : une facture saisie à la main, sans lien avec la commande
+  Symptôme : la commande reste sur *Factures en attente* alors qu'elle a été payée, le rapport d'achats affiche une quantité à facturer qui n'existe plus, et un doublon est payé deux fois. Le correctif : rattacher les lignes avec **Saisie automatique** ou **Faire correspondre**, et ne jamais confirmer une facture dont la référence fournisseur est déjà connue.
+
+  ## Au client : expliquer le rapprochement
+  « Chaque ligne de facture est reliée à la ligne de commande dont elle vient. Odoo ne vous propose de facturer que ce qui est arrivé, et vous signale quand la facture reçue dit autre chose que la commande. Votre comptable valide la facture, puis la paie : tout reste relié, du bon de commande au virement. »
+
+  ## À retenir
+  - Une facture se crée depuis la commande, avec Saisie automatique, ou via le rapprochement.
+  - La référence fournisseur sert à détecter les doublons : renseignez-la toujours.
+  - Une facture confirmée débite la charge et la TVA 4452, et crédite le fournisseur 4011.
+  - La correspondance à trois voies, avec le champ Doit être payée, est une option Enterprise.
+  - Un écart de prix se traite avant de confirmer : facture corrigée, avoir ou mise à jour du tarif.
+  - Confirmer la facture relève de la comptabilité ; l'acheteur contrôle la commande.
+questions:
+  - id: q1
+    enonce: La facture du fournisseur indique 5 800 FCFA le m² alors que la commande était à 5 500 FCFA. Que faites-vous avant de la confirmer ?
+    choix:
+      - Vous la supprimez
+      - Vous la confirmez, l'écart sera régularisé plus tard
+      - Vous demandez une facture corrigée ou un avoir, ou l'acheteuse valide le nouveau prix
+      - Vous modifiez le prix de la commande confirmée en silence
+    reponse: 2
+    explication: Un écart de prix se traite avant la confirmation ; une facture comptabilisée se corrige ensuite par un avoir.
+  - id: q2
+    enonce: Une facture de 2 596 000 FCFA TTC est confirmée avec le plan SYSCOHADA par défaut. Quel compte est crédité ?
+    choix:
+      - 4011 Fournisseurs
+      - 521 Banque
+      - 4452 T.V.A. recouvrable sur les achats
+      - 6011 Achats de biens dans la région
+    reponse: 0
+    explication: Le total TTC est crédité au compte fournisseur de la fiche ; la charge et la TVA sont débitées.
+  - id: q3
+    enonce: Le comptable a saisi à la main une facture sans lien avec la commande. La commande reste sur Factures en attente. Que lui conseillez-vous ?
+    choix:
+      - Supprimer la commande
+      - Changer la politique de contrôle
+      - Attendre le prochain rapprochement bancaire
+      - Rattacher les lignes avec Saisie automatique ou Faire correspondre
+    reponse: 3
+    explication: Le lien ligne à ligne alimente le statut de facturation ; sans lui, la commande ne sait pas qu'elle est facturée.
+  - id: q4
+    enonce: Un client veut un signal automatique « ne pas payer tant que les marchandises ne sont pas reçues » avec le champ Doit être payée. Que lui répondez-vous ?
+    choix:
+      - Il est dans tous les standards d'Odoo
+      - C'est la correspondance à trois voies, une option du module Enterprise account_3way_match
+      - Il faut un développement Python
+      - Il faut activer le mode développeur
+    reponse: 1
+    explication: Ce champ vient du module Enterprise de correspondance à trois voies ; en standard, le contrôle est manuel.
+  - id: q5
+    enonce: Un fournisseur envoie deux fois la même facture avec la même référence. Quelle bonne pratique évite le double paiement ?
+    choix:
+      - Payer la plus récente
+      - Fusionner les paiements
+      - Ne pas renseigner la référence pour gagner du temps
+      - "Toujours renseigner la référence fournisseur : Odoo avertit si elle existe déjà"
+    reponse: 3
+    explication: La référence fournisseur sert à détecter un doublon avant la confirmation ou le paiement.
+  - id: q6
+    enonce: Une facture est confirmée, puis le comptable clique sur Payer. Quelle écriture est générée ?
+    choix:
+      - Débit du compte fournisseur 4011, crédit du compte de banque ou de caisse
+      - Débit de la banque, crédit du fournisseur
+      - Aucune écriture
+      - Débit de la charge, crédit du fournisseur
+    reponse: 0
+    explication: Le paiement solde le compte fournisseur au débit et sort l'argent de la banque ou de la caisse.

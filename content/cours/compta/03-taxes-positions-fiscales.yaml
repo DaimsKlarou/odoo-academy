@@ -1,0 +1,119 @@
+id: compta-03
+module: compta
+niveau: debutant
+ordre: 3
+titre: Taxes, TVA 18 % et positions fiscales
+duree_minutes: 25
+xp: 35
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : une TVA juste sur chaque facture
+  Matériaux du Banco SARL facture du ciment à des chantiers d'Abidjan, importe du carrelage et vend parfois à un client situé hors du pays. Chaque mois, la comptable doit déclarer la TVA collectée sur les ventes et déduire la TVA payée sur les achats. Si une seule taxe est mal réglée, l'erreur se répète sur des centaines de lignes et ne se voit qu'à la déclaration.
+
+  Odoo traite la TVA avec deux outils. La **taxe** calcule le montant et choisit les comptes. La **position fiscale** remplace automatiquement une taxe par une autre selon le client ou le fournisseur. Cette leçon explique les deux, et montre comment les vérifier avant de facturer. Odoo décrit ici un paramétrage : le traitement fiscal exact reste à valider avec le comptable du client.
+
+  ## Le mécanisme : une taxe, c'est un calcul et une répartition
+  Une taxe (`account.tax`) contient trois choses. D'abord son **Type de taxe** : Ventes ou Achats. Ensuite son **Calcul de la taxe** : *Pourcentage* pour la TVA. Enfin sa **répartition**, c'est-à-dire les comptes où atterrissent le montant de base et le montant de taxe.
+
+  Avec la localisation `l10n_ci`, Odoo installe notamment :
+  - **18 %** et **9 %**, en vente et en achat ;
+  - **0% EX** pour l'exportation et **18% EX** ou **9% EX** pour l'importation ;
+  - **0% LEG** et **0% CONV** pour les opérations exonérées par la loi ou par convention ;
+  - **18% SD** pour la livraison à soi-même.
+
+  Sur la répartition, la TVA de vente s'écrit au compte **443100** TVA facturée sur les ventes, et la TVA d'achat au compte **445200** TVA recouvrable sur les achats. Les lignes de base portent des **étiquettes fiscales** qui alimentent la déclaration de TVA. Une taxe se **verrouille** par l'usage : une taxe déjà utilisée ne se supprime plus, on l'archive.
+
+  ## Prix hors taxes ou toutes taxes comprises
+  La case **Inclus dans le prix** décide si le prix saisi contient déjà la TVA. Avec un prix de 118 000 FCFA toutes taxes comprises et une TVA de 18 %, Odoo retrouve la base : 100 000 hors taxes et 18 000 de TVA. Avec 118 000 hors taxes, le client paierait 139 240. Le même chiffre n'a donc pas le même sens selon ce réglage. Dans **Paramètres**, bloc **Taxes par défaut**, le champ **Prix** fixe le mode proposé : *Hors taxes* ou *Toutes taxes comprises*. Il se verrouille dès qu'il existe des écritures.
+
+  ## Configuration pas à pas : contrôler et régler la TVA
+  1. **Comptabilité › Configuration › Comptabilité › Taxes** : repérez les taxes de vente et d'achat à 18 %. Ouvrez celle de vente pour lire son **Calcul de la taxe** et l'onglet de **répartition pour les factures** : base, puis TVA au compte 443100.
+  2. **Comptabilité › Configuration › Paramètres**, bloc **Taxes par défaut** : choisissez la **Taxe de vente** et la **Taxe d'achat** proposées sur les nouveaux produits et le **Prix** (hors taxes ou toutes taxes comprises).
+  3. Réglez la **Méthode d'arrondi** : *Arrondir par taxe* (réglage par défaut) ou *Arrondir à la ligne*.
+  4. **Comptabilité › Configuration › Comptabilité › Positions fiscales** : ouvrez *National* et *International* ; lisez l'onglet **Correspondance de comptes** et le bouton **Taxes** qui liste les remplacements.
+  5. Sur la fiche du client, onglet **Ventes & Achats**, bloc **Information fiscale** : contrôlez la **Position fiscale**. Laissée vide, Odoo applique la détection automatique selon le pays.
+  6. Créez une facture de test et lisez l'onglet **Écritures comptables** : 443100 pour la TVA de vente, 445200 pour celle d'achat.
+
+  ## Les positions fiscales : remplacer sans retoucher les produits
+  Une position fiscale contient des règles de remplacement : « quand cette position s'applique, remplace la taxe A par la taxe B ». Dans la fiche d'une taxe de remplacement, le champ **Remplace** n'apparaît que pour une position qui n'est pas la position nationale. Les cases **Détecter automatiquement**, **TVA requise** et **Pays** déclenchent l'application sans intervention. Avec la localisation ivoirienne, *National* s'applique aux clients du pays et *International* aux autres. Un client situé hors du pays reçoit donc la taxe **0% EX** à la place de la TVA 18 %, sans qu'aucun produit ne soit modifié. Pour un client particulier (exonération par convention), on pose la position à la main sur sa fiche, et la facture suit.
+
+  ## Un exemple chiffré : facture, arrondi et position fiscale
+  Facture à Bâtir Cocody SARL : 200 sacs à 5 000 plus 20 m² de carrelage à 12 500, soit 1 250 000 FCFA hors taxes. La TVA de 18 % vaut 225 000. Écriture : débit 411100 Clients 1 475 000 ; crédit 701100 Ventes 1 250 000 ; crédit 443100 TVA facturée 225 000.
+
+  Même facture à un client étranger avec la position *International* : la TVA passe à 0. Débit 411100 1 250 000 ; crédit 701100 1 250 000 ; aucune ligne 443100.
+
+  Cas de l'arrondi : trois lignes de 1 003 FCFA hors taxes. Chaque ligne donne 180,54 de TVA. Avec *Arrondir à la ligne*, Odoo arrondit chaque ligne à 181 FCFA et la TVA totale vaut 543. Avec *Arrondir par taxe*, il additionne d'abord (541,62) puis arrondit : 542. L'écart d'un franc est normal ; il faut seulement que la méthode soit choisie une fois et reste la même.
+
+  ## Au quotidien et cas particuliers
+  Au quotidien, personne ne choisit la TVA à la main : le produit propose sa taxe, la position fiscale la remplace si besoin, et la facture l'écrit. Cas particuliers à connaître : un **achat à l'importation** avec les taxes **18% EX** ; une **exonération** rattachée à un client précis par sa position fiscale ; une facture en **devise étrangère**, où la TVA est calculée en devise puis convertie ; la **comptabilité de trésorerie** (case **Utiliser la comptabilité de trésorerie** des Paramètres) qui reporte la TVA au paiement, à n'activer qu'avec l'accord du comptable. La **déclaration de TVA** (menu **Comptabilité › Clôture › Déclarations fiscales** puis **Analyse › Taxes & fiscalité › Déclaration fiscale**) relève de la version Enterprise. Elle lit les étiquettes fiscales des lignes comptabilisées.
+
+  ## Bonne pratique : tester chaque taxe avec une facture avant l'ouverture
+  Avant de laisser les équipes facturer, créez une facture de vente et une facture d'achat de test pour chaque cas : national, export, exonéré. Lisez les écritures. Raison : une taxe utilisée ne peut plus être supprimée, et une erreur de répartition se découvre sinon lors de la première déclaration, après des mois de factures.
+
+  ## Erreur à éviter : corriger la TVA en changeant le prix
+  Symptôme : le client reçoit une facture à 118 000 FCFA alors que le tarif annoncé était 118 000 toutes taxes comprises ; ou la TVA n'apparaît pas sur une facture d'exportation, ou apparaît à 18 % sur une exonération. Cause : la case **Inclus dans le prix** ne correspond pas au tarif, ou la position fiscale du client n'est pas la bonne. Correctif : ne pas bricoler les prix ligne par ligne. Corriger la taxe (inclusion) ou la position fiscale sur la fiche du client, puis refaire un test.
+
+  ## Au client : comment lui expliquer la TVA dans Odoo
+  « Vous ne calculez plus la TVA. Chaque produit porte sa taxe, et selon que votre client est ivoirien ou étranger, Odoo applique le bon taux. À la fin du mois, la TVA collectée sur vos ventes et la TVA payée sur vos achats sont déjà séparées par compte : votre comptable n'a plus qu'à contrôler et à déclarer. »
+
+  ## À retenir
+  - Une taxe calcule le montant et pilote les comptes : 443100 en vente, 445200 en achat.
+  - Inclus dans le prix change le sens du chiffre saisi : 118 000 toutes taxes comprises donnent 100 000 et 18 000.
+  - La position fiscale remplace la taxe selon le client : National, International, ou choisie à la main.
+  - Une taxe utilisée s'archive, elle ne se supprime pas ; la méthode d'arrondi se choisit une fois.
+  - La déclaration de TVA est une fonction Enterprise ; on teste toujours chaque cas avant l'ouverture.
+questions:
+  - id: q1
+    enonce: "Un produit est vendu 118 000 FCFA toutes taxes comprises, avec une taxe de 18 % dont la case « Inclus dans le prix » est cochée. Quelle est la TVA comptabilisée ?"
+    choix:
+      - "21 240 FCFA"
+      - "18 000 FCFA"
+      - "0 FCFA"
+      - "118 000 FCFA"
+    reponse: 1
+    explication: "Odoo retrouve la base : 118 000 divisé par 1,18 donne 100 000, et la TVA vaut 18 000."
+  - id: q2
+    enonce: "Matériaux du Banco facture un client situé à l'étranger. Quel mécanisme évite d'appliquer la TVA 18 % sans modifier les produits ?"
+    choix:
+      - "Changer le prix de chaque ligne"
+      - "Une position fiscale qui remplace la taxe 18 % par une taxe à 0 %"
+      - "Supprimer la taxe 18 % du plan"
+      - "Une facture en brouillon"
+    reponse: 1
+    explication: "La position fiscale remplace la taxe selon le client ; la fiche produit reste inchangée."
+  - id: q3
+    enonce: "Une taxe de vente 9 % a déjà servi sur des factures comptabilisées et la comptable veut la retirer de la liste. Que faites-vous ?"
+    choix:
+      - "Je la supprime"
+      - "Je change son pourcentage à 0"
+      - "Je l'archive"
+      - "Je renomme la taxe 18 %"
+    reponse: 2
+    explication: "Une taxe utilisée ne se supprime plus ; l'archivage la retire des propositions sans toucher à l'historique."
+  - id: q4
+    enonce: "Où atterrit la TVA d'une facture d'achat avec la localisation ivoirienne ?"
+    choix:
+      - "443100 TVA facturée sur les ventes"
+      - "701100 Ventes"
+      - "601100 Achats"
+      - "445200 TVA recouvrable sur les achats"
+    reponse: 3
+    explication: "La répartition de la taxe d'achat écrit la TVA déductible au compte 445200 ; 443100 concerne les ventes."
+  - id: q5
+    enonce: "Le client d'un chantier a une exonération par convention. Sa facture affiche pourtant 18 %. Quelle est la première vérification ?"
+    choix:
+      - "La position fiscale sur la fiche du client, onglet Ventes & Achats"
+      - "Le préfixe du journal de ventes"
+      - "Le compte bancaire de la société"
+      - "La date de la facture"
+    reponse: 0
+    explication: "C'est la position fiscale du partenaire qui remplace la taxe ; sans elle, la taxe du produit s'applique."
+  - id: q6
+    enonce: "Deux lignes de 1 003 FCFA hors taxes donnent un écart d'un franc de TVA selon la méthode d'arrondi. Que répondez-vous au client ?"
+    choix:
+      - "C'est une anomalie à corriger par une écriture manuelle"
+      - "Il faut désactiver la TVA"
+      - "Il faut changer de plan comptable"
+      - "Les deux méthodes sont des réglages possibles ; on en choisit une et on la garde"
+    reponse: 3
+    explication: "Arrondir par taxe ou à la ligne produit parfois un écart d'un franc ; l'important est la cohérence du réglage."

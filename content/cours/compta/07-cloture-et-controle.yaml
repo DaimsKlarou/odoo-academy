@@ -1,0 +1,109 @@
+id: compta-07
+module: compta
+niveau: intermediaire
+ordre: 7
+titre: Clôture, régularisations et contrôle
+duree_minutes: 30
+xp: 45
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : fermer une période sans mauvaise surprise
+  Fin décembre, Matériaux du Banco SARL prépare son bilan. Son expert-comptable pose trois exigences. Il veut que plus personne ne puisse modifier novembre, que le loyer de trois mois payé le 1er décembre ne pèse pas en entier sur décembre, et que les livraisons non encore facturées soient rattachées au bon mois. Il réclame enfin une série de contrôles avant de signer.
+
+  Odoo y répond avec quatre outils : les **dates de verrouillage**, les **écritures de régularisation**, les **immobilisations** et les **rapports de contrôle**. Cette leçon est de niveau intermédiaire : elle suppose les leçons précédentes. Le traitement comptable exact reste à valider avec l'expert-comptable du client ; ici, nous décrivons ce que fait Odoo.
+
+  ## Le mécanisme : verrouiller, régulariser, contrôler
+  Verrouiller, c'est interdire d'écrire avant une date. Régulariser, c'est rattacher une charge ou un produit à la période qui l'a réellement consommé. Contrôler, c'est vérifier que les balances et les comptes d'attente sont propres.
+
+  Les verrous se règlent dans l'assistant **Verrouiller les écritures comptables**, réservé à l'administrateur comptable. Il propose un **Verrou des ventes**, un **Verrou des achats**, un **Verrou déclaration TVA** et un **Tout verrouiller** global. Pour ce dernier, on peut accorder des exceptions pour soi ou pour tous. Le **Verrou définitif** est irréversible : à n'utiliser qu'après l'accord du comptable. Une écriture antérieure à une date de verrouillage est soit reportée à la prochaine date ouverte, soit bloquée avec le message « Vous ne pouvez pas ajouter ou modifier des écritures comptables antérieures ou égales à… ».
+
+  ## Configuration pas à pas : verrouiller novembre
+  1. **Comptabilité › Clôture › Dates de verrouillage…** ouvre l'assistant. Il faut le droit Administrateur.
+  2. Pour novembre, saisissez le 30 novembre dans **Verrou des ventes** et **Verrou des achats**.
+  3. Laissez **Verrou déclaration TVA** à la date de la dernière déclaration déposée : les opérations qui entrent dans une TVA déjà déclarée ne bougeront plus.
+  4. Réservez **Tout verrouiller** à la clôture de l'exercice complet, avec les exceptions strictement nécessaires.
+  5. Contrôlez le résultat : essayez de comptabiliser une facture datée du 28 novembre. Odoo reporte la **Date comptable** à la première date ouverte et affiche un message ; la **Date de facturation** reste, elle, celle du document.
+
+  ## Les régularisations : charges et produits constatés d'avance, courus
+  Un loyer de 900 000 FCFA couvre trois mois et se règle le 1er décembre. La charge de décembre vaut 300 000. À fin décembre, 600 000 FCFA concernent encore janvier et février : ce sont des **charges constatées d'avance**. Écriture de régularisation au 31 décembre : débit du compte de charges constatées d'avance 600 000, crédit du compte de charge de loyer 600 000. Au 1er janvier, l'écriture est extournée pour que la charge retombe sur les bons mois. Le mécanisme est symétrique pour les **produits constatés d'avance** : un acompte facturé en décembre pour des travaux livrés en janvier.
+
+  Dans la version Enterprise, les paramètres **Écritures de charges constatées d'avance** et **Écritures de produits constatés d'avance** (journal, compte, génération à la validation ou manuelle, base en jours ou en mois) automatisent le calendrier. Sur chaque ligne de facture, renseignez la **Date de début** et la **Date de fin** de la période concernée. Attention : les comptes proposés par défaut sont les premiers comptes d'actifs ou de dettes courants du plan, pas forcément les comptes 476 ou 477. Contrôlez-les avant le premier calcul.
+
+  Dans la version Community, on régularise les charges et produits courus à partir de la commande : l'action **Écriture des charges à payer** sur une commande d'achat (ou **Saisie des revenus courus** sur une commande de vente) ouvre l'assistant **Réaliser des écritures de régularisation**. Il demande le **Journal**, le **Compte de régularisation**, la **Date** (par défaut le dernier jour du mois précédent) et la **Date d'extourne**. Exemple : des carreaux de 800 000 FCFA reçus le 30 décembre et non facturés donnent au 31 décembre : débit 601100 Achats 800 000 ; crédit compte de régularisation 800 000. Odoo comptabilise l'écriture et la contre-passe automatiquement à la date d'extourne.
+
+  ## Les immobilisations (Enterprise)
+  Une machine achetée pour un chantier ne se passe pas en charge d'un coup : on l'amortit. Dans la version Enterprise, le menu **Comptabilité › Actif & passif › Immobilisations** gère les fiches d'immobilisation, avec les états *Brouillon*, *En cours*, *En attente*, *Clôturé* et *Annulé*. Les modes de calcul vont du *Linéaire* au *Dégressif*. Le bouton **Confirmer** lance le plan, et **Calcul des amortissements** (ou la génération automatique) produit les écritures mensuelles. Pour gagner du temps, le champ **Créer immobilisation** d'un compte (*Non*, *Créer en brouillon* ou *Créer et valider*) crée la fiche dès la comptabilisation d'une facture sur ce compte. Les **Modèles d'immobilisations** fixent à l'avance durée et méthode.
+
+  ## Le contrôle avant la clôture
+  Avant de signer, passez en revue ces points. Les comptes d'attente doivent être soldés : compte d'attente de la banque, paiements en suspens expliqués par le rapport de rapprochement (leçon 6). La **Balance comptable** (**Comptabilité › Analyse › Grands livres**) doit être équilibrée, et le **Grand livre général** permet de remonter une ligne douteuse. Dans **Comptabilité › Révision › Contrôle**, **Écritures comptables** et **Audit du journal** servent à relire ce qui a été passé. Les **Échéanciers clients et fournisseurs** montrent les retards. Les éléments à lettrer se traitent dans **Comptabilité › Clôture › Réconcilier**.
+
+  ## Bonne pratique : verrouiller par étapes, du plus sûr au plus ferme
+  Verrouillez les ventes et les achats chaque mois, après le rapprochement, puis la TVA après dépôt de la déclaration, et gardez le verrou global ou définitif pour la fin de l'exercice. Raison : le verrou par étapes empêche les corrections silencieuses sur une période déjà déclarée, sans bloquer l'équipe en cours d'exercice. Le verrou définitif, lui, ne se défait pas.
+
+  ## Erreur à éviter : verrouiller avant d'avoir régularisé
+  Symptôme : après le verrouillage de décembre, la comptable veut passer la charge constatée d'avance et reçoit « Vous ne pouvez pas ajouter ou modifier des écritures comptables antérieures ou égales à… » ; ou bien l'écriture est reportée en janvier et le bilan de décembre est faux. Cause : le verrou a été posé avant les régularisations et les contrôles. Correctif : rouvrir une exception pour soi si elle est autorisée, passer l'écriture, puis reverrouiller. Ne jamais poser un verrou définitif sans l'accord écrit du comptable.
+
+  ## Au client : comment lui expliquer la clôture
+  « Chaque mois, une fois vos banques rapprochées, nous fermons la période : plus personne ne peut y changer un chiffre sans que vous le sachiez. Les charges payées d'avance, comme un loyer de trois mois, sont réparties sur les bons mois grâce aux écritures de régularisation. Ainsi votre bilan de fin d'année reflète l'activité réelle, pas les dates de paiement. »
+
+  ## À retenir
+  - Les verrous par type (ventes, achats, TVA), le verrou global et le verrou définitif ont des portées différentes ; le dernier est irréversible.
+  - Une écriture antérieure à un verrou est reportée ou bloquée : le message le dit.
+  - Les charges et produits constatés d'avance répartissent un montant sur les périodes concernées ; vérifiez les comptes par défaut en Enterprise.
+  - Les charges à payer et revenus courus se préparent depuis les commandes ; l'écriture s'extourne seule.
+  - Avant de verrouiller : comptes d'attente soldés, balance équilibrée, échéanciers relus.
+questions:
+  - id: q1
+    enonce: "Le 3 décembre, une comptable saisit une facture fournisseur datée du 28 novembre alors que les achats sont verrouillés jusqu'au 30 novembre. Que se passe-t-il à la confirmation ?"
+    choix:
+      - "Odoo comptabilise sur novembre sans rien dire"
+      - "Odoo reporte la date comptable à la première date ouverte et le signale ; la date de facturation reste celle du document"
+      - "La facture est supprimée"
+      - "Le verrou est levé automatiquement"
+    reponse: 1
+    explication: "Une écriture antérieure à un verrou est reportée à la prochaine date ouverte, avec un message ; la date du document ne change pas."
+  - id: q2
+    enonce: "Un loyer de 900 000 FCFA pour trois mois est payé le 1er décembre. Quel montant constate-t-on d'avance au 31 décembre ?"
+    choix:
+      - "900 000 FCFA"
+      - "300 000 FCFA"
+      - "0 FCFA"
+      - "600 000 FCFA"
+    reponse: 3
+    explication: "Décembre consomme 300 000 sur 900 000 ; 600 000 FCFA concernent janvier et février et sont constatés d'avance."
+  - id: q3
+    enonce: "Le client active les écritures de charges constatées d'avance en Enterprise. Quelle vérification faites-vous avant le premier calcul ?"
+    choix:
+      - "Le compte de charges constatées d'avance proposé par défaut, qui n'est pas forcément le 476"
+      - "Le nombre de factures du mois"
+      - "Le préfixe du journal bancaire"
+      - "La devise du plan comptable"
+    reponse: 0
+    explication: "Odoo propose par défaut le premier compte d'actif courant du plan : il peut être sans rapport avec la régularisation voulue."
+  - id: q4
+    enonce: "Des carreaux de 800 000 FCFA sont reçus le 30 décembre mais la facture n'arrive qu'en janvier. Quelle écriture évite de laisser décembre incomplet ?"
+    choix:
+      - "Aucune, on attend la facture"
+      - "Débit 411100 / crédit 701100"
+      - "Une charge à payer : débit 601100 800 000, crédit compte de régularisation 800 000, extournée en janvier"
+      - "Un paiement fictif en banque"
+    reponse: 2
+    explication: "L'écriture de charge à payer rattache l'achat à décembre et s'extourne à la date choisie, quand la vraie facture arrive."
+  - id: q5
+    enonce: "Le directeur demande de poser le verrou définitif aujourd'hui, avant même la révision de l'expert-comptable. Que répondez-vous ?"
+    choix:
+      - "C'est fait, il se retire quand on veut"
+      - "Je préfère des verrous par type de pièce ; le verrou définitif est irréversible et ne se pose qu'avec l'accord du comptable"
+      - "Je le pose sur la TVA uniquement"
+      - "Je le pose et je supprime les écritures douteuses"
+    reponse: 1
+    explication: "Le verrou définitif ne se défait pas ; on lui préfère les verrous par type tant que la révision n'est pas terminée."
+  - id: q6
+    enonce: "À la clôture, le compte d'attente de la banque affiche un solde de 2 400 000 FCFA. Que faites-vous avant de verrouiller ?"
+    choix:
+      - "Je verrouille d'abord, je regarderai ensuite"
+      - "Je masque le solde par une écriture manuelle"
+      - "Je rapproche les lignes de relevé non traitées et j'explique les paiements en suspens"
+      - "Je change le plan comptable"
+    reponse: 2
+    explication: "Un compte d'attente non soldé est un travail inachevé ; on le règle avant de verrouiller, sinon la correction sera bloquée."

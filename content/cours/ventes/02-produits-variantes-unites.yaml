@@ -1,0 +1,176 @@
+id: ventes-02
+module: ventes
+niveau: debutant
+ordre: 2
+titre: Produits, variantes et unités de mesure
+duree_minutes: 25
+xp: 30
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : vendre le bon article, dans la bonne unité, au bon prix
+  Céramiques du Plateau vend un carrelage 60x60 que le magasin compte en **m²**, que le client commande en
+  **cartons** de 1,44 m², et une colle vendue en **sacs** de 25 kg. Elle propose aussi la pose, facturée au
+  forfait, et un coffret « salle de bain » qui regroupe plusieurs articles. Si la fiche produit est mal
+  réglée, tout se dégrade : prix faux, stock faux, facture sans TVA.
+
+  La fiche produit est le socle du module Ventes. Un consultant qui la maîtrise évite la moitié des
+  anomalies de vente. Cette leçon décrit les types de produit, la politique de facturation, les variantes
+  et les unités, puis le prix, le coût et les taxes.
+
+  ## Les trois types de produit d'Odoo 19
+  Le champ **Type de produit** propose :
+  - **Biens** : marchandise physique, livrée depuis l'entrepôt ;
+  - **Service** : prestation immatérielle (pose, transport), jamais livrée ;
+  - **Combo** : produit qui propose plusieurs **choix de combo**, chacun contenant des articles avec un
+    **prix supplémentaire** éventuel. Le combo est un conteneur : ce sont les articles choisis qui sont
+    livrés.
+
+  Pour un bien, la case **Suivre l'inventaire** décide si Odoo gère des quantités en stock. Dans Odoo 17,
+  on choisissait le type « Article stockable » ; depuis Odoo 18, c'est cette case. Un bien reste un bien
+  même sans la case : la commande génère quand même une livraison, mais Odoo ne suit aucune quantité en
+  stock pour lui. Pour le carrelage, cochez toujours la case.
+
+  ## La politique de facturation du produit
+  Sur la fiche, onglet **Informations générales**, le champ **Politique de facturation** décide de ce qui
+  est facturable :
+  - **Quantités commandées** : on peut facturer dès la confirmation ;
+  - **Quantités livrées** : on ne facture que ce qui a été livré.
+
+  La valeur par défaut d'un nouveau produit vient du réglage **Politique de facturation** (*Ventes ›
+  Configuration › Paramètres › Facturation*) : « Facturer les produits commandés » ou « Facturer les
+  produits livrés ». Attention : pour un bien, Odoo remet la politique sur *commandées* quand on change le
+  type de produit.
+
+  Pour un **service**, si le module Projet est installé, le champ devient **Politique de facturation du
+  service** : *Prépayé/Prix fixe* (facturé à la commande), *Basé sur les jalons* (facturé quand un jalon
+  de projet est atteint, si la fonction Jalons est activée) ou *Basé sur la quantité livrée (manuelle)*
+  (le vendeur saisit la quantité faite, par exemple des heures de pose).
+
+  ## Les variantes : une fiche, plusieurs déclinaisons
+  Un même carrelage existe en **beige** et en **gris**, en finition **mate** ou **brillante**. Plutôt que
+  quatre fiches, on crée une fiche avec des **attributs** (Couleur, Finition) dont chaque combinaison est
+  une **variante** (`product.product`) avec son stock, son code-barres et sa référence propre.
+  - Réglage : *Ventes › Configuration › Paramètres › Catalogue de produits › Variantes*, puis menu
+    *Configuration › Produits › Attributs*.
+  - Sur l'attribut, **Création de variante** vaut *Instantanément* (toutes les combinaisons existent),
+    *Dynamique* (créée à la première vente) ou *Jamais* (simple option sans variante). Ce choix est
+    impossible à modifier une fois l'attribut utilisé.
+  - Sur la fiche produit, onglet **Attributs & Variantes**, chaque valeur peut porter un **prix
+    supplémentaire** : brillant +500 FCFA le m².
+
+  ## Unités de mesure et conditionnements
+  L'**unité du produit** (le m²) sert de référence au stock. Un **conditionnement** est une autre unité
+  qu'on autorise à la vente : le carton de 1,44 m², la palette de 40 cartons.
+  Dans Odoo 19, il n'y a plus de catégories d'unités : une unité se définit par rapport à une **unité de
+  référence** (« 1 carton contient 1,44 m² »). En Odoo 17 et 18, les conditionnements étaient un modèle
+  séparé, rattaché au produit.
+
+  Le vendeur choisit l'unité sur la ligne du devis ; Odoo convertit la quantité, **convertit aussi le
+  prix** et livre en m². Le menu est *Ventes › Configuration › Produits › Unités et conditionnements*,
+  visible après avoir coché **Unités de mesure et emballages** dans les paramètres.
+
+  ## Prix de vente, coût et taxes
+  - **Prix de vente** : prix hors taxes par unité du produit, avant liste de prix.
+  - **Coût** : base de calcul de la marge (leçon 8) ; il est réservé aux utilisateurs internes.
+  - **Taxes de vente** : par défaut la taxe de la société, ici la TVA 18 %. Elle est copiée sur chaque
+    ligne de devis.
+  - **Catégorie de produits** : elle porte le compte de revenus par défaut (701 Ventes de marchandises).
+    L'onglet **Comptabilité** de la fiche permet de le surcharger.
+
+  ## Configuration pas à pas : le carrelage vendu au carton
+  1. *Ventes › Configuration › Paramètres › Catalogue de produits* : cochez **Variantes** et **Unités de
+     mesure et emballages**, puis enregistrez.
+  2. *Ventes › Configuration › Produits › Unités et conditionnements* : créez **Carton 1,44 m²** (quantité
+     1,44, unité de référence m²).
+  3. *Ventes › Produits › Produits › Nouveau* : nom, type **Biens**, case **Suivre l'inventaire**, unité
+     m², prix de vente 8 500, coût 5 000, taxe TVA 18 %, catégorie *Carrelage*.
+  4. Onglet **Ventes** : dans **Conditionnements**, ajoutez le Carton 1,44 m².
+  5. Onglet **Attributs & Variantes** : ajoutez Couleur et Finition avec leurs valeurs.
+  6. Créez un devis de test : choisissez le produit, passez l'unité de la ligne à **Carton** et contrôlez
+     la quantité en m² et le prix converti.
+
+  ## Exemple chiffré
+  Le client commande **10 cartons** de carrelage mat. Prix de vente 8 500 FCFA le m², coût 5 000.
+  - Quantité convertie : 10 × 1,44 = 14,40 m². Prix du carton : 8 500 × 1,44 = 12 240 FCFA.
+  - Total hors taxes : 10 × 12 240 = 122 400 FCFA. TVA 18 % : 22 032. Total : 144 432 FCFA.
+  - Marge : 122 400 − (14,40 × 5 000) = 50 400 FCFA, soit 41,2 %.
+  En finition brillante (+500 FCFA le m²), le prix passe à 9 000 FCFA le m², soit 12 960 FCFA le carton.
+
+  ## Bonne pratique : une seule fiche, plusieurs unités
+  Gardez **un produit par article réel** et exprimez les cartons et palettes en conditionnements. La
+  raison : le stock, la marge et les rapports restent cohérents, car tout se consolide en m². Choisissez
+  comme unité du produit celle du stock et du tarif, pas celle du client.
+
+  ## Erreur à éviter : créer un produit par conditionnement
+  Un « Carrelage 60x60 (m²) » et un « Carrelage 60x60 (carton) » séparés. Symptôme : deux niveaux de stock
+  qui ne se rejoignent jamais, des prix qui divergent et des rapports de vente incomplets. Corrigez en
+  fusionnant sur la fiche en m² avec le carton en conditionnement, et ne modifiez jamais le ratio d'une
+  unité déjà utilisée : Odoo avertit que les données existantes ne sont pas mises à jour.
+
+  ## Au client : comment expliquer les produits et les unités
+  « Chaque article n'existe qu'une fois dans Odoo, avec son prix et son stock comptés dans une unité de
+  référence, ici le mètre carré. Vos vendeurs peuvent pourtant vendre en cartons ou en palettes : Odoo
+  fait la conversion et calcule le prix tout seul. Les couleurs et finitions sont des déclinaisons du même
+  article, avec chacune son stock. »
+
+  ## À retenir
+  - Trois types : Biens, Service, Combo ; la case Suivre l'inventaire gère les quantités en stock.
+  - La politique de facturation (commandées ou livrées) se règle par produit, avec un défaut global.
+  - Les variantes viennent des attributs ; le prix supplémentaire se règle par valeur.
+  - Dans Odoo 19, un conditionnement est une unité définie par rapport à l'unité de référence du produit.
+  - Prix de vente, coût et taxes doivent être justes avant tout devis : ils alimentent factures et marges.
+questions:
+  - id: q1
+    enonce: "Un nouveau produit « Carrelage 60x60 » est créé en type Biens, mais l'équipe d'Inventaire ne voit aucune quantité en stock pour lui. Quelle est la cause la plus probable ?"
+    choix:
+      - "La case Suivre l'inventaire n'est pas cochée"
+      - "Le type devrait être Combo"
+      - "La taxe de vente est absente"
+      - "La liste de prix n'est pas activée"
+    reponse: 0
+    explication: "Dans Odoo 18 et 19, c'est la case Suivre l'inventaire qui fait gérer des quantités en stock pour un bien (l'ancien type Article stockable a disparu)."
+  - id: q2
+    enonce: "Le client commande 10 cartons de 1,44 m² d'un produit tenu en m² à 8 500 FCFA le m². Quel prix par carton Odoo affiche-t-il si le carton est un conditionnement du produit ?"
+    choix:
+      - "8 500 FCFA"
+      - "12 240 FCFA"
+      - "5 903 FCFA"
+      - "122 400 FCFA"
+    reponse: 1
+    explication: "Odoo convertit le prix avec l'unité : 8 500 × 1,44 = 12 240 FCFA le carton, soit 122 400 FCFA pour 10 cartons."
+  - id: q3
+    enonce: "Les cartons et les m² sont gérés par deux fiches produit distinctes et le stock ne correspond plus. Que recommandez-vous ?"
+    choix:
+      - "Ajouter un ajustement d'inventaire chaque semaine"
+      - "Garder les deux fiches et synchroniser les prix"
+      - "Convertir tous les produits en type Combo"
+      - "Une seule fiche en m² avec le carton déclaré comme conditionnement"
+    reponse: 3
+    explication: "Le conditionnement convertit les cartons en m² sur une fiche unique : le stock et les rapports se consolident au lieu de se disperser."
+  - id: q4
+    enonce: "Un attribut Couleur est réglé en création de variante Dynamique. Quand les variantes de couleur sont-elles créées ?"
+    choix:
+      - "Dès qu'on ajoute l'attribut au produit"
+      - "Jamais, ce sont de simples options"
+      - "À la première vente d'une combinaison"
+      - "La nuit, par une tâche planifiée"
+    reponse: 2
+    explication: "En mode Dynamique, chaque variante n'est créée que lorsque sa combinaison est ajoutée à un devis ; Instantanément crée toutes les combinaisons d'emblée."
+  - id: q5
+    enonce: "Une prestation de pose doit être facturée selon les heures réellement effectuées, saisies par le vendeur. Quelle politique de service choisissez-vous (module Projet installé) ?"
+    choix:
+      - "Prépayé/Prix fixe"
+      - "Basé sur la quantité livrée (manuelle)"
+      - "Facturer les produits commandés au niveau du client"
+      - "Biens avec Suivre l'inventaire"
+    reponse: 1
+    explication: "Cette politique facture la quantité livrée saisie à la main sur la ligne ; Prépayé/Prix fixe facture dès la commande, quelle que soit l'exécution."
+  - id: q6
+    enonce: "Un vendeur modifie le ratio de l'unité Carton (1,44 devient 1,2) alors que des commandes existent. Que se passe-t-il ?"
+    choix:
+      - "Toutes les commandes existantes sont recalculées"
+      - "Odoo refuse toujours la modification"
+      - "Les anciennes commandes gardent leurs données ; seuls les nouveaux documents utilisent le nouveau ratio, d'où des incohérences"
+      - "Le prix du m² est divisé automatiquement"
+    reponse: 2
+    explication: "Odoo affiche un avertissement : les données existantes ne sont pas mises à jour et changer une unité dans une base en service est déconseillé. Mieux vaut créer une nouvelle unité."

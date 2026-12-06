@@ -1,0 +1,136 @@
+id: achats-07
+module: achats
+niveau: intermediaire
+ordre: 7
+titre: "Flux inverses : retours, avoirs, annulations et litiges"
+duree_minutes: 30
+xp: 50
+lab: achats-deb-1
+contenu: |
+  ## Le besoin métier : corriger sans casser la traçabilité
+  Les commandes ne se passent pas toujours comme prévu. À l'ouverture des cartons, 40 m² de carrelage sont d'une mauvaise teinte. Le fournisseur a facturé un prix plus élevé que celui de la commande. Une commande confirmée n'a plus lieu d'être. Dans chaque cas, le réflexe d'un débutant est de supprimer ou de modifier : c'est précisément ce qu'il faut éviter.
+
+  Odoo garde une trace de chaque étape, et la comptabilité interdit de réécrire le passé. Les corrections passent donc par des **documents inverses** : un retour de marchandise, un avoir fournisseur, une annulation. Ils annulent l'effet du document d'origine tout en le conservant. Cette leçon donne la règle de chaque situation, selon l'avancement de la commande.
+
+  ## Ce qui est permis à chaque étape
+  - **Demande de prix ou envoyée** : tout est modifiable. On **annule** une demande non retenue, puis on peut la supprimer.
+  - **À approuver** : en attente d'un administrateur des Achats. L'annulation reste possible.
+  - **Bon de commande, rien reçu ni facturé** : lignes modifiables tant que la commande n'est pas verrouillée. L'annulation annule aussi la réception en attente.
+  - **Bon de commande, reçu en tout ou partie** : on ne revient pas en arrière sur ce qui est reçu. On retourne la marchandise au fournisseur.
+  - **Bon de commande, facturé** : on corrige par un avoir. L'annulation de la commande est refusée tant qu'une facture n'est pas annulée.
+  - **Annulé** : la commande reste consultable ; on la supprime seulement après annulation, ou on la **Marque comme brouillon** pour la reprendre.
+
+  ## Retourner une marchandise pas à pas
+  1. Ouvrez la réception validée (bouton **Réception** de la commande) et cliquez sur **Retour**.
+  2. Dans la fenêtre, saisissez la **quantité** à retourner pour chaque ligne concernée, ici 40 m².
+  3. Validez : Odoo crée un transfert de retour, du stock vers l'emplacement Fournisseurs, lié à la réception d'origine.
+  4. Le magasinier valide ce transfert avec **Valider**. Le stock diminue de 40 m².
+  5. Revenez sur la commande : la quantité reçue de la ligne baisse de 40. Ce comportement est le comportement par défaut d'Odoo 19 ; le paramètre technique qui le pilote (« Mettre à jour les quantités sur les commandes clients/fournisseurs ») n'est visible qu'en mode développeur, sur le mouvement de stock.
+
+  ## Obtenir l'avoir fournisseur pas à pas
+  1. Si la facture n'est **pas encore confirmée**, modifiez-la en brouillon ou refaites-la depuis la commande : avec la politique sur quantités reçues, la quantité retournée n'est plus facturable.
+  2. Si la facture est **déjà confirmée**, ouvrez-la et cliquez sur **Avoir**.
+  3. Dans la fenêtre, saisissez le **Motif** (« 40 m² non conformes »), le **Journal** et la **Date** de l'avoir.
+  4. Choisissez **Extourner** pour créer l'avoir, ou **Extourner et créer une facture** pour annuler la facture et en obtenir une nouvelle en brouillon, à corriger (cas d'une erreur de prix).
+  5. Ouvrez l'avoir créé, ajustez les quantités aux 40 m² retournés, renseignez la **Référence** du document du fournisseur, puis cliquez sur **Confirmer**.
+  6. Vérifiez la commande : la quantité facturée suit celle reçue, l'écart disparaît.
+  L'avoir doit correspondre au document que le fournisseur émet : sa référence est la clé du rapprochement.
+
+  ## Annuler une commande
+  - **Rien de reçu, rien de facturé** : bouton **Annuler**. La réception en attente est annulée avec elle.
+  - **Commande verrouillée** : l'annulation est refusée. Un administrateur des Achats clique d'abord sur **Débloquer**.
+  - **Facture confirmée** : l'annulation est refusée. Annulez ou extournez d'abord la facture.
+  - **Réception terminée** : les transferts déjà validés restent tels quels, avec une note qui signale l'annulation. Pour les défaire, passez par un retour.
+  - **Suppression** : Odoo impose d'annuler une commande avant de la supprimer. Une commande qui a généré des documents ne se supprime pas : on l'annule et on la garde.
+
+  ## Corriger un prix ou une quantité
+  - **Commande non verrouillée** : on peut corriger le prix ou la quantité d'une ligne. La réception attendue suit la quantité, et le coût des mouvements en attente suit le prix.
+  - **Après facturation** : on ne modifie pas la facture comptabilisée. On émet un avoir pour la différence, ou on utilise **Extourner et créer une facture**.
+  - **Mise à jour du tarif** : si le nouveau prix devient la règle, mettez à jour la ligne du tarif fournisseur du produit. Sinon, la prochaine commande reproduira l'ancien.
+  Après toute correction, renvoyez la commande au fournisseur avec **Envoyer un bon de commande** : il garde ainsi la même version que vous.
+
+  ## Exemple chiffré : retour de 40 m² après facture
+  Commande de 600 m² à 5 500 FCFA hors taxes, reçue et facturée en totalité : 3 300 000 FCFA, TVA de 594 000, total de 3 894 000 FCFA.
+  1. 40 m² sont défectueux. Le magasinier retourne 40 m² : la quantité reçue passe à 560.
+  2. La commande affiche *Factures en attente* : 560 reçus moins 600 facturés donne −40 m² facturables, signe qu'un avoir est dû.
+  3. Le comptable crée un avoir de 40 × 5 500 = 220 000 FCFA hors taxes, TVA de 39 600, total de 259 600 FCFA.
+  4. L'avoir inverse l'écriture : débit 4011 de 259 600, crédit 6011 de 220 000, crédit 4452 de 39 600.
+  5. La quantité facturée redescend à 560 : l'écart disparaît. À l'échéance, Céramiques du Plateau paie 3 894 000 − 259 600 = 3 634 400 FCFA.
+
+  ## Litiges et remplacement
+  - **Le fournisseur conteste** : ne payez pas le montant litigieux. Dans l'enregistrement du paiement, réduisez le montant, et tracez l'échange dans le fil de discussion de la commande et de la facture.
+  - **Remplacement de la marchandise** : convenez-en par écrit, puis choisissez un scénario simple à auditer : retour et avoir, puis nouvelle commande qui mentionne la commande d'origine dans la **Source**, ou échange documenté par une note sur la commande.
+  - **Fournisseur défaillant** : si le solde ne sera jamais livré, validez la réception **sans reliquat** et annulez le solde, au lieu de laisser une réception ouverte.
+  - **Indicateur** : la fiabilité des livraisons du fournisseur (bouton **Taux dans les temps**) alimente la décision de le conserver.
+
+  ## Bonne pratique : un document inverse par événement, avec le motif
+  Pour chaque litige, faites un retour, puis un avoir, tous deux avec la référence du fournisseur et un motif écrit. La raison : l'historique reste lisible, le stock et la comptabilité se corrigent ensemble, et le commissaire aux comptes retrouve la chaîne complète. Un avoir sans retour laisse un stock faux, un retour sans avoir laisse une dette fausse.
+
+  ## Erreur à éviter : supprimer ou ressaisir au lieu de corriger
+  Symptôme : après avoir « refait » la facture à la main, le stock affiche 600 m² alors que 40 m² sont partis, le fournisseur est payé deux fois, et la commande reste sur *Factures en attente*. Le correctif : retourner la marchandise, extourner la facture ou créer un avoir, et ne jamais supprimer un document qui a eu un effet sur le stock ou la comptabilité.
+
+  ## Au client : expliquer les corrections
+  « Dans Odoo, on ne gomme jamais : on corrige par un document inverse. Si une marchandise est mauvaise, vous la renvoyez avec un bon de retour, et le fournisseur vous fait un avoir. Le stock et la comptabilité se mettent à jour ensemble, et chaque étape reste visible. Vos auditeurs retrouvent ainsi l'histoire complète de la commande. »
+
+  ## À retenir
+  - Retour de marchandise : bouton Retour sur la réception validée ; la quantité reçue baisse.
+  - Facture confirmée : on corrige par un avoir (Avoir puis Extourner), jamais en modifiant la facture.
+  - Une commande verrouillée ou facturée ne s'annule pas avant déblocage ou annulation de la facture.
+  - On supprime seulement une commande annulée qui n'a produit aucun effet ; sinon on la conserve.
+  - Un avoir sans retour laisse un stock faux ; un retour sans avoir laisse une dette fausse.
+  - Droits : le magasinier valide le retour, le comptable confirme l'avoir.
+questions:
+  - id: q1
+    enonce: 40 m² sur 600 m² reçus sont défectueux. Vous cliquez sur Retour sur la réception et validez le retour. Quel est l'effet sur la ligne de commande ?
+    choix:
+      - La quantité commandée passe à 560
+      - Aucun, la commande ne change pas
+      - La quantité reçue passe de 600 à 560
+      - La commande est annulée
+    reponse: 2
+    explication: Par défaut, un retour fournisseur diminue la quantité reçue de la ligne ; la quantité commandée ne change pas.
+  - id: q2
+    enonce: La facture de 3 894 000 FCFA est déjà confirmée. Après le retour de 40 m², que doit faire le comptable ?
+    choix:
+      - Créer un avoir pour les 40 m² retournés
+      - Ne rien faire, l'écart se corrigera seul
+      - Supprimer la facture et la refaire
+      - Modifier la facture confirmée
+    reponse: 0
+    explication: Une facture confirmée se corrige par un avoir fournisseur ; le retour seul laisse une dette trop élevée.
+  - id: q3
+    enonce: Un acheteur essaie d'annuler une commande dont une facture est confirmée et reçoit un message de refus. Que lui conseillez-vous ?
+    choix:
+      - Forcer l'annulation par la base de données
+      - Changer le fournisseur
+      - Supprimer la commande
+      - Annuler ou extourner d'abord la facture, puis annuler la commande
+    reponse: 3
+    explication: Odoo refuse d'annuler une commande dont une facture n'est ni brouillon ni annulée ; il faut traiter la facture d'abord.
+  - id: q4
+    enonce: Après le retour de 40 m² mais avant l'avoir, quel statut de facturation la commande affiche-t-elle ?
+    choix:
+      - Entièrement facturé
+      - Factures en attente
+      - Annulé
+      - Rien à facturer
+    reponse: 1
+    explication: "560 m² reçus moins 600 m² facturés donnent −40 m² facturables : le solde non nul affiche Factures en attente."
+  - id: q5
+    enonce: Le magasinier valide le retour, mais ne peut pas confirmer l'avoir fournisseur. Pourquoi ?
+    choix:
+      - Il manque une licence Enterprise
+      - L'avoir doit être validé par le fournisseur
+      - C'est un bug de permissions
+      - Confirmer une facture ou un avoir relève du droit de facturation, distinct des droits Inventaire
+    reponse: 3
+    explication: "Les droits sont séparés : le magasinier gère le stock, le comptable confirme les documents comptables."
+  - id: q6
+    enonce: Le fournisseur accorde le remplacement de la marchandise. Quelle approche reste la plus facile à auditer ?
+    choix:
+      - Retour et avoir, puis nouvelle commande qui rappelle la commande d'origine dans la Source
+      - Supprimer la réception
+      - Faire un ajustement d'inventaire positif
+      - Modifier la commande d'origine sans trace
+    reponse: 0
+    explication: Un retour, un avoir et une nouvelle commande tracent chaque événement ; supprimer ou ajuster le stock masque l'histoire.

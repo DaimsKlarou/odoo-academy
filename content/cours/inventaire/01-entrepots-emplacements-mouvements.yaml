@@ -1,0 +1,134 @@
+id: inventaire-01
+module: inventaire
+niveau: debutant
+ordre: 1
+titre: Entrepôts, emplacements et logique de mouvement
+duree_minutes: 25
+xp: 30
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : savoir ce qu'on a, et où
+  Céramiques du Plateau importe du carrelage à Abidjan. Elle a un dépôt à Vridi et un showroom à Marcory. Le stock vit dans un tableur : un commercial promet 300 m² à un chantier, le magasinier découvre à la livraison qu'il n'en reste que 180, et personne ne sait si les 120 m² manquants sont au showroom, cassés ou déjà vendus.
+
+  Un module Inventaire bien configuré répond à trois questions, à tout moment : combien en reste-t-il, où exactement, et pourquoi ce chiffre a changé. Tout le cours repose sur ce chapitre. Si les emplacements ou la logique de mouvement sont mal compris, les routes, le réapprovisionnement et la valorisation seront faux.
+
+  ## Le principe : tout est mouvement
+  Odoo ne « corrige » jamais une quantité : il **déplace** des produits d'un emplacement à un autre. Chaque déplacement est un mouvement de stock (`stock.move`), daté, rattaché à un document. Le stock d'un emplacement est la somme des mouvements validés qui y entrent, moins ceux qui en sortent.
+
+  - Une réception déplace la marchandise de l'emplacement fournisseur vers le stock de l'entrepôt.
+  - Une livraison la déplace du stock vers l'emplacement client.
+  - Un comptage ou un rebut la déplace vers ou depuis un emplacement de perte.
+
+  Conséquence pour le consultant : un écart de stock n'est jamais un mystère. Il suffit de remonter les mouvements du produit pour retrouver le document responsable.
+
+  Exemple de trace pour un carrelage : la réception `VRI/IN/00012` déplace 500 m² de Fournisseur vers `VRI/Stock`, puis la livraison `VRI/OUT/00031` déplace 120 m² de `VRI/Stock` vers Client. L'historique du produit affiche +500 et −120, donc 380 m² disponibles. Chaque ligne indique la date, la référence, l'origine, la destination et la quantité : c'est le journal de bord du dépôt.
+
+  ## Les types d'emplacement
+  Le champ *Type d'emplacement* de la fiche d'un emplacement (`stock.location`) décide de ce qu'il représente.
+  - **Interne** : un endroit physique de l'entreprise. Seul son contenu compte dans le stock.
+  - **Vue** : un simple dossier qui regroupe des enfants. Il ne contient aucun produit : Odoo refuse d'y prendre ou d'y livrer de la marchandise.
+  - **Fournisseur** et **Client** : contreparties virtuelles des réceptions et des livraisons.
+  - **Perte d'inventaire** : contrepartie des comptages et des rebuts.
+  - **Production** : contrepartie de la fabrication.
+  - **Transit** : marchandise en route entre deux entrepôts ou deux sociétés.
+
+  Les emplacements virtuels sont créés pour chaque société, avec des noms issus des données de base (par exemple *Inventory adjustment* et *Scrap*). Le nom affiché peut surprendre, c'est le **type** qui compte.
+
+  ## Ce que crée un entrepôt
+  Un entrepôt (`stock.warehouse`) n'est pas une simple fiche. Son **nom court** (5 caractères au plus, unique par société, par exemple `VRI`) sert de préfixe à tout ce qu'Odoo génère automatiquement :
+  - l'emplacement de type Vue `VRI` et l'emplacement interne `VRI/Stock` ;
+  - les emplacements Entrée, Contrôle qualité, Sortie et Zone de colisage, utilisés seulement quand on active les réceptions ou livraisons à plusieurs étapes ;
+  - les types d'opérations (Réceptions, Bons de livraison, Transferts internes…) avec leurs séquences `IN`, `OUT`, `INT` ;
+  - les routes et règles qui relient ces éléments (leçon 3).
+
+  Ces objets sont liés entre eux : on les modifie en modifiant l'entrepôt, on ne les supprime pas à la main. Odoo refuse d'archiver un entrepôt qui a encore des opérations en cours.
+
+  ## Quants et quantités
+  Le stock est porté par les **quants** (`stock.quant`) : une quantité d'un produit dans un emplacement, éventuellement avec un lot. Seuls les produits dont la case **Suivre l'inventaire** est cochée ont des quants. Sur la fiche produit, deux boutons comptent :
+  - **Disponible** : la quantité physique présente dans les emplacements internes ;
+  - **Prévu** : la quantité attendue à terme, soit Disponible, moins les sorties planifiées, plus les entrées planifiées.
+
+  Exemple chiffré. Le dépôt de Vridi compte 500 m² d'un carrelage. Des livraisons confirmées demandent 180 m² et une réception de 300 m² est attendue. **Disponible** = 500 m². **Prévu** = 500 − 180 + 300 = **620 m²**. Les 120 m² déjà réservés pour une livraison ne sont plus proposés à une autre commande.
+
+  Odoo 17 utilisait un type de produit *Article stockable*. Depuis Odoo 18, le produit est de type *Biens* et la case *Suivre l'inventaire* active la gestion de stock.
+
+  ## Configuration pas à pas
+  1. Allez dans *Inventaire › Configuration › Paramètres*, bloc *Entrepôt*, et cochez **Emplacements de stockage**. Sans cette case, pas de sous-emplacements. Enregistrez.
+  2. Ouvrez *Inventaire › Configuration › Gestion de l'entrepôt › Entrepôts*. Créez l'entrepôt : nom, **Nom court** (`VRI`), adresse. Résultat attendu : `VRI/Stock` existe. Créer un second entrepôt active aussi la gestion de plusieurs entrepôts.
+  3. Ouvrez *Gestion de l'entrepôt › Emplacements* et créez les sous-emplacements : *Emplacement parent* `VRI/Stock`, *Type d'emplacement* Interne. Exemple : `VRI/Stock/Allée A`.
+  4. Créez le produit dans *Inventaire › Produits › Produits* : *Type de produit* Biens, case **Suivre l'inventaire** cochée, unité m².
+  5. Chargez le stock initial par un inventaire physique (*Opérations › Ajustements › Inventaire physique*, leçon 6), jamais en modifiant la fiche produit.
+
+  Prérequis à retenir : emplacements de stockage avant sous-emplacements, entrepôt avant stock, produit suivi avant toute quantité.
+
+  ## Au quotidien
+  Le magasinier (groupe *Inventaire / Utilisateur*) travaille depuis *Inventaire › Vue d'ensemble* : un tableau de bord par type d'opération. Il traite réceptions, livraisons et transferts. L'administrateur de l'inventaire configure entrepôts et emplacements. Chaque mouvement validé met à jour les quants et reste consultable dans *Inventaire › Analyse › Historique des mouvements* (menu *Reporting* en anglais, réservé aux administrateurs de l'inventaire).
+
+  Cas particuliers à connaître : un produit de type Biens sans *Suivre l'inventaire* n'a pas de stock calculé, on peut le vendre mais Odoo ne le suit pas. Un emplacement de type Vue ne peut pas recevoir de produits. Un emplacement qui contient du stock ne peut pas être converti en type Vue.
+
+  ## Bonne pratique : un emplacement égale un endroit où l'on pose et reprend
+  Créez un emplacement quand le magasinier doit réellement savoir « où » : allée, rack, zone showroom, zone de quarantaine. Ne créez pas un emplacement par palette ou par commande, vous alourdirez les transferts sans gain. Calquez les noms sur les étiquettes réelles du dépôt (`A-03-2`) : le magasinier retrouve l'emplacement à l'écran comme sur l'étagère.
+
+  ## Erreur à éviter : oublier « Suivre l'inventaire »
+  Symptôme : après création du carrelage, la fiche n'affiche ni le bouton *Disponible* ni le bouton *Prévu*, les réceptions ne mettent aucune quantité en stock et les livraisons ne se réservent jamais. Cause : la case **Suivre l'inventaire** n'est pas cochée. Correctif : cochez-la sur la fiche produit, puis chargez le stock initial par un inventaire physique.
+
+  ## Au client : « Le stock, c'est l'historique de ses déplacements »
+  « Dans Odoo, une quantité n'est jamais tapée à la main. Chaque entrée, sortie ou correction est un déplacement entre deux endroits : le fournisseur, votre dépôt, le client. Votre stock est le total de ces déplacements. Si un chiffre vous surprend, nous retrouvons en deux clics le document qui l'a modifié. Vos emplacements reflètent votre dépôt réel, de l'allée jusqu'au rack. »
+
+  ## À retenir
+  - Tout est mouvement : on ne modifie jamais une quantité, on déplace des produits entre deux emplacements.
+  - Seuls les emplacements de type Interne comptent dans le stock ; Vue regroupe, les autres sont des contreparties virtuelles.
+  - Un entrepôt génère ses emplacements, types d'opérations et routes à partir de son nom court.
+  - Sans *Suivre l'inventaire*, un produit n'a ni quantité ni réservation.
+  - Prévu = Disponible − sorties planifiées + entrées planifiées.
+questions:
+  - id: q1
+    enonce: "Une réception de 500 m² est validée au dépôt de Vridi. Quel enregistrement Odoo crée-t-il ?"
+    choix:
+      - "Une hausse directe de la quantité sur la fiche produit"
+      - "Un mouvement de l'emplacement Fournisseur vers VRI/Stock"
+      - "Un mouvement de VRI/Stock vers l'emplacement Client"
+      - "Un ajustement d'inventaire automatique"
+    reponse: 1
+    explication: "Une réception déplace la marchandise du fournisseur vers le stock interne. La quantité du produit en découle, elle n'est jamais saisie directement."
+  - id: q2
+    enonce: "Quels emplacements comptent dans le stock de l'entreprise ?"
+    choix:
+      - "Les emplacements Fournisseur et Client"
+      - "Tous les emplacements, quel que soit le type"
+      - "Les emplacements de type Perte d'inventaire"
+      - "Les emplacements de type Interne"
+    reponse: 3
+    explication: "Fournisseur, Client, Perte d'inventaire et Production sont des contreparties virtuelles. Seuls les emplacements internes portent le stock de la société."
+  - id: q3
+    enonce: "Le magasinier vient de créer un carrelage. La fiche n'affiche ni le bouton Disponible ni le bouton Prévu. Quelle est la cause la plus probable ?"
+    choix:
+      - "La case Suivre l'inventaire n'est pas cochée"
+      - "L'entrepôt n'a pas de nom court"
+      - "Le produit n'a pas de lot"
+      - "Le produit est archivé"
+    reponse: 0
+    explication: "Les boutons de quantité n'apparaissent que si le produit est suivi en stock. Sans cette case, il n'y a ni quant ni réservation."
+  - id: q4
+    enonce: "Stock physique 500 m², livraisons confirmées 180 m², réception attendue 300 m². Quelle quantité Prévu s'affiche ?"
+    choix: ["380 m²", "500 m²", "620 m²", "980 m²"]
+    reponse: 2
+    explication: "Prévu = 500 − 180 + 300 = 620 m². Disponible reste à 500 m² tant que rien n'est validé."
+  - id: q5
+    enonce: "Vous voulez créer le sous-emplacement « Rack A » sous VRI/Stock, mais le menu Emplacements est absent. Que faites-vous ?"
+    choix:
+      - "Vous créez un second entrepôt"
+      - "Vous activez Emplacements de stockage dans Inventaire › Configuration › Paramètres"
+      - "Vous cochez Suivre l'inventaire sur un produit"
+      - "Vous créez un type d'opération Interne"
+    reponse: 1
+    explication: "Les sous-emplacements dépendent du paramètre Emplacements de stockage, à activer avant de créer la structure du dépôt."
+  - id: q6
+    enonce: "Un magasinier essaie de livrer depuis VRI, emplacement de type Vue, et Odoo refuse. Pourquoi ?"
+    choix:
+      - "Un emplacement Vue regroupe ses enfants et ne contient pas de produits"
+      - "Un emplacement Vue est réservé aux fournisseurs"
+      - "VRI est archivé par défaut"
+      - "Il manque la société sur l'emplacement"
+    reponse: 0
+    explication: "Le type Vue sert de dossier hiérarchique. Les produits se trouvent dans les emplacements internes enfants, comme VRI/Stock."

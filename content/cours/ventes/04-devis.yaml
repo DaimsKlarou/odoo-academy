@@ -1,0 +1,187 @@
+id: ventes-04
+module: ventes
+niveau: debutant
+ordre: 4
+titre: "Le devis : construire, personnaliser et faire valider"
+duree_minutes: 25
+xp: 35
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : un devis professionnel, rapide et cohérent
+  Un promoteur d'Abidjan demande un prix pour 300 m² de carrelage, de la colle et la pose. Chez Céramiques du
+  Plateau, chaque vendeur rédige son devis à sa manière : un tableur, des prix retapés, des conditions
+  oubliées, aucune date de validité. Le client compare avec trois offres, ne sait pas jusqu'à quand le prix
+  tient, et le vendeur ne retrouve plus quelle version a été envoyée.
+
+  Le devis Odoo résout ces trois points. Il applique automatiquement les prix, les taxes et les conditions
+  du client. Il se bâtit à partir d'un **modèle** pour les offres récurrentes. Il se partage par e-mail ou
+  par un lien web que le client peut consulter et, si vous le souhaitez, **signer** ou **payer** en ligne. Le
+  consultant doit maîtriser chacun de ces éléments et savoir configurer le bon niveau de formalité.
+
+  ## Anatomie d'un devis : l'en-tête
+  Le devis est un `sale.order` au statut Devis. L'en-tête reprend ce que la fiche client lui fournit (leçon
+  1) et ajoute des champs qui engagent le vendeur :
+  - **Client**, **Adresse de facturation** et **Adresse de livraison** ;
+  - **Expiration** : date limite de validité. Elle se calcule à partir de **Validité par défaut du devis**
+    (30 jours par défaut) ; passé ce jour, le client ne peut plus signer ni payer en ligne ;
+  - **Liste de prix** et **Conditions de paiement** (leçon 3) ;
+  - **Référence client** : le numéro de dossier ou de bon de commande du client ;
+  - **Date de livraison** : l'engagement donné au client. Si elle est renseignée, la livraison se planifie
+    sur cette date plutôt que sur les délais des produits (leçon 5) ;
+  - **Modèle de devis**, visible si la fonction est activée.
+
+  Les **Conditions générales** s'affichent en bas du devis imprimé. Un modèle de devis qui contient des
+  conditions les remplace.
+
+  ## Les lignes : produits, sections, notes et options
+  Dans l'onglet des lignes, trois boutons permettent d'ajouter : **Ajouter un produit**, **Ajouter une
+  section** et **Ajouter une note**. Le bouton **Catalogue** ouvre une grille de produits où l'on règle les
+  quantités d'un clic. Chaque ligne de produit porte la **description**, la **quantité**, l'**unité** (leçon
+  2), le **prix unitaire**, la **Rem.%** si les remises sont actives et les **taxes**.
+
+  Les **sections** et les **notes** n'ont pas de prix : elles structurent le devis (« Carrelage », « Colle »,
+  « Pose ») et se voient dans le PDF. Une section peut être **rendue optionnelle** avec **Rendre
+  optionnel** dans le menu de la ligne ; ses lignes sont alors celles que le client peut ajuster depuis le
+  portail. Ce mécanisme remplace l'ancien onglet « Produits optionnels » : on propose les plinthes sans les
+  imposer.
+
+  Une ligne sans produit, qui n'est ni une section ni une note, bloque la confirmation : Odoo demande de
+  la corriger avant d'aller plus loin.
+
+  ## Les modèles de devis : standardiser les offres
+  Un modèle (`sale.order.template`) enregistre des lignes types, des conditions, une **Durée du devis**, la
+  **Signature en ligne**, le **Paiement en ligne** avec son **Pourcentage de l'acompte**, et un **E-mail de
+  confirmation** envoyé à la validation. Le menu *Ventes › Configuration › Modèles de devis* apparaît quand
+  le réglage **Modèles de devis** est coché. Un **Modèle par défaut** peut être imposé à tous les nouveaux
+  devis.
+
+  Deux comportements à connaître. Choisir un modèle sur un devis **remplace toutes les lignes existantes**
+  par celles du modèle. La **Durée du devis** du modèle, si elle est supérieure à zéro, remplace la validité
+  par défaut de la société.
+
+  ## Envoyer et faire valider
+  Le devis se partage avec trois boutons de l'en-tête :
+  - **Envoyer** ouvre l'e-mail avec le lien du devis et le PDF ; une fois envoyé, le statut passe à
+    **Envoyé** ;
+  - **Aperçu** montre la page que verra le client, à relire avant l'envoi ;
+  - **Imprimer** produit le PDF pour une remise en main propre.
+
+  Le client ouvre le lien. Selon les réglages de *Ventes › Configuration › Paramètres › Devis &
+  Commandes*, il peut **signer en ligne** (**Signature en ligne**, active par défaut) et **payer en ligne**
+  (**Paiement en ligne**, qui demande un prestataire de paiement configuré). Quand il signe, la commande est
+  confirmée sans action du vendeur ; ces options peuvent être modifiées sur chaque devis ou chaque modèle.
+
+  ## Configuration pas à pas : un modèle de devis pour les chantiers
+  1. *Ventes › Configuration › Paramètres › Devis & Commandes* : cochez **Modèles de devis**, réglez
+     **Validité par défaut du devis** (30 jours), vérifiez **Signature en ligne**, puis enregistrez.
+  2. *Ventes › Configuration › Modèles de devis › Nouveau* : nommez « Chantier carrelage », fixez **Durée du
+     devis** à 15 jours.
+  3. Ajoutez les lignes types : section « Carrelage », produit carrelage (quantité 1), section « Colle »,
+     section « Pose » et le service de pose. Ajoutez une section « Plinthes » rendue optionnelle.
+  4. Renseignez les **Conditions générales** et, si utile, le **Paiement en ligne** avec un acompte de 30 %.
+  5. Créez un devis de test : choisissez le **Modèle de devis** **avant** de saisir les lignes, puis
+     ajustez les quantités.
+  6. Cliquez sur **Aperçu**, relisez la page, puis sur **Envoyer**.
+
+  ## Exemple chiffré : le devis du promoteur
+  Le devis est bâti avec le modèle « Chantier carrelage ». Trois sections obligatoires :
+  - Carrelage : 300 m² × 8 500 = 2 550 000 FCFA ;
+  - Colle : 60 sacs × 6 500 = 390 000 FCFA ;
+  - Pose : forfait de 450 000 FCFA.
+  - Hors taxes : 3 390 000. TVA 18 % : 610 200. Total : 4 000 200 FCFA.
+
+  La section optionnelle « Plinthes » (100 mètres à 3 200 = 320 000 HT) n'est pas imposée. Si le client la
+  retient, le total hors taxes passe à 3 710 000, la TVA à 667 800 et le total à 4 377 800 FCFA. Avec un
+  acompte de 30 % demandé en ligne, le client règle 1 200 060 FCFA sur le devis de base.
+
+  ## Cas particuliers
+  - **Devis expiré** : le client ne peut plus signer ni payer en ligne. Pour le relancer, modifiez la date
+    d'**Expiration** puis renvoyez le devis.
+  - **Négociation en plusieurs versions** : dupliquez le devis plutôt que de l'écraser ; la copie reçoit de
+    nouvelles dates et la validité se recalcule, mais le devis d'origine reste consultable.
+  - **Changement de position fiscale** sur un devis rempli : le bouton **Mettre à jour les taxes** recalcule
+    les taxes des lignes.
+  - **Modification après envoi** : tant que la commande n'est pas confirmée, le devis reste modifiable.
+    Renvoyez-le : le client doit voir la version à jour.
+  - **Devis refusé** : **Annuler** garde la trace (leçon 1).
+
+  ## Bonne pratique : un modèle par type d'offre, et l'aperçu avant l'envoi
+  Créez un modèle pour chaque offre récurrente (chantier, revendeur, dépannage) avec ses lignes, ses
+  conditions, sa durée et ses options de signature. La raison : tous les vendeurs envoient des devis
+  identiques en forme, sans oubli de conditions. Cliquez toujours sur **Aperçu** avant **Envoyer** : vous
+  voyez exactement la page du client, dates et totaux compris.
+
+  ## Erreur à éviter : appliquer un modèle sur un devis déjà rempli
+  Le vendeur saisit douze lignes, puis se souvient du modèle et le choisit. Symptôme : toutes les lignes
+  disparaissent et le devis reprend les quantités du modèle ; le travail est perdu et personne ne s'en rend
+  compte avant l'envoi. Correctif : choisissez le modèle en premier, puis ajustez. Si le mal est fait,
+  il faut ressaisir les lignes : prévenez l'équipe avant qu'elle ne perde une heure de travail.
+
+  ## Au client : comment lui expliquer le devis Odoo
+  « Vos devis partent tous avec la même présentation, vos prix et vos conditions. Le client reçoit un lien :
+  il consulte le détail, choisit les options qu'il souhaite et, si vous le décidez, signe ou verse un
+  acompte directement en ligne. Chaque devis a une date de fin de validité, et vous voyez à tout moment
+  lesquels sont ouverts, acceptés ou expirés. »
+
+  ## À retenir
+  - Le devis réunit client, adresses, liste de prix, conditions, date d'Expiration et lignes, avec les
+    sections et notes pour la présentation.
+  - Une section peut être rendue optionnelle : le client peut ajuster ses lignes depuis le portail.
+  - Choisir un modèle de devis remplace toutes les lignes existantes : à faire en premier.
+  - La validité par défaut est de 30 jours ; la Durée du devis d'un modèle la remplace.
+  - Envoyer fait passer le statut à Envoyé ; la signature en ligne confirme la commande sans le vendeur.
+questions:
+  - id: q1
+    enonce: "Un vendeur a saisi douze lignes sur un devis, puis choisit le modèle « Chantier carrelage ». Toutes ses lignes disparaissent. Pourquoi ?"
+    choix:
+      - "Le modèle est archivé et supprime tout"
+      - "Choisir un modèle de devis remplace toutes les lignes existantes par celles du modèle"
+      - "Les lignes sans taxes sont supprimées à l'enregistrement"
+      - "La liste de prix du client est incompatible avec le modèle"
+    reponse: 1
+    explication: "Le choix d'un modèle vide les lignes du devis avant d'y recopier celles du modèle ; il faut donc le choisir en premier."
+  - id: q2
+    enonce: "Le promoteur veut voir les plinthes dans le devis sans qu'elles soient imposées, et pouvoir en ajuster la quantité. Que faites-vous ?"
+    choix:
+      - "Les ajouter en note de bas de page"
+      - "Les mettre à zéro FCFA"
+      - "Créer un second devis sans plinthes"
+      - "Les regrouper dans une section et utiliser Rendre optionnel sur cette section"
+    reponse: 3
+    explication: "Les lignes d'une section rendue optionnelle sont celles que le client peut ajuster depuis le portail ; ce mécanisme remplace l'ancien onglet de produits optionnels."
+  - id: q3
+    enonce: "Un devis a été envoyé il y a 40 jours avec 30 jours de validité. Le client veut le signer en ligne mais n'y arrive plus. Que faites-vous ?"
+    choix:
+      - "Modifier la date d'Expiration puis renvoyer le devis"
+      - "Créer un avoir au nom du client"
+      - "Passer le devis en Commande client sans le prévenir"
+      - "Désactiver la signature en ligne dans les paramètres"
+    reponse: 0
+    explication: "Passé la date d'Expiration, la signature et le paiement en ligne sont bloqués ; le vendeur prolonge la validité sur le devis et le renvoie."
+  - id: q4
+    enonce: "La société fixe la validité par défaut à 30 jours. Le modèle « Chantier carrelage » indique une Durée du devis de 15 jours. Dans combien de jours un devis créé avec ce modèle expire-t-il ?"
+    choix:
+      - "30 jours"
+      - "45 jours"
+      - "15 jours"
+      - "Jamais"
+    reponse: 2
+    explication: "Si la Durée du devis du modèle est supérieure à zéro, elle remplace la validité par défaut de la société."
+  - id: q5
+    enonce: "La Signature en ligne est active. Le client signe le devis depuis le lien reçu par e-mail. Que se passe-t-il côté Odoo, sans aucune action du vendeur ?"
+    choix:
+      - "Le devis reste Envoyé jusqu'à ce que le vendeur confirme"
+      - "La commande est confirmée et passe à Commande client"
+      - "Une facture payée est créée"
+      - "Le devis est supprimé"
+    reponse: 1
+    explication: "La validation en ligne confirme la commande ; la livraison est alors créée comme après un clic sur Confirmer."
+  - id: q6
+    enonce: "Le vendeur clique sur Confirmer et Odoo refuse en signalant qu'une ligne n'a pas de produit. Que faites-vous ?"
+    choix:
+      - "Supprimer la taxe de la ligne"
+      - "Changer la liste de prix"
+      - "Recréer le client"
+      - "Associer un produit à la ligne, ou la transformer en note"
+    reponse: 3
+    explication: "Une ligne qui n'est ni section ni note doit avoir un produit : sans cela, la confirmation est bloquée."

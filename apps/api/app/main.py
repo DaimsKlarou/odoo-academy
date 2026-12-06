@@ -29,6 +29,7 @@ from app.entretiens import load_interviews
 from app.labs import service as lab_service
 from app.labs.catalog import load_adventure_labs, load_catalog
 from app.labs.docker_backend import DockerLabBackend
+from app.labs.leader import LeaderLock
 from app.routers import (
     academie,
     admin,
@@ -71,10 +72,49 @@ def _reconcile_labs(app: FastAPI) -> None:
     try:
         with app.state.sessionmaker() as db:
             lost = lab_service.reconcile(db, app.state.lab_backend())
+            report = lab_service.capacity_report(db, app.state.settings, app.state.lab_backend())
         if lost:
             logger.warning("%d session(s) de lab perdue(s) close(s) au démarrage", lost)
+        if report.get("fits") is False:
+            logger.warning(
+                "Capacité des labs trop ambitieuse : %d labs x %d Mo + %d Mo d'infrastructure = %d Mo, mais la "
+                "machine Docker n'a que %d Mo (labs sûrs : %d). Baissez ACADEMY_LABS_MAX_ACTIVE.",
+                report["slots_max"], report["memory_per_lab_mb"], app.state.settings.labs_infra_memory_mb,
+                report["required_mb"], report["host_memory_mb"], report["safe_slots"],
+            )  # fmt: skip
     except Exception:
         logger.exception("Réconciliation des labs impossible au démarrage (Docker injoignable ?)")
+
+
+def _labs_maintenance(app: FastAPI, state: lab_service.JanitorState, leader: LeaderLock) -> None:
+    """Un passage du nettoyage des labs, dans un seul des workers de l'API."""
+    if not leader.acquire():
+        return
+    try:
+        summary = lab_service.maintenance(
+            app.state.sessionmaker,
+            app.state.settings,
+            app.state.lab_backend(),
+            app.state.lab_catalog,
+            state,
+            datetime.now(UTC),
+        )
+        if any(summary.get(step) for step in ("veille", "arretes", "promus", "orphelins")):
+            logger.info("Nettoyage des labs : %s", summary)
+    except Exception:
+        logger.exception("Nettoyage des labs impossible (Docker injoignable ?)")
+
+
+async def _labs_janitor_loop(app: FastAPI) -> None:
+    """Toutes les minutes : activité, veille, expiration, file d'attente, ressources orphelines."""
+    state = lab_service.JanitorState()
+    leader = LeaderLock(app.state.engine)
+    try:
+        while True:
+            await asyncio.sleep(app.state.settings.labs_janitor_seconds)
+            await run_in_threadpool(_labs_maintenance, app, state, leader)
+    finally:
+        leader.release()
 
 
 def _send_reminders(app: FastAPI) -> None:
@@ -97,9 +137,11 @@ async def _reminders_loop(app: FastAPI) -> None:
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
     await run_in_threadpool(_reconcile_labs, app)
-    task = None if app.state.settings.env == "test" else asyncio.create_task(_reminders_loop(app))
+    background = []
+    if app.state.settings.env != "test":
+        background = [asyncio.create_task(_reminders_loop(app)), asyncio.create_task(_labs_janitor_loop(app))]
     yield
-    if task:
+    for task in background:
         task.cancel()
 
 

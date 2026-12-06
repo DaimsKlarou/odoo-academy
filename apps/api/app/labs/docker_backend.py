@@ -56,6 +56,10 @@ def without_demo_flag(version: str) -> str:
 
 NAME_PATTERN = re.compile(r"^(lab|tpl)_[a-z0-9_]+$")
 LABEL = "academy.lab"
+# Requête HTTP journalisée par Odoo : `werkzeug: 172.18.0.5 - - [06/Dec/2026 10:29:36] "GET /web/login HTTP/1.1" 200`.
+REQUEST_LOG = re.compile(r'werkzeug: \S+ - - \[[^\]]+\] "[A-Z]+ (\S+) HTTP/[\d.]+"')
+# Chemins qu'un onglet Odoo laissé ouvert continue d'appeler : ils ne comptent pas comme une activité.
+QUIET_PATHS = ("/websocket", "/longpolling", "/bus/")
 
 # Transfère au rôle de la session la propriété des objets de sa base (clonés depuis la base modèle).
 OWNERSHIP_SQL = """
@@ -273,14 +277,17 @@ class DockerLabBackend:
             name=name,
             entrypoint=["/bin/sh", "-c"],
             command=[
-                f"odoo -d {name} --db-filter=^{name}$ --no-database-list --proxy-mode --workers=0 "
+                # « exec » : Odoo devient le processus 1 et reçoit SIGTERM. Sans lui, le shell l'ignore et Docker
+                # attend tout le délai avant de tuer Odoo (15 s par lab à chaque mise en veille).
+                f"exec odoo -d {name} --db-filter=^{name}$ --no-database-list --proxy-mode --workers=0 "
                 f'--max-cron-threads=1 --http-port=8069 --db_host="$HOST" --db_user="$USER" --db_password="$PASSWORD"'
             ],
             environment={"HOST": self.settings.labs_db_container, **lab_env},
             network=self.settings.labs_network,
             labels={LABEL: name},
-            # Redémarre avec Docker (mise en veille, redémarrage de la VM) : le travail de l'apprenant est conservé.
-            restart_policy={"Name": "unless-stopped"},
+            # Pas de redémarrage automatique : après un redémarrage de Docker ou de la VM, l'API relance les labs
+            # qui ont une session (reconcile). Un conteneur sans session ne doit jamais revenir tout seul.
+            restart_policy={"Name": "no"},
             mem_limit=self.settings.labs_memory,
             nano_cpus=int(self.settings.labs_cpus * 1e9),
             pids_limit=512,
@@ -407,12 +414,59 @@ class DockerLabBackend:
         return True
 
     def stop(self, name: str) -> None:
+        """Supprime le conteneur, la base et le rôle du lab. Idempotent : peut être rejoué sans risque.
+
+        La base et le rôle sont supprimés avant la mise à jour du proxy : un proxy injoignable ne doit pas
+        laisser de base orpheline. Les routes du proxy se recalculent à chaque démarrage et arrêt suivants.
+        """
         self._check_name(name)
         with contextlib.suppress(NotFound):
             self.docker.containers.get(name).remove(force=True, v=True)
+        try:
+            self._psql(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+            self._psql(f'DROP ROLE IF EXISTS "{name}"')
+        finally:
+            try:
+                self.sync_proxy()
+            except Exception:  # noqa: BLE001 - le proxy est resynchronisé au prochain mouvement
+                logger.warning("Proxy des labs injoignable après l'arrêt de %s", name)
+
+    # --- Inventaire et veille (nettoyage automatique, capacité) --------------------------------------------
+
+    def list_lab_containers(self) -> set[str]:
+        """Noms de tous les conteneurs de labs, démarrés ou arrêtés."""
+        return {c.labels[LABEL] for c in self.docker.containers.list(all=True, filters={"label": LABEL})}
+
+    def list_lab_resources(self) -> set[str]:
+        """Noms des bases et des rôles PostgreSQL de labs (les modèles « tpl_ » ne sont pas concernés)."""
+        pattern = "^lab_[0-9a-f]{10}$"
+        databases = self._psql(f"SELECT datname FROM pg_database WHERE datname ~ '{pattern}'")  # noqa: S608
+        roles = self._psql(f"SELECT rolname FROM pg_roles WHERE rolname ~ '{pattern}'")  # noqa: S608
+        return {name for name in (*databases.splitlines(), *roles.splitlines()) if name}
+
+    def has_http_activity(self, name: str, since: float) -> bool:
+        """Vrai si l'apprenant a fait au moins une requête (hors bus de messages) depuis `since` (epoch).
+
+        Odoo journalise chaque requête HTTP (logger werkzeug) : c'est le signal d'activité réel, que la page
+        de la plateforme soit ouverte ou non (le lab peut être ouvert dans un autre onglet).
+        """
+        self._check_name(name)
+        try:
+            raw = self.docker.containers.get(name).logs(since=int(since), tail=2000).decode(errors="replace")
+        except (NotFound, APIError):
+            return False
+        return any(not path.startswith(QUIET_PATHS) for path in REQUEST_LOG.findall(raw))
+
+    def hibernate(self, name: str) -> None:
+        """Arrête le conteneur (mémoire libérée) et garde la base : `ensure_running` reprend le lab."""
+        self._check_name(name)
+        with contextlib.suppress(NotFound):
+            self.docker.containers.get(name).stop(timeout=15)
         self.sync_proxy()
-        self._psql(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
-        self._psql(f'DROP ROLE IF EXISTS "{name}"')
+
+    def host_memory_mb(self) -> int:
+        """Mémoire totale de la machine Docker (VM Colima en local, serveur en production)."""
+        return int(self.docker.info()["MemTotal"]) // (1024 * 1024)
 
     def sync_proxy(self) -> None:
         """Recharge la configuration du proxy à partir des conteneurs de labs en cours d'exécution."""

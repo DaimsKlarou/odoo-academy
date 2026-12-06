@@ -1,0 +1,187 @@
+id: ventes-08
+module: ventes
+niveau: intermediaire
+ordre: 8
+titre: "Droits, marges, multi-devises et configuration de bout en bout"
+duree_minutes: 30
+xp: 50
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : un module Ventes prêt pour la vraie vie
+  Céramiques du Plateau compte six vendeurs, un magasinier, une comptable et un directeur commercial. Les
+  vendeurs ne doivent pas lire les devis de leurs collègues, la comptable doit facturer sans passer par les
+  vendeurs, et le directeur veut connaître la marge de chaque affaire. Un client importateur demande aussi
+  ses devis en dollars. Si l'on se contente d'installer le module et de créer deux produits, la mise en
+  production tourne vite au désordre.
+
+  Cette dernière leçon rassemble quatre sujets : les **droits** (qui voit et fait quoi), les **marges et
+  rapports** (que mesure-t-on), les **devises** (vendre en dollars ou en euros) et surtout la **check-list
+  de configuration** ordonnée de A à Z, que le consultant déroule pour livrer un module Ventes cohérent.
+
+  ## Droits : les trois niveaux du vendeur
+  Sur la fiche de chaque utilisateur (menu *Paramètres*), l'application Ventes propose trois niveaux :
+  - **Utilisateur : mes documents seulement** : le vendeur crée et modifie les devis et commandes dont il
+    est le **Vendeur**, ainsi que ceux sans vendeur. Les documents des collègues sont invisibles ;
+  - **Utilisateur : tous les documents** : il voit et modifie tous les devis et commandes ;
+  - **Administrateur** : il supprime les devis et les commandes annulées (un vendeur ne peut pas supprimer), débloque
+    une commande verrouillée, accède à la configuration et au menu **Analyse**.
+
+  Les vendeurs n'ont pas besoin de droits de comptabilité pour facturer : le bouton **Créer une facture**
+  de la commande crée la facture à leur place, sans leur ouvrir la comptabilité. En revanche ils ne peuvent
+  pas créer une facture de toutes pièces ni configurer les journaux.
+
+  Chaque société voit ses propres devis et commandes. Les droits se combinent avec l'Inventaire (le
+  magasinier valide les livraisons) et la Comptabilité (la comptable confirme les factures et enregistre
+  les paiements). Les clients du portail ne voient que leurs propres devis.
+
+  ## Marges et rapports : mesurer ce qui compte
+  Le réglage **Marges** (*Ventes › Configuration › Paramètres*, « Afficher les marges sur les commandes »)
+  ajoute sur chaque ligne le **Coût** et la **Marge**, et sur la commande la **Marge** et la **Marge (%)**.
+  Le calcul est : **marge = sous-total hors taxes − coût × quantité**. Le sous-total tient compte de la
+  remise. Le coût vient de la fiche produit (converti à l'unité de la ligne) ou, pour les produits
+  valorisés au coût moyen ou en FIFO avec livraison faite, du coût réel de sortie de stock.
+
+  Ces champs sont visibles de **tous les utilisateurs internes** : si la direction veut cacher la marge aux
+  vendeurs, ce sera un développement spécifique, pas un réglage.
+
+  Le menu **Analyse** (réservé aux Administrateurs ventes) propose **Ventes**, **Vendeurs**, **Produits** et
+  **Clients** : vues en pivot et en graphique du chiffre d'affaires par période, vendeur, produit ou client.
+  Le menu **À facturer** liste les **Commandes à facturer** et les **Commandes faisant l'objet d'une vente
+  incitative**.
+
+  ## Multi-devises : vendre en dollars sans perdre la maîtrise
+  La **devise du devis** est celle de sa **liste de prix**. Pour vendre en dollars :
+  1. *Comptabilité › Configuration › Comptabilité › Devises* : activez le Dollar et saisissez ses **taux de
+     change** (ils sont datés).
+  2. *Ventes › Produits › Listes de prix* : créez la liste « Export USD » avec la **Devise** Dollar. Les
+     prix de vente en FCFA sont convertis, ou fixés par des règles à **Prix fixe** en dollars.
+  3. Fiche client : choisissez la liste « Export USD ».
+
+  Le devis affiche ses montants en dollars et un **Taux de change** de la commande, calculé à la date de la
+  commande. La **facture**, elle, applique le taux de **sa propre date de facturation** : sa contre-valeur en
+  FCFA peut donc différer de celle du devis. L'écart au règlement est traité par la comptabilité.
+
+  ## Check-list de configuration, première partie : les fondations
+  Respectez cet ordre : chaque étape dépend de la précédente.
+  1. **Société et comptabilité** : devise FCFA, plan comptable SYSCOHADA, taxe TVA 18 %, journal de ventes.
+  2. **Réglages Ventes** : cochez **Variantes**, **Unités de mesure et emballages**, **Listes de prix**,
+     **Remises**, **Modèles de devis** et **Marges** selon le besoin ; réglez la **Validité par défaut du
+     devis**.
+  3. **Inventaire** : entrepôts, **Politique d'expédition**, **Délai de sécurité**.
+  4. **Comptabilité** : **Compte d'acompte**, **Conditions de paiement**, devises.
+  5. **Équipes commerciales et utilisateurs** : équipes, vendeurs, niveau de droit de chacun.
+
+  ## Check-list de configuration, seconde partie : le catalogue, les clients, la recette
+  6. **Catégories de produits** avec leurs comptes de revenus ; **attributs** et **unités** (carton,
+     palette).
+  7. **Produits** : type, **Suivre l'inventaire**, politique de facturation, prix, coût, taxes, délai client.
+  8. **Listes de prix** et leurs règles (paliers, promotions, devises).
+  9. **Clients** : vendeur, liste de prix, conditions de paiement, adresses, position fiscale.
+  10. **Modèles de devis** : lignes types, conditions, durée, signature et paiement en ligne.
+  11. **Recette** : un parcours complet avec les droits réels (voir plus bas).
+  12. **Formation** et reprise des données réelles : clients et produits à importer avec leurs identifiants.
+
+  ## Exemple chiffré : la marge d'une affaire, puis la devise
+  Devis de la liste « Revendeurs » : 300 m² de carrelage à 7 225 FCFA (8 500 moins 15 %), coût 5 000, et 60 sacs
+  de colle à 6 000 (prix fixe), coût 4 200.
+  - Carrelage : 2 167 500 HT, marge (7 225 − 5 000) × 300 = 667 500, soit 30,8 %.
+  - Colle : 360 000 HT, marge (6 000 − 4 200) × 60 = 108 000, soit 30,0 %.
+  - Total : 2 527 500 HT, TVA 454 950, soit 2 982 450 FCFA ; marge 775 500, soit 30,7 %.
+  Le même devis pour l'importateur en dollars, au taux de 600 FCFA par dollar, affiche 4 212,50 USD HT. Si la
+  facture est établie quand le dollar vaut 590 FCFA, sa contre-valeur est de 2 485 375 FCFA, soit 42 125
+  FCFA de moins que le devis.
+
+  ## Recette et cas particuliers
+  Une configuration n'est terminée que testée avec les **vrais profils** : un utilisateur **mes
+  documents seulement** (créer, envoyer et confirmer un devis ; voir la livraison), un magasinier (valider
+  la livraison et un reliquat), une comptable (confirmer la facture, enregistrer un paiement, faire un avoir).
+  Testez aussi un retour et un avoir (leçon 7), car c'est là que les droits bloquent.
+  - **Vendeur qui ne voit pas un devis** : il n'en est pas le vendeur et n'a pas « tous les documents ».
+  - **Remise globale refusée** à un vendeur : le produit « Remise » n'existait pas encore ; un administrateur
+    doit lancer la première remise.
+  - **Marge à zéro** : le coût du produit n'est pas renseigné.
+  - **Prix en dollars incohérent** : le taux de change manque ou est périmé.
+
+  ## Bonne pratique : dérouler la check-list dans l'ordre, puis rejouer le parcours complet
+  Configurez fondations, catalogue, clients, modèles, puis testez le cycle complet, du devis au paiement,
+  avec les mêmes droits que les vrais utilisateurs. La raison : la plupart des blocages (adresses absentes,
+  taxe oubliée, politique de facturation inadaptée, droit manquant) n'apparaissent que sur un parcours
+  réel, et il est moins coûteux de les trouver en recette qu'après le démarrage. Gardez la liste des
+  réglages retenus : elle servira de documentation de livraison.
+
+  ## Erreur à éviter : tester uniquement en administrateur
+  Le consultant valide tout avec son compte Administrateur. Le jour du démarrage, une vendeuse ne voit pas le
+  devis de sa collègue, un vendeur reçoit une erreur à la première remise globale, la comptable ne trouve
+  pas le menu qu'elle attend. Symptôme : des messages d'accès ou des écrans vides alors que « ça marchait en
+  test ». Correctif : testez chaque rôle avec un compte aux droits réels, avant de passer au client.
+
+  ## Au client : comment présenter la configuration retenue
+  « Nous avons réglé Odoo comme votre entreprise travaille : chaque vendeur voit ses clients et ses devis,
+  la direction suit les marges et le chiffre d'affaires, et le magasin comme la comptabilité reçoivent leurs
+  tâches sans ressaisie. Vos prix, vos remises et vos devises sont dans des listes que vous
+  maîtrisez. Avant le démarrage, nous déroulons ensemble un parcours complet avec vos équipes. »
+
+  ## À retenir
+  - Trois niveaux de droit : mes documents seulement, tous les documents, Administrateur ; le menu Analyse est
+    réservé à ce dernier.
+  - Un vendeur peut facturer depuis la commande sans droit de comptabilité, mais pas créer une facture de
+    toutes pièces.
+  - Marge = sous-total HT moins coût × quantité ; visible de tous les utilisateurs internes.
+  - La devise du devis vient de la liste de prix ; la facture applique le taux de sa propre date.
+  - La check-list se déroule dans l'ordre : fondations, catalogue, clients, modèles, recette avec les vrais
+    droits.
+questions:
+  - id: q1
+    enonce: "La directrice commerciale veut qu'une vendeuse puisse consulter les devis de toute l'équipe, sans accéder à la configuration. Quel niveau lui donnez-vous ?"
+    choix:
+      - "Administrateur"
+      - "Utilisateur : mes documents seulement"
+      - "Aucun : elle doit les demander par e-mail"
+      - "Utilisateur : tous les documents"
+    reponse: 3
+    explication: "Ce niveau voit et modifie tous les devis et commandes ; seul l'Administrateur accède à la configuration et au menu Analyse."
+  - id: q2
+    enonce: "Un vendeur au niveau « mes documents seulement » doit facturer une commande livrée, mais n'a aucun droit de comptabilité. Peut-il le faire ?"
+    choix:
+      - "Non, il doit demander à la comptable de créer la facture de zéro"
+      - "Oui, avec le bouton Créer une facture de la commande"
+      - "Oui, mais seulement en lui donnant le droit Administrateur"
+      - "Oui, depuis le menu Comptabilité"
+    reponse: 1
+    explication: "La facture est créée depuis la commande par le système : le vendeur n'a pas besoin de droits comptables, mais ne peut pas créer une facture de toutes pièces."
+  - id: q3
+    enonce: "Le directeur ouvre une commande de revendeur et ne voit ni le Coût ni la Marge. Que faites-vous ?"
+    choix:
+      - "Réinstaller Odoo"
+      - "Cocher Marges dans les paramètres de Ventes"
+      - "Lui donner le niveau Administrateur"
+      - "Créer une liste de prix à coût"
+    reponse: 1
+    explication: "Le réglage Marges active le Coût et la Marge sur les lignes et la commande ; les champs sont visibles de tous les utilisateurs internes."
+  - id: q4
+    enonce: "Une ligne vend 300 m² à 7 225 FCFA le m² avec un coût de 5 000. Quelle est la marge en pourcentage du sous-total hors taxes ?"
+    choix:
+      - "44,4 %"
+      - "69,2 %"
+      - "22,5 %"
+      - "30,8 %"
+    reponse: 3
+    explication: "Marge = (7 225 − 5 000) × 300 = 667 500 sur un sous-total de 2 167 500, soit 30,8 %."
+  - id: q5
+    enonce: "Un devis de 4 212,50 USD a été fait avec un taux de 600 FCFA. La facture est établie quand le dollar vaut 590. Quelle contre-valeur en FCFA porte la facture ?"
+    choix:
+      - "2 527 500 FCFA, le taux du devis est conservé"
+      - "2 982 450 FCFA, TVA incluse au taux du devis"
+      - "2 485 375 FCFA, taux de la date de facturation"
+      - "4 212,50 FCFA"
+    reponse: 2
+    explication: "La facture applique le taux de sa propre date de facturation : 4 212,50 × 590 = 2 485 375 FCFA ; le devis, lui, restait à 600."
+  - id: q6
+    enonce: "Le client veut vendre son carrelage au carton, en deux couleurs, avec des tarifs revendeurs. Que faut-il activer avant de créer les fiches produits ?"
+    choix:
+      - "Variantes, Unités de mesure et emballages, et Listes de prix dans les paramètres de Ventes"
+      - "Seulement Remises"
+      - "Rien : tout est actif par défaut"
+      - "Modèles de devis uniquement"
+    reponse: 0
+    explication: "Ces fonctions se cochent dans les paramètres avant de créer les produits, car les fiches utilisent leurs champs : attributs, conditionnements, listes de prix."

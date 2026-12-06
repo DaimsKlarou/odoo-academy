@@ -119,8 +119,10 @@ class AuditEvent(Base):
 
 
 class LabStatus(StrEnum):
+    QUEUED = "queued"  # plateforme pleine : l'apprenant attend une place (aucune ressource n'est encore créée)
     STARTING = "starting"
     RUNNING = "running"
+    SLEEPING = "sleeping"  # sans trafic : conteneur arrêté (mémoire libérée), base conservée pour reprendre
     STOPPED = "stopped"
     FAILED = "failed"
 

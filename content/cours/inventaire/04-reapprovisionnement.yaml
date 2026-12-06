@@ -1,0 +1,134 @@
+id: inventaire-04
+module: inventaire
+niveau: debutant
+ordre: 4
+titre: "Réapprovisionnement : règles min/max, délais et planificateur"
+duree_minutes: 30
+xp: 40
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : ni rupture, ni surstock
+  Matériaux du Banco vend du carrelage et de la colle à des entrepreneurs d'Abidjan. Le carrelage vient d'Europe : dix jours de délai fournisseur, plus quelques jours pour que l'acheteuse valide la commande. Quand un chantier démarre, la rupture coûte une vente. À l'inverse, trop commander immobilise de la trésorerie dans des palettes que personne ne réclame.
+
+  Les **règles de réapprovisionnement** (`stock.warehouse.orderpoint`) répondent à cette tension. Elles surveillent le stock prévu de chaque produit et proposent, ou déclenchent, la commande au bon moment et pour la bonne quantité. Ce chapitre explique le calcul, les délais et les pièges, pour que vous puissiez le défendre devant l'acheteuse comme devant le directeur.
+
+  ## La règle min/max
+  Une règle relie un produit à un emplacement avec ces champs : *Quantité min*, *Quantité max*, *Multiple*, *Déclencheur* (*Automatique* ou *Manuelle*) et *Route*.
+
+  Le raisonnement d'Odoo est le suivant.
+  1. Il calcule la **prévision** du produit, c'est-à-dire le stock attendu à une date précise (voir les délais), en tenant compte des réceptions et livraisons planifiées **et des demandes de prix en cours**.
+  2. Si la prévision est **inférieure au minimum**, la règle se déclenche.
+  3. La quantité à commander est **le maximum moins la prévision**, arrondie au **multiple** supérieur si un multiple est défini.
+
+  Le **minimum est le stock de sécurité** : il couvre ce qu'Odoo ne connaît pas encore, c'est-à-dire les ventes qui ne sont pas encore saisies pendant le délai d'attente. Le maximum est le niveau à reconstituer.
+
+  ## Un exemple chiffré
+  Un grès cérame est suivi en m². Stock physique : 125 m². Livraisons confirmées dans le délai : 80 m². Aucune réception prévue. Le minimum est de 100 m² et le maximum de 400 m².
+  - Prévision : 125 − 80 = **45 m²**, soit moins que le minimum de 100 m². La règle se déclenche.
+  - Quantité à commander : 400 − 45 = **355 m²**.
+  - Avec un *Multiple* en cartons de 1,44 m² : 355 ÷ 1,44 = 246,5 cartons, arrondis à **247 cartons**, soit 355,68 m².
+  - Si une demande de prix brouillon de 100 m² existe déjà, la prévision devient 145 m², au-dessus du minimum : **aucune nouvelle commande** n'est proposée.
+
+  ## Acheter ou fabriquer, et le fournisseur
+  Dans Odoo 19, on ne coche plus *Acheter* ou *Fabriquer* sur la fiche produit, comme dans les versions précédentes. La route **Acheter** de l'entrepôt s'applique aux produits qui ont une **ligne fournisseur**, et la route **Fabriquer** à ceux qui ont une **nomenclature**. La case *Acheter pour réapprovisionner* (ou *Fabriquer pour réapprovisionner*) sur l'entrepôt active ces routes.
+
+  Sur la fiche produit, l'onglet *Achats* liste les fournisseurs avec *Quantité*, *Prix* et *Délai*. Odoo choisit la ligne qui correspond à la quantité, à la date et à la devise. Dans la liste de réapprovisionnement, la colonne optionnelle *Fournisseur* permet d'en imposer un. La demande créée est une **demande de prix** : l'acheteuse la confirme ensuite.
+
+  ## Les délais qui comptent
+  Plusieurs délais s'additionnent pour dater le besoin.
+  - **Délai fournisseur** : onglet *Achats* de la fiche produit, colonne *Délai* (jours entre la confirmation du bon de commande et la réception).
+  - **Jours pour acheter** : *Inventaire › Configuration › Paramètres*, bloc *Planification avancée* (jours nécessaires pour confirmer le bon de commande ; on l'appelle aussi le délai de sécurité à l'achat).
+  - **Délai de sécurité pour les ventes** : même bloc, il avance les dates de livraison promises au client ; le **Délai de livraison au client** se règle sur chaque produit.
+  - **Délai de fabrication** : fiche du produit fabriqué.
+  - **Horizon de réapprovisionnement** : même bloc, il s'ajoute au total pour déclencher plus tôt ; 0 jour signifie « juste à temps ». Le code d'Odoo 19 le fixe à 365 jours par défaut : vérifiez-le toujours.
+
+  Odoo évalue la prévision à la date **aujourd'hui + délai fournisseur + jours pour acheter + horizon**.
+
+  ## Le planificateur et le menu Réassort
+  Une tâche planifiée nommée *Approvisionnement : lancer le planificateur* s'exécute par défaut une fois par jour. Elle traite les règles en déclencheur **Automatique**, tente de réserver les transferts en attente et fusionne les quants. En mode développeur, le menu *Opérations › Lancer le planificateur* la déclenche à la demande.
+
+  Le menu *Inventaire › Opérations › Approvisionnement › Réassort* (réservé à l'administrateur de l'inventaire) affiche les règles. À son ouverture, Odoo y ajoute des règles **Manuelles** pour les produits dont la prévision est négative. Trois boutons par ligne : **Commander** (crée la demande tout de suite), **Automatiser** (passe la règle en Automatique) et **Reporter** (masque la ligne jusqu'au prochain passage du planificateur).
+
+  ## Configuration pas à pas
+  1. Fiche produit : *Type de produit* Biens, **Suivre l'inventaire** coché. Onglet *Achats* : ajoutez le fournisseur, son prix, son *Délai* et sa quantité minimale.
+  2. *Paramètres › Planification avancée* : contrôlez l'*Horizon de réapprovisionnement*, renseignez *Jours pour acheter*.
+  3. Si vous voulez commander en cartons, ajoutez le carton dans les *Conditionnements* du produit pour pouvoir le choisir comme *Multiple*.
+  4. Créez la règle : bouton *Règles de réapprovisionnement* de la fiche produit, ou *Opérations › Approvisionnement › Réassort › Nouveau*. Renseignez *Produit*, *Emplacement*, *Min*, *Max*, *Multiple* ; laissez *Route* vide pour que la route se déduise du produit.
+  5. Testez : dans *Réassort*, vérifiez la colonne *À commander* (355,68 dans l'exemple), cliquez *Commander*. Une notification donne un lien vers la demande de prix.
+  6. Contrôlez que la tâche planifiée est active (*Paramètres › Technique › Actions planifiées*, en mode développeur).
+
+  Cas particuliers : une seule règle par produit et par emplacement ; une quantité inférieure au minimum du fournisseur est remontée à ce minimum ; une règle archivée n'est plus évaluée.
+
+  ## MTO ou min/max : deux logiques différentes
+  - **MTO** (*Réapprovisionner sur commande*) relie **une demande client précise** à un achat ou une fabrication immédiat. Pas de stock tampon. Idéal pour les produits rares ou sur mesure.
+  - **Min/max** maintient un **niveau de stock** pour des produits à rotation régulière. Il lisse les commandes, regroupe les besoins et dépend du planificateur.
+  Calcul du minimum : ventes moyennes 6 m² par jour, délai total 12 jours, soit 72 m² consommés pendant l'attente, plus une marge de 28 m² : **minimum 100 m²**.
+
+  ## Bonne pratique : démarrer en manuel, automatiser ensuite
+  Laissez d'abord les règles en déclencheur **Manuel** : l'acheteuse lit la colonne *Prévision*, ajuste *À commander* et clique *Commander*. Quand les minimums et les fournisseurs sont fiables pour un produit, cliquez *Automatiser*. Revoyez les min/max chaque trimestre avec les ventes réelles, et choisissez un *Multiple* qui correspond au conditionnement du fournisseur (carton, palette).
+
+  ## Erreur à éviter : des règles qui ne commandent jamais, ou trop
+  - **Règle sans fournisseur** : un avertissement jaune apparaît sur la ligne du Réassort et Odoo ajoute 365 jours au délai de la route Acheter. Correctif : renseignez le fournisseur.
+  - **Min = max = 0** : la règle ne se déclenche que lorsque la prévision est déjà négative. Le stock touche zéro avant la commande. Correctif : fixez un minimum issu de la consommation.
+  - **Prévision ignorée** : commander à la main en regardant seulement *Disponible* double la commande quand une demande de prix brouillon existe. Correctif : lisez la colonne *Prévision* et ne supprimez pas les brouillons.
+
+  ## Au client : « Odoo commande à votre place, mais c'est vous qui fixez la règle »
+  « Pour chaque produit, vous décidez un plancher : en dessous, il faut recommander. Odoo regarde le stock d'aujourd'hui, les ventes déjà promises et les commandes déjà passées. Si le total prévu passe sous le plancher, il prépare une demande de prix pour remonter au plafond. Vous gardez la main : au début, il propose, votre acheteuse valide. »
+
+  ## À retenir
+  - Règle : si la prévision est inférieure au minimum, la quantité à commander est le maximum moins la prévision, arrondie au multiple.
+  - La prévision tient compte des livraisons, des réceptions et des demandes de prix en cours.
+  - Odoo 19 déduit Acheter d'une ligne fournisseur et Fabriquer d'une nomenclature.
+  - Le délai total additionne délai fournisseur, jours pour acheter et horizon.
+  - Le planificateur passe une fois par jour sur les règles Automatiques ; les règles Manuelles se traitent dans Réassort.
+questions:
+  - id: q1
+    enonce: "Une règle a pour minimum 100 m² et pour maximum 400 m², sans multiple. La prévision est de 45 m². Quelle quantité Odoo propose-t-il de commander ?"
+    choix: ["100 m²", "300 m²", "355 m²", "400 m²"]
+    reponse: 2
+    explication: "La prévision (45) est sous le minimum, donc maximum moins prévision : 400 − 45 = 355 m²."
+  - id: q2
+    enonce: "Stock 125 m², livraisons confirmées 80 m², minimum 100 m². Une demande de prix brouillon de 100 m² existe déjà. Que fait la règle ?"
+    choix:
+      - "Elle commande 355 m² de plus"
+      - "Elle ne propose rien, car la prévision avec la demande de prix est de 145 m²"
+      - "Elle annule la demande de prix"
+      - "Elle commande le minimum, soit 100 m²"
+    reponse: 1
+    explication: "Les demandes de prix en cours comptent dans la prévision : 45 + 100 = 145 m², au-dessus du minimum."
+  - id: q3
+    enonce: "Un client demande un carrelage de teinte spéciale, jamais stocké, à commander uniquement à la vente. Quelle logique choisir ?"
+    choix:
+      - "Une règle min/max avec un grand maximum"
+      - "Un ajustement d'inventaire"
+      - "Un entrepôt dédié"
+      - "Réapprovisionner sur commande (MTO)"
+    reponse: 3
+    explication: "Le MTO relie la demande client à l'achat. Le min/max suppose un stock tampon pour des produits à rotation régulière."
+  - id: q4
+    enonce: "Un produit a une ligne fournisseur mais aucune case Acheter n'existe sur sa fiche. Pourquoi le réapprovisionnement crée-t-il une demande de prix ?"
+    choix:
+      - "Parce que la route Acheter de l'entrepôt s'applique aux produits qui ont un fournisseur"
+      - "Parce qu'Odoo ignore la route du produit"
+      - "Parce que le produit est fabriqué"
+      - "Parce que le planificateur a créé la route la nuit dernière"
+    reponse: 0
+    explication: "Dans Odoo 19, la route Acheter de l'entrepôt est utilisée pour les produits dotés d'une ligne fournisseur."
+  - id: q5
+    enonce: "Le planificateur tourne chaque nuit. Une règle est en déclencheur Manuel et la prévision est sous le minimum. Que se passe-t-il ?"
+    choix:
+      - "Odoo crée automatiquement la demande de prix"
+      - "La règle est supprimée"
+      - "Rien d'automatique : la ligne attend dans Réassort qu'on clique sur Commander"
+      - "Le produit est archivé"
+    reponse: 2
+    explication: "Le planificateur ne traite que les règles à déclencheur Automatique. Les règles Manuelles se commandent dans le menu Réassort."
+  - id: q6
+    enonce: "Un consultant a laissé min = max = 0 sur tous les produits. Quel comportement observe-t-on ?"
+    choix:
+      - "Odoo ne commande qu'une fois la prévision déjà négative, sans stock tampon"
+      - "Odoo commande en permanence"
+      - "Odoo refuse de créer les règles"
+      - "Odoo commande à la fois le minimum et le maximum"
+    reponse: 0
+    explication: "Avec un minimum nul, la règle ne se déclenche que quand la prévision passe sous zéro : la rupture est déjà là."

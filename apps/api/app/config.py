@@ -68,10 +68,26 @@ class Settings(BaseSettings):
     labs_max_active: int = 3  # 8 Go de RAM en local ; à relever sur la VM
     labs_memory: str = "1200m"
     labs_cpus: float = 1.0
+    # Capacité et cycle de vie (docs/infra/capacite-labs.md). Les durées sont en minutes.
+    labs_infra_memory_mb: int = 900  # PostgreSQL des labs + proxy + marge : à réserver en plus des labs
+    labs_hibernate_minutes: int = 10  # sans trafic HTTP : conteneur arrêté, base conservée (reprise ~2 s mesurées)
+    labs_start_timeout_minutes: int = 12  # un démarrage plus long est considéré perdu
+    labs_orphan_grace_minutes: int = 15  # délai avant de supprimer un conteneur ou une base sans session
+    labs_queue_timeout_minutes: int = 15  # attente maximale d'une place
+    labs_queue_max: int = 200  # au-delà, la plateforme répond « saturée » au lieu d'allonger la file
+    labs_max_parallel_starts: int = 2  # démarrages simultanés (chaque démarrage consomme ~1 CPU pendant ~30 s)
+    labs_janitor_seconds: int = 60  # période du nettoyage automatique
 
     @property
     def is_production(self) -> bool:
         return self.env in ("staging", "prod")
+
+    @property
+    def labs_memory_mb(self) -> int:
+        """Mémoire d'un lab en Mo (valeur Docker : « 1200m », « 2g »)."""
+        value = self.labs_memory.strip().lower()
+        factor = {"k": 1 / 1024, "m": 1, "g": 1024}.get(value[-1])
+        return int(float(value[:-1]) * factor) if factor else int(value) // (1024 * 1024)
 
     @cached_property
     def cookie_prefix(self) -> str:

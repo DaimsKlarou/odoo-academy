@@ -115,11 +115,11 @@ questions:
     enonce: En valorisation perpétuelle, que se passe-t-il en comptabilité ?
     choix:
       - Rien, tout est manuel
-      - Les mouvements de stock génèrent des écritures comptables
+      - Les factures fournisseur et client génèrent les écritures de stock et de coût des ventes
       - Le stock n'a plus de valeur
       - Les factures sont supprimées
     reponse: 1
-    explication: En périodique, c'est le comptable qui passe la variation de stock.
+    explication: En Odoo 19, la valorisation perpétuelle est liée aux factures. En périodique, les écritures se proposent à la clôture.
   - id: t16
     enonce: Où retrouver tous les mouvements validés d'un produit ?
     choix:
@@ -147,3 +147,71 @@ questions:
       - Le stock chez les fournisseurs
     reponse: 0
     explication: En stock est le physique ; Prévu ajoute les entrées et sorties planifiées.
+  - id: t19
+    enonce: "Une règle de réapprovisionnement a pour minimum 100 m² et maximum 400 m². La prévision tombe à 45 m². Combien Odoo propose-t-il de commander ?"
+    choix: ["100 m²", "355 m²", "300 m²", "400 m²"]
+    reponse: 1
+    explication: "La prévision est sous le minimum : maximum moins prévision, soit 400 − 45 = 355 m²."
+  - id: t20
+    enonce: "Le magasinier prend toujours les cartons les plus récents alors que les plus anciens restent en rayon. Quelle stratégie vérifier ?"
+    choix:
+      - "La stratégie de rangement"
+      - "La stratégie d'enlèvement : FIFO sort le plus ancien d'abord, sauf si LIFO est forcé"
+      - "Le conditionnement"
+      - "La méthode de valorisation"
+    reponse: 1
+    explication: "Le retrait suit la catégorie, puis l'emplacement, puis FIFO par défaut. Une stratégie LIFO ou un choix manuel inverse l'ordre."
+  - id: t21
+    enonce: "Un client signale un défaut de teinte sur un chantier. Comment retrouver les autres clients livrés avec le même bain ?"
+    choix:
+      - "En relisant toutes les factures"
+      - "En lançant le planificateur"
+      - "En modifiant la quantité du lot"
+      - "Avec le rapport de traçabilité du lot"
+    reponse: 3
+    explication: "Le rapport de traçabilité d'un lot liste la réception puis toutes les sorties et les clients concernés."
+  - id: t22
+    enonce: "Un bon de livraison reste « En attente d'une autre opération » depuis la mise en place de la livraison en 2 étapes. Que faire ?"
+    choix:
+      - "Valider d'abord le transfert de prélèvement"
+      - "Créer un reliquat"
+      - "Passer le produit en rebut"
+      - "Archiver l'entrepôt"
+    reponse: 0
+    explication: "Le bon de livraison attend que le prélèvement Stock vers Sortie soit terminé."
+  - id: t23
+    enonce: "Une facture de transit de 600 000 FCFA arrive pour 800 m² en coût moyen. Que faites-vous ?"
+    choix:
+      - "Un coût logistique réparti sur la réception"
+      - "Un ajustement d'inventaire"
+      - "Une modification manuelle de la quantité"
+      - "Rien, c'est une simple charge"
+    reponse: 0
+    explication: "Le coût logistique répartit la dépense sur les produits reçus (750 FCFA/m² par quantité) et met à jour le coût."
+  - id: t24
+    enonce: "Dix cartons se brisent au déchargement. Comment l'enregistrer pour garder la cause ?"
+    choix:
+      - "Un ajustement d'inventaire sans motif"
+      - "Un retour fournisseur"
+      - "Un ordre de rebut avec une raison de mise au rebut"
+      - "Attendre le comptage annuel"
+    reponse: 2
+    explication: "Le rebut déplace la marchandise vers l'emplacement de rebut et conserve le motif."
+  - id: t25
+    enonce: "Un client commande 100 m² vendus en cartons de 1,44 m². Que livre-t-on ?"
+    choix:
+      - "69 cartons, soit 99,36 m²"
+      - "100 cartons"
+      - "70 cartons, soit 100,8 m²"
+      - "69,44 cartons"
+    reponse: 2
+    explication: "100 ÷ 1,44 = 69,44 : on ne livre pas de carton entamé, donc 70 cartons."
+  - id: t26
+    enonce: "Le magasinier ne voit pas le menu Configuration. Que répondez-vous ?"
+    choix:
+      - "Il faut lui donner Administrateur"
+      - "C'est normal : ce menu est réservé au profil Inventaire / Administrateur"
+      - "Il faut réinstaller le module"
+      - "Il faut changer de société"
+    reponse: 1
+    explication: "Le profil Utilisateur traite les opérations. Configuration, Réassort et Analyse sont réservés aux administrateurs."

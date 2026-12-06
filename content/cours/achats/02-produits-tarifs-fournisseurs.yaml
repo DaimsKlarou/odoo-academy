@@ -1,0 +1,129 @@
+id: achats-02
+module: achats
+niveau: debutant
+ordre: 2
+titre: Produits achetables et tarifs fournisseurs
+duree_minutes: 25
+xp: 40
+lab: achats-deb-1
+contenu: |
+  ## Le besoin métier : le bon prix, au bon moment
+  Céramiques du Plateau achète le même grès cérame auprès de deux fournisseurs : un fabricant européen qui facture en euros, livre en 45 jours et accorde un meilleur prix à partir de 500 m², et un grossiste d'Abidjan plus cher, mais livré en 3 jours. L'acheteuse ne veut pas retaper ces conditions à chaque commande, ni les retenir de tête. Elle veut qu'Odoo propose le bon prix, la bonne devise et la bonne date d'arrivée dès qu'elle saisit une ligne.
+
+  Ces informations vivent dans le **tarif fournisseur** du produit. Bien le configurer est le meilleur investissement du module : une commande bien préparée coûte quelques secondes, alors qu'un tarif absent ou faux se découvre à la facture, quand il est trop tard.
+
+  ## Le mécanisme : la ligne de prix fournisseur
+  Le tarif est stocké dans des lignes `product.supplierinfo`, affichées dans l'onglet **Achats** de la fiche produit. Chaque ligne décrit une condition d'achat chez un fournisseur :
+  - **Fournisseur** : le contact concerné.
+  - **Quantité** : la quantité minimale à commander pour que la ligne s'applique.
+  - **Unité** : l'unité dans laquelle le fournisseur vend (m², carton, palette).
+  - **Prix unitaire** et **Devise** : le prix et la monnaie du fournisseur, par exemple EUR.
+  - **Remise (%)** : une remise recopiée sur la ligne de commande.
+  - **Date de début** et **Date de fin** : la période de validité du tarif.
+  - **Délai** : le nombre de jours ajoutés à la date de la commande (champ *Échéance de commande*) pour calculer l'arrivée prévue.
+  - **Nom** et **Code du produit du fournisseur** : la référence du fournisseur, reprise sur les documents envoyés.
+  Certaines colonnes sont masquées par défaut : utilisez le sélecteur de colonnes à droite de la liste pour les afficher.
+
+  ## Comment Odoo choisit la ligne
+  Quand l'acheteuse ajoute un produit sur une commande dont le fournisseur est déjà choisi, Odoo écarte les lignes qui ne conviennent pas : un autre fournisseur, une date hors validité, une quantité minimale supérieure à la quantité commandée. Parmi les lignes restantes, il retient la **moins chère**, après conversion dans la devise de la société.
+
+  Quand aucun fournisseur n'est choisi (cas du réapprovisionnement automatique), Odoo prend d'abord le fournisseur placé **en tête de la liste**, puis, chez lui, la ligne la moins chère. L'ordre de la liste compte donc : glissez la poignée à gauche d'une ligne pour changer la priorité. Si aucune ligne ne convient, la commande reprend le **coût** du produit, converti dans la devise de la commande.
+
+  ## Configurer un produit achetable pas à pas
+  1. Ouvrez **Achats › Produits › Produits** et créez le produit. Cochez la case **Achats** sous le nom : sans elle, le produit n'est pas proposé sur les commandes.
+  2. Choisissez le **Type de produit** : *Biens* pour une marchandise (une réception sera créée), *Service* pour une prestation sans stock.
+  3. Ouvrez l'onglet **Achats** et ajoutez une ligne de prix par fournisseur : fournisseur, quantité minimale, prix, devise, délai.
+  4. Pour un palier de prix, ajoutez une seconde ligne du même fournisseur avec une quantité minimale plus élevée (par exemple 500 m²) et son prix réduit.
+  5. Classez les lignes : le fournisseur préféré en haut.
+  6. Si vous achetez en cartons ou en palettes, activez **Unités de mesure et emballages** dans **Achats › Configuration › Paramètres** (section Produits), puis créez l'unité dans **Achats › Configuration › Produits › Unités et conditionnements** : un carton **contient** 1,44 de l'unité de référence m².
+  7. Dans la ligne de prix, choisissez le carton comme **Unité**, ou ajoutez-le dans les **Conditionnements** du produit : seules les unités du produit, ses conditionnements et celles de ses lignes fournisseur sont proposées sur la commande.
+
+  ## Unité d'achat et unité de stock
+  On achète des cartons, on stocke et on vend des m². Odoo convertit automatiquement : une ligne de 100 cartons de 1,44 m² met 144 m² dans le stock. Le champ **Quantité totale** de la ligne de commande affiche cette quantité en unité du produit. Odoo 19 a retiré le champ *Unité d'achat* de la fiche produit, qui existait en versions 17 et 18 : l'unité se choisit désormais sur la ligne de prix fournisseur ou sur la ligne de commande.
+
+  ## Exemple chiffré : deux fournisseurs, un seul produit
+  Le grès cérame 60 × 60 est configuré ainsi :
+  1. Fabricant européen, premier de la liste : 8,40 EUR par m² à partir de 1 m², 7,90 EUR à partir de 500 m², délai 45 jours.
+  2. Grossiste d'Abidjan, second : 5 900 FCFA par m², délai 3 jours.
+  3. Commande de 450 m² chez le fabricant : seule la ligne à 8,40 EUR s'applique, soit environ 5 510 FCFA le m² avec la parité fixe de 655,957 FCFA pour 1 EUR, donc 2,48 millions de FCFA au total.
+  4. Commande de 600 m² : la ligne à 7,90 EUR s'applique, soit 4 740 EUR ou environ 3,11 millions de FCFA.
+  5. Pour une date de commande au 1er mars, l'arrivée prévue est le 15 avril (45 jours). Le grossiste local, lui, livrerait le 4 mars mais à 3,54 millions de FCFA.
+  Le choix entre prix et délai reste une décision de l'acheteuse : Odoo propose, il ne décide pas.
+
+  ## Cas particuliers
+  - **Ajout automatique du fournisseur** : à la confirmation d'une commande, si le fournisseur n'est pas encore sur la fiche produit, Odoo l'y ajoute avec le prix de la ligne (dans la limite de dix fournisseurs par produit). Un prix saisi à la main sur une première commande devient donc un tarif.
+  - **Tarif expiré** : après la date de fin, la ligne n'est plus proposée. Renouvelez-la avant l'échéance.
+  - **Vue d'ensemble** : **Achats › Configuration › Listes de prix du fournisseur** montre toutes les lignes de tous les produits dans une seule liste, pratique pour contrôler ou pour importer un tarif complet.
+  - **Politique de contrôle** : l'onglet Achats porte aussi la politique de contrôle des factures, visible des administrateurs des Achats. Nous la détaillons dans la leçon sur les réceptions.
+
+  ## Bonne pratique : un tarif par fournisseur et par palier, avec une date de fin
+  Saisissez chaque palier de quantité sur sa propre ligne, dans la devise du fournisseur, avec une date de fin alignée sur la validité de son offre. Raison : les écarts de prix se détectent à la commande, et non au rapprochement de facture. Ajoutez le **Nom** et le **Code du produit du fournisseur** pour que ses documents et les vôtres parlent des mêmes références.
+
+  ## Erreur à éviter : saisir en FCFA un prix que le fournisseur facture en euros
+  Symptôme : à chaque facture, un écart apparaît entre le prix de la commande et celui du fournisseur, et le comptable relève des différences de change sans explication. Le correctif : saisir le prix dans la devise de la facture (EUR), laisser Odoo convertir au taux du jour, et mettre à jour la ligne dès que le fournisseur change son tarif.
+
+  ## Au client : expliquer le tarif fournisseur
+  « Chaque produit garde en mémoire ce que chaque fournisseur vous a promis : son prix, à partir de quelle quantité, dans quelle monnaie et en combien de jours. Quand votre acheteuse crée une commande, Odoo remplit tout seul le prix et la date prévue. Elle peut les modifier, mais elle part toujours d'une base fiable. Il suffit de mettre le tarif à jour quand le fournisseur change ses conditions. »
+
+  ## À retenir
+  - Le tarif fournisseur vit dans l'onglet Achats du produit, une ligne par fournisseur et par palier.
+  - Odoo écarte les lignes hors date, hors quantité ou d'un autre fournisseur, puis retient la moins chère.
+  - Sans fournisseur choisi, c'est le premier de la liste qui passe : classez la liste.
+  - Sans ligne valide, la commande reprend le coût du produit.
+  - L'unité d'achat se choisit sur la ligne fournisseur ou la ligne de commande, jamais sur la fiche produit en Odoo 19.
+  - Un fournisseur absent de la fiche est ajouté automatiquement à la confirmation.
+questions:
+  - id: q1
+    enonce: Le tarif du fabricant donne 8,40 EUR le m² dès 1 m² et 7,90 EUR dès 500 m². Vous commandez 450 m² chez lui. Quel prix Odoo propose-t-il ?
+    choix:
+      - Aucun prix
+      - 7,90 EUR, le meilleur prix du fournisseur
+      - 8,40 EUR, car le palier de 500 m² n'est pas atteint
+      - Le coût du produit
+    reponse: 2
+    explication: Une ligne dont la quantité minimale dépasse la quantité commandée est écartée ; reste la ligne à 8,40 EUR.
+  - id: q2
+    enonce: Votre acheteuse commande en cartons, mais le choix « Carton » n'est pas proposé sur la ligne de commande. Que vérifiez-vous ?
+    choix:
+      - Que l'unité Carton existe, et qu'elle figure dans les conditionnements du produit ou sur une ligne fournisseur
+      - Que le produit est de type Service
+      - Que la devise est en euros
+      - Que la commande est verrouillée
+    reponse: 0
+    explication: Seules l'unité du produit, ses conditionnements et les unités de ses lignes fournisseur sont proposées sur la commande.
+  - id: q3
+    enonce: Après la confirmation d'une première commande, un nouveau fournisseur apparaît dans l'onglet Achats du produit, avec le prix de la commande. Pourquoi ?
+    choix:
+      - C'est une erreur de synchronisation
+      - Le produit a été archivé puis restauré
+      - Un collègue l'a ajouté manuellement
+      - Odoo ajoute le fournisseur à la confirmation s'il n'y figure pas encore
+    reponse: 3
+    explication: À la confirmation, Odoo crée une ligne fournisseur avec le prix de la commande (dans la limite de dix fournisseurs).
+  - id: q4
+    enonce: Un produit a deux fournisseurs. En réapprovisionnement automatique, aucun fournisseur n'est choisi. Lequel Odoo retient-il ?
+    choix:
+      - Celui qui livre le plus vite
+      - Celui placé en tête de la liste, avec sa ligne la moins chère
+      - Un fournisseur tiré au hasard
+      - Toujours le moins cher des deux
+    reponse: 1
+    explication: L'ordre de la liste prime pour choisir le fournisseur ; le prix départage seulement les lignes d'un même fournisseur.
+  - id: q5
+    enonce: Un produit n'a aucune ligne fournisseur valide à la date du jour. Que propose Odoo sur la ligne de commande ?
+    choix:
+      - Le prix de vente du produit
+      - Un prix à zéro
+      - Le dernier prix payé
+      - Le coût du produit, converti dans la devise de la commande
+    reponse: 3
+    explication: Sans ligne applicable, la commande reprend le coût du produit ; il faut alors vérifier le prix avant d'envoyer.
+  - id: q6
+    enonce: Le fournisseur annonce 45 jours de délai. La date de commande est le 1er mars. Quelle arrivée prévue attendez-vous ?
+    choix:
+      - Le 15 avril
+      - Le 15 mai
+      - Le 1er mars
+      - Le 15 mars
+    reponse: 0
+    explication: "Le délai de la ligne fournisseur s'ajoute à la date de commande : 1er mars plus 45 jours donne le 15 avril."

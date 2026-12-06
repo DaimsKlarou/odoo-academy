@@ -1,0 +1,185 @@
+id: ventes-07
+module: ventes
+niveau: intermediaire
+ordre: 7
+titre: Annulations, retours et avoirs
+duree_minutes: 28
+xp: 45
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : corriger sans casser la traçabilité
+  Un chantier de Céramiques du Plateau a été livré et facturé. Le lendemain, le client signale 20 m² de
+  carrelage cassés à la livraison et un prix erroné sur une ligne de colle. Le vendeur veut « supprimer la
+  facture et recommencer » ; le magasinier veut « juste remettre les 20 m² en stock » ; la comptable
+  refuse de toucher une facture déjà comptabilisée. Chacun a raison dans son domaine : il faut un
+  chemin qui respecte les trois.
+
+  Odoo répond par trois documents correctifs : l'**annulation** (avant que le mal soit fait), le **retour**
+  (pour la marchandise) et l'**avoir** (pour la facture). Le consultant doit savoir lequel utiliser, dans quel
+  ordre, et surveiller ce que devient la commande ensuite.
+
+  ## Le principe et l'annulation
+  Règle de fond : un document **confirmé** ne se supprime pas, il se **contrepasse**. On ne détruit ni une
+  livraison terminée ni une facture comptabilisée ; on crée le document inverse.
+
+  - **Devis refusé** : **Annuler** met le statut à *Annulé*. Le document reste consultable ; **Mettre en
+    devis** le rouvre.
+  - **Commande confirmée** : **Annuler** annule les **factures en brouillon** et les **livraisons non
+    terminées**. Il ne touche ni aux livraisons déjà terminées, ni aux factures déjà confirmées.
+  - Une commande **verrouillée** doit d'abord être débloquée par un Administrateur des ventes (leçon 1).
+
+  Arbre de décision : rien n'est parti ni facturé, on annule ; de la marchandise est partie, on fait un
+  retour ; une facture est confirmée, on fait un avoir.
+
+  ## Le retour de marchandise
+  Sur la livraison **terminée**, le bouton **Retour** ouvre un assistant. On y indique la **Quantité** à
+  rendre pour chaque produit, puis on choisit :
+  - **Retour** : crée le transfert de retour pour les quantités saisies ;
+  - **Tout renvoyer** : retourne toutes les quantités livrées ;
+  - **Retour pour échanger** : crée le retour et une nouvelle livraison des mêmes produits ;
+  - **Ignorer** : abandonne.
+
+  Un retour ne se fait que sur une livraison terminée. Le transfert de retour doit être **validé** à
+  l'entrepôt : tant qu'il ne l'est pas, rien ne bouge. À la validation, la **quantité livrée** de la ligne de
+  commande **diminue** (l'option « Mettre à jour les quantités sur les commandes » est active par défaut et
+  n'est visible qu'en mode développeur). Dans Odoo 17, cette case était visible sur chaque ligne de
+  l'assistant.
+
+  ## L'avoir : contrepasser une facture
+  Sur une facture confirmée, le bouton **Avoir** ouvre l'assistant d'extourne avec un **Motif**, une **Date
+  d'extourne** et deux boutons :
+  - **Extourner** : crée un avoir en brouillon, rattaché à la facture d'origine, à vérifier puis à
+    confirmer. Pour un retour partiel, ajustez la quantité sur ce brouillon (20 m², pas 200) ;
+  - **Extourner et créer une facture** : contrepasse la facture et prépare une nouvelle facture en
+    brouillon. C'est le geste pour une erreur de prix ou de client.
+
+  Avec la politique **Quantités livrées**, il existe une seconde voie : après le retour, la quantité livrée
+  est inférieure à la quantité facturée, et le bouton **Créer une facture** de la commande génère un avoir
+  de la différence, en brouillon.
+
+  ## Que devient la commande après un retour et un avoir ?
+  Tout dépend de la politique de facturation (leçon 2) :
+  - **Quantités livrées** : après le retour (livré 180) et l'avoir (facturé 180), la ligne n'a plus rien à
+    facturer, mais la quantité facturée est inférieure à la quantité commandée : le statut est **Rien à
+    facturer**, pas *Entièrement facturé*. Pour afficher *Entièrement facturé*, ramenez la quantité
+    commandée à 180 (permis, puisqu'elle n'est pas inférieure à la quantité livrée).
+  - **Quantités commandées** : l'avoir fait baisser la quantité facturée, donc la commande repasse
+    à **À facturer** pour 20 m² : Odoo croit qu'il reste à facturer ce qui vient d'être crédité. Le
+    correctif est de ramener la quantité commandée à 180 ; la commande revient à *Entièrement facturé*. Si
+    les 20 m² doivent être relivrés (échange), laissez la quantité : le statut À facturer est alors normal.
+
+  ## Procédure complète : un retour partiel facturé
+  1. Sur la commande, bouton **Livraison** : ouvrez le bon terminé et cliquez sur **Retour**.
+  2. Saisissez la **Quantité** (20 m²), cliquez sur **Retour**, puis validez le transfert de retour à
+     l'entrepôt. Contrôlez la quantité livrée de la ligne.
+  3. Sur la commande, bouton **Factures** : ouvrez la facture confirmée et cliquez sur **Avoir**.
+  4. Dans l'assistant, indiquez le **Motif** (« 20 m² cassés »), cliquez sur **Extourner**, corrigez la
+     quantité sur le brouillon (20 m²), puis **Confirmer**.
+  5. Revenez sur la commande : lisez livré, facturé et statut. Si elle reste *À facturer* avec la politique
+     « commandées », ajustez la quantité commandée.
+  6. Le remboursement éventuel en argent se règle avec la comptabilité, sur la base de l'avoir.
+
+  ## Exemple chiffré : 20 m² cassés
+  Livraison de 200 m² à 8 500 FCFA : 1 700 000 HT, TVA 306 000, facture confirmée de 2 006 000 FCFA.
+  - Retour de 20 m², validé à l'entrepôt : livré 180 m².
+  - Avoir de 20 m² : 170 000 HT, TVA 30 600, soit 200 600 FCFA.
+  - Net facturé : 180 m², 1 530 000 HT, TVA 275 400, soit 1 805 400 FCFA ; contrôle : 2 006 000 − 200 600 =
+    1 805 400.
+  - Si le même client commande de nouveau 20 m² neufs, c'est une nouvelle ligne ou un **Retour pour
+    échanger**, non une modification de l'avoir.
+
+  ## Cas particuliers
+  - **Retour partiel de plusieurs lignes** : une quantité par ligne dans l'assistant ; un retour peut
+    couvrir une partie seulement.
+  - **Erreur de prix sur une facture** : **Extourner et créer une facture**, puis corrigez le prix sur le
+    nouveau brouillon (leçon 3 pour la source du prix).
+  - **Facture pas encore confirmée** : pas d'avoir ; supprimez ou annulez le brouillon. La quantité redevient
+    facturable.
+  - **Retour d'une marchandise cassée** : le retour remet la quantité en stock ; la marchandise défectueuse
+    se traite ensuite côté Inventaire.
+  - **Annuler une commande déjà livrée** : le bouton **Annuler** n'efface pas la livraison ; faites d'abord
+    le retour, puis l'avoir.
+  - **Remise commerciale après facturation** : un avoir sur une ligne de service ou de remise, non un
+    retour de marchandise.
+
+  ## Bonne pratique : enchaîner dans l'ordre et vérifier la commande
+  Faites le retour d'abord, l'avoir ensuite, et contrôlez la commande à la fin : livré, facturé, statut.
+  La raison : le retour met à jour la quantité livrée, l'avoir met à jour la quantité facturée ; si l'un
+  manque, la commande reste incohérente et les rapports comme la facturation suivante se trompent. Notez le
+  **Motif** de chaque avoir : il sert à l'audit.
+
+  ## Erreur à éviter : annuler la commande en croyant tout défaire
+  Le vendeur clique sur **Annuler** sur une commande livrée et facturée. Symptôme : la commande passe à
+  *Annulé*, mais la livraison terminée et la facture confirmée existent toujours ; le stock est faux, le
+  client est facturé pour une commande annulée. Correctif : faites le retour de la marchandise puis l'avoir
+  de la facture avant l'annulation, et ne supprimez jamais un document comptable confirmé.
+
+  ## Au client : comment lui expliquer un retour et un avoir
+  « Si une livraison pose problème, nous faisons reprendre la marchandise. Une pièce de retour remet les
+  quantités en stock, puis nous émettons un avoir qui annule la partie facturée à tort. Votre facture
+  d'origine reste dans vos comptes avec l'avoir qui la corrige : tout est visible et traçable, et le solde
+  est ajusté. »
+
+  ## À retenir
+  - Un document confirmé ne se supprime pas : annulation avant, retour pour la marchandise, avoir pour la
+    facture.
+  - Annuler une commande n'agit que sur les brouillons de facture et les livraisons non terminées.
+  - Le retour se valide à l'entrepôt ; il diminue la quantité livrée de la commande.
+  - L'avoir se crée depuis la facture (Extourner, ou Extourner et créer une facture) ou depuis la commande
+    avec la politique « livrées ».
+  - Après un avoir sur une politique « commandées », la commande repasse À facturer : ajustez la quantité.
+questions:
+  - id: q1
+    enonce: "Une facture de 200 m² est confirmée. Le client rend 20 m² cassés. Le produit est facturé sur les quantités livrées. Quelle est la bonne séquence ?"
+    choix:
+      - "Annuler la commande puis supprimer la facture"
+      - "Retour sur la livraison, validation du retour, puis avoir de 20 m²"
+      - "Modifier la quantité livrée directement sur la ligne"
+      - "Créer un nouveau devis de 180 m²"
+    reponse: 1
+    explication: "La marchandise se contrepasse par un retour validé, la facture par un avoir ; la quantité livrée baisse avec le retour."
+  - id: q2
+    enonce: "Une commande est livrée et sa facture est confirmée. Le client annule tout. Le vendeur clique sur Annuler. Que reste-t-il dans Odoo ?"
+    choix:
+      - "Tout est supprimé, y compris la livraison et la facture"
+      - "Seule la facture disparaît"
+      - "La livraison terminée et la facture confirmée existent toujours"
+      - "Rien : Odoo refuse toujours d'annuler"
+    reponse: 2
+    explication: "Annuler une commande n'agit que sur les brouillons de facture et les livraisons non terminées ; il faut un retour et un avoir pour le reste."
+  - id: q3
+    enonce: "Produit facturé sur les quantités commandées : après un avoir de 20 m² sur 200 m², la commande repasse À facturer. Pourquoi, et que faites-vous ?"
+    choix:
+      - "L'avoir réduit la quantité facturée ; on ramène la quantité commandée à 180 si le client ne doit plus ces 20 m²"
+      - "Une erreur de TVA ; refaire la facture"
+      - "Le retour n'a pas été validé ; refaire le retour"
+      - "Le client a changé de liste de prix ; la mettre à jour"
+    reponse: 0
+    explication: "Avec la politique commandées, la quantité à facturer est la commandée moins la facturée ; après l'avoir elle vaut 20, d'où À facturer."
+  - id: q4
+    enonce: "Une facture confirmée porte la colle à 6 000 FCFA au lieu de 6 500. Aucune marchandise n'est à retourner. Quel geste choisissez-vous ?"
+    choix:
+      - "Supprimer la facture"
+      - "Annuler la commande"
+      - "Faire un retour de la colle"
+      - "Avoir, puis Extourner et créer une facture, et corriger le prix sur le nouveau brouillon"
+    reponse: 3
+    explication: "Extourner et créer une facture contrepasse la facture d'origine et prépare un brouillon à corriger, sans toucher au stock."
+  - id: q5
+    enonce: "Un retour de 20 m² est validé à l'entrepôt sur une commande de 200 m² livrés. Que devient la quantité livrée de la ligne de commande, avec les réglages par défaut ?"
+    choix:
+      - "Elle reste à 200 m²"
+      - "Elle passe à 180 m²"
+      - "Elle passe à 20 m²"
+      - "Elle passe à 0"
+    reponse: 1
+    explication: "Le retour validé fait baisser la quantité livrée de la ligne ; la mise à jour des quantités sur la commande est active par défaut."
+  - id: q6
+    enonce: "Le client veut échanger ses 20 m² cassés contre 20 m² neufs. Quel bouton de l'assistant de retour simplifie la tâche ?"
+    choix:
+      - "Tout renvoyer"
+      - "Ignorer"
+      - "Extourner et créer une facture"
+      - "Retour pour échanger"
+    reponse: 3
+    explication: "Retour pour échanger crée le retour puis lance une nouvelle livraison des mêmes produits."

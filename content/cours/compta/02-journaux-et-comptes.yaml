@@ -1,0 +1,124 @@
+id: compta-02
+module: compta
+niveau: debutant
+ordre: 2
+titre: Journaux, comptes par défaut et comptes de rapprochement
+duree_minutes: 25
+xp: 30
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : ouvrir un point de vente et une deuxième banque
+  Matériaux du Banco SARL ouvre un point de vente à Yopougon. Il aura sa caisse, ses factures numérotées à part et un compte dans une seconde banque, la Banque Lagunaire. Le comptable du client pose des exigences simples : savoir à tout moment combien contient chaque caisse, combien est sur chaque banque, et retrouver l'origine de chaque pièce par son numéro.
+
+  Dans Odoo, tout cela repose sur les **journaux** et sur quelques **comptes techniques** que la plupart des débutants ignorent. Les ignorer est la première cause de paiements qui ne se rapprochent pas, ou de soldes de banque qui ne correspondent à rien. Cette leçon vous apprend à les poser dans le bon ordre.
+
+  ## Le mécanisme : un journal est un classeur avec sa propre numérotation
+  Un journal (`account.journal`) regroupe les pièces d'une même nature. Il a un **type** :
+  - **Ventes** : factures et avoirs clients ;
+  - **Achats** : factures fournisseurs et notes de crédit ;
+  - **Banque** : un journal par compte bancaire ;
+  - **Espèces** : un journal par caisse ;
+  - **Carte de crédit** : pour une carte bancaire professionnelle ;
+  - **Divers** : écritures manuelles, régularisations, extournes (le journal installé par la localisation s'appelle *Opérations diverses*).
+
+  Chaque journal possède un **Préfixe de la Séquence** (5 caractères au plus, par exemple FAC en français pour les ventes, OD pour les opérations diverses). Il sert à numéroter les pièces. Les ventes, les banques et les caisses repartent à 1 chaque année (FAC/2026/00001) ; les achats et les opérations diverses repartent à 1 chaque mois. Un avoir reçoit une série à part (préfixe R) si la case **Séquence dédiée aux avoirs** est cochée, ce qui est le réglage proposé par défaut pour les journaux de ventes et d'achats ; de même, les paiements ont leur série (préfixe P) avec **Séquence de paiement dédiée**. Le numéro n'est attribué qu'à la comptabilisation.
+
+  ## Les comptes par défaut portés par le journal
+  Sur l'onglet **Pièces comptables** du journal :
+  - Ventes : **Compte des revenus par défaut** (le 701100 de la localisation) ;
+  - Achats : **Compte de charges par défaut** (601100) ;
+  - Banque : **Compte bancaire**, un compte 521xxx créé exprès pour ce journal ;
+  - Espèces : **Compte d'espèces**, un compte 571xxx ;
+  - Banque, caisse et carte : **Compte d'attente**, **Compte de profit** et **Compte des pertes** (écarts de caisse).
+
+  Ces comptes servent de valeur de repli : un produit sans compte de revenus propre retombe sur celui du journal.
+
+  ## Les comptes de rapprochement : le circuit d'un encaissement
+  Au chargement du plan, Odoo crée sous le préfixe 521 trois comptes techniques : **Compte d'attente de la banque**, **Paiements entrants en suspens** et **Paiements sortants en suspens**. Il crée aussi **Transfert de liquidités** sous 585. Voici leur rôle pour un client qui règle 590 000 FCFA :
+  1. Vous enregistrez le paiement dans Odoo : débit **Paiements entrants en suspens** 590 000, crédit 411100 Clients 590 000. L'argent est « annoncé » mais pas encore constaté.
+  2. La banque envoie son relevé. La ligne importée crée : débit **compte bancaire 521xxx** 590 000, crédit **Compte d'attente de la banque** 590 000.
+  3. Vous lettrez la ligne de relevé avec le paiement : la ligne d'attente est remplacée par un crédit sur Paiements entrants en suspens, qui s'annule avec l'écriture de l'étape 1.
+
+  Résultat : la banque est débitée de 590 000, le client est crédité de 590 000, et les deux comptes de suspens reviennent à zéro. Un solde qui reste sur un compte d'attente signale toujours un travail inachevé.
+
+  ## Configuration pas à pas : créer la Banque Lagunaire
+  1. **Comptabilité › Configuration › Comptabilité › Journaux › Nouveau** (ou le bouton Nouveau du tableau de bord).
+  2. Saisissez le **Nom du journal** (Banque Lagunaire), choisissez le **Type** *Banque* et un préfixe court.
+  3. Onglet **Pièces comptables** : laissez le **Compte bancaire** vide pour que Odoo crée un compte sous 521 (premier numéro libre), ou choisissez un compte existant ; renseignez le **Numéro de compte bancaire** de la société.
+  4. Réglez **Provenance des relevés bancaires** : manuelle ou import de fichier (voir la leçon 6).
+  5. Onglets **Paiements entrants** et **Paiements sortants** : contrôlez les **Comptes de paiements entrants en suspens** et **sortants en suspens**. Une ligne sans compte indique « Aucune écriture de paiement » : le paiement n'écrit alors rien en comptabilité.
+  6. Pour la caisse de Yopougon : même démarche avec le type *Espèces*, un compte 571xxx et les comptes de profit et de pertes pour les écarts de caisse. Dans les **Paramètres**, bloc **Comptes par défaut**, vérifiez le compte d'attente et le compte **Virement interne**.
+
+  ## Au quotidien et cas particuliers
+  Le tableau de bord (**Comptabilité › Tableau de bord**) montre une carte par journal : factures à payer, solde, transactions à lettrer. Pour verser la caisse en banque, le mouvement passe par le compte de transfert 585 : deux lignes (sortie de caisse, entrée en banque) viennent s'annuler dans ce compte. Si les devises multiples sont activées, le journal propose un champ **Devise** pour un compte bancaire tenu en devise étrangère. On n'efface jamais un journal utilisé : on l'**archive**. Odoo refuse d'archiver un journal qui contient encore des écritures en brouillon (il faut d'abord les comptabiliser ou les supprimer), et refuse de comptabiliser une pièce dans un journal archivé. Enfin, Odoo ne propose pour une facture de vente que les journaux de type Ventes, et pour une facture fournisseur que ceux de type Achats : c'est pourquoi le type du journal se choisit avec soin à la création.
+
+  ## Bonne pratique : un journal par banque et par caisse
+  Créez un journal distinct pour chaque compte bancaire et chaque caisse, avec son propre compte 521 ou 571. Raison : le solde de chaque compte se compare directement au relevé de la banque ou au comptage de la caisse. Mélanger plusieurs banques dans un seul compte rend le rapprochement impossible à contrôler.
+
+  ## Erreur à éviter : laisser les comptes de suspens sans propriétaire
+  Symptôme : en fin de mois, le compte d'attente de la banque ou les paiements en suspens affichent un solde de plusieurs millions de FCFA que personne ne sait expliquer ; le rapport de rapprochement ne tombe pas juste. Cause : des lignes de relevé ont été importées mais jamais lettrées, ou des paiements ont été saisis dans le mauvais journal. Correctif : lettrer chaque ligne avec sa facture ou son paiement, corriger le journal du paiement, et fixer une règle d'équipe : aucun solde d'attente à la clôture.
+
+  ## Au client : comment lui expliquer les journaux
+  « Un journal, c'est un cahier : un cahier pour les ventes, un pour les achats, un par banque, un par caisse. Chaque cahier a sa numérotation, et vous retrouvez une pièce par son numéro. Quand un client paie, l'argent passe d'abord dans une zone d'attente le temps que la banque confirme ; dès que le virement apparaît sur votre relevé, tout se range tout seul à sa place. »
+
+  ## À retenir
+  - Un journal par type d'opération, par banque et par caisse ; son préfixe numérote les pièces.
+  - Le journal porte les comptes par défaut : revenus, charges, banque 521xxx, espèces 571xxx.
+  - Le circuit d'un encaissement passe par Paiements en suspens et Compte d'attente avant de se solder au lettrage.
+  - Un solde qui reste en suspens ou en attente signale un rapprochement non fini.
+  - On archive un journal, on ne le supprime pas.
+questions:
+  - id: q1
+    enonce: "Matériaux du Banco ouvre un compte à la Banque Lagunaire. Que créez-vous dans Odoo ?"
+    choix:
+      - "Un nouveau plan comptable"
+      - "Une nouvelle taxe"
+      - "Un journal de type Banque, avec son compte sous le préfixe 521"
+      - "Un nouveau contact de type fournisseur"
+    reponse: 2
+    explication: "Chaque compte bancaire a son journal, qui porte son compte de liquidité 521xxx : le solde se compare ainsi directement au relevé."
+  - id: q2
+    enonce: "Quel est le rôle du compte « Paiements entrants en suspens » ?"
+    choix:
+      - "Enregistrer la TVA collectée"
+      - "Recevoir temporairement un paiement enregistré dans Odoo, avant sa confirmation par le relevé de banque"
+      - "Stocker les remises accordées aux clients"
+      - "Remplacer le compte clients 411100"
+    reponse: 1
+    explication: "Le paiement est débité sur ce compte transitoire ; le lettrage avec la ligne du relevé le solde."
+  - id: q3
+    enonce: "En fin de mois, le Compte d'attente de la banque affiche 3 200 000 FCFA. Que faites-vous en premier ?"
+    choix:
+      - "Je passe une écriture manuelle pour le mettre à zéro"
+      - "Je supprime le journal de banque"
+      - "Je change le préfixe de la séquence du journal"
+      - "Je cherche les lignes de relevé non lettrées et je les rapproche de leurs factures ou paiements"
+    reponse: 3
+    explication: "Le solde d'attente représente des lignes de relevé non traitées : on les lettre, on ne les masque pas avec une écriture manuelle."
+  - id: q4
+    enonce: "Le comptable veut que les factures de la boutique de Yopougon aient leur propre série de numéros. Quelle configuration adoptez-vous ?"
+    choix:
+      - "Un second journal de type Ventes avec son propre préfixe"
+      - "Un second plan comptable"
+      - "Une position fiscale spécifique"
+      - "Un second journal de type Divers"
+    reponse: 0
+    explication: "La numérotation est portée par le journal ; un journal de Ventes supplémentaire donne une série distincte (à valider avec le comptable du client)."
+  - id: q5
+    enonce: "Un journal de banque ne sert plus mais contient des pièces comptabilisées. Comment procédez-vous ?"
+    choix:
+      - "Je le supprime pour alléger la liste"
+      - "Je le renomme avec le nom d'une autre banque"
+      - "Je change son type en Ventes"
+      - "Je l'archive"
+    reponse: 3
+    explication: "Un journal utilisé ne se supprime pas ; l'archivage le masque sans toucher à l'historique."
+  - id: q6
+    enonce: "Une ligne de relevé de 590 000 FCFA vient d'être importée mais pas encore lettrée. Quelle écriture Odoo a-t-il créée ?"
+    choix:
+      - "Débit 411100, crédit 701100"
+      - "Débit banque 521xxx, crédit Compte d'attente de la banque"
+      - "Débit 601100, crédit 401100"
+      - "Aucune écriture tant que le lettrage n'est pas fait"
+    reponse: 1
+    explication: "La transaction est comptabilisée tout de suite côté banque ; sa contrepartie attend sur le compte d'attente jusqu'au lettrage."

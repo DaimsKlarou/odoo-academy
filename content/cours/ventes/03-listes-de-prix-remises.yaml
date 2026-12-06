@@ -1,0 +1,191 @@
+id: ventes-03
+module: ventes
+niveau: debutant
+ordre: 3
+titre: Listes de prix et remises
+duree_minutes: 25
+xp: 35
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : des prix différents selon le client, sans bricolage
+  Céramiques du Plateau vend le même carrelage à trois publics : le comptoir (prix public), les revendeurs
+  (remise de 10 %, et 15 % à partir de 100 m²) et les promoteurs, qui négocient chaque affaire. Sans outil,
+  le vendeur retape le prix à la main, chacun applique sa propre remise et la direction découvre en fin de
+  mois que des commandes sont passées sous le prix de revient.
+
+  Odoo répond avec deux outils complémentaires. La **liste de prix** applique des règles automatiques et
+  reproductibles, décidées une fois par la direction. La **remise sur ligne** permet au vendeur de faire un
+  geste commercial ponctuel, de façon visible et traçable. Le consultant doit savoir quand utiliser l'une
+  ou l'autre, et comment les empêcher de se contredire.
+
+  ## Le mécanisme : une liste de prix est un jeu de règles
+  Une liste de prix (`product.pricelist`) porte un nom, une **devise** et des **règles de prix**
+  (`product.pricelist.item`). Quand le vendeur choisit un produit sur le devis, Odoo cherche **la première
+  règle applicable** de la liste de prix du devis. S'il n'en trouve aucune, il garde le **Prix de vente** de
+  la fiche produit.
+
+  Les règles sont classées par ordre de précision, du plus précis au plus général :
+  1. règle sur une **variante** ;
+  2. règle sur un **produit** ;
+  3. règle sur une **catégorie de produits** (les sous-catégories sont incluses) ;
+  4. règle globale, pour **tous les produits**.
+
+  À précision égale, la règle avec la **quantité minimale** la plus élevée passe d'abord. Une règle est
+  ignorée si la quantité commandée est inférieure à sa **Quantité min**, ou si la date de la commande sort
+  de sa **Période de validité**. La quantité minimale s'exprime dans l'unité du produit (le m²) : 100 m²
+  équivalent à environ 70 cartons de 1,44 m².
+
+  Une règle plus précise gagne toujours, même si sa remise est plus faible. Une règle produit à 3 % bat une
+  règle catégorie à 20 %.
+
+  ## Les trois types de règle
+  Dans la règle, le champ **Type de prix** propose :
+  - **Remise** : un pourcentage retiré du prix de base, qui est par défaut le prix de vente, mais peut aussi
+    être celui d'**une autre liste de prix** (liste « Revendeurs » = liste « Public » moins 5 %) ;
+  - **Prix fixe** : un montant par unité du produit, converti pour les cartons et les palettes ;
+  - **Formule** : un **Prix de base** (prix de vente, coût ou autre liste), une **Remise** (ou une
+    **Majoration** quand la base est le coût), un **Arrondir à** et des **Frais supplémentaires**.
+
+  Exemple de formule : base = coût, majoration 40 %, arrondi à 50 FCFA. Un coût de 5 000 FCFA donne
+  7 000 FCFA : le prix suit alors le coût d'achat sans ressaisie. Les règles se limitent dans le temps avec
+  la **Période de validité**, utile pour une promotion de saison.
+
+  ## Quelle liste de prix s'applique à quel devis ?
+  Sur la fiche client, onglet **Ventes & Achats**, le champ **Liste de prix** donne la liste du client. À la
+  création d'un devis, Odoo copie celle du client. Le champ **Liste de prix** du devis reste modifiable tant
+  que la commande n'est pas confirmée. La liste de prix a aussi une devise : changer de liste peut changer la
+  devise du devis (leçon 8).
+
+  Si on change la liste de prix d'un devis qui contient déjà des lignes, Odoo ne recalcule rien tout seul.
+  Un bouton **Mettre à jour les prix** apparaît, avec une confirmation, et ajoute un message dans le suivi de
+  la commande. Sans ce clic, les anciens prix restent.
+
+  ## Remises sur ligne et assistant de remise
+  Deux réglages distincts, dans *Ventes › Configuration › Paramètres*, bloc **Tarif** :
+  - **Listes de prix** : active la fonction et le menu *Ventes › Produits › Listes de prix* ;
+  - **Remises** (« Accorder des remises sur les lignes de commande ») : ajoute la colonne **Rem.%** sur les
+    lignes et le bouton **Remise** sous les lignes du devis.
+
+  Quand **Remises** est actif, une règle de type *Remise* ne baisse plus le prix unitaire : le prix reste
+  celui de la fiche et la remise apparaît dans sa colonne. Le client voit le prix normal et son avantage.
+  Une règle *Prix fixe* ou *Formule* n'affiche pas le prix d'origine.
+
+  Le bouton **Remise** ouvre un assistant avec trois **types de remise** :
+  - **Sur toutes les lignes de commande** : écrit le pourcentage dans la colonne Rem.% de chaque ligne ;
+  - **Remise globale** : ajoute une ligne négative de produit « Remise », au pourcentage choisi ;
+  - **Montant fixe** : ajoute une ligne négative d'un montant donné.
+
+  ## Configuration pas à pas : la liste « Revendeurs »
+  1. *Ventes › Configuration › Paramètres › Tarif* : cochez **Listes de prix** et **Remises**, puis
+     enregistrez.
+  2. *Ventes › Produits › Listes de prix › Nouveau* : nom « Revendeurs », devise FCFA.
+  3. Ajoutez la règle 1 : **Appliquer à** *Catégorie*, catégorie Carrelage, **Type de prix** *Remise* 10 %.
+  4. Ajoutez la règle 2 : même catégorie, **Quantité min** 100, remise 15 %.
+  5. Ajoutez la règle 3 : **Appliquer à** *Produit*, la colle, **Type de prix** *Prix fixe* 6 000.
+  6. Ouvrez la fiche d'un revendeur, onglet **Ventes & Achats**, champ **Liste de prix** : « Revendeurs ».
+  7. Créez un devis de test : vérifiez les prix, puis changez la quantité pour voir la règle à 100 m² jouer.
+
+  ## Exemple chiffré : une commande de revendeur
+  Le revendeur commande 200 m² de carrelage (8 500 FCFA le m², coût 5 000) et 50 sacs de colle (6 500 FCFA,
+  coût 4 200).
+  - La règle 2 s'applique (200 ≥ 100) : remise 15 %, soit 7 225 FCFA le m². Ligne : 1 445 000.
+  - La règle 3 s'applique à la colle : 6 000 le sac. Ligne : 300 000.
+  - Hors taxes : 1 745 000. TVA 18 % : 314 100. Total : 2 059 100 FCFA.
+  - Le vendeur ajoute une **Remise globale** de 5 % : ligne de −87 250, hors taxes 1 657 750, TVA 298 395.
+  - Marge sur le carrelage à 15 % : 7 225 − 5 000 = 2 225 FCFA le m², soit 30,8 %. Le prix tombe au coût à
+    41,2 % de remise : c'est la limite à ne pas franchir.
+
+  ## Cas particuliers
+  - **Prix modifié à la main** : dès qu'un vendeur retape le prix d'une ligne, Odoo ne le recalcule plus
+    quand la quantité change. Les paliers de quantité ne jouent donc plus.
+  - **Ligne déjà facturée** : son prix n'est plus recalculé, même avec le bouton Mettre à jour les prix.
+  - **Remise globale et taxes** : la ligne négative reprend les taxes des lignes. Avec plusieurs taxes
+    différentes, Odoo crée une ligne de remise par combinaison de taxes.
+  - **Première remise globale** : Odoo crée le produit « Remise » à la première utilisation. Un vendeur sans
+    droit de création de produit reçoit une erreur et doit demander à un administrateur de la lancer une
+    fois.
+  - **Désactiver les listes de prix** : Odoo prévient qu'il archive toutes les listes actives.
+  - **Remise sur toutes les lignes** : elle remplace les remises déjà présentes, y compris celles de la
+    liste de prix.
+
+  ## Bonne pratique : les règles automatiques d'abord, la remise manuelle en exception
+  Mettez les conditions tarifaires récurrentes (revendeurs, paliers, promotions) en liste de prix, et
+  réservez le bouton **Remise** aux gestes exceptionnels. La raison : une règle est visible de tous, relue
+  par la direction et modifiable à un seul endroit ; une remise tapée à la main varie d'un vendeur à l'autre.
+  Fixez par écrit un plafond de remise lié à la marge et contrôlez-le régulièrement dans l'analyse des ventes.
+
+  ## Erreur à éviter : écraser la remise de la liste de prix
+  Un vendeur clique sur **Remise**, choisit *Sur toutes les lignes de commande* et saisit 5 %, pensant
+  « ajouter » 5 % aux 15 % du revendeur. Symptôme : la colonne **Rem.%** passe de 15 à 5 sur toutes les
+  lignes et le client paie plus cher que prévu. Correctif : utilisez la **Remise globale** pour cumuler, ou
+  retapez 15 % sur les lignes concernées. Évitez aussi de modifier le prix unitaire à la main.
+
+  ## Au client : comment lui expliquer les prix et les remises
+  « Vos tarifs sont rangés dans des listes. Chaque client est rattaché à une liste, qui contient ses prix
+  spéciaux, ses remises par quantité et ses dates de promotion. Quand vos vendeurs préparent un devis, le
+  bon prix s'affiche tout seul. Pour une négociation exceptionnelle, ils ajoutent une remise visible sur le
+  devis, et vous gardez la trace de qui a accordé quoi. »
+
+  ## À retenir
+  - Une liste de prix est un jeu de règles ; Odoo applique la première règle applicable, de la plus précise
+    à la plus générale.
+  - Une règle plus précise gagne toujours, même avec une remise plus faible ; la quantité minimale départage
+    les règles de même précision.
+  - Trois types de règle : Remise, Prix fixe, Formule (avec arrondi et frais supplémentaires).
+  - Le bouton Mettre à jour les prix est nécessaire après un changement de liste sur un devis rempli.
+  - La remise sur toutes les lignes écrase les remises existantes ; surveillez la marge sous le coût.
+questions:
+  - id: q1
+    enonce: "La liste « Revendeurs » contient une règle catégorie Carrelage à 10 % et une règle de même catégorie à 15 % à partir de 100 m². Un revendeur commande 200 m² à 8 500 FCFA le m². Quel prix unitaire apparaît sur la ligne, sans le réglage Remises ?"
+    choix:
+      - "8 500 FCFA"
+      - "7 650 FCFA"
+      - "7 225 FCFA"
+      - "6 800 FCFA"
+    reponse: 2
+    explication: "À précision égale, la règle à la quantité minimale la plus élevée passe d'abord : 15 % de remise sur 8 500 donne 7 225 FCFA."
+  - id: q2
+    enonce: "Une règle catégorie accorde 20 % sur toute la catégorie Matériaux. Une autre règle, sur le produit « Colle 25 kg », fixe un prix à 6 000 FCFA au lieu de 6 500. Quel prix reçoit le client pour la colle ?"
+    choix:
+      - "6 000 FCFA : la règle produit est plus précise et passe avant la règle catégorie"
+      - "5 200 FCFA, car la remise de 20 % est plus avantageuse"
+      - "6 500 FCFA, car les deux règles s'annulent"
+      - "4 800 FCFA, car les deux règles se cumulent"
+    reponse: 0
+    explication: "Odoo évalue d'abord variante, puis produit, puis catégorie, puis global : la première règle applicable s'applique seule, sans cumul."
+  - id: q3
+    enonce: "Un revendeur bénéficie de 15 % via sa liste de prix. Le vendeur ajoute, avec le bouton Remise et le type Sur toutes les lignes de commande, un geste de 5 %. Que voit-on ensuite ?"
+    choix:
+      - "20 % sur toutes les lignes"
+      - "Une ligne de remise négative de 5 %"
+      - "15 % maintenu et 5 % ignoré"
+      - "5 % sur toutes les lignes, la remise de la liste de prix est remplacée"
+    reponse: 3
+    explication: "Ce type d'assistant écrit le pourcentage dans la colonne Rem.% de chaque ligne et remplace la valeur existante ; pour cumuler, utilisez la Remise globale."
+  - id: q4
+    enonce: "Un vendeur a rempli un devis puis change la liste de prix du client pour accorder le tarif revendeur. Les prix des lignes ne bougent pas. Que faites-vous ?"
+    choix:
+      - "Supprimer les lignes et les ressaisir"
+      - "Cliquer sur Mettre à jour les prix et confirmer"
+      - "Confirmer la commande puis créer un avoir"
+      - "Modifier le prix de vente sur la fiche produit"
+    reponse: 1
+    explication: "Changer la liste de prix n'actualise pas les lignes existantes ; le bouton Mettre à jour les prix recalcule les prix et les remises selon la nouvelle liste."
+  - id: q5
+    enonce: "Un vendeur modifie à la main le prix d'une ligne de carrelage, puis augmente la quantité de 80 à 150 m² pour franchir le palier à 100 m². Le prix reste inchangé. Pourquoi ?"
+    choix:
+      - "Le palier ne vaut que pour les cartons"
+      - "La règle de palier est périmée"
+      - "Odoo ne recalcule plus un prix saisi à la main quand la quantité change"
+      - "Il faut d'abord enregistrer la liste de prix"
+    reponse: 2
+    explication: "Quand le prix de la ligne diffère du prix calculé, Odoo le considère comme manuel et ne le recalcule plus ; le palier ne joue donc pas."
+  - id: q6
+    enonce: "La direction veut afficher sur les devis le prix normal et la remise accordée aux revendeurs, au lieu d'un seul prix déjà réduit. Quel réglage activez-vous ?"
+    choix:
+      - "Remises, dans les paramètres de Ventes"
+      - "Variantes de produits"
+      - "Unités de mesure et emballages"
+      - "Verrouiller les ventes confirmées"
+    reponse: 0
+    explication: "Avec Remises actif, une règle de type Remise garde le prix de fiche et affiche le pourcentage dans la colonne Rem.% ; sinon seul le prix réduit apparaît."

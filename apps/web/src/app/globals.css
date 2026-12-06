@@ -107,19 +107,82 @@ h3,
 
 @layer components {
   .field {
-    @apply mt-1 block w-full rounded-xl border border-border bg-surface px-3 py-2 text-foreground outline-none focus:border-brand focus:ring-2 focus:ring-brand/30;
+    @apply mt-1 block w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-foreground shadow-sm outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-4 focus:ring-brand/15;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 font-semibold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60 dark:text-background;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-brand to-brand-strong px-4 py-2.5 font-semibold text-white shadow-md shadow-brand/20 transition hover:-translate-y-px hover:shadow-lg hover:shadow-brand/25 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 dark:text-background;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-xl border border-border bg-surface px-4 py-2 font-medium text-foreground shadow-sm hover:border-brand disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 font-semibold text-foreground shadow-sm transition hover:-translate-y-px hover:border-brand/60 hover:shadow-md focus-visible:ring-4 focus-visible:ring-brand/20 focus-visible:outline-none active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
   }
   .panel {
-    @apply rounded-2xl border border-border bg-surface shadow-sm;
+    @apply rounded-2xl border border-border bg-surface shadow-sm shadow-slate-900/5 transition;
+  }
+  a.panel,
+  button.panel {
+    @apply hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-lg hover:shadow-slate-900/10;
   }
   .label {
     @apply font-condensed text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-muted;
+  }
+  /* Texte de cours et de fiches : titres, listes, code et citations lisibles (sans plugin supplémentaire). */
+  .lesson-prose {
+    @apply leading-relaxed;
+  }
+  .lesson-prose h2 {
+    @apply mt-8 mb-2 text-xl font-bold;
+  }
+  .lesson-prose p {
+    @apply mt-3;
+  }
+  .lesson-prose ul {
+    @apply mt-3 list-disc space-y-1.5 pl-6 marker:text-brand;
+  }
+  .lesson-prose ol {
+    @apply mt-3 list-decimal space-y-1.5 pl-6 marker:font-semibold marker:text-brand;
+  }
+  .lesson-prose code {
+    @apply rounded-md bg-border/50 px-1.5 py-0.5 font-mono text-[0.88em];
+  }
+  .lesson-prose strong {
+    @apply font-semibold text-foreground;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+main > * {
+  animation: fade-up 0.35s ease-out both;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

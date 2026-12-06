@@ -1,0 +1,119 @@
+id: compta-04
+module: compta
+niveau: debutant
+ordre: 4
+titre: Factures clients et fournisseurs, de la saisie à la comptabilisation
+duree_minutes: 25
+xp: 35
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : facturer vite, sans erreur qu'on ne peut plus défaire
+  Matériaux du Banco SARL émet des dizaines de factures par semaine à ses chantiers et reçoit autant de factures de fournisseurs : Ciments d'Abobo SA pour le ciment, Carrelages Import Yopougon pour le carrelage. Le directeur veut des factures numérotées sans trou, une dette fournisseur exacte et un suivi des échéances.
+
+  La facture est le document le plus important de la comptabilité. Elle fabrique l'écriture qui alimente le compte client ou fournisseur, la TVA et les ventes ou les achats. Une facture comptabilisée est figée : tout ce qui suit dépend donc de la façon dont vous la préparez en brouillon.
+
+  ## Le mécanisme : un brouillon, puis une écriture numérotée
+  Une facture est une pièce comptable (`account.move`) avec trois statuts : **Brouillon**, **Comptabilisé** et **Annulé**. En brouillon, tout est modifiable et rien n'est écrit en comptabilité. Au clic sur **Confirmer**, Odoo contrôle la facture, lui donne son numéro définitif et génère l'écriture. L'état de règlement est un autre indicateur : **Non payé**, **En cours de paiement**, **Payé**, **Partiellement réglé**, **Extourné**, **Bloqué**.
+
+  Sur l'écran, vous distinguez trois dates. La **Date de facturation** est celle du document. La **Date comptable** décide de la période où l'écriture compte. L'**Échéance** vient des **Conditions de paiement** : *Paiement immédiat*, *15 jours*, *30 jours* ou *Fin du mois suivant*. Sur une facture fournisseur, la date est obligatoire et la **Référence facture** reprend le numéro du fournisseur.
+
+  Les boutons suivent le statut. En brouillon : **Confirmer** et **Aperçu**. Une fois comptabilisée : **Envoyer**, **Payer**, **Avoir**, et **Remettre en brouillon** tant que la pièce n'est pas verrouillée. Le bouton **Annuler** abandonne la pièce ; on ne s'en sert pas pour corriger une facture déjà envoyée.
+
+  ## Les écritures : ligne par ligne en FCFA
+  Une facture client de 1 250 000 FCFA hors taxes avec la TVA de 18 % (225 000) donne : débit 411100 Clients 1 475 000 ; crédit 701100 Ventes 1 250 000 ; crédit 443100 TVA facturée 225 000.
+
+  Une facture fournisseur de 800 000 FCFA hors taxes avec 144 000 de TVA donne l'image inverse : débit 601100 Achats 800 000 ; débit 445200 TVA récupérable 144 000 ; crédit 401100 Fournisseurs 944 000. On lit ces lignes dans l'onglet **Écritures comptables** de la facture.
+
+  ## Configuration pas à pas : préparer le terrain avant la première facture
+  1. **Comptabilité › Configuration › Comptabilité › Journaux** : vérifiez qu'un journal de type Ventes et un de type Achats existent, avec leur compte de revenus ou de charges par défaut (leçon 2).
+  2. **Comptabilité › Configuration › Facturation › Conditions de paiement** : contrôlez les conditions proposées ou créez celle du client (par exemple 30 jours).
+  3. Sur la fiche du client ou du fournisseur, onglet **Facturation**, vérifiez le **Compte client** (411100) ou le **Compte fournisseur** (401100) et la condition de paiement par défaut.
+  4. **Comptabilité › Clients › Factures › Nouveau** ; pour les achats, **Comptabilité › Fournisseurs › Factures fournisseurs › Nouveau**.
+  5. Saisissez le client, les lignes (produit, quantité, prix, taxe) et la **Date de facturation**. Sur une facture fournisseur, renseignez aussi la **Référence facture**.
+  6. Cliquez sur **Confirmer**, puis ouvrez **Écritures comptables** pour vérifier les comptes. Le bouton **Envoyer** transmet ensuite le document au client.
+
+  ## Au quotidien : contrôles que fait Odoo
+  À la comptabilisation, Odoo bloque une facture inexploitable et vous le dit avec un message précis : total négatif (« créez plutôt un avoir »), client ou fournisseur manquant, date manquante sur une facture fournisseur, compte archivé, pièce déséquilibrée. Un bandeau vous alerte aussi quand un **doublon** probable existe (« Ce document pourrait être un doublon de… »), ce qui protège contre la double saisie.
+
+  Une facture fournisseur reçue en retard suit une règle de date : Odoo comptabilise une facture d'un mois passé au dernier jour de ce mois, et une facture du mois en cours à la date du jour. Une facture client datée du futur peut être programmée pour se comptabiliser plus tard. Quand une période est verrouillée (leçon 7), la **Date comptable** est repoussée à la première date ouverte, et Odoo l'indique par un message.
+
+  ## Le processus au quotidien : qui fait quoi
+  Une facture naît soit d'une saisie directe, soit de la commande de vente ou d'achat dont elle reprend les lignes. Le vendeur ou l'acheteur prépare le brouillon, le comptable le contrôle puis le confirme. Les droits d'accès décident qui peut confirmer : on les règle à la leçon 8, et on les vérifie avec de vrais profils, jamais seulement avec l'administrateur.
+
+  Exemple de calcul de l'échéance : une facture datée du 5 décembre avec la condition **30 jours** arrive à échéance le 4 janvier. Avec **Fin du mois suivant**, elle arriverait le 31 janvier. Les conditions peuvent aussi porter un **Escompte** pour paiement anticipé. Pour suivre ce qui reste dû, la version Enterprise propose les rapports **Échéancier clients** et **Échéancier fournisseurs** dans **Comptabilité › Analyse › Rapports partenaires** : ils classent les soldes par ancienneté, donc par retard de paiement.
+
+  ## Cas particuliers : devise, correction, annulation
+  Pour une facture en euro, la **Devise** et le **Taux de change** du jour de la facture s'appliquent. Exemple : 1 000 EUR hors taxes plus 180 de TVA, soit 1 180 EUR, avec un taux de 650 FCFA l'euro (valeur d'exemple). L'écriture vaut : débit 601100 650 000 ; débit 445200 117 000 ; crédit 401100 767 000. Si la devise de la facture est inactive, Odoo refuse de confirmer et propose le lien d'activation.
+
+  Une facture comptabilisée peut être **remise en brouillon** tant qu'elle n'est pas sécurisée par hachage et que sa période n'est pas verrouillée. Mais un numéro est déjà consommé : le supprimer laisserait un trou dans la séquence. Pour corriger proprement, on émet un **avoir** (leçon 5). La facture fournisseur suit le même circuit avec une note de crédit.
+
+  ## Bonne pratique : saisir la référence du fournisseur à l'identique
+  Recopiez la **Référence facture** exactement comme sur le document du fournisseur et saisissez la vraie date de facturation. Raison : c'est la clé du contrôle anti-doublon et du rapprochement avec le relevé du fournisseur ; une date de facture inventée décale la période comptable et fausse la TVA déductible du mois.
+
+  ## Erreur à éviter : corriger une facture envoyée en la supprimant
+  Symptôme : la numérotation saute (FAC/2026/00041 puis 00043), l'auditeur réclame le numéro manquant, et le message « vous devriez l'extourner » apparaît quand un non-responsable tente de supprimer la pièce. Cause : la facture avait été confirmée, donc numérotée, puis remise en brouillon et supprimée. Correctif : ne jamais supprimer un document déjà envoyé ; émettre un avoir ou extourner la pièce.
+
+  ## Au client : comment lui expliquer la facturation
+  « Tant que la facture est en brouillon, vous pouvez la modifier à loisir ; elle ne compte nulle part. Dès que vous cliquez sur Confirmer, elle reçoit son numéro et entre dans vos comptes. Si vous vous êtes trompé, on ne l'efface pas : on émet un avoir, comme sur le papier. C'est ce qui garde votre comptabilité claire en cas de contrôle. »
+
+  ## À retenir
+  - Brouillon : aucun effet comptable ; Confirmer : numéro définitif et écriture.
+  - Date de facturation, date comptable et échéance sont trois dates différentes.
+  - Facture client : débit 411100 ; facture fournisseur : crédit 401100.
+  - Une facture fournisseur porte toujours sa date et la référence du fournisseur.
+  - On corrige une facture envoyée par un avoir, jamais par une suppression.
+questions:
+  - id: q1
+    enonce: "Une facture fournisseur de 800 000 FCFA hors taxes avec TVA de 18 % est confirmée. Quelle ligne figure dans l'écriture ?"
+    choix:
+      - "Débit 401100 de 944 000"
+      - "Crédit 401100 de 800 000"
+      - "Crédit 401100 de 944 000"
+      - "Débit 445200 de 944 000"
+    reponse: 2
+    explication: "La dette envers le fournisseur est le TTC (944 000) et se crédite sur 401100 ; la charge et la TVA sont débitées."
+  - id: q2
+    enonce: "Une facture est restée en brouillon depuis deux jours. Quel est son effet sur le compte client 411100 ?"
+    choix:
+      - "Aucun : un brouillon n'écrit rien en comptabilité"
+      - "Le solde augmente du montant HT"
+      - "Le solde augmente du montant TTC"
+      - "La facture est numérotée et figée"
+    reponse: 0
+    explication: "L'écriture naît à la confirmation ; avant, la pièce reste modifiable et sans impact comptable."
+  - id: q3
+    enonce: "Vous saisissez une facture fournisseur et Odoo affiche « Ce document pourrait être un doublon ». Que faites-vous ?"
+    choix:
+      - "Je confirme quand même pour gagner du temps"
+      - "Je change la date pour contourner l'alerte"
+      - "Je supprime le fournisseur"
+      - "Je compare la référence et la date avec la facture déjà saisie avant de décider"
+    reponse: 3
+    explication: "L'alerte vient de la référence et du fournisseur ; la comparer évite de payer deux fois la même facture."
+  - id: q4
+    enonce: "Une facture client confirmée contient un prix faux et a déjà été envoyée. Quelle est la méthode propre ?"
+    choix:
+      - "La remettre en brouillon puis la supprimer"
+      - "Émettre un avoir (et refacturer au bon prix)"
+      - "Modifier le prix directement en facturation"
+      - "Changer la date comptable"
+    reponse: 1
+    explication: "Un numéro attribué ne doit pas disparaître : l'avoir garde la séquence et la piste d'audit."
+  - id: q5
+    enonce: "Une facture de 1 000 EUR (TTC 1 180) est enregistrée avec un taux de 650 FCFA. À quel montant le compte fournisseur est-il crédité ?"
+    choix:
+      - "767 000 FCFA"
+      - "1 180 FCFA"
+      - "650 000 FCFA"
+      - "944 000 FCFA"
+    reponse: 0
+    explication: "1 180 EUR multipliés par 650 donnent 767 000 FCFA : la comptabilité est tenue dans la devise de la société."
+  - id: q6
+    enonce: "Une facture fournisseur correctement chiffrée refuse de se confirmer. Quel oubli est le plus probable ?"
+    choix:
+      - "Le préfixe du journal"
+      - "La position fiscale de la société"
+      - "La date de la facture, obligatoire sur une facture fournisseur"
+      - "Le numéro de téléphone du fournisseur"
+    reponse: 2
+    explication: "Sur une facture fournisseur, la date est exigée à la comptabilisation, comme le fournisseur lui-même."

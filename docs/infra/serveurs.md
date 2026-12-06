@@ -77,9 +77,9 @@ ni nœuds, ni réseau, ni secrets.
 3. Le lab est accessible via `https://<session>.labs.<domaine>` derrière le proxy d'authentification (cookie de lab signé, règle 15).
 4. Le terminal passe par l'API (WebSocket → exec), journalisé (règle 26).
 5. Correction : un conteneur correcteur séparé interroge le lab (JSON-RPC, tests, état) et renvoie le score à l'API (règles 10 et L5).
-6. Arrêt après 30 min d'inactivité, destruction après 3 h maximum. Le travail de l'apprenant (modules, dump) est sauvegardé dans le stockage objet s'il le demande.
+6. Sans trafic HTTP, le lab se met en veille après 10 min (conteneur arrêté, base conservée, reprise en quelques secondes), puis est supprimé après 30 min d'inactivité ; durée de vie maximale 3 h. Quand la plateforme est pleine, la demande attend dans une file d'attente (rang visible). Un gardien nettoie aussi les conteneurs et bases orphelins. Détails, mesures et plan de montée en charge : [capacite-labs.md](capacite-labs.md). Le travail de l'apprenant (modules, dump) est sauvegardé dans le stockage objet s'il le demande.
 
-**Quotas par défaut d'un lab** : 1 vCPU, 1,5 Go RAM, 5 Go disque, 512 processus, 1 lab actif par apprenant.
+**Quotas par défaut d'un lab** : 1 vCPU, 1,2 Go RAM, 5 Go disque, 512 processus, 1 lab actif par apprenant.
 
 ## 5. Accès aux serveurs
 

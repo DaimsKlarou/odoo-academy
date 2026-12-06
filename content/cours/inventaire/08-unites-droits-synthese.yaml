@@ -1,0 +1,131 @@
+id: inventaire-08
+module: inventaire
+niveau: intermediaire
+ordre: 8
+titre: Unités, droits, multi-sociétés, rapports et configuration complète
+duree_minutes: 30
+xp: 50
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : parler la même langue du fournisseur au client
+  Céramiques du Plateau achète son carrelage en palettes, le stocke en cartons et le vend au mètre carré. Le fournisseur facture à la palette, le magasinier compte des cartons, le commercial promet des m². Si Odoo ne connaît pas les équivalences, chacun parle une unité différente et l'inventaire affiche des écarts qui n'existent pas.
+
+  Cette dernière leçon complète le module avec quatre sujets : les **unités et conditionnements**, les **droits** des utilisateurs, la **gestion de plusieurs sociétés**, et les **rapports**. Elle se termine par la checklist de configuration de bout en bout, dans le bon ordre, que vous pourrez appliquer chez un client.
+
+  ## Unités de mesure et conditionnements dans Odoo 19
+  Dans *Inventaire › Configuration › Paramètres*, la case **Unités de mesure** active la fonction, et le bouton *Unités et conditionnements* ouvre la liste des unités. Chaque unité (`uom.uom`) a un *Nom de l'unité*, un champ **Contient** (sa taille par rapport à l'unité de référence) et une **Unité de référence**. Exemple : *Carton 1,44* contient 1,44 pour l'unité de référence m².
+
+  Cela change par rapport à Odoo 17 et 18. Les unités n'appartiennent plus à des catégories (Surface, Poids, Unité) et le modèle séparé des conditionnements (`product.packaging`) a disparu. Un **conditionnement** est maintenant une unité liée au produit : le champ **Conditionnements** de la fiche produit (section *Ventes*) liste les unités supplémentaires utilisables, en plus de l'unité du produit.
+
+  ## Exemple chiffré : le carton et la palette
+  Le carrelage est tenu en stock en **m²** (unité du produit). On crée *Carton 1,44* (contient 1,44 m²) et *Palette 40 cartons* (contient 57,6 m²). Une palette reçue de 57,6 m² donne 40 cartons. Un client commande 100 m² : 100 ÷ 1,44 = 69,44 cartons. Le magasinier ne vend pas de carton entamé : il livre 70 cartons, soit 100,8 m², et la facture suit la quantité livrée. Sans équivalence, le magasinier arrondit à sa façon et l'inventaire dérive de quelques décimales à chaque vente.
+
+  ## Les cas particuliers d'unités
+  - **Stock et vente dans la même unité** si possible : plus il y a de conversions, plus il y a d'arrondis.
+  - Un produit vendu en m² mais acheté en cartons : ajoutez le carton dans les *Conditionnements* du produit, et saisissez la ligne d'achat en cartons.
+  - La **précision d'arrondi** de l'unité décide du nombre de décimales acceptées : pour un carton, aucune fraction n'a de sens.
+  - Les **colis** (`stock.package`) sont des objets physiques (une palette précise, avec son contenu) ; un conditionnement est une unité de mesure. Ne les confondez pas.
+
+  ## Les droits d'accès
+  Le module Inventaire a deux profils principaux.
+  - **Inventaire / Utilisateur** : le magasinier. Il traite réceptions, livraisons, transferts, comptages et rebuts, et consulte les stocks.
+  - **Inventaire / Administrateur** : le responsable. Il voit en plus les menus *Configuration*, *Réassort* et *Analyse* (reporting), crée entrepôts, emplacements, routes et règles, et peut effacer ou demander un comptage.
+
+  Certains réglages exigent en plus le droit d'administration (*Paramètres*). Un vendeur voit la disponibilité sur ses devis avec son profil Ventes, sans droits sur l'Inventaire. La règle d'or : on donne au magasinier le profil **Utilisateur**, jamais Administrateur « pour que ça marche ».
+
+  ## Plusieurs sociétés
+  Quand l'entreprise a plusieurs sociétés, les entrepôts, emplacements, transferts, règles de rangement et types d'opérations ont un champ *Société*, et des **règles d'enregistrement** ne laissent voir que les données des sociétés cochées dans le sélecteur du haut. Chaque société a donc ses propres entrepôts, ses séquences et ses emplacements virtuels (perte d'inventaire, production). Les lots, eux, peuvent ne pas avoir de société et se partager.
+
+  Pour la marchandise en route entre deux entrepôts ou deux sociétés, Odoo utilise un emplacement de type **Transit** (*Inter-warehouse transit*, archivé tant qu'il n'est pas utilisé). Les routes de réapprovisionnement entre entrepôts (leçon 3) s'appuient dessus. Travaillez toujours avec la bonne société active dans le sélecteur, sinon vous créerez l'entrepôt ou le produit au mauvais endroit.
+
+  Un rapport sert à répondre à une question précise. « Pourquoi 20 m² manquent-ils depuis lundi ? » : ouvrez l'historique des mouvements, filtrez sur le produit et la semaine, puis repérez la référence du document responsable (livraison, rebut, ajustement). « Quel produit immobilise le plus d'argent ? » : triez *Analyse › Stock* sur la valeur totale. « Combien a-t-on livré en mars ? » : regroupez l'analyse des mouvements par produit et par mois. Apprenez cette démarche aux utilisateurs : une question, un rapport, un filtre.
+
+  ## Les rapports à connaître
+  Le menu *Inventaire › Analyse* regroupe les rapports (administrateur).
+  - **Stock** : quantités par produit, avec *Coût unitaire* et *Valeur totale* quand la valorisation est active.
+  - **Historique des mouvements** : chaque ligne de mouvement validée, pour expliquer un écart.
+  - **Analyse des mouvements** : les mouvements regroupés (produit, type, date) en vue liste ou tableau croisé.
+  - **Emplacements** : le stock par emplacement, visible si les emplacements de stockage sont activés.
+  Le rapport de valorisation de la comptabilité relève d'Odoo Enterprise.
+
+  ## Configuration complète pas à pas
+  1. *Paramètres* : activez Emplacements de stockage, Routes en plusieurs étapes si nécessaire, Lots & Numéros de série, Unités de mesure, Coûts logistiques. Enregistrez.
+  2. *Entrepôts* : créez chaque entrepôt avec son nom court, puis réglez réceptions et expéditions (1, 2 ou 3 étapes).
+  3. *Emplacements* : créez la structure (allées, racks, zones de quarantaine) sous `VRI/Stock`.
+  4. *Catégories de produits* : méthode de coût, valorisation, comptes de stock. Stratégie d'enlèvement si besoin.
+  5. *Unités et conditionnements*, puis les produits : *Suivre l'inventaire*, suivi par lots, conditionnements, fournisseurs avec délais.
+  6. Règles de rangement, routes et règles de réapprovisionnement.
+  7. Stock initial par **Inventaire physique** (jamais en modifiant la fiche produit) avec la date de départ.
+  8. Droits : un utilisateur par profil, créé avec le groupe Utilisateur ou Administrateur.
+  9. Test complet avec le profil du magasinier : réception, rangement, livraison, inventaire, rebut, retour.
+
+  ## Bonne pratique : tester avec le profil réel de l'utilisateur
+  Terminez chaque projet en rejouant les gestes quotidiens avec un compte magasinier et un compte vendeur, jamais avec l'administrateur. Un menu manquant, un champ en lecture seule ou une validation refusée se découvre en dix minutes. Notez dans le compte rendu avec quels droits chaque flux a été vérifié.
+
+  ## Erreur à éviter : donner Administrateur à tout le monde
+  Symptôme : un magasinier modifie une règle de réapprovisionnement ou un emplacement par erreur, les routes changent sans que personne sache qui a agi, et les mouvements se déroulent différemment d'un jour à l'autre. Correctif : revenir au profil Utilisateur pour les opérations, réserver Administrateur à un ou deux responsables, et formaliser qui peut appliquer un ajustement d'inventaire.
+
+  ## Au client : « Chacun voit et fait ce dont il a besoin »
+  « Votre magasinier traite les réceptions, les livraisons et les comptages ; votre responsable règle l'entrepôt et suit les rapports. Les quantités sont comptées dans l'unité la plus pratique, et Odoo convertit seul entre cartons, palettes et mètres carrés. Si vous avez plusieurs sociétés, chacune a son stock distinct, et le transit entre elles reste tracé. »
+
+  ## À retenir
+  - Odoo 19 définit une unité par rapport à une unité de référence ; les conditionnements sont des unités liées au produit.
+  - Les arrondis de conditionnement s'anticipent : 100 m² demandent 70 cartons de 1,44 m², soit 100,8 m².
+  - Magasinier : Inventaire / Utilisateur. Responsable : Inventaire / Administrateur.
+  - En multi-sociétés, des règles d'enregistrement isolent entrepôts, emplacements et transferts par société.
+  - La configuration suit un ordre : paramètres, entrepôts, emplacements, catégories, produits, règles, stock initial, droits, test.
+questions:
+  - id: q1
+    enonce: "Un client commande 100 m² de carrelage vendu en cartons de 1,44 m². Combien de cartons entiers le magasinier prépare-t-il, et quelle quantité est livrée ?"
+    choix:
+      - "69 cartons, soit 99,36 m²"
+      - "70 cartons, soit 100,8 m²"
+      - "100 cartons"
+      - "69,44 cartons"
+    reponse: 1
+    explication: "100 ÷ 1,44 = 69,44 : on ne livre pas de carton entamé, donc 70 cartons, soit 100,8 m²."
+  - id: q2
+    enonce: "Un consultant cherche le modèle des conditionnements (product.packaging) dans Odoo 19 et ne le trouve pas. Pourquoi ?"
+    choix:
+      - "Il faut activer le mode développeur"
+      - "Il est dans le module Ventes"
+      - "Il est réservé à l'administrateur"
+      - "Il n'existe plus : un conditionnement est une unité de mesure liée au produit"
+    reponse: 3
+    explication: "Odoo 19 a fusionné conditionnements et unités : on les ajoute dans le champ Conditionnements de la fiche produit."
+  - id: q3
+    enonce: "Un magasinier se plaint de ne voir aucun menu Configuration. Quelle est la réponse correcte ?"
+    choix:
+      - "C'est normal, ce menu est réservé aux administrateurs de l'Inventaire"
+      - "Lui donner Inventaire / Administrateur"
+      - "Réinstaller le module"
+      - "Activer le mode développeur"
+    reponse: 0
+    explication: "Le profil Utilisateur traite les opérations. Les menus Configuration, Réassort et Analyse sont réservés au profil Administrateur."
+  - id: q4
+    enonce: "Vous créez un entrepôt pour la société B alors que la société A est active dans le sélecteur. Que risque-t-il d'arriver ?"
+    choix:
+      - "Rien, l'entrepôt est partagé"
+      - "Odoo crée les deux sociétés"
+      - "L'entrepôt est rattaché à la mauvaise société"
+      - "Les lots sont supprimés"
+    reponse: 2
+    explication: "Les enregistrements prennent la société active. Les règles d'enregistrement isolent ensuite les données par société."
+  - id: q5
+    enonce: "Le responsable veut comprendre pourquoi le stock d'un produit a baissé la semaine dernière. Quel rapport ouvre-t-il ?"
+    choix:
+      - "Le rapport de traçabilité du fournisseur"
+      - "La liste des types d'opération"
+      - "L'historique des mouvements du produit"
+      - "Le tableau des routes"
+    reponse: 2
+    explication: "L'historique des mouvements liste chaque mouvement validé avec sa date, sa référence et ses emplacements."
+  - id: q6
+    enonce: "Dans quel ordre faut-il configurer un nouveau client ?"
+    choix:
+      - "Produits, droits, entrepôts, paramètres"
+      - "Stock initial, entrepôts, produits, paramètres"
+      - "Paramètres, entrepôts, emplacements, catégories, produits, règles, stock initial, droits, test"
+      - "Règles de réapprovisionnement, puis tout le reste"
+    reponse: 2
+    explication: "Chaque étape dépend de la précédente : sans paramètres il n'y a pas d'emplacements, sans entrepôt pas de stock, sans produit suivi pas de quantité."

@@ -8,18 +8,18 @@ questions:
     explication: Devis et commande sont un sale.order à des statuts différents.
   - id: t02
     enonce: Quel statut prend un devis après Confirmer ?
-    choix: [Bon de commande, Devis envoyé, Verrouillé, Facturé]
+    choix: [Commande client, Envoyé, Verrouillé, Facturé]
     reponse: 0
-    explication: La confirmation fait passer le document à l'état sale (Bon de commande).
+    explication: La confirmation fait passer le document à l'état sale, affiché Commande client.
   - id: t03
-    enonce: Comment empêcher toute modification d'une commande depuis Odoo 17 ?
+    enonce: Comment empêcher toute modification d'une commande confirmée, sans l'annuler ?
     choix:
       - La passer à l'état Terminé
       - L'annuler
       - La verrouiller
       - L'archiver
     reponse: 2
-    explication: Le statut Terminé a été remplacé par le verrou (champ locked).
+    explication: Odoo 19 n'a plus de statut Terminé ; on verrouille la commande (champ locked).
   - id: t04
     enonce: Avec la politique Quantités commandées, quand peut-on facturer ?
     choix:
@@ -145,9 +145,81 @@ questions:
   - id: t18
     enonce: Un vendeur doit voir les devis de toute son équipe. Quel droit ?
     choix:
-      - Ventes / Utilisateur - uniquement ses documents
+      - Ventes / Utilisateur : mes documents seulement
       - Ventes / Administrateur
       - Comptabilité / Facturation
-      - Ventes / Utilisateur - tous les documents
+      - Ventes / Utilisateur : tous les documents
     reponse: 3
     explication: Ce groupe donne la visibilité sur tous les documents de vente, sans la configuration.
+  - id: t19
+    enonce: "Une règle de liste de prix donne 20 % sur la catégorie Matériaux. Une autre fixe la colle à 6 000 FCFA (catégorie Matériaux, prix normal 6 500). Quel prix reçoit le client pour la colle ?"
+    choix:
+      - "5 200 FCFA, car 20 % est plus avantageux"
+      - "6 500 FCFA, car les deux règles s'annulent"
+      - "6 000 FCFA, car la règle produit passe avant la règle catégorie"
+      - "4 800 FCFA, car les règles se cumulent"
+    reponse: 2
+    explication: "Odoo applique la première règle applicable, de la plus précise à la plus générale : variante, produit, catégorie, global ; elles ne se cumulent pas."
+  - id: t20
+    enonce: "Un revendeur a déjà 15 % via sa liste de prix. Le vendeur applique 5 % avec le bouton Remise, type Sur toutes les lignes de commande. Que voit-on sur les lignes ?"
+    choix:
+      - "20 % de remise"
+      - "15 % maintenu et 5 % ignoré"
+      - "Une ligne négative de 5 %"
+      - "5 % : la remise de la liste de prix est remplacée"
+    reponse: 3
+    explication: "Ce type d'assistant écrit le pourcentage dans la colonne de remise de chaque ligne, en remplaçant la valeur existante ; la Remise globale ajoute une ligne négative."
+  - id: t21
+    enonce: "Le vendeur a saisi dix lignes sur un devis puis choisit un Modèle de devis. Que devient sa saisie ?"
+    choix:
+      - "Elle est remplacée par les lignes du modèle"
+      - "Elle est conservée et les lignes du modèle s'y ajoutent"
+      - "Odoo demande de choisir entre les deux"
+      - "Seules les lignes sans taxe disparaissent"
+    reponse: 0
+    explication: "Choisir un modèle vide d'abord les lignes du devis ; on choisit donc le modèle avant de saisir le reste."
+  - id: t22
+    enonce: "Un client exige de recevoir toute sa commande en une seule fois. Que réglez-vous avant de confirmer ?"
+    choix:
+      - "La liste de prix du client"
+      - "La Politique d'expédition à Quand tous les articles sont prêts"
+      - "La case Remises"
+      - "Le Délai de sécurité à 0"
+    reponse: 1
+    explication: "Avec cette politique, la livraison ne part que lorsque tous les articles sont disponibles ; elle se fige à la confirmation."
+  - id: t23
+    enonce: "Le magasinier a préparé 200 m² sur 300 m² commandés. Quel bouton garde une trace des 100 m² restants ?"
+    choix:
+      - "Aucun reliquat"
+      - "Annuler la réservation"
+      - "Tout renvoyer"
+      - "Créer un reliquat"
+    reponse: 3
+    explication: "Créer un reliquat génère un second bon de livraison pour le reste ; Aucun reliquat annule la quantité manquante."
+  - id: t24
+    enonce: "Un acompte de 30 % a été facturé. Que montre la facture suivante, émise après livraison, avec la déduction automatique ?"
+    choix:
+      - "Une section Acomptes avec des lignes négatives du montant déjà versé"
+      - "Aucune trace de l'acompte"
+      - "Un nouvel acompte de 30 %"
+      - "Une facture à zéro"
+    reponse: 0
+    explication: "À la création de la facture suivante, Odoo déduit les acomptes déjà facturés dans une section dédiée."
+  - id: t25
+    enonce: "Produit facturé sur les quantités commandées : après un avoir de 20 m² sur 200 m² facturés, la commande repasse À facturer. Quel est le correctif si le client ne doit plus ces 20 m² ?"
+    choix:
+      - "Supprimer la facture d'origine"
+      - "Annuler la commande"
+      - "Ramener la quantité commandée à 180 m²"
+      - "Refaire une facture de 20 m²"
+    reponse: 2
+    explication: "La quantité à facturer est la commandée moins la facturée ; en ramenant la commande à 180, plus rien n'est à facturer."
+  - id: t26
+    enonce: "Un devis en dollars a été établi avec un taux de 600 FCFA. La facture est faite quand le dollar vaut 590. Quel taux la facture applique-t-elle ?"
+    choix:
+      - "600, le taux du devis"
+      - "Le taux de sa propre date de facturation, soit 590"
+      - "La moyenne des deux taux"
+      - "Aucun : la facture reste en FCFA"
+    reponse: 1
+    explication: "La facture calcule son taux à partir de sa date de facturation ; sa contre-valeur en FCFA peut donc différer de celle du devis."

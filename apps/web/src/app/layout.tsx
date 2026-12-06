@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col font-sans">
         <SessionProvider>
-          <header className="border-b border-border bg-surface">
+          <header className="sticky top-0 z-40 border-b border-border bg-surface/80 backdrop-blur-md">
             <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
               <Link
                 href="/"

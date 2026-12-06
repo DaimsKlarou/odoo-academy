@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LabLoader } from "@/components/lab-loader";
 import { LabTerminal } from "@/components/lab-terminal";
 import { RequireAuth } from "@/components/require-auth";
@@ -61,21 +61,46 @@ function Results({ results }: { results: CheckResult[] }) {
   );
 }
 
+/** « d'ici 12 minutes » / « dans la minute » : délai avant la suppression d'un lab en veille. */
+function sleepDeadline(deadline: string, now: number): string {
+  const minutes = Math.ceil((new Date(deadline).getTime() - now) / 60000);
+  return minutes <= 1 ? "dans la minute" : `d'ici ${minutes} minutes`;
+}
+
+/** Message affiché quand le lab suivi n'existe plus côté serveur (selon son dernier état connu). */
+function lostMessage(status: LabSession["status"]): string {
+  if (status === "queued") {
+    return "Aucune place ne s'est libérée à temps : votre demande a expiré. Relancez le lab dans quelques minutes.";
+  }
+  if (status === "starting") return "Le démarrage de votre lab n'a pas abouti. Relancez-le.";
+  return "Votre lab a été supprimé (30 minutes sans activité ou durée maximale atteinte). Relancez-le pour repartir d'une instance neuve.";
+}
+
 function LabDetail({ id }: { id: string }) {
   const [lab, setLab] = useState<Lab | null>(null);
   const [session, setSession] = useState<LabSession | null>(null);
   const [check, setCheck] = useState<CheckResponse | null>(null);
-  const [busy, setBusy] = useState<"start" | "check" | "stop" | null>(null);
+  const [busy, setBusy] = useState<"start" | "resume" | "check" | "stop" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null); // pourquoi le lab a disparu (attente expirée, suppression)
+  const lastSession = useRef<LabSession | null>(null);
   const [hints, setHints] = useState<{ indices: string[]; nb_indices: number; explication: string | null } | null>(null);
   const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    lastSession.current = session;
+  }, [session]);
 
   const loadSession = useCallback(async () => {
     try {
       setSession(await api<LabSession>("/labs/sessions/current"));
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) setSession(null);
-      else setError("Impossible de vérifier l'état du lab.");
+      if (err instanceof ApiError && err.status === 404) {
+        // L'API ne renvoie plus la session une fois échouée ou supprimée : on explique pourquoi elle a disparu.
+        const lost = lastSession.current;
+        if (lost?.claimed) setNotice(lostMessage(lost.status));
+        setSession(null);
+      } else setError("Impossible de vérifier l'état du lab.");
     }
   }, []);
 
@@ -111,34 +136,58 @@ function LabDetail({ id }: { id: string }) {
     );
   }, [lab?.kind, id, check?.passed]);
 
+  // Horloge : chronomètre du défi d'aventure (1 s), compte à rebours d'un lab en veille (15 s suffisent).
+  const sleeping = session?.status === "sleeping";
   useEffect(() => {
-    if (lab?.kind !== "aventure") return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [lab?.kind]);
+    const adventure = lab?.kind === "aventure";
+    if (!adventure && !sleeping) return;
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0); // l'horloge a pu rester figée pendant que le lab tournait
+    const timer = setInterval(tick, adventure ? 1000 : 15000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [lab?.kind, sleeping]);
 
   async function buyHint() {
     const r = await api<{ indices: string[]; nb_indices: number }>(`/aventure/defis/${id}/indice`, { method: "POST" });
     setHints((h) => ({ indices: r.indices, nb_indices: r.nb_indices, explication: h?.explication ?? null }));
   }
 
-  // Pendant le démarrage : on interroge toutes les 3 s. Ensuite, une fois par minute (la page ouverte
-  // compte comme une activité et évite l'arrêt automatique du lab).
+  // Rythme d'interrogation : démarrage 2 s ; file d'attente 5 s (le rang évolue lentement, et chaque appel fait
+  // avancer la file côté serveur) ; ensuite une fois par minute pour voir passer le lab en veille ou supprimé.
+  // Consulter la page ne maintient PAS le lab en vie : seul le trafic réel d'Odoo compte.
   useEffect(() => {
     if (!session || session.lab_id !== id) return;
-    const delay = session.status === "starting" ? 2000 : session.status === "running" ? 60000 : null;
+    const delays: Partial<Record<LabSession["status"], number>> = {
+      starting: 2000,
+      queued: 5000,
+      running: 60000,
+      sleeping: 60000,
+    };
+    const delay = delays[session.status] ?? null;
     if (delay === null) return;
     const timer = setInterval(loadSession, delay);
     return () => clearInterval(timer);
   }, [session, id, loadSession]);
 
-  async function run(action: "start" | "check" | "stop") {
+  async function run(action: "start" | "resume" | "check" | "stop") {
     setBusy(action);
     setError(null);
     try {
       if (action === "start") {
         setCheck(null);
+        setNotice(null);
         setSession(await api<LabSession>(`/labs/${id}/sessions`, { method: "POST" }));
+      } else if (action === "resume" && session) {
+        setNotice(null);
+        try {
+          setSession(await api<LabSession>(`/labs/sessions/${session.id}/resume`, { method: "POST" }));
+        } catch (err) {
+          await loadSession(); // 409 : le lab n'est plus en veille (déjà repris ou supprimé) : on se resynchronise
+          throw err;
+        }
       } else if (action === "check" && session) {
         setCheck(await api<CheckResponse>(`/labs/sessions/${session.id}/check`, { method: "POST" }));
         await loadSession();
@@ -190,9 +239,15 @@ function LabDetail({ id }: { id: string }) {
       )}
       {!opened && !otherLab && (
         <>
+          {notice && (
+            <p role="alert" className="mb-4 rounded-lg border border-accent/50 bg-accent/10 px-3 py-2 text-sm">
+              {notice}
+            </p>
+          )}
           <p className="text-sm text-muted">
-            Une instance Odoo {mine?.odoo_version ?? ""} dans l&apos;état du client est créée pour vous. Elle
-            s&apos;arrête après 30 minutes sans activité.
+            Une instance Odoo {mine?.odoo_version ?? ""} dans l&apos;état du client est créée pour vous. Sans activité,
+            elle se met en veille après 10 minutes (votre travail est conservé) et elle est supprimée après
+            30 minutes.
           </p>
           <button type="button" className="btn-primary mt-4" disabled={busy !== null} onClick={() => run("start")}>
             {busy === "start" ? "Démarrage…" : "Démarrer le lab"}
@@ -206,8 +261,44 @@ function LabDetail({ id }: { id: string }) {
           )}
         </>
       )}
+      {opened?.status === "queued" && (
+        <div className="mt-4 rounded-xl border border-brand/40 bg-brand/5 p-5" role="status" aria-live="polite">
+          <p className="font-medium">Tous les labs sont occupés : vous êtes dans la file d&apos;attente.</p>
+          <p className="mt-3 text-3xl font-semibold">
+            n° {opened.queue_position ?? "…"}
+            {opened.queue_size ? <span className="text-base font-normal text-muted"> sur {opened.queue_size}</span> : null}
+          </p>
+          <p className="mt-3 text-sm text-muted">
+            Votre lab démarre automatiquement dès qu&apos;une place se libère (attente maximale : 15 minutes). Laissez
+            cette page ouverte : votre rang se met à jour tout seul.
+          </p>
+          <button type="button" className="btn-secondary mt-4" disabled={busy !== null} onClick={() => run("stop")}>
+            {busy === "stop" ? "Annulation…" : "Quitter la file"}
+          </button>
+        </div>
+      )}
       {opened?.status === "starting" && (
         <LabLoader phase={opened.phase} since={new Date(opened.created_at).getTime()} />
+      )}
+      {opened?.status === "sleeping" && (
+        <div className="mt-4 rounded-xl border border-border bg-surface p-5" role="status" aria-live="polite">
+          <p className="font-medium">Votre lab est en veille.</p>
+          <p className="mt-2 text-sm text-muted">
+            Il a été mis en pause faute d&apos;activité, pour libérer de la place : votre travail est conservé et la
+            reprise prend quelques secondes.
+            {opened.idle_deadline
+              ? ` Sans reprise ${sleepDeadline(opened.idle_deadline, now)}, il sera supprimé.`
+              : ""}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" className="btn-primary" disabled={busy !== null} onClick={() => run("resume")}>
+              {busy === "resume" ? "Réveil…" : "Reprendre le lab"}
+            </button>
+            <button type="button" className="btn-secondary" disabled={busy !== null} onClick={() => run("stop")}>
+              {busy === "stop" ? "Arrêt…" : "Arrêter"}
+            </button>
+          </div>
+        </div>
       )}
       {mine?.status === "failed" && <p className="mt-3 text-sm text-bad">{mine.error}</p>}
     </div>

@@ -1,0 +1,124 @@
+id: inventaire-05
+module: inventaire
+niveau: debutant
+ordre: 5
+titre: Retrait, rangement, lots et traçabilité
+duree_minutes: 30
+xp: 40
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : retrouver la bonne marchandise, au bon endroit
+  Céramiques du Plateau reçoit trois conteneurs de carrelage en deux mois. Le dépôt de Vridi contient donc trois arrivages du même article, rangés un peu partout. Un chantier commande 400 m² : quel carton le magasinier prend-il ? Si les cartons viennent de deux fournitures différentes, les teintes ne seront pas identiques et le client refusera la pose. Et si un défaut est signalé, il faut savoir en quelques minutes quels clients ont reçu ce lot.
+
+  Quatre mécanismes répondent à ces questions. Le **rangement** décide où poser la marchandise reçue. Le **retrait** décide d'où la reprendre. Les **lots** identifient chaque fournée. La **traçabilité** retrace le parcours d'un lot du fournisseur au client.
+
+  ## La stratégie de rangement
+  Les **stratégies de rangement** (`stock.putaway.rule`) disent à Odoo où proposer de stocker un produit **quand il arrive** dans un emplacement donné, par exemple à la réception. Une règle se lit : *Quand le produit arrive dans* `VRI/Stock`, *Stocker dans* `VRI/Stock/Allée A`.
+
+  Une règle peut viser un **produit**, une **catégorie de produits** ou un **type de colis**. Quand plusieurs règles conviennent, Odoo applique la plus précise : type de colis d'abord, puis produit, puis catégorie. La règle ne crée pas de transfert supplémentaire : elle remplit l'emplacement de destination proposé au magasinier, qui peut le modifier.
+
+  Pour les dépôts structurés, une **catégorie d'emplacement** décrit un type de rack : poids maximal (*Poids max*), capacité par produit, et règle *Autoriser un nouveau produit* (*Si l'emplacement est vide*, *Si tous les produits sont identiques* ou *Autoriser les produits mélangés*). Dans une règle de rangement, la colonne *Ayant la catégorie* ne propose alors que les emplacements de ce type qui ont encore de la place.
+
+  ## La stratégie de retrait
+  Quand plusieurs quants du même produit existent, la **stratégie d'enlèvement** (retrait) décide lequel Odoo réserve en premier.
+  - **FIFO** (*Premier rentré premier sorti*) : on sort d'abord le stock le plus ancien. C'est la valeur par défaut.
+  - **LIFO** : on sort d'abord le plus récent.
+  - **Emplacement le plus proche** : on sort d'abord ce qui est le plus proche de la destination.
+  - **Le moins de colis** : on sort en priorité les produits stockés dans les colis contenant la plus petite quantité.
+  - **FEFO** (*First Expiry First Out*) : on sort d'abord le lot dont la date d'enlèvement est la plus proche. Il apparaît seulement avec le module *Dates d'expiration* installé.
+
+  Odoo cherche la stratégie dans cet ordre : la **catégorie de produits** (champ *Forcer la stratégie d'enlèvement*), puis l'**emplacement** source (champ *Stratégie d'enlèvement*, hérité du parent), puis FIFO.
+
+  ## Les lots et les numéros de série
+  Sur la fiche produit, le champ **Suivi** propose *Par quantité* (aucun numéro), *Par lots* et *Par numéro de série unique*. Un **lot** regroupe plusieurs unités produites ensemble ; un **numéro de série** désigne une seule unité. Le suivi n'est proposé que si **Suivre l'inventaire** est coché.
+
+  Pour le carrelage, le lot est le **bain de cuisson** (ou le numéro de calibre) : deux bains n'ont pas exactement la même teinte. Le lot se saisit à la réception, et Odoo le propose ou impose le choix à la livraison. Le menu *Inventaire › Produits › Lots/Numéros de série* liste tous les lots. Le numéro de lot se saisit aussi à la main, avec le préfixe de la fiche produit si on en a défini un.
+
+  ## Dates d'expiration
+  Pour des produits périssables (colle, mortier, joint), le module *Dates d'expiration* ajoute quatre dates par lot : **date d'expiration**, **date limite d'utilisation optimale**, **date d'enlèvement** et **date d'alerte**. Sur la fiche produit, on coche **Date d'expiration** (groupe *Traçabilité* de l'onglet *Inventaire*) et on saisit un nombre de jours pour chacune. À la réception, Odoo calcule les dates du lot à partir de la date du jour. Un lot dont la date d'enlèvement est dépassée n'est plus réservable : sa quantité disponible tombe à zéro. Le filtre *Alertes d'expiration* des lots met en évidence les lots à surveiller.
+
+  Exemple chiffré. Un sac de colle a une durée de 365 jours, un enlèvement 45 jours avant l'expiration. Reçu le 1er mars, le lot expire le 1er mars de l'année suivante ; il sort du stock disponible 45 jours plus tôt. En FEFO, Odoo propose en premier le lot qui sera retiré le plus tôt.
+
+  ## Configuration pas à pas
+  1. *Inventaire › Configuration › Paramètres*, bloc *Entrepôt* : cochez **Emplacements de stockage** (stratégies de rangement et catégories d'emplacement). Bloc *Traçabilité* : cochez **Lots & Numéros de série**. Enregistrez.
+  2. Si besoin, cochez **Dates d'expiration** dans le même bloc : l'application *Dates d'expiration* s'installe, puis enregistrez.
+  3. Fiche produit, onglet *Informations générales*, à côté de *Suivre l'inventaire* : choisissez le **Suivi** *Par lots*. Pour un périssable, cochez ensuite *Date d'expiration* (onglet *Inventaire*) et indiquez les durées en jours.
+  4. *Configuration › Gestion de l'entrepôt › Stratégies de rangement › Nouveau* : renseignez *Quand le produit arrive dans*, *Produit* ou *Catégorie de produits*, puis *Stocker dans*. Les règles les plus précises passent en premier.
+  5. *Configuration › Produits › Catégories de produits* : sur la catégorie, choisissez au besoin *Forcer la stratégie d'enlèvement* (FEFO pour la colle). Sinon, la stratégie se règle sur l'emplacement source.
+  6. Testez : recevez deux lots, créez une livraison et observez quel lot est réservé.
+
+  ## Processus au quotidien et cas particuliers
+  À la réception, le magasinier saisit le lot dans les lignes de l'opération détaillée ; Odoo crée le lot s'il n'existe pas. À la livraison, Odoo réserve les lots selon la stratégie de retrait ; le magasinier peut remplacer le lot dans la ligne détaillée. Pour afficher le lot sur le bon de livraison, cochez dans les paramètres **Afficher des lots et des numéros de série sur les bons de livraison**.
+
+  Le **rapport de traçabilité** est le bouton *Traçabilité* de la fiche d'un lot. Il liste, pour ce lot, la réception, les transferts internes, les livraisons et le client final. En cas de retour qualité, vous remontez au fournisseur ; en cas de défaut, vous descendez aux clients. Attention : un produit suivi par numéro de série ne se traite qu'un par un.
+
+  ## Bonne pratique : suivre par lot ce qu'on peut perdre ou devoir rappeler
+  Activez le suivi par lots seulement pour les produits où le lot a un sens métier : teinte, calibre, date limite. Choisissez le moment de saisie (réception, pas livraison) pour que le magasinier lise l'étiquette du carton une seule fois. Pour un produit banal sans enjeu de teinte, le suivi par lots ajoute des clics sans valeur : restez en *Par quantité*.
+
+  ## Erreur à éviter : activer le suivi par lots sur un produit déjà en stock
+  Symptôme : après avoir mis le carrelage en *Par lots*, l'ancien stock apparaît sans numéro de lot, l'inventaire physique réclame un lot pour chaque ligne, et une livraison réserve un mélange de bains. Correctif : activez le suivi au démarrage, ou faites un inventaire physique qui affecte un lot à chaque quantité existante avant de livrer.
+
+  ## Au client : « Chaque carton garde son histoire »
+  « Chaque fournée reçoit un numéro, comme une étiquette de naissance. Le magasinier le saisit une fois à la réception. Odoo range la marchandise là où vous l'avez décidé et sort d'abord ce qui est le plus ancien, ou ce qui expire le plus tôt. Si un problème de teinte ou de qualité est signalé, nous retrouvons en quelques clics les chantiers livrés avec ce lot. »
+
+  ## À retenir
+  - Le rangement choisit la destination à l'arrivée ; le retrait choisit la source à la sortie.
+  - Le retrait suit la catégorie, puis l'emplacement, puis FIFO par défaut.
+  - Le lot identifie une fournée ; le numéro de série identifie une unité.
+  - Les dates d'expiration retirent du stock disponible un lot dont la date d'enlèvement est dépassée.
+  - Le rapport de traçabilité relie le fournisseur aux clients pour un lot donné.
+questions:
+  - id: q1
+    enonce: "Un client exige la même teinte sur tout son chantier. Le carrelage est livré en deux bains de cuisson différents. Quelle configuration protège ce besoin ?"
+    choix:
+      - "Le suivi Par quantité avec une catégorie d'emplacement"
+      - "Une stratégie FIFO sur l'emplacement source"
+      - "Le suivi Par lots, un lot par bain, saisi à la réception"
+      - "Un entrepôt par bain"
+    reponse: 2
+    explication: "Le lot identifie la fournée et permet de ne livrer qu'un bain par chantier. FIFO seul ne distingue pas les teintes."
+  - id: q2
+    enonce: "Deux arrivages du même carrelage sont en stock. Aucune stratégie n'a été paramétrée. Quel arrivage Odoo réserve-t-il en premier pour une livraison ?"
+    choix:
+      - "Le plus récent"
+      - "Le plus ancien, car FIFO est la valeur par défaut"
+      - "Le plus proche du quai"
+      - "Celui qui a le plus petit lot"
+    reponse: 1
+    explication: "Sans stratégie sur la catégorie ni sur l'emplacement, Odoo applique FIFO : le stock le plus ancien sort en premier."
+  - id: q3
+    enonce: "Vous voulez que la colle à carrelage sorte selon sa date limite. Quel prérequis faut-il avant de choisir FEFO ?"
+    choix:
+      - "Une règle de réapprovisionnement"
+      - "Une route de dropshipping"
+      - "Un type d'opération supplémentaire"
+      - "Activer Lots & Numéros de série puis Dates d'expiration"
+    reponse: 3
+    explication: "FEFO n'est proposé qu'avec le module Dates d'expiration, qui exige le suivi par lots ou numéros de série."
+  - id: q4
+    enonce: "Un client signale un défaut sur du carrelage reçu le mois dernier. Que faites-vous pour savoir qui a reçu le même lot ?"
+    choix:
+      - "Vous consultez le rapport de traçabilité du lot"
+      - "Vous modifiez la quantité du lot"
+      - "Vous cherchez dans les factures de chaque client"
+      - "Vous relancez le planificateur"
+    reponse: 0
+    explication: "Le bouton Traçabilité du lot liste la réception puis toutes les sorties et les clients concernés."
+  - id: q5
+    enonce: "Une règle de rangement existe pour la catégorie Carrelage et une autre pour un article précis de cette catégorie. L'article arrive à la réception. Laquelle s'applique ?"
+    choix:
+      - "Celle de la catégorie"
+      - "Celle du produit, plus précise que la catégorie"
+      - "Les deux, en créant deux transferts"
+      - "Aucune, Odoo demande"
+    reponse: 1
+    explication: "Odoo choisit la règle la plus précise : type de colis, puis produit, puis catégorie."
+  - id: q6
+    enonce: "Après avoir activé le suivi par lots sur un produit déjà en stock, l'inventaire physique réclame un lot partout. Quelle est la bonne pratique ?"
+    choix:
+      - "Désactiver le suivi pour finir l'inventaire"
+      - "Supprimer les quants sans lot"
+      - "Attribuer un lot à chaque quantité existante par un inventaire physique avant de livrer"
+      - "Créer un second entrepôt"
+    reponse: 2
+    explication: "Le stock d'avant le suivi n'a pas de lot. Il faut l'affecter par un inventaire physique, sinon les livraisons mélangeront les bains."

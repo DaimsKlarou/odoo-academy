@@ -17,6 +17,18 @@ from app.schemas import RoleIn, UserOut
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
+@router.get("/labs/capacity")
+def labs_capacity(
+    request: Request,
+    _admin: User = Depends(require_role(Role.ADMIN, Role.FORMATEUR)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Capacité des labs : places, file d'attente, veille, mémoire demandée et mémoire de la machine Docker."""
+    from app.labs import service  # import local : le module des labs charge Docker
+
+    return service.capacity_report(db, request.app.state.settings, request.app.state.lab_backend())
+
+
 @router.get("/users", response_model=list[UserOut])
 def list_users(
     _admin: User = Depends(require_role(Role.ADMIN, Role.FORMATEUR)),

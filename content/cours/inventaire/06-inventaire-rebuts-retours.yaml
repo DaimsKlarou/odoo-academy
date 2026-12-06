@@ -1,0 +1,124 @@
+id: inventaire-06
+module: inventaire
+niveau: debutant
+ordre: 6
+titre: Inventaire physique, rebuts et retours
+duree_minutes: 30
+xp: 40
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : un stock qui reste vrai
+  Au dépôt de Vridi, Céramiques du Plateau constate chaque fin de mois des écarts entre le stock Odoo et les rayons. Des cartons se brisent à la manutention, un client rend de la marchandise abîmée, un magasinier se trompe de référence en rangeant. Si ces événements ne sont pas enregistrés à la bonne place, le stock devient faux, les devis promettent ce qui n'existe pas et la valeur du stock est fausse.
+
+  Trois outils corrigent le stock sans le fausser : l'**inventaire physique** (on compte et on aligne), le **rebut** (on retire ce qui est cassé, avec le motif) et le **retour** (on annule proprement une livraison ou une réception). Chacun produit un **mouvement**, jamais une modification directe de quantité. Cette leçon explique quand utiliser lequel, et ce que chacun écrit dans la comptabilité des stocks.
+
+  ## Les emplacements virtuels de contrepartie
+  Quand on retire du stock sans livraison, la marchandise doit aller quelque part. Odoo crée par société deux emplacements virtuels de type **Perte d'inventaire** : l'un nommé *Inventory adjustment* (pour les écarts de comptage) et l'autre *Scrap* (pour les rebuts). Un écart positif est une entrée venant de cet emplacement ; un écart négatif est une sortie vers lui. Ces emplacements ne comptent pas dans le stock de l'entreprise. On sépare les deux pour distinguer, dans les rapports et en comptabilité, « marchandise perdue sans explication » et « marchandise détruite avec motif ».
+
+  ## L'inventaire physique
+  Le menu *Inventaire › Opérations › Ajustements › Inventaire physique* liste les **quants** (une quantité d'un produit dans un emplacement, avec son lot s'il y en a un). Pour chaque ligne, on saisit la **Quantité comptée** ; Odoo calcule l'écart avec la quantité théorique. Rien n'est encore écrit dans le stock à ce stade.
+
+  Le bouton **Appliquer** ouvre une fenêtre *Référence/motif de l'ajustement* (par défaut *Physical Inventory*, avec une date de comptage) : c'est cette référence qui apparaîtra sur les mouvements créés. **Appliquer à tout** valide d'un coup toutes les lignes comptées. Le bouton **Effacer** annule un comptage saisi.
+
+  Un produit sans *Suivre l'inventaire* n'a pas de quant : il n'y a rien à compter pour lui.
+
+  ## Comptage cyclique, demande de comptage et conflits
+  On ne compte pas tout le dépôt en même temps. Deux mécanismes aident.
+  - **Inventaire annuel** : dans les paramètres, *Jour et mois de l'inventaire annuel* fixe la date prévue du comptage annuel des quants qui n'ont pas de comptage cyclique.
+  - **Comptage cyclique** : sur la fiche d'un emplacement, le champ *Fréquence d'inventaire* (en jours) planifie un comptage régulier de cet emplacement. Exemple : 30 jours pour la zone des produits chers, 180 jours pour les palettes lourdes.
+
+  Le bouton **Demander un inventaire** (administrateur) ouvre une fenêtre avec une date (*Planifié le/à*) et un champ *Attribuer à* : il programme le comptage des lignes sélectionnées pour un magasinier précis. Le magasinier voit ce qu'il doit compter, sans voir l'ensemble du stock à corriger.
+
+  Pendant qu'un magasinier compte, une livraison peut être validée sur la même ligne : la quantité théorique change. Odoo marque alors la ligne en **conflit** (filtre *Conflits*). À l'ouverture, une fenêtre propose deux issues : **Garder la quantité comptée** (la différence est recalculée) ou **Garder la différence** (la quantité comptée est ajustée pour refléter le même écart). Ignorer la fenêtre permet de résoudre à la main. Le bon réflexe reste de compter en dehors des heures de mouvement.
+
+  ## Exemple chiffré
+  Le comptage annuel de Vridi trouve 1 180 m² d'un carrelage, le système en annonce 1 200 m². Le magasinier retrouve 10 cartons cassés de 1,44 m², soit 14,4 m². Il les met d'abord au rebut avec le motif « cassés en manutention » : le stock théorique passe à 1 185,6 m². Il applique ensuite l'inventaire pour l'écart restant de −5,6 m², qu'il analysera (erreur de saisie, vol, casse non déclarée). Le rebut explique 14,4 m² ; l'inventaire n'enregistre plus que 5,6 m² d'inexpliqué.
+
+  ## Les rebuts
+  Le menu *Inventaire › Opérations › Ajustements › Rebut* ouvre la liste des ordres de mise au rebut. Un ordre contient le **produit**, la **quantité**, l'**emplacement source**, l'**emplacement de rebut** (par défaut *Scrap*), un lot si le produit est suivi, et des **étiquettes de raison de mise au rebut** que l'on crée à la volée dans le champ (casse, humidité, erreur de livraison). On **Valide** : le mouvement part du stock vers l'emplacement de rebut. Sur un transfert, l'action de rebut du menu *Actions* crée l'ordre avec le transfert en référence.
+
+  Si la quantité demandée dépasse le stock, Odoo ouvre une alerte *Quantité insuffisante pour la mise au rebut* avant de continuer. La case **Réapprovisionner les quantités** déclenche un réapprovisionnement pour remplacer ce qui vient d'être détruit.
+
+  ## Les retours
+  Sur un transfert **Terminé**, le bouton **Retour** ouvre un assistant qui liste les lignes déjà livrées (ou reçues) et propose la quantité à retourner, ligne par ligne, avec un *Emplacement de retour*. Seuls les transferts terminés peuvent être retournés. Odoo crée un **nouveau transfert inverse** : un retour client va de *Client* vers le stock, un retour fournisseur du stock vers *Fournisseur*. Rien ne bouge tant que ce transfert n'est pas validé. Un retour client est valorisé au coût de la livraison d'origine, pour que la valeur du stock reste cohérente.
+
+  Exemple. Un client rend 20 cartons (28,8 m²) dont 5 abîmés (7,2 m²). Le retour remet 28,8 m² en stock. Le magasinier met aussitôt les 7,2 m² abîmés au rebut : le stock net augmente de 21,6 m², et la perte est tracée.
+
+  ## Configuration pas à pas
+  1. Contrôlez que les produits concernés ont **Suivre l'inventaire** coché ; sinon ils n'apparaissent pas dans l'inventaire physique.
+  2. Convenez d'une liste courte de **raisons de mise au rebut** (casse, humidité, erreur de livraison) : les magasiniers les saisissent comme étiquettes sur chaque ordre de rebut, et elles servent ensuite aux analyses.
+  3. Sur chaque emplacement concerné, renseignez la *Fréquence d'inventaire* en jours pour programmer les comptages cycliques.
+  4. Dans les paramètres, vérifiez le *Jour et mois de l'inventaire annuel*.
+  5. Donnez le droit *Inventaire / Utilisateur* au magasinier. Les actions réservées à l'administrateur (*Demander un inventaire*, *Effacer*) restent chez le responsable.
+  6. Faites un essai : comptez trois lignes, appliquez, puis consultez *Inventaire › Analyse › Historique des mouvements* pour voir les mouvements créés.
+
+  ## Bonne pratique : chaque écart a une cause, enregistrée à sa place
+  Ne corrigez jamais une casse par un simple ajustement d'inventaire : passez-la en rebut avec une raison. Réservez l'inventaire physique à l'**inexpliqué**. Analysez chaque mois les raisons de rebut les plus fréquentes : si 70 % viennent de la manutention, c'est la formation et le conditionnement qu'il faut corriger, pas l'inventaire.
+
+  ## Erreur à éviter : compter pendant que le dépôt travaille
+  Symptôme : après un inventaire un jeudi matin, des lignes apparaissent en **conflit**, des écarts se rattrapent le lendemain avec des signes inverses et le stock oscille de quelques mètres carrés sans cause réelle. La livraison validée pendant le comptage a changé la quantité théorique. Correctif : planifier le comptage hors des heures de livraison, geler les mouvements de la zone, et traiter les conflits avec *Garder la quantité comptée* seulement après avoir vérifié le terrain.
+
+  ## Au client : « Nous corrigeons le stock par des mouvements, jamais en effaçant »
+  « Quand vous comptez, Odoo ne remplace pas le chiffre : il enregistre la différence comme une entrée ou une sortie, avec la date et le motif. Un carton cassé devient un rebut avec sa raison ; un produit rendu par un client revient par un retour qui garde le lien avec la livraison d'origine. Vous pouvez toujours expliquer d'où vient chaque écart. »
+
+  ## À retenir
+  - L'inventaire physique compare quantité comptée et théorique ; Appliquer écrit l'écart comme un mouvement vers ou depuis un emplacement virtuel.
+  - Un rebut retire de la marchandise avec une raison ; l'écart d'inventaire doit rester l'inexpliqué.
+  - Un retour s'effectue sur un transfert terminé et crée un nouveau transfert inverse, à valider.
+  - Le comptage cyclique et la demande de comptage évitent de tout compter en même temps.
+  - Compter hors des heures de mouvement évite les conflits d'inventaire.
+questions:
+  - id: q1
+    enonce: "Le magasinier a saisi les quantités comptées sur dix lignes. Le stock a-t-il déjà changé ?"
+    choix:
+      - "Oui, dès la saisie de la quantité comptée"
+      - "Non, seulement après Appliquer, qui crée les mouvements d'ajustement"
+      - "Oui, mais seulement en comptabilité"
+      - "Non, il faut d'abord créer une facture"
+    reponse: 1
+    explication: "La quantité comptée n'est qu'une saisie. C'est Appliquer qui crée le mouvement entre le stock et l'emplacement virtuel d'ajustement."
+  - id: q2
+    enonce: "Dix cartons de carrelage se sont brisés pendant le déchargement. Comment l'enregistrez-vous ?"
+    choix:
+      - "Un ajustement d'inventaire sans motif"
+      - "Un retour fournisseur"
+      - "Un ordre de rebut avec une raison de mise au rebut"
+      - "On attend l'inventaire annuel"
+    reponse: 2
+    explication: "Le rebut déplace la marchandise vers l'emplacement de rebut en conservant le motif. L'inventaire ne dit pas pourquoi la quantité diminue."
+  - id: q3
+    enonce: "Un client rend 20 cartons dont 5 abîmés. Quelle est la bonne séquence ?"
+    choix:
+      - "Retour sur la livraison terminée, validation du retour, puis rebut des 5 cartons abîmés"
+      - "Rebut direct des 20 cartons"
+      - "Ajustement d'inventaire de +20"
+      - "Annuler la livraison d'origine"
+    reponse: 0
+    explication: "Le retour remet les 20 cartons en stock, liés à la livraison d'origine. Les 5 cartons abîmés sortent ensuite par un rebut."
+  - id: q4
+    enonce: "Pendant votre inventaire, une livraison est validée sur une ligne en cours de comptage. Que voyez-vous ?"
+    choix:
+      - "La ligne disparaît du stock"
+      - "Un reliquat est créé"
+      - "La ligne est en conflit : garder la quantité comptée ou la différence"
+      - "Le comptage est appliqué automatiquement"
+    reponse: 2
+    explication: "La quantité théorique a changé après la saisie. Odoo marque un conflit et propose Garder la quantité comptée ou Garder la différence."
+  - id: q5
+    enonce: "Un responsable veut que la zone des carrelages chers soit comptée tous les 30 jours. Où règle-t-il cela ?"
+    choix:
+      - "Sur la fiche produit, onglet Achats"
+      - "Dans le champ Fréquence d'inventaire de l'emplacement"
+      - "Dans la catégorie de produits"
+      - "Dans le type d'opération Livraison"
+    reponse: 1
+    explication: "Le comptage cyclique se programme par emplacement avec la fréquence d'inventaire en jours."
+  - id: q6
+    enonce: "Une livraison est déjà terminée. Peut-on la corriger en modifiant la quantité sur le transfert validé ?"
+    choix:
+      - "Oui, c'est la méthode normale"
+      - "Non, on crée un retour pour annuler tout ou partie des quantités"
+      - "Oui, mais seulement avec le droit Utilisateur"
+      - "Non, il faut supprimer le client"
+    reponse: 1
+    explication: "Un transfert terminé a déjà déplacé le stock. Le retour crée un transfert inverse, ce qui garde l'historique intact."

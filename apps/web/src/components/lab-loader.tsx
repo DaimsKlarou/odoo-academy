@@ -20,6 +20,7 @@ const DELAY_MS = 3000;
  */
 export function LabLoader({ phase, since }: { phase: string | null; since: number }) {
   const [now, setNow] = useState(() => Date.now());
+  const [mountedAt] = useState(() => Date.now()); // la reprise se compte depuis son affichage, pas depuis la création
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500);
@@ -32,6 +33,28 @@ export function LabLoader({ phase, since }: { phase: string | null; since: numbe
       <p className="mt-3 text-sm text-muted" aria-live="polite">
         Démarrage du lab…
       </p>
+    );
+  }
+
+  // Reprise d'un lab mis en veille : la base et le travail sont intacts, seul Odoo redémarre (~15 s).
+  if (phase === "reprise") {
+    return (
+      <div className="mt-4 rounded-xl border border-brand/40 bg-brand/5 p-5" role="status" aria-live="polite">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="h-5 w-5 rounded-full border-2 border-brand border-t-transparent motion-safe:animate-spin"
+          />
+          <p className="font-medium">Votre lab se réveille…</p>
+          <span className="ml-auto font-mono text-xs text-muted">
+            {Math.max(0, Math.round((now - mountedAt) / 1000))} s
+          </span>
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          Il avait été mis en veille faute d&apos;activité. Votre travail est conservé : Odoo redémarre, quelques
+          secondes suffisent.
+        </p>
+      </div>
     );
   }
 

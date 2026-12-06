@@ -1,0 +1,121 @@
+id: inventaire-07
+module: inventaire
+niveau: intermediaire
+ordre: 7
+titre: Valorisation du stock et coûts logistiques
+duree_minutes: 30
+xp: 50
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : combien vaut le stock, et combien coûte ce qu'on vend
+  Matériaux du Banco importe du carrelage d'Europe et le revend à Abidjan. Le directeur pose deux questions simples. Combien vaut le stock à la clôture du mois ? Et sur chaque vente, quelle marge reste-t-il après le coût de la marchandise ? Les deux réponses dépendent d'une seule notion : le **coût unitaire** que l'on attribue à chaque mètre carré qui entre et qui sort.
+
+  Si ce coût est mal choisi, le stock est surévalué au bilan, la marge est fausse et la direction commande ou fixe ses prix sur de mauvaises bases. La valorisation est donc un sujet à régler **avec le comptable**, avant les premières réceptions.
+
+  ## Les trois méthodes de coût
+  Le champ *Méthode de coût* se règle sur la **catégorie de produits**.
+  - **Prix standard** : un coût fixe saisi sur la fiche produit. Toutes les sorties sont valorisées à ce prix.
+  - **Coût moyen (AVCO)** : chaque réception recalcule la moyenne pondérée du stock.
+  - **Premier rentré premier sorti (FIFO)** : les sorties consomment d'abord le coût des entrées les plus anciennes.
+
+  Exemple chiffré. Réception 1 : 500 m² à 8 000 FCFA/m². Réception 2 : 300 m² à 9 000 FCFA/m². On livre ensuite 600 m².
+  - **AVCO** : coût moyen = (500 × 8 000 + 300 × 9 000) ÷ 800 = **8 375 FCFA/m²**. Coût de la livraison : 600 × 8 375 = **5 025 000 FCFA**.
+  - **FIFO** : 500 m² à 8 000 plus 100 m² à 9 000 = **4 900 000 FCFA**. Il reste 200 m² valorisés 9 000, soit 1 800 000 FCFA.
+  - **Prix standard** à 8 000 : 600 × 8 000 = 4 800 000 FCFA, quel que soit le prix payé réellement.
+
+  Vendu à 12 000 FCFA/m² (7 200 000 FCFA), la marge est de 2 175 000 FCFA en AVCO et de 2 300 000 FCFA en FIFO. La méthode change la marge affichée, pas le prix payé au fournisseur.
+
+  ## Odoo 19 : la valeur est portée par le mouvement
+  Dans Odoo 17 et 18, les couches de valorisation (`stock.valuation.layer`) portaient la valeur. **Odoo 19 les a supprimées** : chaque mouvement de stock (`stock.move`) porte sa propre valeur, et les changements manuels de coût sont conservés dans un historique (`product.value`). Sur le terrain, on retrouve les chiffres dans *Inventaire › Analyse › Stock*, colonnes *Coût unitaire* et *Valeur totale*, et dans la colonne optionnelle *Valeur* des quants.
+
+  Changer le **Coût** d'un produit au prix standard ou au coût moyen enregistre un historique de prix (*Historique du coût unitaire*) et revalorise la valeur du stock. En FIFO, le coût n'est pas modifiable à la main, il vient des réceptions.
+
+  ## Périodique ou perpétuelle
+  Le champ *Valorisation d'inventaire* de la catégorie propose deux modes.
+  - **Périodique (à la clôture)** : Odoo calcule la valeur du stock mais ne passe pas d'écritures à chaque mouvement. Les écritures de variation de stock se proposent à la clôture. Le rapport de valorisation et la clôture relèvent de la comptabilité d'Odoo Enterprise.
+  - **Perpétuelle (à la facture)** : les écritures sont créées automatiquement. À la **facture fournisseur**, la ligne de produit est comptabilisée directement dans le **compte de stock** de la catégorie. À la **facture client**, Odoo ajoute des lignes de coût des ventes : débit du compte de charge (coût des ventes) et crédit du compte de stock, pour la valeur sortie. Une réception seule ne crée pas d'écriture de stock : elle apparaît à la facture.
+
+  En Odoo 17 et 18, on parlait de valorisation *Manuelle* ou *Automatisée*. Les emplacements virtuels de type *Perte d'inventaire* ou *Production* ont un champ *Compte des pertes* (ou *Coût de production*) : s'il est rempli, un ajustement d'inventaire ou un rebut crée une écriture de perte au moment du mouvement.
+
+  ## Les coûts logistiques
+  Le transport maritime, le transit et les droits de douane font partie du coût réel du carrelage. Le paramètre **Coûts logistiques** (*Inventaire › Configuration › Paramètres*, bloc *Valorisation*) installe la fonction. On les saisit dans *Inventaire › Opérations › Ajustements › Coûts logistiques*, on sélectionne les réceptions concernées, on choisit la **répartition** (*Égal*, *Par quantité*, *Par poids*, *Par volume* ou *Par coût actuel*), on clique **Calculer**, puis **Valider**. Cela ne s'applique qu'aux produits en **FIFO ou coût moyen**.
+
+  Exemple. 600 000 FCFA de transport et de douane répartis **par quantité** sur 800 m² : 750 FCFA/m² en plus. Le coût moyen passe de 8 375 à 9 125 FCFA/m². Sans cette étape, la marge de l'article serait surestimée.
+
+  ## Configuration pas à pas
+  1. Décidez avec le comptable : méthode de coût, mode (périodique ou perpétuelle), comptes. Ne le faites jamais seul.
+  2. *Inventaire › Configuration › Paramètres* : activez **Coûts logistiques** si vous importez. Enregistrez.
+  3. *Inventaire › Configuration › Produits › Catégories de produits* : sur chaque catégorie, réglez **Méthode de coût** et **Valorisation d'inventaire**.
+  4. Dans la même fiche, renseignez le **Compte de stock** et la **Variation de stock**, et, si besoin, le *Compte d'écart de prix* (prix standard en perpétuel).
+  5. Sur les emplacements virtuels de type Perte d'inventaire, renseignez le *Compte des pertes* ; sur la société, le *Journal des stocks*.
+  6. Testez sur un produit : réception, facture fournisseur, livraison, facture client. Vérifiez les écritures et comparez avec *Analyse › Stock*.
+
+  ## Cas particuliers
+  Un produit acheté en euros entre en stock converti en FCFA au taux du jour de l'opération. Un **retour client** est valorisé au coût de la livraison d'origine, pas au coût actuel. Avec le **prix standard** en perpétuel, la différence entre le prix de la facture fournisseur et le prix standard va dans le *Compte d'écart de prix*. Un changement de **méthode de coût** sur une catégorie recalcule le coût de tous ses produits : à éviter en cours d'exercice.
+
+  ## Bonne pratique : une méthode par catégorie, décidée au départ
+  Prenez FIFO ou coût moyen pour les produits importés dont le prix d'achat varie, et le prix standard pour les produits stables. Regroupez les produits dans des catégories qui partagent la méthode et les comptes. Documentez le choix : le comptable doit pouvoir répondre à un auditeur. Saisissez les coûts logistiques dès l'arrivée de la facture du transitaire.
+
+  ## Erreur à éviter : changer de méthode ou de mode en cours d'exercice
+  Symptôme : le coût unitaire de tous les articles de la catégorie bouge d'un coup, la valeur du stock ne correspond plus au grand livre, et le comptable doit passer des écritures de régularisation. Même problème si les comptes de stock ne sont pas renseignés : les écritures de facture partent sur le mauvais compte. Correctif : valider la méthode avant la première réception ; si le changement est inévitable, le faire à une clôture, après avoir rapproché stock et comptabilité.
+
+  ## Au client : « Le stock est valorisé à ce qu'il vous a réellement coûté »
+  « Odoo garde pour chaque entrée son vrai prix, transport et douane compris si vous les saisissez. À la vente, il en déduit le coût de la marchandise sortie et la marge en ressort automatiquement. Le choix entre coût moyen et FIFO se décide avec votre comptable : il ne change pas ce que vous payez, seulement la façon de calculer votre marge. »
+
+  ## À retenir
+  - La méthode de coût et le mode de valorisation se règlent sur la catégorie de produits.
+  - AVCO lisse les prix d'achat, FIFO sort d'abord les coûts les plus anciens, le prix standard est fixe.
+  - Odoo 19 porte la valeur sur le mouvement de stock, sans couche de valorisation.
+  - En perpétuel, la facture fournisseur alimente le compte de stock et la facture client génère le coût des ventes.
+  - Les coûts logistiques complètent le coût d'un produit FIFO ou AVCO après réception.
+questions:
+  - id: q1
+    enonce: "Réception 1 : 500 m² à 8 000 FCFA. Réception 2 : 300 m² à 9 000 FCFA. La catégorie est en coût moyen. Quel est le coût unitaire ?"
+    choix: ["8 000 FCFA", "8 375 FCFA", "8 500 FCFA", "9 000 FCFA"]
+    reponse: 1
+    explication: "(500 × 8 000 + 300 × 9 000) ÷ 800 = 8 375 FCFA/m². Le coût moyen est pondéré par les quantités."
+  - id: q2
+    enonce: "Même situation en FIFO. On livre 600 m². Quel coût Odoo attribue-t-il à cette livraison ?"
+    choix:
+      - "5 025 000 FCFA"
+      - "4 800 000 FCFA"
+      - "5 400 000 FCFA"
+      - "4 900 000 FCFA"
+    reponse: 3
+    explication: "FIFO consomme d'abord les 500 m² à 8 000 puis 100 m² à 9 000 : 4 000 000 + 900 000 = 4 900 000 FCFA."
+  - id: q3
+    enonce: "Le comptable cherche la couche de valorisation d'un mouvement dans Odoo 19 et ne la trouve pas. Que lui répondez-vous ?"
+    choix:
+      - "Il faut activer le mode développeur"
+      - "Elle est dans la comptabilité analytique"
+      - "Les couches sont supprimées : chaque mouvement de stock porte sa valeur"
+      - "Elle est visible seulement en FIFO"
+    reponse: 2
+    explication: "Odoo 19 a supprimé stock.valuation.layer : la valeur est stockée sur le mouvement et les ajustements manuels dans un historique de valeurs."
+  - id: q4
+    enonce: "En valorisation perpétuelle, à quel moment la facture fournisseur alimente-t-elle le compte de stock ?"
+    choix:
+      - "Quand la facture est comptabilisée, la ligne du produit va au compte de stock"
+      - "Quand la réception est validée"
+      - "À la clôture du mois uniquement"
+      - "Jamais, seul le prix standard le fait"
+    reponse: 0
+    explication: "Le mode s'appelle Perpétuelle (à la facture) : les écritures de stock sont liées aux factures, pas à la simple réception."
+  - id: q5
+    enonce: "Une facture de transit de 600 000 FCFA arrive pour 800 m² de carrelage en coût moyen. Que faites-vous ?"
+    choix:
+      - "Vous créez un coût logistique réparti sur la réception"
+      - "Vous modifiez le coût à la main sur la fiche produit"
+      - "Vous créez un ajustement d'inventaire"
+      - "Vous ignorez, car c'est une charge"
+    reponse: 0
+    explication: "Le coût logistique répartit la dépense sur les produits reçus (750 FCFA/m² par quantité) et met à jour le coût."
+  - id: q6
+    enonce: "En septembre, le directeur veut passer toute une catégorie du coût moyen au FIFO. Quelle est votre recommandation ?"
+    choix:
+      - "Le faire tout de suite, c'est un simple réglage"
+      - "Le faire produit par produit, sans prévenir le comptable"
+      - "Impossible dans Odoo 19"
+      - "Le faire à une clôture, avec le comptable, après avoir rapproché le stock et la comptabilité"
+    reponse: 3
+    explication: "Le changement de méthode recalcule le coût des produits de la catégorie. En cours d'exercice, il désaligne stock et grand livre."

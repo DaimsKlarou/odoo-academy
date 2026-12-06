@@ -59,15 +59,35 @@ class FakeClient(SimpleNamespace):
 
 class FakeBackend:
     def __init__(self):
-        self.state = SimpleNamespace(solved=False, crash=False, fail_start=False, alive=True)
+        self.state = SimpleNamespace(
+            solved=False, crash=False, fail_start=False, alive=True, http_activity=False, host_memory_mb=8192
+        )
         self.started: list[str] = []
         self.stopped: list[str] = []
+        self.hibernated: list[str] = []
         self.checked_alive: list[str] = []
         self.versions_started: list[str] = []
+        self.containers: set[str] = set()  # conteneurs de labs présents sur la « machine » (orphelins compris)
+        self.resources: set[str] = set()  # bases et rôles de labs présents
 
     def ensure_running(self, name):
         self.checked_alive.append(name)
         return self.state.alive
+
+    def hibernate(self, name):
+        self.hibernated.append(name)
+
+    def has_http_activity(self, name, since):
+        return self.state.http_activity
+
+    def list_lab_containers(self):
+        return set(self.containers) | (set(self.started) - set(self.stopped))
+
+    def list_lab_resources(self):
+        return set(self.resources)
+
+    def host_memory_mb(self):
+        return self.state.host_memory_mb
 
     def start(self, lab, name, version, on_phase=None):
         self.versions_started.append(version)
@@ -85,6 +105,8 @@ class FakeBackend:
 
     def stop(self, name):
         self.stopped.append(name)
+        self.containers.discard(name)
+        self.resources.discard(name)
 
     def logs(self, name, lines=200):
         return [f"INFO {name} odoo.service.server: HTTP service running"]
@@ -182,13 +204,28 @@ def test_only_one_active_lab_per_learner(labs_client, make_user):
     assert _start(labs_client, csrf).status_code == 409
 
 
-def test_capacity_limit(labs_client, make_user):
+def test_full_platform_queues_instead_of_refusing(labs_client, make_user, backend):
     for i in range(2):
         make_user(email=f"a{i}@academy-demo.ci")
         _start(labs_client, login(labs_client, f"a{i}@academy-demo.ci"))
         labs_client.cookies.clear()
     make_user(email="c@academy-demo.ci")
-    assert _start(labs_client, login(labs_client, "c@academy-demo.ci")).status_code == 503
+    response = _start(labs_client, login(labs_client, "c@academy-demo.ci"))
+    assert response.status_code == 202
+    body = response.json()
+    assert body["status"] == "queued" and body["queue_position"] == 1 and body["queue_size"] == 1
+    assert body["url"] is None and len(backend.started) == 2  # rien n'est démarré pour lui
+
+
+def test_queue_has_a_maximum_size(labs_client, make_user):
+    labs_client.app.state.settings.labs_queue_max = 1
+    for i in range(4):
+        make_user(email=f"a{i}@academy-demo.ci")
+    codes = []
+    for i in range(4):
+        codes.append(_start(labs_client, login(labs_client, f"a{i}@academy-demo.ci")).status_code)
+        labs_client.cookies.clear()
+    assert codes == [202, 202, 202, 503]  # 2 places + 1 en file, le quatrième est refusé : plateforme saturée
 
 
 def test_failed_start_is_cleaned_up(labs_client, make_user, backend, db):
@@ -285,9 +322,11 @@ def test_no_sla_bonus_after_the_deadline(labs_client, make_user, backend, clock)
     make_user()
     csrf = login(labs_client)
     session_id = _start(labs_client, csrf).json()["id"]
-    for _ in range(3):  # 45 min de travail, page du lab ouverte (pas d'arrêt pour inactivité)
+    backend.state.http_activity = True  # l'apprenant travaille dans Odoo : requêtes HTTP régulières
+    for _ in range(3):  # 45 min de travail (pas d'arrêt pour inactivité)
         clock.advance(minutes=15)
         csrf = labs_client.post("/auth/refresh", headers={"X-CSRF-Token": csrf}).json()["csrf_token"]
+        _maintenance(labs_client, clock)
         labs_client.get("/labs/sessions/current")
     backend.state.solved = True
     assert _check(labs_client, csrf, session_id).json()["xp_awarded"] == 300
@@ -566,6 +605,247 @@ def test_docker_down_gives_a_503_not_a_500(app, make_user):
     csrf = login(client)
     response = client.post("/labs/contacts-deb-1/sessions", headers={"X-CSRF-Token": csrf})
     assert response.status_code == 503 and "indisponible" in response.json()["detail"]
+
+
+# --- File d'attente, veille, nettoyage automatique et capacité ----------------------------------------------------
+
+
+def _maintenance(client, clock) -> dict:
+    """Un passage du nettoyage automatique, comme la boucle de l'API (démarrages exécutés tout de suite)."""
+    from app.labs import service
+
+    app = client.app
+    state = getattr(app.state, "test_janitor", None) or service.JanitorState()
+    app.state.test_janitor = state
+    return service.maintenance(
+        app.state.sessionmaker, app.state.settings, app.state.lab_backend(), app.state.lab_catalog, state, clock.now,
+        spawn=lambda fn, *args: fn(*args),
+    )  # fmt: skip
+
+
+def _refresh(client, csrf) -> str:
+    return client.post("/auth/refresh", headers={"X-CSRF-Token": csrf}).json()["csrf_token"]
+
+
+def test_queue_advances_when_a_lab_stops(labs_client, make_user, backend, monkeypatch):
+    from app.labs import service
+
+    monkeypatch.setattr(service, "_spawn", lambda fn, *args: fn(*args))  # le démarrage s'exécute tout de suite
+    ids = []
+    for i in range(3):
+        make_user(email=f"a{i}@academy-demo.ci")
+        ids.append(_start(labs_client, login(labs_client, f"a{i}@academy-demo.ci")).json())
+        labs_client.cookies.clear()
+    assert [s["status"] for s in ids] == ["starting", "starting", "queued"]  # réponse avant la fin du démarrage
+    csrf = login(labs_client, "a0@academy-demo.ci")
+    labs_client.delete(f"/labs/sessions/{ids[0]['id']}", headers={"X-CSRF-Token": csrf})  # libère une place
+    labs_client.cookies.clear()
+    login(labs_client, "a2@academy-demo.ci")
+    assert labs_client.get("/labs/sessions/current").json()["status"] == "running"  # promu sans rien faire
+    assert len(backend.started) == 3
+
+
+def test_idle_lab_sleeps_then_resumes(labs_client, make_user, backend, clock):
+    make_user()
+    csrf = login(labs_client)
+    session_id = _start(labs_client, csrf).json()["id"]
+    clock.advance(minutes=11)
+    assert _maintenance(labs_client, clock)["veille"] == 1
+    csrf = _refresh(labs_client, csrf)
+    current = labs_client.get("/labs/sessions/current").json()
+    assert current["status"] == "sleeping" and current["url"] is None and current["idle_deadline"]
+    assert len(backend.hibernated) == 1
+    resumed = labs_client.post(f"/labs/sessions/{session_id}/resume", headers={"X-CSRF-Token": csrf})
+    assert resumed.status_code == 200
+    assert labs_client.get("/labs/sessions/current").json()["status"] == "running"  # base conservée : reprise
+    assert backend.checked_alive and backend.stopped == []
+
+
+def test_resume_only_applies_to_sleeping_labs(labs_client, make_user):
+    make_user()
+    csrf = login(labs_client)
+    session_id = _start(labs_client, csrf).json()["id"]
+    response = labs_client.post(f"/labs/sessions/{session_id}/resume", headers={"X-CSRF-Token": csrf})
+    assert response.status_code == 409
+
+
+def test_start_on_a_sleeping_lab_resumes_it(labs_client, make_user, backend, clock):
+    make_user()
+    csrf = login(labs_client)
+    session_id = _start(labs_client, csrf).json()["id"]
+    clock.advance(minutes=11)
+    _maintenance(labs_client, clock)
+    csrf = _refresh(labs_client, csrf)
+    body = _start(labs_client, csrf).json()
+    assert body["id"] == session_id and len(backend.started) == 1  # pas de second lab : le même est repris
+
+
+def test_passive_page_polling_does_not_keep_a_lab_alive(labs_client, make_user, backend, clock):
+    """Un onglet oublié ouvert, sans le moindre trafic dans Odoo, ne garde plus le lab pendant des heures."""
+    make_user()
+    csrf = login(labs_client)
+    _start(labs_client, csrf)
+    for _ in range(6):  # 36 minutes, la page interroge le serveur toutes les 6 minutes
+        clock.advance(minutes=6)
+        csrf = _refresh(labs_client, csrf)
+        _maintenance(labs_client, clock)
+        labs_client.get("/labs/sessions/current")
+    assert labs_client.get("/labs/sessions/current").status_code == 404
+    assert len(backend.stopped) == 1  # détruit après 30 minutes sans activité
+
+
+def test_real_traffic_keeps_a_lab_running(labs_client, make_user, backend, clock):
+    make_user()
+    csrf = login(labs_client)
+    _start(labs_client, csrf)
+    backend.state.http_activity = True  # l'apprenant travaille dans Odoo, éventuellement dans un autre onglet
+    for _ in range(5):  # 50 minutes
+        clock.advance(minutes=10)
+        csrf = _refresh(labs_client, csrf)
+        _maintenance(labs_client, clock)
+    assert labs_client.get("/labs/sessions/current").json()["status"] == "running"
+    assert backend.hibernated == [] and backend.stopped == []
+
+
+def test_preloading_another_lab_never_destroys_a_sleeping_one(labs_client, make_user, backend, clock, content_dir):
+    other = content_dir / "labs" / "contacts-deb-8"
+    other.mkdir(parents=True)
+    for name in ("lab.yaml", "seed.py", "check.py"):
+        text = (content_dir / "labs" / "contacts-deb-9" / name).read_text(encoding="utf-8")
+        (other / name).write_text(text.replace("contacts-deb-9", "contacts-deb-8"), encoding="utf-8")
+    labs_client.app.state.lab_catalog.update(load_catalog(content_dir))
+    make_user()
+    csrf = login(labs_client)
+    _start(labs_client, csrf)
+    clock.advance(minutes=11)
+    _maintenance(labs_client, clock)
+    csrf = _refresh(labs_client, csrf)
+    assert _prepare(labs_client, csrf, "contacts-deb-8").status_code == 204  # simple page vue : rien n'est détruit
+    assert backend.stopped == []
+    assert labs_client.get("/labs/sessions/current").json()["status"] == "sleeping"
+
+
+def test_orphans_are_removed_only_after_the_grace_period(labs_client, make_user, backend, clock):
+    make_user()
+    legit = _start(labs_client, login(labs_client)).json()
+    backend.containers.add("lab_aaaaaaaaaa")
+    backend.resources.update({"lab_aaaaaaaaaa", "lab_bbbbbbbbbb"})  # un lab sans conteneur : base et rôle seuls
+    assert _maintenance(labs_client, clock)["orphelins"] == 0 and backend.stopped == []  # premier constat
+    clock.advance(minutes=16)
+    assert _maintenance(labs_client, clock)["orphelins"] == 2
+    assert set(backend.stopped) == {"lab_aaaaaaaaaa", "lab_bbbbbbbbbb"}  # le lab d'un apprenant n'est pas touché
+    assert legit["id"]
+
+
+def test_lost_start_is_marked_failed(labs_client, make_user, clock, db):
+    """Démarrage perdu (API redémarrée en plein démarrage) : la session ne reste pas « starting » éternellement."""
+    from app.labs import service
+
+    user = make_user()
+    app = labs_client.app
+    session = service.create_session(db, app.state.settings, user, app.state.lab_catalog["contacts-deb-9"], clock.now)
+    assert session.status == "starting"
+    clock.advance(minutes=13)
+    _maintenance(labs_client, clock)
+    db.refresh(session)
+    assert session.status == "failed" and "démarrer" in session.error
+
+
+def test_queue_wait_has_a_timeout(labs_client, make_user, backend, clock, db):
+    for i in range(3):
+        make_user(email=f"a{i}@academy-demo.ci")
+        queued_id = _start(labs_client, login(labs_client, f"a{i}@academy-demo.ci")).json()["id"]
+        labs_client.cookies.clear()
+    backend.state.http_activity = True  # les deux premiers travaillent : la place ne se libère pas
+    clock.advance(minutes=16)
+    _maintenance(labs_client, clock)
+    session = db.get(LabSession, uuid.UUID(queued_id))
+    db.refresh(session)
+    assert session.status == "stopped" and "place" in session.error
+    assert len(backend.started) == 2
+
+
+def test_capacity_report_flags_an_oversized_configuration(labs_client, db, backend):
+    from app.labs import service
+
+    settings = labs_client.app.state.settings.model_copy(update={"labs_max_active": 3, "labs_memory": "1200m"})
+    backend.state.host_memory_mb = 4096
+    report = service.capacity_report(db, settings, backend)
+    assert report["required_mb"] == 3 * 1200 + 900 and report["fits"] is False and report["safe_slots"] == 2
+    assert settings.model_copy(update={"labs_memory": "2g"}).labs_memory_mb == 2048
+
+
+def test_capacity_endpoint_is_reserved_to_staff(labs_client, make_user):
+    from app.models import Role
+
+    make_user(email="a@academy-demo.ci")
+    login(labs_client, "a@academy-demo.ci")
+    assert labs_client.get("/admin/labs/capacity").status_code == 403
+    labs_client.cookies.clear()
+    make_user(email="admin@academy-demo.ci", role=Role.ADMIN)
+    login(labs_client, "admin@academy-demo.ci")
+    report = labs_client.get("/admin/labs/capacity").json()
+    assert report["slots_max"] == 2 and report["queued"] == 0 and report["fits"] is True
+
+
+def test_stop_drops_the_database_even_when_the_proxy_is_down():
+    """Régression : un proxy injoignable ne doit plus laisser de base orpheline (bug des bases « failed »)."""
+    from docker.errors import NotFound
+
+    from app.labs.docker_backend import DockerLabBackend, LabError
+
+    calls: list[str] = []
+
+    def absent(name):
+        raise NotFound("absent")
+
+    def proxy_down():
+        raise LabError("proxy injoignable")
+
+    backend = DockerLabBackend.__new__(DockerLabBackend)
+    backend.docker = SimpleNamespace(containers=SimpleNamespace(get=absent))
+    backend._psql = lambda sql, database="postgres": calls.append(sql) or ""
+    backend.sync_proxy = proxy_down
+    backend.stop("lab_0123456789")
+    assert any("DROP DATABASE" in sql for sql in calls) and any("DROP ROLE" in sql for sql in calls)
+
+
+def test_http_activity_ignores_the_message_bus():
+    from app.labs.docker_backend import DockerLabBackend
+
+    def logs_of(text: str):
+        container = SimpleNamespace(logs=lambda **_kwargs: text.encode())
+        backend = DockerLabBackend.__new__(DockerLabBackend)
+        backend.docker = SimpleNamespace(containers=SimpleNamespace(get=lambda name: container))
+        return backend
+
+    line = (
+        '2026-12-06 10:00:00,000 7 INFO lab_x werkzeug: 10.0.0.2 - - [06/Dec/2026 10:00:00] "{} HTTP/1.1" 200 - 1 0 0\n'
+    )
+    quiet = line.format("GET /websocket") + line.format("GET /bus/websocket_worker_bundle?v=1")
+    assert logs_of(quiet).has_http_activity("lab_0123456789", 0) is False  # un onglet ouvert mais inactif
+    assert logs_of(quiet + line.format("POST /web/dataset/call_kw/res.partner/web_search_read")).has_http_activity(
+        "lab_0123456789", 0
+    )
+
+
+def test_admission_holds_under_a_burst_of_300_users():
+    """Simulation : 300 apprenants lancent un lab en 1 minute sur 20 places, 2 démarrages à la fois."""
+    from tests.simulation import simulate
+
+    result = simulate(users=300, slots=20, parallel=2, window_minutes=1)
+    assert result["served"] == 300 and result["rejected"] == 0
+    assert result["max_slots_used"] <= 20 and result["max_starting"] <= 2  # jamais plus de places ni de démarrages
+    assert result["fifo_violations"] == 0  # la file respecte l'ordre d'arrivée
+    assert result["max_queue"] > 200
+
+
+def test_saturated_platform_refuses_instead_of_growing_the_queue_forever():
+    from tests.simulation import simulate
+
+    result = simulate(users=100, slots=5, parallel=2, window_minutes=1, queue_max=10)
+    assert result["served"] + result["rejected"] == 100 and result["rejected"] > 50
+    assert result["max_queue"] <= 10 and result["max_slots_used"] <= 5
 
 
 def test_every_module_has_a_beginner_lab_linked_from_its_lessons():

@@ -1,0 +1,131 @@
+id: achats-03
+module: achats
+niveau: debutant
+ordre: 3
+titre: Demandes de prix et bons de commande
+duree_minutes: 25
+xp: 40
+lab: achats-deb-1
+contenu: |
+  ## Le besoin métier : engager l'entreprise en connaissance de cause
+  Une demande de prix n'engage personne : c'est une question posée au fournisseur. Un bon de commande, lui, engage l'entreprise à acheter et à payer. Chez Céramiques du Plateau, l'acheteuse consulte souvent trois fournisseurs avant de choisir, et la direction veut garder la main sur les gros montants : au-delà de 2 000 000 FCFA, une commande doit être approuvée par la responsable des achats.
+
+  Le module Achats traduit cette discipline en statuts et en droits. Le même document passe de brouillon à demande envoyée, puis à bon de commande, avec une étape d'approbation facultative. Comprendre ces transitions permet de répondre à une question de client fréquente : « Pourquoi ma commande est-elle bloquée ? »
+
+  ## Les transitions du document
+  - **Demande de prix** : brouillon. Boutons **Envoyer une demande de prix**, **Confirmer la commande** et **Annuler**.
+  - **Envoyé** : la demande est partie par e-mail. On peut encore la modifier, la renvoyer ou la confirmer.
+  - **À approuver** : la commande dépasse le seuil et son auteur n'est pas administrateur des Achats. Seul **Approuver la commande** la fait avancer.
+  - **Bon de commande fournisseur** : la commande est confirmée. La date de confirmation est renseignée et la réception est créée pour les biens.
+  - **Annulé** : bouton **Marquer comme brouillon** pour relancer le cycle.
+  Il n'est pas obligatoire d'envoyer la demande par e-mail avant de la confirmer : un accord obtenu au téléphone ou sur WhatsApp se confirme directement depuis le brouillon.
+
+  ## Préparer une demande de prix pas à pas
+  1. Ouvrez **Achats › Commandes › Demandes de prix** et cliquez sur **Nouveau**.
+  2. Choisissez le **Fournisseur** : l'acheteur habituel, les conditions de paiement, la devise et la position fiscale sont repris de sa fiche.
+  3. Dans l'onglet **Produits**, cliquez sur **Ajouter un produit** : le prix, la remise, la description et l'arrivée prévue viennent du tarif fournisseur. Utilisez **Ajouter une section** ou **Ajouter une note** pour structurer une longue commande.
+  4. Renseignez la **Référence fournisseur** si le fournisseur vous a donné un numéro de devis, et vérifiez l'**Échéance de commande** et l'**Arrivée prévue**.
+  5. Dans l'onglet **Autres informations**, contrôlez les **Conditions de paiement**, la **Position fiscale** et l'**Incoterm** pour une importation.
+  6. Cliquez sur **Envoyer une demande de prix** : une fenêtre **Rédiger un e-mail** s'ouvre avec le PDF en pièce jointe. L'envoi fait passer la demande à **Envoyé**.
+
+  ## Suivre la demande jusqu'à la livraison
+  La date **Échéance de commande** est celle avant laquelle la demande doit être confirmée. L'**Arrivée prévue** est la date promise par le fournisseur : elle sert aux prévisions de stock. Si votre fournisseur est lent à répondre, Odoo peut lui écrire à votre place : cochez **Demande de confirmation** dans le formulaire et indiquez le nombre de jours avant l'arrivée prévue. Un e-mail automatique lui demande de confirmer la date exacte. Le bouton de prévisualisation vous envoie le même message à vous-même. Les options de rappel se règlent aussi sur la fiche fournisseur.
+
+  ## Configurer la double validation pas à pas
+  1. Ouvrez **Achats › Configuration › Paramètres**, section **Commandes**.
+  2. Cochez **Validation du bon de commande** : « Demander aux managers d'approuver les commandes supérieures à un montant minimum ».
+  3. Saisissez le **Montant minimum** dans la devise de la société, par exemple 2 000 000 FCFA. Odoo propose une valeur par défaut de 5 000 : adaptez-la.
+  4. Enregistrez, puis testez avec deux comptes : un acheteur *Achats / Utilisateur* et un responsable *Achats / Administrateur*.
+  Un administrateur des Achats confirme toujours sans attendre, même au-dessus du seuil. Pour une commande en devise étrangère, Odoo convertit le seuil dans la devise de la commande à la date de la commande avant de comparer.
+
+  ## Comparer plusieurs offres
+  Pour aller plus loin que la saisie d'un seul fournisseur, le module Conventions d'achat apporte deux outils. Activez-le dans **Achats › Configuration › Paramètres** (case **Conventions d'achat**), puis cochez l'option qui permet de connecter et de comparer les demandes de prix.
+  - **Alternatives** : sur une demande, l'onglet **Alternatives** propose **Créer une alternative**, qui duplique la consultation chez un autre fournisseur. Le bouton **Comparer les lignes de produits** affiche les offres côte à côte, avec **Choisir** pour retenir une ligne. Quand vous confirmez l'une des demandes, Odoo demande s'il faut **Annuler les alternatives** ou **Conserver les alternatives**.
+  - **Contrats-cadres et modèles d'achat** : le menu **Achats › Commandes › Conventions d'achat** permet de négocier un volume annuel à prix fixe, puis de générer des commandes avec le bouton **Nouveau devis**. Le type **Modèle d'achat** sert à préparer des listes d'achat récurrentes.
+  Ces deux fonctions sont dans les modules standards, sans licence supplémentaire.
+
+  ## Exemple chiffré : le seuil de validation
+  Le seuil est de 2 000 000 FCFA.
+  1. Commande de colle pour 1 500 000 FCFA, saisie par l'acheteuse : elle clique sur Confirmer la commande et la commande devient Bon de commande fournisseur tout de suite.
+  2. Commande de carrelage de 3 894 000 FCFA, saisie par la même acheteuse : le statut devient **À approuver**. La responsable des achats ouvre la commande et clique sur **Approuver la commande**.
+  3. La responsable saisit elle-même une commande de 5 000 000 FCFA : elle passe directement au statut Bon de commande, sans étape d'approbation.
+  4. Une commande de 3 100 EUR (environ 2 033 467 FCFA) dépasse le seuil à la conversion : elle demande aussi une approbation, alors que 3 000 EUR (environ 1 967 871 FCFA) passerait directement.
+  La double validation n'est donc pas un blocage pour tout le monde : c'est un contrôle pour les profils non administrateurs.
+
+  ## Cas particuliers
+  - **Commande verrouillée** : si l'option **Verrouiller les commandes confirmées** est active, la commande porte un cadenas et ses lignes ne sont plus modifiables. Seul un administrateur des Achats peut cliquer sur **Débloquer**. Il peut aussi utiliser **Verrouiller** manuellement.
+  - **Annulation** : le bouton **Annuler** est refusé sur une commande verrouillée et sur une commande dont une facture est confirmée. Débloquez ou annulez la facture d'abord.
+  - **Modification après confirmation** : tant que la commande n'est pas verrouillée, on peut corriger une quantité ou un prix ; la réception attendue suit la nouvelle quantité. Informez le fournisseur par un nouvel e-mail avec **Envoyer un bon de commande**.
+  - **Doublons** : une demande « Envoyé » oubliée garde des quantités attendues dans les prévisions seulement quand elle est confirmée. Annulez les demandes non retenues pour garder une liste claire.
+
+  ## Bonne pratique : comparer, tracer, annuler proprement
+  Pour toute commande significative, créez des alternatives chez au moins deux fournisseurs, comparez-les dans Odoo, puis confirmez celle que vous retenez. Raison : le choix est documenté, le client ou le directeur peut le justifier, et les demandes écartées sont annulées au lieu de traîner. Faites de même pour la référence du devis fournisseur : c'est elle qui permettra de retrouver la commande à la facture.
+
+  ## Erreur à éviter : un seuil de validation resté à 5 000
+  Symptôme : toutes les commandes passent « À approuver », la responsable des achats est submergée de demandes, et les acheteurs finissent par lui demander de confirmer à leur place. Le correctif : fixer le montant minimum en FCFA, selon le niveau de responsabilité réel, et le réviser chaque année. La valeur par défaut d'Odoo est exprimée en unités de la devise, pas en FCFA.
+
+  ## Au client : expliquer la double validation
+  « Votre acheteuse prépare et confirme les commandes courantes. Au-dessus d'un montant que vous fixez, la commande attend l'accord d'un responsable avant de partir en commande ferme. Le responsable, lui, n'a pas besoin d'attendre. Ainsi, aucune grosse dépense ne se fait sans votre validation, et les petites commandes ne perdent pas de temps. »
+
+  ## À retenir
+  - Une demande de prix n'engage pas ; le bon de commande, si.
+  - On peut confirmer directement depuis le brouillon, sans envoi par e-mail.
+  - Le seuil de double validation se règle dans les paramètres Achats, en devise société.
+  - Un administrateur des Achats confirme toujours sans approbation supplémentaire.
+  - Les alternatives permettent de comparer les offres, puis d'annuler les perdantes.
+  - Une commande verrouillée ne se modifie qu'après **Débloquer**.
+questions:
+  - id: q1
+    enonce: Le seuil de validation est de 2 000 000 FCFA. Votre acheteuse confirme une commande de 3 894 000 FCFA et la voit passer « À approuver ». Que lui dites-vous ?
+    choix:
+      - Il faut changer la devise
+      - C'est une erreur, elle doit supprimer la commande
+      - Un administrateur des Achats doit cliquer sur Approuver la commande
+      - Il faut relancer le fournisseur
+    reponse: 2
+    explication: Au-dessus du seuil, une commande d'un non-administrateur reste « À approuver » jusqu'à l'approbation d'un responsable.
+  - id: q2
+    enonce: Le seuil est de 2 000 000 FCFA. Une commande de 3 100 EUR est saisie par une acheteuse. Que se passe-t-il ?
+    choix:
+      - Elle demande une approbation, car Odoo convertit le seuil en euros avant de comparer
+      - Elle est refusée par Odoo
+      - Elle est automatiquement annulée
+      - Elle est confirmée directement, car 3 100 est inférieur à 2 000 000
+    reponse: 0
+    explication: Le seuil est converti dans la devise de la commande ; 3 100 EUR valent environ 2,03 millions de FCFA, donc au-dessus du seuil.
+  - id: q3
+    enonce: La responsable des achats, administratrice du module, saisit une commande de 5 000 000 FCFA. Quel statut obtient-elle en cliquant sur Confirmer la commande ?
+    choix:
+      - Annulé
+      - À approuver
+      - Envoyé
+      - Bon de commande fournisseur
+    reponse: 3
+    explication: Un administrateur des Achats est toujours autorisé à approuver ; la commande passe directement au statut confirmé.
+  - id: q4
+    enonce: Vous avez créé trois alternatives pour le carrelage et confirmez la demande du fabricant retenu. Que propose Odoo ?
+    choix:
+      - Rien, les autres restent actives sans avertissement
+      - Annuler les alternatives ou les conserver
+      - Supprimer automatiquement les fournisseurs
+      - Fusionner les trois commandes
+    reponse: 1
+    explication: Odoo ouvre une fenêtre qui propose d'annuler ou de conserver les demandes alternatives restées en cours.
+  - id: q5
+    enonce: Une commande est verrouillée. Le fournisseur annonce une quantité corrigée. Qui peut déverrouiller et modifier la commande ?
+    choix:
+      - Le fournisseur depuis son e-mail
+      - Personne, il faut recréer la commande
+      - N'importe quel utilisateur interne
+      - Un administrateur des Achats, avec le bouton Débloquer
+    reponse: 3
+    explication: Le bouton Débloquer est réservé au groupe Administrateur ; un utilisateur simple ne peut pas modifier une commande verrouillée.
+  - id: q6
+    enonce: Votre fournisseur a confirmé son prix par téléphone et vous ne voulez pas envoyer d'e-mail. Que faites-vous depuis la demande de prix en brouillon ?
+    choix:
+      - Vous cliquez directement sur Confirmer la commande
+      - Vous la passez à Annulé puis à Envoyé
+      - Vous créez une facture fournisseur à la place
+      - Vous devez d'abord l'envoyer par e-mail, sinon le bouton n'existe pas
+    reponse: 0
+    explication: Le bouton Confirmer la commande existe dès le statut brouillon ; l'envoi par e-mail n'est pas obligatoire.

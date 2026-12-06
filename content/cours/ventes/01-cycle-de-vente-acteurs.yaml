@@ -1,0 +1,193 @@
+id: ventes-01
+module: ventes
+niveau: debutant
+ordre: 1
+titre: Le cycle de vente et ses acteurs, du devis au paiement
+duree_minutes: 25
+xp: 30
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : un cycle de vente que tout le monde comprend
+  Céramiques du Plateau vend du carrelage, de la colle et des joints à des quincailleries et à des
+  promoteurs d'Abidjan. Aujourd'hui, un vendeur note la demande sur un cahier, le magasinier prépare la
+  marchandise de mémoire et la comptable ressaisit tout pour établir la facture. Résultat : des livraisons
+  sans facture, des factures sans bon de livraison et personne pour dire où en est une commande.
+
+  Le module Ventes d'Odoo résout ce problème en reliant chaque étape à la précédente. Le consultant doit
+  savoir expliquer ce fil conducteur : **devis, commande, livraison, facture, paiement**. Chaque document
+  garde un lien vers les autres, et chacun peut suivre l'avancement sans téléphoner à son collègue.
+
+  Pour le chef d'entreprise, le gain est concret : une seule saisie au lieu de trois, une vue claire de
+  ce qui est livré mais pas encore facturé (de l'argent qui dort), et un historique complet en cas de
+  litige avec un client.
+
+  ## Le mécanisme : un document, trois modules
+  Dans Odoo, un devis et une commande sont **le même document** (`sale.order`). Seul son statut change.
+  Ce document traverse trois modules :
+  - **Ventes** porte le devis, la commande et leurs lignes (`sale.order.line`) ;
+  - **Inventaire** reçoit un bon de livraison (`stock.picking`) quand la commande est confirmée et que les
+    lignes sont des biens ;
+  - **Comptabilité** reçoit la facture (`account.move`) quand on clique sur **Créer une facture**, puis le
+    paiement.
+
+  Rien n'est automatique entre la livraison et la facture : c'est le vendeur ou le comptable qui décide du
+  moment de facturer (leçon 6). Sur la commande, les boutons **Livraison** et **Factures** ouvrent les
+  documents liés.
+
+  Au quotidien, chacun reste dans son rôle :
+  - le **vendeur** prépare, envoie et confirme le devis ;
+  - le **magasinier** voit la livraison dans *Inventaire › Opérations › Transferts › Livraisons*, prépare
+    la marchandise et clique sur **Valider** ;
+  - le **comptable** (ou le vendeur, selon l'organisation) crée la facture depuis la commande puis la
+    confirme ;
+  - le **trésorier** enregistre le paiement sur la facture.
+
+  Une ligne de **service** (transport, pose) ne génère aucune livraison : seuls les **biens** passent par
+  l'entrepôt.
+
+  ## Les statuts à ne pas confondre
+  Le **statut de la commande** a quatre valeurs dans Odoo 19 : **Devis**, **Envoyé**, **Commande client**
+  et **Annulé**. Il n'existe plus de statut « Terminé » : une commande peut seulement être **verrouillée**.
+
+  Trois autres indicateurs vivent à côté et se calculent seuls :
+  - le **statut de livraison** : Non livré, A commencé, Partiellement livré, Entièrement livré ;
+  - le **statut de la facture** : Rien à facturer, À facturer, Entièrement facturé, Opportunité de vente
+    incitative ;
+  - le **statut du paiement**, porté par la facture : Non payé, En cours de paiement, Partiellement
+    réglé, Payé.
+
+  Une commande peut donc être *Commande client*, *Entièrement livrée*, *À facturer* : trois informations
+  différentes sur un même document.
+
+  ## Équipes commerciales et vendeurs
+  Une **équipe commerciale** regroupe des vendeurs : par exemple « Comptoir Abidjan » et « Grands comptes ».
+  Elle se crée dans *Ventes › Configuration › Équipes commerciales* avec un **chef d'équipe**, des
+  **membres** et un **objectif de facturation** mensuel.
+
+  Sur chaque devis, deux champs se remplissent seuls : le **Vendeur** et l'**Équipe commerciale**. Le
+  vendeur est celui indiqué sur la fiche du client ; à défaut, c'est l'utilisateur qui crée le devis.
+  L'équipe se déduit du vendeur. Ces deux champs alimentent les rapports et les droits d'accès (leçon 8).
+
+  ## La fiche client : ce qu'elle apporte au devis
+  Le client se crée dans *Ventes › Commandes › Clients*. Quatre blocs de la fiche pilotent le devis :
+  - l'onglet **Ventes & Achats** : le **Vendeur**, la **Liste de prix** et les **Conditions de paiement** ;
+  - la **position fiscale**, qui adapte les taxes (client exonéré, par exemple) ;
+  - l'onglet **Contacts** : les contacts et les adresses de type **Facture** ou **Livraison** ;
+  - le numéro de TVA, repris sur la facture.
+
+  Le devis recopie ces valeurs à la sélection du client. Une fiche vide oblige donc à tout ressaisir sur
+  chaque devis.
+
+  ## Configuration pas à pas : préparer les clients et les équipes
+  1. **Comptabilité › Configuration › Paramètres › Factures clients** : cochez **Adresses du client**. Sans
+     cette case, le devis n'affiche pas les champs *Adresse de facturation* et *Adresse de livraison*.
+  2. **Ventes › Configuration › Équipes commerciales** : créez les équipes et ajoutez leurs membres.
+  3. **Ventes › Commandes › Clients** : ouvrez la fiche, onglet **Contacts**, ajoutez un contact de type
+     **Livraison** (le chantier) et un de type **Facture** (le siège).
+  4. Dans l'onglet **Ventes & Achats** : choisissez le vendeur habituel, la liste de prix et les
+     conditions de paiement.
+  5. Créez un devis de test : vérifiez que les adresses, le vendeur et les conditions se remplissent seuls.
+
+  ## Exemple chiffré : le parcours de Quincaillerie Yopougon
+  La quincaillerie commande 200 m² de carrelage à 8 500 FCFA le m² et 50 sacs de colle à 6 500 FCFA le sac.
+  - Hors taxes : 1 700 000 + 325 000 = 2 025 000 FCFA.
+  - TVA 18 % : 364 500 FCFA. Total toutes taxes comprises : 2 389 500 FCFA.
+
+  Le vendeur envoie le devis (statut *Envoyé*), le client accepte, le vendeur clique sur **Confirmer**
+  (*Commande client*). Le magasinier valide la livraison, puis la comptable confirme la facture :
+  411 Clients au débit pour 2 389 500, 701 Ventes au crédit pour 2 025 000 et 4431 TVA facturée au crédit
+  pour 364 500. Le paiement solde la créance.
+
+  ## Cas particuliers
+  - **Un client, plusieurs chantiers** : un contact *Livraison* par chantier, choisi sur chaque devis.
+  - **Commande verrouillée** : si le réglage *Verrouiller les ventes confirmées* est actif, la commande est
+    verrouillée dès la confirmation. Le bouton **Annuler** disparaît ; seul un **Administrateur** des
+    ventes peut **Débloquer**. On peut toujours livrer et facturer.
+  - **Client sans adresse dédiée** : Odoo utilise l'adresse principale pour la facture et la livraison.
+  - **Devis refusé** : on clique sur **Annuler** au lieu de supprimer. Le devis reste consultable et compte
+    dans les statistiques ; **Mettre en devis** le rouvre si le client revient.
+  - **Suppression** : seuls les documents au statut Devis ou Annulé peuvent être supprimés, et seul un
+    **Administrateur** des ventes en a le droit.
+  - **Limite de crédit** : si elle est activée en Comptabilité, le devis affiche un avertissement sans
+    bloquer la vente.
+
+  ## Bonne pratique : une fiche client complète avant le premier devis
+  Renseignez vendeur, liste de prix, conditions de paiement et adresses sur la fiche, une fois pour toutes.
+  La raison : le devis les recopie, donc chaque donnée juste sur la fiche évite une erreur sur dix
+  documents. Faites relire les fiches des gros clients par le responsable commercial au démarrage.
+
+  ## Erreur à éviter : confondre statut de la commande et avancement
+  Le vendeur voit « Commande client » et croit que tout est livré et facturé. Symptôme : le client appelle
+  trois semaines plus tard, la commande est restée *Non livrée* et *À facturer*. Correctif : lisez les
+  trois indicateurs (commande, livraison, facture) et filtrez la liste sur **Ventes › À facturer ›
+  Commandes à facturer** chaque semaine.
+
+  ## Au client : comment lui expliquer le cycle de vente
+  « Chaque vente suit un seul fil : le devis devient une commande quand vous le confirmez. La commande
+  déclenche la préparation de la marchandise en magasin. Quand la livraison est faite, la facture se
+  prépare à partir de la commande, sans ressaisie. Enfin le paiement est rapproché de la facture. À tout
+  moment, vous voyez où en est chaque commande. »
+
+  ## À retenir
+  - Devis et commande sont un seul document `sale.order` : seul le statut change (Devis, Envoyé, Commande
+    client, Annulé).
+  - La confirmation crée la livraison dans Inventaire ; la facture se crée à la demande dans
+    Comptabilité.
+  - Trois indicateurs distincts : commande, livraison, facture, plus le paiement sur la facture.
+  - Vendeur et équipe se remplissent depuis la fiche client et alimentent rapports et droits.
+  - La fiche client (liste de prix, conditions, adresses) conditionne la qualité des devis.
+questions:
+  - id: q1
+    enonce: "Un client accepte le devis par téléphone et le vendeur clique sur Confirmer. La commande contient du carrelage en stock. Que crée Odoo ?"
+    choix:
+      - "Une facture déjà confirmée et un paiement enregistré"
+      - "Un nouveau devis de relance pour le même client"
+      - "Un bon de livraison dans Inventaire ; la commande passe à Commande client"
+      - "Directement une écriture de vente sans facture"
+    reponse: 2
+    explication: "La confirmation fait passer le document à l'état Commande client et déclenche la livraison des biens ; la facture reste à créer volontairement."
+  - id: q2
+    enonce: "Le directeur commercial veut la liste des commandes confirmées qu'il reste à facturer. Où va-t-il ?"
+    choix:
+      - "Comptabilité › Fournisseurs › Factures"
+      - "Inventaire › Opérations › Livraisons"
+      - "Ventes › Commandes › Clients"
+      - "Ventes › À facturer › Commandes à facturer"
+    reponse: 3
+    explication: "Ce menu filtre les commandes dont le statut de la facture est À facturer ; il évite de parcourir toutes les commandes."
+  - id: q3
+    enonce: "La cliente a un siège au Plateau pour les factures et un chantier à Yopougon pour les livraisons, mais le devis n'affiche pas les champs d'adresse de facturation et de livraison. Que faites-vous ?"
+    choix:
+      - "Cocher Adresses du client dans les paramètres de Comptabilité, puis créer les contacts Facture et Livraison"
+      - "Recopier les adresses dans la description des lignes"
+      - "Créer deux clients distincts"
+      - "Changer la position fiscale du client"
+    reponse: 0
+    explication: "Les deux champs d'adresse n'apparaissent que si le réglage Adresses du client est actif ; les contacts de type Facture et Livraison alimentent ensuite le devis."
+  - id: q4
+    enonce: "Quel statut prend un devis dans Odoo 19 après son envoi par e-mail depuis le bouton Envoyer ?"
+    choix:
+      - "Devis envoyé"
+      - "Envoyé"
+      - "Commande client"
+      - "En attente"
+    reponse: 1
+    explication: "La liste des statuts est Devis, Envoyé, Commande client, Annulé ; l'envoi par e-mail fait passer de Devis à Envoyé."
+  - id: q5
+    enonce: "Un client a un vendeur habituel désigné sur sa fiche. Un collègue de ce vendeur crée un devis pour lui. Quel vendeur apparaît par défaut sur le devis ?"
+    choix:
+      - "Le collègue qui crée le devis"
+      - "Le chef d'équipe commerciale"
+      - "Aucun, le champ reste vide"
+      - "Le vendeur de la fiche client"
+    reponse: 3
+    explication: "Odoo reprend d'abord le vendeur de la fiche client ; à défaut seulement, l'utilisateur qui crée le devis. Le champ reste modifiable."
+  - id: q6
+    enonce: "Une commande verrouillée doit être annulée à la demande du client, mais le bouton Annuler a disparu. Que faites-vous ?"
+    choix:
+      - "Demander à un Administrateur des ventes de la débloquer, puis l'annuler"
+      - "Supprimer la commande dans la liste"
+      - "Créer un avoir sur le devis"
+      - "Modifier la date de la commande"
+    reponse: 0
+    explication: "Une commande verrouillée ne peut plus être annulée ; seul le bouton Débloquer, réservé à l'administrateur des ventes, lève le verrou."

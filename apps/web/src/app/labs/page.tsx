@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
-import { api, ApiError, type Lab, type LabSession, type Profile } from "@/lib/api";
+import { api, ApiError, labStateLabel, type Lab, type LabSession, type Profile } from "@/lib/api";
 import { MODULES, NIVEAUX } from "@/lib/modules";
 
 function Catalogue() {
@@ -54,7 +54,7 @@ function Catalogue() {
         >
           <span>
             <span className="font-medium">Lab en cours</span>
-            <span className="ml-2 text-sm text-muted">{current.status === "running" ? "prêt" : "en démarrage"}</span>
+            <span className="ml-2 text-sm text-muted">{labStateLabel(current.status)}</span>
           </span>
           <span className="text-sm font-medium text-brand">Reprendre →</span>
         </Link>

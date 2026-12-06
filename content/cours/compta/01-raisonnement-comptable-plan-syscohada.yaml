@@ -1,0 +1,129 @@
+id: compta-01
+module: compta
+niveau: debutant
+ordre: 1
+titre: Le raisonnement comptable dans Odoo et le plan SYSCOHADA
+duree_minutes: 25
+xp: 30
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : savoir ce qu'on possède, ce qu'on doit et ce qu'on gagne
+  Matériaux du Banco SARL vend du ciment, du sable et du carrelage à des chantiers d'Abidjan. Chaque lundi, son dirigeant pose trois questions : combien mes clients me doivent-ils, combien dois-je à mes fournisseurs, combien y a-t-il vraiment en banque et en caisse ?
+
+  La comptabilité répond à ces questions sans que personne ne ressaisisse quoi que ce soit. Dans Odoo, une facture, un paiement ou une ligne de relevé bancaire fabrique elle-même ses écritures. Le consultant n'écrit presque jamais une écriture à la main : son métier est de **configurer** pour que les écritures automatiques tombent sur les bons comptes, avec les bons montants. Pour y arriver, il faut d'abord comprendre le raisonnement qui se cache derrière.
+
+  ## La partie double : tout événement a deux faces
+  Chaque événement est enregistré sous deux angles, toujours pour le même montant. On note à gauche ce qui **entre ou s'emploie** (le débit), à droite ce qui **est la source ou la contrepartie** (le crédit). Règle absolue : le total des débits est égal au total des crédits. Odoo refuse de comptabiliser une pièce déséquilibrée.
+
+  Repères pour lire une écriture :
+  - un client qui nous doit de l'argent (compte 411) augmente au **débit** ;
+  - un fournisseur à qui nous devons de l'argent (compte 401) augmente au **crédit** ;
+  - de l'argent qui arrive en banque (compte 521) est un **débit** ; qui en sort, un **crédit** ;
+  - une charge (classe 6) est un **débit** ; un produit, c'est-à-dire une vente (classe 7), est un **crédit**.
+
+  ## Une écriture dans Odoo : un journal, une pièce, des lignes
+  Odoo découpe l'écriture en trois niveaux :
+  - le **journal** classe les pièces par nature (Ventes, Achats, Banque, Caisse, Opérations diverses) ;
+  - la **pièce comptable** (`account.move`) est l'en-tête : journal, date, numéro, tiers, statut ;
+  - les **écritures comptables** (`account.move.line`) sont les lignes : un compte, un montant au débit ou au crédit, éventuellement un tiers et une échéance.
+
+  Une pièce a trois statuts : **Brouillon** (aucun effet comptable, modifiable), **Comptabilisé** (numérotée, prise en compte dans tous les états) et **Annulé**. Tout document commercial produit une pièce : la facture client dans le journal Ventes, la facture fournisseur dans Achats, un paiement dans Banque ou Caisse. Pour les consulter : **Comptabilité › Comptabilité › Transactions › Pièces comptables**, ou ligne par ligne dans **Comptabilité › Révision › Contrôle › Écritures comptables**.
+
+  ## Le plan comptable SYSCOHADA révisé
+  Le plan comptable est la liste des comptes autorisés. Dans la zone OHADA, c'est le SYSCOHADA révisé, que la localisation Odoo `l10n_syscohada` fournit. Les comptes sont classés en neuf classes ; retenez-les comme des repères de lecture, et laissez le comptable du client trancher les cas d'usage précis :
+  - classe 1 : capitaux et ressources durables ; classe 2 : immobilisations ;
+  - classe 3 : stocks ; classe 4 : tiers (clients, fournisseurs, État) ;
+  - classe 5 : trésorerie (banques, caisses) ;
+  - classe 6 : charges ; classe 7 : produits ;
+  - classe 8 : autres charges et produits (hors activités ordinaires) ; classe 9 : comptes spéciaux, rarement utilisés au quotidien.
+
+  Odoo affiche les codes sur **6 chiffres** : le compte 4111 devient **411100**. Comptes que vous croiserez tous les jours : **411100** Clients, **401100** Fournisseurs, **443100** TVA facturée sur les ventes, **445200** TVA recouvrable sur les achats, **701100** Vente de marchandises dans la région, **601100** Achats de biens dans la région. Les banques se créent sous le préfixe **521**, les caisses sous **571**, les transferts de liquidités sous **585**.
+
+  ## La localisation fiscale : un choix qu'on ne refait pas
+  Pour la Côte d'Ivoire, le module `l10n_ci` s'appuie sur `l10n_syscohada`. Il charge d'un coup le plan comptable, les taxes, les positions fiscales, les journaux et les comptes par défaut. Le paquet s'appelle **SYSCOHADA pour Sociétés** ; il existe aussi **SYSCEBNL pour Associations**. Le plan ne se change pas après coup : dès qu'une écriture existe, Odoo passe le champ **Pack** en lecture seule, car des milliers de lignes, de taxes et de rapports reposent sur ces comptes. Le bouton **Recharger** sert seulement à réparer des données de base ; Odoo prévient que l'action est irréversible.
+
+  ## Configuration pas à pas : vérifier qu'une société est prête à comptabiliser
+  1. **Paramètres › Utilisateurs & Sociétés › Sociétés** : ouvrez la société, contrôlez le **Pays** (Côte d'Ivoire) et la **Devise** (XOF, affichée FCFA, sans décimale).
+  2. **Comptabilité › Configuration › Paramètres**, bloc **Localisation fiscale** : le champ **Pack** doit afficher *SYSCOHADA pour Sociétés*. S'il affiche *Plan comptable général*, corrigez-le avant toute écriture.
+  3. **Comptabilité › Configuration › Comptabilité › Plan comptable** : vérifiez la présence de 411100, 401100, 443100, 445200, 701100.
+  4. **Comptabilité › Configuration › Comptabilité › Taxes** : contrôlez la taxe de vente et la taxe d'achat à 18 %.
+  5. Créez une facture client de test, cliquez sur **Confirmer**, puis ouvrez l'onglet **Écritures comptables** de la facture pour lire l'écriture produite. Si les comptes sont ceux attendus, la société est prête.
+
+  ## Un exemple chiffré : de la facture au paiement
+  Matériaux du Banco facture 500 000 FCFA hors taxes à Bâtir Cocody SARL, TVA 18 % (90 000). À la confirmation, Odoo écrit dans le journal Ventes :
+  - débit 411100 Clients : 590 000 ;
+  - crédit 701100 Ventes : 500 000 ;
+  - crédit 443100 TVA facturée : 90 000.
+
+  Le total des débits (590 000) égale celui des crédits (500 000 + 90 000). Quand le client règle 590 000 par virement, la banque est débitée et le compte client est crédité du même montant : le solde du client revient à zéro. Le dirigeant lit sa situation sans calcul : ce que les clients doivent, c'est le solde du 411100 ; ce qu'il doit, celui du 401100 ; ce qu'il a, celui des comptes 521 et 571.
+
+  ## Bonne pratique : vérifier le pack avant la première écriture
+  Contrôlez le pays, la devise et le pack comptable le premier jour, avant qu'un utilisateur ne saisisse quoi que ce soit. Raison : après la première pièce comptabilisée, le pack est figé. Corriger une erreur de plan à ce stade n'est plus une simple option à cocher : il faut cadrer une reprise avec le client.
+
+  ## Erreur à éviter : démarrer avec le plan comptable général
+  Symptôme : la facture de test se comptabilise sur un compte client **121000** au lieu de **411100**, les comptes ne ressemblent pas au SYSCOHADA et les variantes SYSCOHADA du bilan et du compte de résultat ne sont pas proposées. Cause : la société a été créée sans pays, ou avec un pays sans localisation, et Odoo a chargé le *Plan comptable général*. Correctif : le jour même, avant les écritures, choisir le bon pack. Si des écritures existent déjà, le champ est grisé ; l'intervention doit être cadrée avec le client.
+
+  ## Au client : comment lui expliquer la comptabilité d'Odoo
+  « Vous ne ressaisissez rien. Chaque facture, chaque paiement, chaque virement de votre banque crée tout seul l'écriture comptable correspondante. Nous avons réglé les comptes une fois pour toutes selon le plan comptable de la zone OHADA. Vous lisez ensuite votre situation en direct : ce que vous doivent vos clients, ce que vous devez à vos fournisseurs, ce que vous avez en banque. »
+
+  ## À retenir
+  - Une écriture = un journal + une pièce + des lignes débit et crédit, toujours équilibrées.
+  - Tout document commercial comptabilisé produit une écriture ; un brouillon n'en produit aucune.
+  - SYSCOHADA révisé : neuf classes, codes sur 6 chiffres (411100, 401100, 443100, 445200, 701100).
+  - Le pack comptable se choisit avant la première écriture : ensuite il est figé.
+  - Le consultant configure, Odoo écrit les écritures.
+questions:
+  - id: q1
+    enonce: "Une facture client de 590 000 FCFA TTC vient d'être confirmée. Quelle ligne figure dans l'écriture générée ?"
+    choix:
+      - "Crédit 411100 de 590 000"
+      - "Débit 411100 de 590 000"
+      - "Débit 701100 de 500 000"
+      - "Débit 443100 de 90 000"
+    reponse: 1
+    explication: "Le client nous doit 590 000 : le compte de tiers 411100 est débité, les ventes et la TVA facturée sont créditées."
+  - id: q2
+    enonce: "Que se passe-t-il quand une pièce comptable est déséquilibrée (débits différents des crédits) ?"
+    choix:
+      - "Odoo la comptabilise et signale l'écart dans le bilan"
+      - "Odoo crée une ligne d'écart automatiquement sur 411100"
+      - "Elle passe en statut Annulé"
+      - "Odoo refuse de la comptabiliser"
+    reponse: 3
+    explication: "La partie double impose l'égalité des débits et des crédits ; Odoo bloque la comptabilisation d'une pièce déséquilibrée."
+  - id: q3
+    enonce: "Un nouveau client Odoo vous demande de passer du plan SYSCOHADA au plan comptable général alors que ses factures de l'année sont déjà comptabilisées. Que répondez-vous ?"
+    choix:
+      - "Je change le champ Pack dans les paramètres, c'est immédiat"
+      - "Je supprime les écritures puis je change le pack"
+      - "Le champ Pack est en lecture seule dès qu'il y a des écritures : le changement n'est pas une simple option"
+      - "Je renomme simplement les comptes un par un"
+    reponse: 2
+    explication: "Odoo fige le pack dès la première écriture, car les comptes, taxes et rapports en dépendent. Il faut cadrer une reprise, pas bricoler."
+  - id: q4
+    enonce: "Vous créez une facture de test en Brouillon. Quel est son effet sur les comptes de l'entreprise ?"
+    choix:
+      - "Elle augmente le compte client dès l'enregistrement"
+      - "Aucun effet comptable tant qu'elle n'est pas confirmée"
+      - "Elle crée l'écriture mais sans numéro"
+      - "Elle bloque la période comptable"
+    reponse: 1
+    explication: "Un brouillon n'a ni numéro définitif ni impact comptable ; l'écriture naît à la confirmation (statut Comptabilisé)."
+  - id: q5
+    enonce: "Sur un plan SYSCOHADA affiché sur 6 chiffres, quel code correspond au compte clients 4111 ?"
+    choix:
+      - "411100"
+      - "411000"
+      - "041110"
+      - "411110"
+    reponse: 0
+    explication: "Odoo complète le code avec des zéros à droite jusqu'à 6 chiffres : 4111 devient 411100."
+  - id: q6
+    enonce: "Le dirigeant de Matériaux du Banco veut savoir ce que ses clients lui doivent. Où lit-on cette information dans la logique comptable d'Odoo ?"
+    choix:
+      - "Dans le solde du compte 401100"
+      - "Dans le solde du compte 701100"
+      - "Dans le compte 521 de la banque"
+      - "Dans le solde du compte 411100 et ses lignes ouvertes"
+    reponse: 3
+    explication: "Le compte 411100 Clients regroupe les créances ; 401100 concerne les fournisseurs, 701100 les ventes, 521 la trésorerie."

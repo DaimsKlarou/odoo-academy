@@ -1,0 +1,116 @@
+id: compta-08
+module: compta
+niveau: intermediaire
+ordre: 8
+titre: États financiers, droits d'accès et mise en service
+duree_minutes: 30
+xp: 50
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : livrer une comptabilité que le client sait lire et utiliser
+  Matériaux du Banco SARL passe en production le 1er janvier. Le dirigeant n'est pas comptable : il veut ouvrir Odoo et lire sa situation. L'expert-comptable veut des états conformes au SYSCOHADA. L'équipe interne veut que chacun fasse son travail sans pouvoir toucher à ce qui ne le regarde pas. Une deuxième société, une boutique à Yopougon, doit être suivie dans la même base sans mélanger les chiffres.
+
+  C'est le dernier cours du module : il relie tout ce qui précède. Le consultant y apprend à lire les états financiers, à répartir les droits, à gérer plusieurs sociétés et à dérouler une mise en service dans le bon ordre. Les formules d'états et de fiscalité relèvent de l'expert-comptable ; nous décrivons ce qu'Odoo fournit.
+
+  ## Le mécanisme : les états sont des lectures des écritures
+  Aucun état n'est saisi : le bilan, le compte de résultat et la balance lisent les écritures comptabilisées. Dans la version Enterprise, le menu **Comptabilité › Analyse › Comptes annuels** regroupe **Bilan**, **Compte de résultat** et **Flux de trésorerie** ; **Grands livres** contient la **Balance comptable** et le **Grand livre général** ; **Gestion** propose le **Résumé général**. Avec un plan dérivé du SYSCOHADA, des variantes **Bilan (SYSCOHADA)** et **Compte de résultat (SYSCOHADA)** sont disponibles. Elles reprennent la présentation OHADA : le bilan avec les colonnes **Note**, **Brut**, **Amortissement** et **Balance**, le compte de résultat avec les soldes intermédiaires (marge commerciale, valeur ajoutée, excédent brut d'exploitation, résultat d'exploitation, résultat financier, résultat net).
+
+  Exemple de lecture : sur le mois, les ventes de marchandises sont de 1 250 000 FCFA et les achats de marchandises de 800 000. Sans variation de stock, la marge commerciale vaut 450 000. Elle ne dit pas tout : les charges de loyer, de salaires ou d'amortissement viennent ensuite réduire le résultat. Un état qui ne tombe pas juste vient presque toujours d'une pièce non comptabilisée, d'un lettrage incomplet ou d'une régularisation oubliée (leçons 6 et 7).
+
+  Chaque rapport propose les exports **PDF** et **XLSX**, et une option de **Comparaison** avec une période précédente. Ces trois fonctions suffisent à préparer un dossier pour l'expert-comptable : on exporte la balance en XLSX, le bilan et le compte de résultat en PDF, puis on compare le mois courant à celui d'avant pour repérer un poste qui dérive. Si le client tient aussi une comptabilité en devise étrangère, rappelez que les états restent présentés dans la devise de la société, ici le FCFA.
+
+  ## Les droits d'accès : un rôle, un périmètre
+  Les droits comptables s'attribuent par utilisateur, dans **Paramètres › Utilisateurs & Sociétés › Utilisateurs**. Dans la version Enterprise, on trouve cinq niveaux, du plus restreint au plus complet : lecture seule, **Facturation**, **Invoicing & Banks**, **Bookkeeper** et **Administrateur**. Certains libellés apparaissent en anglais dans l'interface française. Les menus **Paramètres** et **Configuration** exigent l'Administrateur ; l'assistant des dates de verrouillage aussi.
+
+  Règle de métier : donnez à chacun le niveau minimum. Le vendeur crée des factures, la comptable les contrôle et rapproche la banque, seul le responsable comptable verrouille. **Testez toujours avec un vrai profil** : un test réussi avec l'administrateur ne prouve rien pour l'acheteuse ou la magasinière.
+
+  ## Plusieurs sociétés dans une même base
+  Odoo isole les écritures par société avec une règle d'accès : un utilisateur ne voit que les sociétés qui lui sont attribuées. Le plan comptable se charge **par société racine** ; les succursales (sociétés enfants) héritent de celui de leur parent, et le bloc **Localisation fiscale** n'apparaît que pour la société racine. Les comptes portent leurs sociétés autorisées.
+
+  Deux points à ne pas promettre. D'abord, la **consolidation** de plusieurs sociétés n'est pas fournie dans la version étudiée : on exporte les balances de chaque société pour l'expert-comptable. Ensuite, la synchronisation automatique de factures entre deux sociétés du groupe existe grâce à un module dédié (**account_inter_company_rules**) ; elle se configure et se teste avec soin avant promesse au client.
+
+  ## Configuration pas à pas : la mise en service dans l'ordre
+  1. **Société** (Paramètres › Utilisateurs & Sociétés › Sociétés) : pays, devise XOF, société racine ou succursale.
+  2. **Localisation fiscale** (Comptabilité › Configuration › Paramètres) : pack *SYSCOHADA pour Sociétés*, avant toute écriture (leçon 1).
+  3. **Comptes, journaux et banques** : un journal par banque et par caisse, comptes 521 et 571 (leçon 2).
+  4. **Taxes et positions fiscales** : 18 %, exportation, exonérations ; test sur facture (leçon 3).
+  5. **Conditions de paiement et fiches tiers** : comptes 411100 et 401100, position fiscale, échéances (leçon 4).
+  6. **Utilisateurs et droits** : un rôle par métier, testé avec un vrai profil.
+  7. **Reprise des soldes** : écriture d'ouverture reprenant le bilan de l'ancien système, validée avec l'expert-comptable ; le traitement des factures encore ouvertes de l'ancien système se décide avec lui.
+  8. **Banque** : import du relevé, modèles de rapprochement, premier rapprochement complet (leçon 6).
+  9. **Facturation d'essai** : une facture client, une facture fournisseur, un paiement, un avoir, relus dans les écritures (leçons 4 et 5).
+  10. **Verrous et états** : dates de verrouillage, puis relecture de la balance et du bilan de départ (leçon 7).
+
+  ## Comment présenter la comptabilité à un dirigeant non comptable
+  Commencez par trois chiffres qu'il connaît : ce que lui doivent ses clients (solde de 411100, **Échéancier clients**), ce qu'il doit (401100, **Échéancier fournisseurs**), ce qu'il a en banque et en caisse (521, 571). Montrez ensuite le **Compte de résultat** du mois : les ventes, les achats, le résultat. Ne parlez de débit et de crédit que s'il le demande. Terminez par ce qu'il doit faire lui-même : valider les factures, relancer les retards, regarder le tableau de bord chaque lundi.
+
+  ## Bonne pratique : dérouler la liste dans l'ordre et la signer
+  Suivez la liste de mise en service dans l'ordre et faites signer chaque étape par le client : pack, taxes, droits, soldes d'ouverture. Raison : plusieurs réglages ne se changent plus après les premières écritures (pack comptable, mode de prix hors taxes ou toutes taxes comprises, verrous définitifs). Une étape signée évite le « on ne m'avait pas dit ».
+
+  ## Erreur à éviter : tester seulement avec l'administrateur
+  Symptôme : le jour de l'ouverture, la comptable reçoit un message de droits d'accès refusés, l'acheteuse ne peut pas créer un fournisseur, ou à l'inverse un vendeur voit les menus de configuration. Cause : les droits n'ont jamais été essayés avec de vrais profils, ou un utilisateur a hérité du rôle Administrateur « pour que ça marche ». Correctif : créer un utilisateur de test par métier, rejouer son parcours (créer, modifier, valider) et ne donner l'Administrateur qu'au responsable.
+
+  ## Au client : comment lui expliquer l'ouverture de la comptabilité
+  « Votre comptabilité est prête à partir du 1er janvier : chaque personne ne voit et ne fait que ce qui la concerne. Vos bilans et vos comptes de résultat se lisent à tout moment, sans attendre la fin du mois. Nous avons testé chaque étape avec vos équipes, de la facture au rapprochement bancaire, avant l'ouverture. »
+
+  ## À retenir
+  - Les états financiers sont des lectures des écritures ; s'ils ne tombent pas juste, cherchez d'abord pièces, lettrages et régularisations.
+  - Le bilan et le compte de résultat SYSCOHADA sont des fonctions Enterprise, disponibles quand le plan dérive du SYSCOHADA.
+  - Cinq niveaux de droits, du plus restreint à Administrateur ; chacun reçoit le minimum nécessaire et se teste avec un vrai profil.
+  - Chaque société a ses écritures isolées ; la consolidation n'est pas fournie.
+  - La mise en service suit un ordre fixe, étape par étape, signée par le client.
+questions:
+  - id: q1
+    enonce: "Le bilan SYSCOHADA du client affiche un total qui ne correspond pas à la balance. Quelle est la première piste ?"
+    choix:
+      - "Changer le plan comptable"
+      - "Vérifier les pièces restées en brouillon, les lignes de banque non rapprochées et les régularisations oubliées"
+      - "Supprimer le bilan et le recréer"
+      - "Créer une nouvelle société"
+    reponse: 1
+    explication: "Les états lisent les écritures comptabilisées : un écart vient en général d'une pièce non comptabilisée ou d'un rapprochement incomplet."
+  - id: q2
+    enonce: "La nouvelle acheteuse ne peut pas créer de facture fournisseur le jour de l'ouverture alors que tout fonctionnait en test. Quelle est la cause la plus probable ?"
+    choix:
+      - "Les tests ont été faits avec l'administrateur et son rôle n'a jamais été comparé à celui de l'acheteuse"
+      - "Le plan comptable est incorrect"
+      - "La devise XOF est inactive"
+      - "Le journal de banque est archivé"
+    reponse: 0
+    explication: "Un test avec l'administrateur ne prouve rien pour un rôle restreint : il faut rejouer le parcours avec un vrai profil métier."
+  - id: q3
+    enonce: "Le groupe souhaite consolider les comptes de la société principale et de la boutique de Yopougon dans Odoo. Que répondez-vous ?"
+    choix:
+      - "La consolidation est incluse, on l'active en un clic"
+      - "On fusionne les deux sociétés en une seule"
+      - "Chaque société a ses écritures isolées ; la consolidation n'est pas fournie dans la version étudiée, on exporte les balances pour l'expert-comptable"
+      - "On donne le rôle Administrateur à tous"
+    reponse: 2
+    explication: "Odoo isole les sociétés par règle d'accès ; aucun module de consolidation n'a été trouvé dans la version étudiée, il ne faut donc pas le promettre."
+  - id: q4
+    enonce: "Le dirigeant réclame son bilan alors que la balance d'ouverture n'a pas été validée. Que faites-vous ?"
+    choix:
+      - "Je produis le bilan tel quel"
+      - "Je valide d'abord la reprise des soldes avec l'expert-comptable, puis je relis la balance et le bilan"
+      - "Je supprime les écritures d'ouverture"
+      - "Je verrouille définitivement la période"
+    reponse: 1
+    explication: "La reprise des soldes se valide avant le premier état ; un bilan bâti sur une ouverture non vérifiée engage le client."
+  - id: q5
+    enonce: "Quel élément se fige après les premières écritures et justifie une validation avant la mise en service ?"
+    choix:
+      - "La couleur du logo"
+      - "Le nom des utilisateurs"
+      - "Le pack comptable et le mode de prix hors taxes ou toutes taxes comprises"
+      - "La langue de l'interface"
+    reponse: 2
+    explication: "Le pack et le réglage de prix des taxes deviennent non modifiables dès qu'il existe des écritures."
+  - id: q6
+    enonce: "Comment présentez-vous la comptabilité à un dirigeant non comptable lors de la formation ?"
+    choix:
+      - "En commençant par le plan comptable complet"
+      - "En lisant le grand livre ligne à ligne"
+      - "En expliquant les journaux avant toute chose"
+      - "En partant de trois chiffres qu'il connaît : ce que lui doivent ses clients, ce qu'il doit, ce qu'il a en banque"
+    reponse: 3
+    explication: "Le dirigeant s'approprie l'outil par ses propres questions : créances, dettes, trésorerie, puis le compte de résultat."

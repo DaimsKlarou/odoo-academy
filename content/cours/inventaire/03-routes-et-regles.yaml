@@ -1,0 +1,132 @@
+id: inventaire-03
+module: inventaire
+niveau: debutant
+ordre: 3
+titre: Routes et règles de stock
+duree_minutes: 30
+xp: 30
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : un même produit, plusieurs chemins
+  Céramiques du Plateau a deux sites : le dépôt de Vridi et le showroom de Marcory. Le carrelage courant est acheté par le dépôt. Le showroom se réapprovisionne depuis Vridi. Un lavabo de luxe est commandé directement chez le fournisseur et livré chez le client, sans entrer en stock. Une teinte spéciale n'est commandée que lorsqu'un client l'achète.
+
+  Chaque produit n'a donc pas le même chemin. Les **routes** décrivent ces chemins une fois pour toutes, puis on les applique là où il faut. C'est le chapitre le plus technique du module, et celui qui fait la différence entre un consultant qui clique et un consultant qui comprend ce qu'Odoo fabrique en coulisses.
+
+  ## Route et règle
+  Une **route** (`stock.route`) est un enchaînement de **règles** (`stock.rule`). Une règle dit : « pour répondre à un besoin à cet endroit, déclencher cette opération depuis cet autre endroit ». Sa fiche contient l'*Action*, le *Type d'opération*, les emplacements d'origine et de destination, la *Méthode d'approvisionnement*, un *Délai* et une *Séquence*.
+
+  - **Tirer depuis** (pull) : c'est le **besoin** qui déclenche. Quand des produits sont nécessaires à la destination, Odoo crée un transfert depuis l'origine.
+  - **Pousser vers** (push) : c'est l'**arrivée** qui déclenche. Quand des produits arrivent à l'origine, Odoo crée un transfert vers la destination. C'est ainsi que Entrée → Stock se crée après une réception en 2 étapes.
+  - **Tirer & Pousser** : les deux comportements.
+  - Les modules Achats et Fabrication ajoutent les actions **Acheter** et **Fabriquer**.
+
+  La *Méthode d'approvisionnement* précise d'où vient la marchandise : *Prendre dans le stock*, *Déclencher une autre règle* (le stock disponible est ignoré), ou *Prendre dans le stock, si pas disponible, déclencher une autre règle*. Odoo 17 et 18 appelaient le modèle `stock.location.route` et regroupaient les transferts par groupes d'approvisionnement ; Odoo 19 utilise `stock.route` et des *Références*.
+
+  ## Routes livrées et où elles s'appliquent
+  Odoo fournit les routes de l'entrepôt (réception et livraison selon les étapes choisies), *Acheter*, *Fabriquer*, *Dropshipping*, *Réapprovisionner sur commande (MTO)* et les routes inter-entrepôts. Dans la fiche d'une route, le bloc **Applicable à** indique où on peut la choisir : *Catégories de produits*, *Produits*, *Type de colis* et *Entrepôts*.
+
+  Pour un besoin donné, Odoo cherche la règle dans cet ordre.
+  1. La route imposée par la demande elle-même : ligne de commande de vente ou règle de réapprovisionnement.
+  2. La route liée au type de colis ou conditionnement.
+  3. Les routes du **produit** ou de sa **catégorie**.
+  4. Les routes de l'**entrepôt**.
+
+  Dans un même niveau, la *Séquence* de la route puis celle de la règle départagent : la première règle valable gagne. Règle pratique : les routes d'entrepôt décrivent le fonctionnement normal du dépôt, les routes de produit ou de catégorie décrivent les exceptions.
+
+  ## Réapprovisionner un entrepôt depuis un autre
+  Le showroom de Marcory ne commande pas au fournisseur : il se sert à Vridi. Sur la fiche de l'entrepôt de Marcory, le groupe *Réapprovisionner* propose **Réapprovisionner depuis** (visible dès qu'il y a plusieurs entrepôts). On y coche Vridi. Odoo crée alors une route nommée *Showroom Marcory : Réapprovisionner le produit depuis Dépôt Vridi*, sélectionnable sur les produits, les catégories et les entrepôts.
+
+  Exemple chiffré. Marcory a une règle de réapprovisionnement min 50 m², max 200 m² avec cette route. Le stock prévu tombe à 30 m². Odoo propose 200 − 30 = 170 m² et crée deux transferts : un **bon de livraison à Vridi** de 170 m² vers l'emplacement *Transit entre entrepôts*, puis une **réception à Marcory** de 170 m² depuis ce même emplacement. Pendant le trajet, la marchandise est en transit : elle n'est ni à Vridi ni à Marcory. Entre deux entrepôts d'une même société, Odoo ne passe pas d'écriture comptable de stock.
+
+  ## Dropshipping et MTO
+  **Dropshipping** : activez le paramètre *Dropshipping* (bloc *Logistique*). Sur le produit, cochez la route *Dropshipping* et renseignez un fournisseur. À la confirmation de la vente, Odoo crée une demande de prix dont l'adresse de livraison est celle du client. La réception est un transfert de type *Dropshipping*, de Fournisseur vers Client : la marchandise ne passe jamais par le stock de l'entrepôt.
+
+  **MTO** : activez *Réapprovisionner sur commande (MTO)* (même bloc). La route devient sélectionnable sur les produits. À la confirmation de la vente, le bon de livraison est créé et son besoin déclenche la règle suivante, *Acheter* ou *Fabriquer* selon la fiche produit, avec un lien direct entre les documents. Le stock disponible est ignoré. C'est le bon outil pour une teinte spéciale ; ce n'est pas celui d'un produit courant (leçon 4).
+
+  ## Configuration pas à pas
+  1. Cochez **Routes en plusieurs étapes** dans *Inventaire › Configuration › Paramètres*. Le menu *Routes* apparaît. Activez aussi *Dropshipping* et *Réapprovisionner sur commande (MTO)* si le projet les utilise.
+  2. Ouvrez *Configuration › Gestion de l'entrepôt › Routes* et créez une route, avec un nom qui dit son rôle.
+  3. Dans **Applicable à**, cochez où la route doit être choisie : produits, catégories, entrepôts.
+  4. Dans la section *Règles*, ajoutez une ligne par étape : *Action*, *Type d'opération*, emplacements d'origine et de destination, *Méthode d'approvisionnement*, *Délai*. L'ordre des lignes est celui de la séquence.
+  5. Appliquez la route : fiche produit, onglet *Inventaire*, groupe *Opérations*, case de la route ; ou fiche de la catégorie, rubrique *Logistique*, champ *Routes*.
+  6. Testez : confirmez une commande fictive, ouvrez les transferts créés, puis cliquez sur *Voir le diagramme* sur la fiche produit pour afficher les règles qui s'appliquent.
+
+  ## Lire un transfert : quelle règle l'a créé ?
+  Un transfert porte ses indices. Procédez dans cet ordre.
+  - Le **type d'opération** et le préfixe du numéro : `IN`, `OUT`, `PICK`, `PACK`, `QC`, `STOR`, `INT`.
+  - Le **document d'origine** : une commande de vente, un bon de commande, ou une règle de réapprovisionnement de la forme `OP/00012`.
+  - Les **emplacements** : Stock → *Transit entre entrepôts* signale une route inter-entrepôts ; Fournisseur → Client signale du dropshipping.
+  - Le statut **En attente d'une autre opération** prouve qu'un transfert précédent existe dans la chaîne.
+
+  Techniquement, chaque mouvement porte le champ *Règle de stock* (`rule_id`), la règle qui l'a créé. Lire ces indices évite de chercher une erreur de configuration à l'endroit où elle n'est pas.
+
+  ## Bonne pratique : une route simple, testée sur un seul produit
+  Construisez la route, appliquez-la à un produit d'essai et suivez la commande de bout en bout avant de généraliser à une catégorie. Ne modifiez pas à la main les règles générées par l'entrepôt : Odoo les réécrit quand on change le nombre d'étapes. Si un cas particulier exige une règle spéciale, créez une route à part et appliquez-la au produit concerné.
+
+  ## Erreur à éviter : une route MTO sans moyen de réapprovisionner
+  Symptôme : le vendeur confirme une commande pour un produit coché MTO et Odoo bloque avec le message « Aucune règle n'a été trouvée pour réapprovisionner … Vérifiez la configuration des routes du produit ». Cause : le produit n'a ni ligne fournisseur ni nomenclature, donc ni Acheter ni Fabriquer ne s'applique. Si un fournisseur existe mais que sa ligne ne convient pas (quantité minimale, dates, devise), aucune demande de prix n'est créée et la livraison reste en attente de stock. Correctif : ajoutez le fournisseur ou la nomenclature, ou retirez la route MTO.
+
+  ## Au client : « Une route, c'est le trajet de votre marchandise »
+  « Pour chaque famille de produits, nous décrivons le trajet : est-ce que vous achetez, est-ce que vous fabriquez, est-ce que vous livrez depuis le dépôt ou directement depuis le fournisseur ? Odoo suit ce trajet tout seul et crée les documents au bon moment. Votre équipe n'a qu'à valider ce qui est devant elle. Et si un produit sort de l'ordinaire, nous lui donnons son propre trajet. »
+
+  ## À retenir
+  - Une route est une suite de règles ; une règle « tire » (le besoin déclenche) ou « pousse » (l'arrivée déclenche).
+  - Odoo choisit la règle dans l'ordre : demande, colis, produit ou catégorie, entrepôt, puis séquence.
+  - Réapprovisionner un entrepôt depuis un autre crée une livraison, un transit et une réception.
+  - Dropshipping : fournisseur vers client, sans stock. MTO : un besoin client déclenche l'achat ou la fabrication.
+  - Pour comprendre un transfert, lisez son type, son origine, ses emplacements et son statut.
+questions:
+  - id: q1
+    enonce: "Quand des produits arrivent dans l'emplacement Entrée et qu'Odoo crée alors un transfert Entrée vers Stock, de quel type de règle s'agit-il ?"
+    choix:
+      - "Une règle Pousser vers"
+      - "Une règle Tirer depuis"
+      - "Une règle Acheter"
+      - "Une règle Fabriquer"
+    reponse: 0
+    explication: "Une règle push est déclenchée par l'arrivée de la marchandise. Une règle pull est déclenchée par un besoin à la destination."
+  - id: q2
+    enonce: "Le showroom de Marcory doit se réapprovisionner depuis le dépôt de Vridi. Quelle est la bonne approche ?"
+    choix:
+      - "Créer une commande d'achat pour Vridi"
+      - "Faire un ajustement d'inventaire positif à Marcory"
+      - "Cocher Vridi dans Réapprovisionner depuis sur l'entrepôt de Marcory et utiliser la route générée"
+      - "Créer un second produit pour Marcory"
+    reponse: 2
+    explication: "Odoo génère une route inter-entrepôts : livraison depuis Vridi vers Transit, puis réception à Marcory."
+  - id: q3
+    enonce: "Un produit porte la route de son entrepôt (livraison en 2 étapes) et une route de produit spéciale. Une commande est confirmée. Quelle règle Odoo regarde-t-il en premier ?"
+    choix:
+      - "Celle de l'entrepôt"
+      - "Celle de la route du produit, avant celle de l'entrepôt"
+      - "La plus récente"
+      - "Aucune, il demande à l'utilisateur"
+    reponse: 1
+    explication: "L'ordre est : route imposée par la demande, colis, produit ou catégorie, puis entrepôt. Les routes de produit priment sur celles de l'entrepôt."
+  - id: q4
+    enonce: "Un lavabo de luxe doit être livré par le fournisseur directement chez le client. Qu'activez-vous ?"
+    choix:
+      - "Réception en 3 étapes"
+      - "Réapprovisionner sur commande (MTO) seul"
+      - "Dropshipping, avec la route sur le produit et un fournisseur renseigné"
+      - "Un entrepôt virtuel"
+    reponse: 2
+    explication: "Le dropshipping crée une demande de prix livrée à l'adresse du client ; la marchandise ne passe pas par le stock."
+  - id: q5
+    enonce: "Vous confirmez une commande pour un produit coché MTO, sans fournisseur ni nomenclature. Qu'observez-vous ?"
+    choix:
+      - "Une demande de prix vide est créée"
+      - "Le produit est automatiquement fabriqué"
+      - "La commande est confirmée et livrée depuis le stock"
+      - "Odoo refuse avec « Aucune règle n'a été trouvée pour réapprovisionner… »"
+    reponse: 3
+    explication: "Sans fournisseur ni nomenclature, ni la règle d'achat ni la règle de fabrication ne s'applique : Odoo ne trouve aucune règle et bloque la confirmation."
+  - id: q6
+    enonce: "Un transfert part de VRI/Stock vers l'emplacement Transit entre entrepôts. Quelle route l'a probablement créé ?"
+    choix:
+      - "Dropshipping"
+      - "Acheter"
+      - "Un retour client"
+      - "Une route inter-entrepôts"
+    reponse: 3
+    explication: "La livraison du dépôt fournisseur vers l'emplacement de transit est la première étape d'une route de réapprovisionnement inter-entrepôts."

@@ -61,9 +61,9 @@ questions:
   - Payée
   - Annulée
   - En brouillon
-  - Partiellement payée
+  - Partiellement réglée
   reponse: 3
-  explication: Le solde reste dû.
+  explication: Le solde reste dû ; l'état de règlement de la facture est Partiellement réglé.
 - id: t08
   enonce: Quel journal pour une régularisation manuelle ?
   choix:
@@ -101,23 +101,25 @@ questions:
   reponse: 3
   explication: La position fiscale mappe les taxes.
 - id: t12
-  enonce: Le solde du relevé bancaire doit égaler…
+  enonce: Après un rapprochement complet, le solde du relevé bancaire doit correspondre à…
   choix:
   - Le chiffre d'affaires
-  - Le solde du journal de banque en comptabilité
-  - Le total TVA
+  - Le solde du compte bancaire 521 en comptabilité, aux paiements en suspens près
+  - Le total de la TVA
   - Le capital
   reponse: 1
-  explication: C'est le contrôle du rapprochement.
+  explication: Le rapport de rapprochement explique l'écart éventuel par les paiements en suspens et les
+    transactions sans relevé.
 - id: t13
-  enonce: Quel rapport sert à la déclaration de TVA ?
+  enonce: Quel rapport Enterprise sert à préparer la déclaration de TVA ?
   choix:
-  - Le rapport de TVA (taxes)
-  - La balance âgée
-  - L'organigramme
+  - La Déclaration fiscale (TVA), dans Analyse › Taxes & fiscalité
+  - L'Échéancier clients
+  - Le Résumé général
   - Le grand livre fournisseurs uniquement
   reponse: 0
-  explication: Le rapport de taxes calcule collectée moins récupérable.
+  explication: 'Le rapport de TVA lit les étiquettes fiscales des écritures comptabilisées : TVA collectée
+    moins TVA récupérable.'
 - id: t14
   enonce: Que garantissent les dates de verrouillage ?
   choix:
@@ -128,14 +130,14 @@ questions:
   reponse: 2
   explication: Elles protègent les périodes clôturées.
 - id: t15
-  enonce: Quel rôle Comptabilité suffit pour saisir factures et paiements sans configurer ?
+  enonce: Quel niveau de droit comptable est exigé pour ouvrir les menus Paramètres et Configuration ?
   choix:
-  - Administrateur
+  - Lecture seule
   - Facturation
-  - Aucun
-  - Portail
-  reponse: 1
-  explication: 'Facturation : factures, paiements et rapports simples.'
+  - Administrateur
+  - Aucun droit particulier
+  reponse: 2
+  explication: Les menus de configuration comptable et les dates de verrouillage sont réservés à l'Administrateur.
 - id: t16
   enonce: Une facture fournisseur est saisie deux fois. Quel champ aurait permis de le détecter ?
   choix:
@@ -155,11 +157,83 @@ questions:
   reponse: 0
   explication: 'L''avoir diminue la créance client : crédit 411.'
 - id: t18
-  enonce: Depuis quelle version la case Virement interne des paiements a-t-elle disparu ?
+  enonce: Un client étranger est facturé avec la TVA 18 % alors qu'il devrait en être exempté. Quelle
+    est la première vérification ?
   choix:
-  - Odoo 16
-  - Odoo 17
-  - Odoo 18
-  - Elle existe toujours en 19
+  - La position fiscale du client (International) et les taxes qu'elle remplace
+  - Le préfixe du journal
+  - Le compte bancaire
+  - La date d'échéance
+  reponse: 0
+  explication: C'est la position fiscale qui remplace la taxe 18 % par la taxe d'exportation.
+- id: t19
+  enonce: Le compte d'attente de la banque affiche 3 200 000 FCFA en fin de mois. Que faites-vous ?
+  choix:
+  - Je passe une écriture manuelle pour le mettre à zéro
+  - Je rapproche les lignes de relevé non traitées avec leurs factures ou paiements
+  - Je supprime le journal de banque
+  - Je change de plan comptable
+  reponse: 1
+  explication: Un solde d'attente est un rapprochement non fini ; on le traite ligne par ligne.
+- id: t20
+  enonce: Une facture fournisseur de 800 000 FCFA hors taxes avec TVA 18 % est confirmée. Quelle ligne
+    figure dans l'écriture ?
+  choix:
+  - Débit 401100 de 944 000
+  - Débit 445200 de 944 000
+  - Crédit 401100 de 944 000
+  - Crédit 601100 de 800 000
   reponse: 2
-  explication: Présente en 17, retirée en 18 au profit du compte de virements internes.
+  explication: La dette TTC se crédite sur 401100 ; la charge et la TVA récupérable sont débitées.
+- id: t21
+  enonce: Un loyer de 900 000 FCFA couvre trois mois et est payé le 1er décembre. Que constate-t-on d'avance
+    au 31 décembre ?
+  choix:
+  - 900 000 FCFA
+  - 300 000 FCFA
+  - 0 FCFA
+  - 600 000 FCFA
+  reponse: 3
+  explication: Décembre consomme 300 000 ; les deux mois suivants, soit 600 000, sont une charge constatée
+    d'avance.
+- id: t22
+  enonce: Une facture datée du 28 novembre est saisie en décembre alors que les achats sont verrouillés
+    au 30 novembre. Que fait Odoo ?
+  choix:
+  - Il comptabilise en novembre sans rien dire
+  - Il reporte la date comptable à la première date ouverte et le signale
+  - Il supprime la facture
+  - Il lève le verrou
+  reponse: 1
+  explication: Une écriture antérieure au verrou est reportée à la prochaine date ouverte, avec un message.
+- id: t23
+  enonce: Le directeur demande le rôle Administrateur pour toute l'équipe « pour que tout marche ». Que
+    répondez-vous ?
+  choix:
+  - Je crée des utilisateurs avec le niveau minimum par métier et je teste avec ces profils
+  - Accepté, c'est plus simple
+  - Je donne seulement la lecture seule à tous
+  - Je désactive les droits
+  reponse: 0
+  explication: On donne à chacun le niveau nécessaire et on rejoue son parcours avec un vrai profil, pas
+    avec l'administrateur.
+- id: t24
+  enonce: Un client veut changer de plan comptable alors que ses factures sont déjà comptabilisées. Que
+    répondez-vous ?
+  choix:
+  - Je change le pack dans les paramètres, c'est immédiat
+  - Je supprime les écritures puis je change le pack
+  - 'Le champ Pack est en lecture seule dès qu''il y a des écritures : une reprise doit être cadrée avec
+    le client'
+  - Je renomme les comptes un par un
+  reponse: 2
+  explication: Le pack est figé dès la première écriture, car comptes, taxes et rapports en dépendent.
+- id: t25
+  enonce: Une facture envoyée contient 50 000 FCFA hors taxes de trop. Quelle est la méthode propre ?
+  choix:
+  - La supprimer et en refaire une
+  - Modifier la ligne sans trace
+  - Enregistrer un paiement de 59 000 FCFA
+  - Émettre un avoir partiel de 50 000 hors taxes plus 9 000 de TVA
+  reponse: 3
+  explication: L'avoir réduit les ventes et la TVA collectée en gardant la numérotation et la piste d'audit.

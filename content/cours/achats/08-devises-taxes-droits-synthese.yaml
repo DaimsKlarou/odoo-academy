@@ -1,0 +1,142 @@
+id: achats-08
+module: achats
+niveau: intermediaire
+ordre: 8
+titre: "Devises, taxes, droits d'accès et synthèse de configuration"
+duree_minutes: 30
+xp: 50
+lab: achats-deb-1
+contenu: |
+  ## Le besoin métier : livrer un module Achats prêt pour la production
+  Céramiques du Plateau importe son grès cérame d'Europe, facturé en euros, et achète le reste localement en FCFA. Le directeur veut savoir ce que chaque importation coûte réellement. La comptable veut une TVA correcte. La responsable des achats veut approuver les gros montants et suivre ses fournisseurs. Et le consultant doit livrer un module qui fonctionne le jour du démarrage, avec les vrais utilisateurs.
+
+  Cette dernière leçon traite les trois sujets transverses qui font ou défont une mise en production : les **devises** et les **taxes**, les **droits d'accès**, et les **rapports**. Elle se termine par une checklist ordonnée de A à Z : c'est le fil que vous suivrez pour configurer le module sans aide, et pour le présenter au client.
+
+  ## Acheter en devise étrangère
+  Trois niveaux de devise coexistent. La **devise de la société** (FCFA, code XOF) sert à la comptabilité. La **devise du fournisseur**, renseignée sur sa fiche, est proposée sur ses commandes. La **devise de la ligne de prix fournisseur** est celle de son tarif. Odoo convertit entre ces devises au moment où l'on en a besoin.
+  - **Sur la commande** : la ligne reprend le prix du tarif, converti dans la devise de la commande au taux de la date de la commande. Le total reste exprimé en euros.
+  - **Sur la facture** : la facture est en euros ; ses écritures comptables sont converties en FCFA au taux de la date de facture.
+  - **Au paiement** : si le taux a changé entre la facture et le paiement, l'écart va aux comptes de différence de change : 676 pour une perte, 776 pour un gain, dans le plan SYSCOHADA d'Odoo.
+  Le FCFA a une parité fixe avec l'euro : 1 EUR = 655,957 FCFA. Avec un taux correctement saisi, l'écart de change reste nul pour l'euro. Il apparaît pour une devise flottante comme le dollar.
+
+  ## Activer une devise pas à pas
+  1. Ouvrez **Comptabilité › Configuration › Comptabilité › Devises**.
+  2. Ouvrez la devise EUR et cochez **Actif**. Dès qu'une seconde devise est active, Odoo active la gestion multidevise : le champ **Devise du fournisseur** apparaît sur les fiches.
+  3. Dans l'onglet **Taux**, saisissez le taux de change : 1 EUR = 655,957 XOF. Odoo propose les deux sens de saisie.
+  4. Sur la fiche du fournisseur européen, onglet **Ventes & Achats**, choisissez la **Devise du fournisseur** : EUR.
+  5. Sur ses lignes de tarif, choisissez EUR comme **Devise**.
+  6. Créez une demande de prix de test : la devise EUR doit être reprise sur la commande, puis sur la facture.
+
+  ## Taxes et positions fiscales
+  Le plan SYSCOHADA de la Côte d'Ivoire est livré avec une taxe d'achat **18%** (compte 4452 *T.V.A. recouvrable sur les achats*) et une taxe **18% EX** pour les importations. Deux positions fiscales automatiques sont fournies, visibles dans **Comptabilité › Configuration › Comptabilité › Positions fiscales** :
+  - **National** : appliquée aux fournisseurs dont le pays est la Côte d'Ivoire. Elle conserve la taxe 18 %.
+  - **International** : appliquée aux autres fournisseurs. Elle remplace la taxe 18 % par **18% EX**.
+  La taxe 18% EX constate la TVA sur deux comptes : au débit sur 4452 et au crédit sur 4431 *T.V.A. facturés sur les ventes*, avec un effet net nul sur le total à payer au fournisseur. C'est la logique d'autoliquidation. Le traitement fiscal exact d'une importation (TVA à la douane, droits) est une décision du client avec son conseil : le consultant s'assure seulement que le pays est renseigné sur chaque fournisseur, pour que la bonne position s'applique.
+
+  ## Exemple chiffré : une importation en euros
+  Commande de 1 200 m² de grès cérame à 7,90 EUR le m² chez un fabricant européen.
+  1. Montant de la commande : 1 200 × 7,90 = 9 480 EUR.
+  2. Taux fixe : 9 480 × 655,957 = environ 6 218 472 FCFA pour la comptabilité.
+  3. La position fiscale International applique la taxe 18% EX : le fournisseur est payé 9 480 EUR, sans TVA ajoutée à sa facture.
+  4. À la confirmation de la facture : débit du compte de charge pour 6 218 472, débit 4452 pour 1 119 325, crédit 4431 pour 1 119 325, crédit 4011 pour 6 218 472.
+  5. Le paiement de 9 480 EUR solde le compte 4011 sans écart de change, puisque la parité est fixe.
+  Pour un fournisseur en dollars, le taux varierait entre la facture et le paiement, et l'écart irait en 676 ou 776.
+
+  ## Droits d'accès et multi-société
+  - **Achats / Utilisateur** : crée, envoie et confirme des demandes de prix sous le seuil, consulte les commandes de sa société et les fournisseurs. Il ne voit pas les menus Analyse et Configuration.
+  - **Achats / Administrateur** : tout ce qui précède, plus l'approbation des commandes, le bouton **Débloquer**, la **Politique de contrôle** des produits, le menu **Analyse** et la configuration.
+  - **Inventaire** : le magasinier valide les réceptions et les retours. Ce droit est indépendant des Achats.
+  - **Facturation ou Comptabilité** : seul ce droit permet de confirmer une facture ou un avoir, et d'enregistrer un paiement.
+  - **Multi-société** : une règle d'accès limite commandes et lignes aux sociétés auxquelles l'utilisateur a accès. Un acheteur de la société A ne voit jamais les commandes de la société B s'il n'y est pas rattaché.
+  Testez toujours le parcours complet avec un compte *Achats / Utilisateur*, un magasinier et un comptable : c'est avec eux que les blocages de droits apparaissent, jamais avec l'administrateur.
+
+  ## Lire le rapport d'analyse des achats
+  Le menu **Achats › Analyse › Achats**, réservé aux administrateurs des Achats, ouvre un rapport en vue graphique et en vue pivot. Ses indicateurs principaux sont : **Qté commandée**, **Qté reçue**, **Qté facturée**, **Qté à facturer**, **Total hors taxes**, **Coût moyen**, **Jours pour confirmer** et **Jours pour recevoir**.
+  - **Par fournisseur** : montants engagés, délais réels de réception. Comparez au **Délai** annoncé dans le tarif.
+  - **Par produit ou catégorie** : volumes et coût moyen, pour renégocier les paliers de prix.
+  - **Par acheteur** : charge de travail et délai de confirmation.
+  - **Écart commandé et reçu** : la différence révèle les livraisons incomplètes.
+  Sur la fiche fournisseur, le bouton **Taux dans les temps** donne la ponctualité des livraisons.
+
+  ## Checklist de configuration de bout en bout
+  1. Société et comptabilité : plan SYSCOHADA, devise XOF, taxes 18 %, comptes de charge des catégories de produits.
+  2. Devises : activer l'EUR, saisir le taux, vérifier les positions fiscales National et International.
+  3. Paramètres Achats : validation du bon de commande avec le montant minimum en FCFA, verrouillage automatique, unités de mesure et emballages, conventions d'achat si besoin, option de rappel de réception.
+  4. Entrepôts et stock : option Acheter pour réapprovisionner, étapes de réception, règles de réapprovisionnement.
+  5. Utilisateurs et droits : Achats Utilisateur, Achats Administrateur, Inventaire, Facturation, rattachement aux sociétés.
+  6. Fournisseurs : fiches complètes (pays, acheteur, conditions de paiement, devise, compte).
+  7. Produits : type, case Achats, catégorie, politique de contrôle, tarifs avec paliers, délai et dates de validité.
+  8. Test complet avec les vrais profils : demande, confirmation, réception partielle, facture, paiement, retour, avoir. Puis formation et relecture du rapport d'analyse.
+  L'ordre compte : sans devise active, le champ de devise du fournisseur n'apparaît pas ; sans unités, les cartons ne sont pas proposés ; sans droits corrects, les tests passent en administrateur et masquent les blocages.
+
+  ## Bonne pratique : un test final avec un jeu de données réaliste
+  Avant le démarrage, rejouez une commande réelle de bout en bout avec les profils du client, en euros et en FCFA, avec une réception partielle et un retour. La raison : seuls les tests menés avec de vrais droits et de vraies devises révèlent les écarts de configuration, et ils se corrigent à coût nul avant la production, pas après le premier paiement.
+
+  ## Erreur à éviter : valider le module avec le compte administrateur
+  Symptôme : tout fonctionne en recette, puis le jour du démarrage l'acheteuse ne peut ni voir le menu Analyse, ni confirmer une facture, ni configurer une devise, et le comptable ne voit pas le bouton de rapprochement. Le correctif : créer dès la recette un utilisateur par profil et dérouler le parcours avec chacun. Documentez les droits attribués dans le compte rendu de livraison.
+
+  ## Au client : présenter la configuration
+  « Votre module Achats gère vos fournisseurs locaux en FCFA et vos importations en euros, avec la TVA appliquée selon le pays du fournisseur. Chaque métier a son profil : l'acheteuse prépare, le responsable approuve les gros montants, le magasinier réceptionne, le comptable paie. Un rapport vous donne les volumes, les délais et la fiabilité de chaque fournisseur. Nous avons testé le tout avec vos propres profils avant le démarrage. »
+
+  ## À retenir
+  - Prix, commande, facture : chaque document garde sa devise ; la comptabilité convertit en FCFA.
+  - La parité fixe du FCFA avec l'euro évite l'écart de change ; une devise flottante le crée.
+  - Le pays du fournisseur commande la position fiscale, donc la taxe appliquée.
+  - Utilisateur, Administrateur, Inventaire et Facturation sont quatre droits distincts : testez-les tous.
+  - Le menu Analyse et la politique de contrôle sont réservés aux administrateurs des Achats.
+  - La checklist suit l'ordre : comptabilité, devises, paramètres, stock, droits, données, test.
+questions:
+  - id: q1
+    enonce: Vous préparez la fiche d'un fabricant européen et le champ Devise du fournisseur n'apparaît pas. Que faites-vous ?
+    choix:
+      - Vous changez le plan comptable
+      - Vous passez la société en mode développeur
+      - Vous activez la devise EUR dans Comptabilité › Configuration › Devises, ce qui active la gestion multidevise
+      - Vous créez un nouvel utilisateur
+    reponse: 2
+    explication: Le champ dépend de la gestion multidevise, qui s'active dès qu'une seconde devise est active.
+  - id: q2
+    enonce: Un fournisseur est situé en Espagne et son pays est bien renseigné. Quelle position fiscale Odoo applique-t-il sur ses commandes, avec le plan de la Côte d'Ivoire ?
+    choix:
+      - International, avec la taxe 18% EX
+      - Aucune position fiscale
+      - Exonération totale
+      - National, avec la taxe 18 %
+    reponse: 0
+    explication: La position National est réservée aux fournisseurs ivoiriens ; les autres reçoivent International et sa taxe 18% EX.
+  - id: q3
+    enonce: Votre acheteuse, avec le droit Achats / Utilisateur, ne trouve pas le menu Analyse. Que concluez-vous ?
+    choix:
+      - Le menu a été supprimé par la mise à jour
+      - Il faut une licence Enterprise
+      - Un bug d'affichage
+      - "C'est normal : l'Analyse est réservée aux administrateurs des Achats"
+    reponse: 3
+    explication: Les menus Analyse et Configuration sont limités au groupe Achats / Administrateur.
+  - id: q4
+    enonce: Une commande de 9 480 EUR est facturée puis payée au taux fixe de 655,957. Où va l'écart de change ?
+    choix:
+      - En 776, gain de change
+      - Il n'y en a pas, la parité est fixe
+      - Dans la TVA
+      - En 676, perte de change
+    reponse: 1
+    explication: Avec la parité fixe entre le FCFA et l'euro et un taux correctement saisi, aucun écart n'apparaît.
+  - id: q5
+    enonce: Un acheteur n'est rattaché qu'à la société A. Voit-il les commandes de la société B ?
+    choix:
+      - Oui, mais seulement en lecture
+      - Seulement les commandes confirmées
+      - Oui, toutes les commandes sont partagées
+      - Non, la règle multi-société limite aux sociétés auxquelles il a accès
+    reponse: 3
+    explication: Une règle d'accès filtre commandes et lignes sur les sociétés de l'utilisateur.
+  - id: q6
+    enonce: Pour un projet, quel ordre de configuration suivez-vous ?
+    choix:
+      - Comptabilité et devises, paramètres Achats, stock, droits, fournisseurs et produits, test complet
+      - Test complet, puis paramètres Achats, puis comptabilité
+      - Droits d'abord, devises en dernier
+      - Fournisseurs, produits, devises, droits
+    reponse: 0
+    explication: Les devises, unités et droits doivent exister avant de saisir fournisseurs et tarifs, et le test final valide l'ensemble.

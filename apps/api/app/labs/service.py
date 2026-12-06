@@ -2,7 +2,9 @@
 
 import logging
 import secrets
+import threading
 import uuid
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Protocol
 
@@ -19,7 +21,10 @@ from app.models import AdventureProgress, LabAttempt, LabSession, LabStatus, Use
 
 logger = logging.getLogger("academy.labs")
 
-ACTIVE = (LabStatus.STARTING, LabStatus.RUNNING)
+# Places occupées : ces sessions consomment de la mémoire sur le serveur (c'est ce que plafonne labs_max_active).
+SLOT_STATES = (LabStatus.STARTING, LabStatus.RUNNING)
+# Lab « en cours » d'un apprenant : il n'en a qu'un à la fois, qu'il attende, démarre, travaille ou dorme.
+ACTIVE = (LabStatus.QUEUED, LabStatus.STARTING, LabStatus.RUNNING, LabStatus.SLEEPING)
 SLA_BONUS = 0.15  # docs/produit/mecaniques.md, §4 : +15 % si le ticket est résolu dans le SLA
 
 
@@ -27,6 +32,10 @@ class LabBackend(Protocol):
     def start(self, lab: LabDefinition, name: str, version: str, on_phase=None): ...
     def stop(self, name: str) -> None: ...
     def ensure_running(self, name: str) -> bool: ...
+    def hibernate(self, name: str) -> None: ...
+    def has_http_activity(self, name: str, since: float) -> bool: ...
+    def list_lab_containers(self) -> set[str]: ...
+    def list_lab_resources(self) -> set[str]: ...
     def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant") -> OdooClient: ...
 
 
@@ -48,8 +57,32 @@ def active_session(db: Session, user_id: uuid.UUID) -> LabSession | None:
 
 
 def _releasable(session: LabSession) -> bool:
-    """Un lab préparé jamais ouvert, ou un lab déjà réussi, peut laisser sa place à un autre."""
-    return not session.claimed or session.completed_at is not None
+    """Un lab préparé jamais ouvert, un lab déjà réussi ou un lab en veille peut laisser sa place à un autre."""
+    return not session.claimed or session.completed_at is not None or session.status == LabStatus.SLEEPING
+
+
+def slots_used(db: Session) -> int:
+    """Labs qui occupent de la mémoire (en démarrage ou en marche) : ce que plafonne labs_max_active."""
+    return db.scalar(select(func.count()).select_from(LabSession).where(LabSession.status.in_(SLOT_STATES))) or 0
+
+
+def starting_count(db: Session) -> int:
+    """Labs en cours de démarrage : chacun consomme ~1 CPU pendant ~30 s."""
+    return db.scalar(select(func.count()).select_from(LabSession).where(LabSession.status == LabStatus.STARTING)) or 0
+
+
+def queue_length(db: Session) -> int:
+    return db.scalar(select(func.count()).select_from(LabSession).where(LabSession.status == LabStatus.QUEUED)) or 0
+
+
+def queue_position(db: Session, session: LabSession) -> int:
+    """Rang dans la file d'attente : 1 = prochain à démarrer."""
+    ahead = db.scalar(
+        select(func.count())
+        .select_from(LabSession)
+        .where(LabSession.status == LabStatus.QUEUED, LabSession.created_at < session.created_at)
+    )
+    return (ahead or 0) + 1
 
 
 def create_session(
@@ -62,24 +95,32 @@ def create_session(
     claimed: bool = True,
     backend: LabBackend | None = None,
 ) -> LabSession:
-    """Réserve une session (statut « starting ») ; le démarrage réel se fait en arrière-plan."""
+    """Réserve une session : « starting » s'il y a de la place, sinon « queued » (file d'attente).
+
+    Le démarrage réel se fait en arrière-plan. Un préchargement (claimed=False) ne fait jamais la queue, et la
+    file a une taille maximale : au-delà, la plateforme répond « saturée ».
+    """
     existing = active_session(db, user.id)
     if existing is not None:
-        if backend is None or not _releasable(existing):
+        # Un simple préchargement (claimed=False) ne détruit jamais un lab en veille : seul un démarrage voulu le fait.
+        sleeping_kept = existing.status == LabStatus.SLEEPING and not claimed
+        if backend is None or not _releasable(existing) or sleeping_kept:
             raise LabAlreadyActiveError(existing)
-        stop_session(db, backend, existing)  # lab préparé ou réussi : il laisse sa place
-    active_count = db.scalar(select(func.count()).select_from(LabSession).where(LabSession.status.in_(ACTIVE)))
-    if active_count >= settings.labs_max_active:
+        stop_session(db, backend, existing)  # lab préparé, réussi ou en veille : il laisse sa place
+    # File d'attente si la mémoire est pleine, ou si trop de démarrages sont déjà en cours (protège le processeur).
+    queued = slots_used(db) >= settings.labs_max_active or starting_count(db) >= settings.labs_max_parallel_starts
+    if queued and (not claimed or queue_length(db) >= settings.labs_queue_max):
         raise LabCapacityError()
+    lifetime = settings.labs_queue_timeout_minutes if queued else settings.labs_ttl_minutes
     session = LabSession(
         user_id=user.id,
         lab_id=lab.id,
         odoo_version=version,
-        status=LabStatus.STARTING,
+        status=LabStatus.QUEUED if queued else LabStatus.STARTING,
         claimed=claimed,
         name=f"lab_{secrets.token_hex(5)}",
         created_at=now,
-        expires_at=now + timedelta(minutes=settings.labs_ttl_minutes),
+        expires_at=now + timedelta(minutes=lifetime),
         last_activity_at=now,
     )
     db.add(session)
@@ -135,7 +176,9 @@ def _safe_stop(backend: LabBackend, name: str) -> None:
 
 
 def stop_session(db: Session, backend: LabBackend, session: LabSession) -> None:
-    _safe_stop(backend, session.name)
+    # Une session en file n'a encore aucune ressource, sauf un lab en veille qui attend une place pour reprendre.
+    if session.status != LabStatus.QUEUED or session.secrets is not None:
+        _safe_stop(backend, session.name)
     session.status = LabStatus.STOPPED
     session.secrets = None  # les identifiants d'un lab arrêté ne servent plus
     db.commit()
@@ -236,20 +279,258 @@ def _score_adventure(
 
 
 def reap(db: Session, backend: LabBackend, settings: Settings, now: datetime) -> int:
-    """Arrête les labs expirés, inactifs (règle L3) ou préparés mais jamais ouverts."""
+    """Libère les labs expirés, inactifs (règle L3), préparés jamais ouverts, perdus au démarrage ou trop attendus."""
     idle_limit = now - timedelta(minutes=settings.labs_idle_minutes)
     prepared_limit = now - timedelta(minutes=settings.labs_prepared_minutes)
+    start_limit = now - timedelta(minutes=settings.labs_start_timeout_minutes)
     stale = db.scalars(
         select(LabSession).where(
             LabSession.status.in_(ACTIVE),
             (LabSession.expires_at <= now)
-            | (LabSession.last_activity_at <= idle_limit)
-            | (LabSession.claimed.is_(False) & (LabSession.created_at <= prepared_limit)),
+            | ((LabSession.status != LabStatus.QUEUED) & (LabSession.last_activity_at <= idle_limit))
+            | (LabSession.claimed.is_(False) & (LabSession.created_at <= prepared_limit))
+            | ((LabSession.status == LabStatus.STARTING) & (LabSession.created_at <= start_limit)),
         )
     ).all()
     for session in stale:
+        was_queued = session.status == LabStatus.QUEUED and session.secrets is None
+        lost_start = session.status == LabStatus.STARTING and session.created_at <= start_limit
         stop_session(db, backend, session)
+        if was_queued:
+            session.error = "Aucune place ne s'est libérée à temps. Réessayez dans quelques minutes."
+        elif lost_start:
+            session.status = LabStatus.FAILED
+            session.error = "Le lab n'a pas pu démarrer. Réessayez dans quelques minutes."
+        db.commit()
     return len(stale)
+
+
+# --- Veille, reprise, file d'attente ------------------------------------------------------------------------------
+
+
+def hibernate_idle(db: Session, backend: LabBackend, settings: Settings, now: datetime) -> int:
+    """Met en veille les labs sans trafic : conteneur arrêté (mémoire libérée), base conservée pour reprendre."""
+    limit = now - timedelta(minutes=settings.labs_hibernate_minutes)
+    idle = db.scalars(
+        select(LabSession).where(
+            LabSession.status == LabStatus.RUNNING, LabSession.claimed.is_(True), LabSession.last_activity_at <= limit
+        )
+    ).all()
+    done = 0
+    for session in idle:
+        try:
+            backend.hibernate(session.name)
+        except Exception:
+            logger.exception("Mise en veille impossible pour le lab %s", session.name)
+            continue
+        session.status = LabStatus.SLEEPING
+        session.phase = "veille"
+        done += 1
+    db.commit()
+    return done
+
+
+def resume_session(db: Session, settings: Settings, session: LabSession, now: datetime) -> LabSession:
+    """L'apprenant reprend un lab en veille : redémarrage s'il y a de la place, sinon il entre dans la file."""
+    session.last_activity_at = now
+    session.phase = "reprise"
+    if slots_used(db) >= settings.labs_max_active:
+        session.status = LabStatus.QUEUED
+        session.expires_at = min(session.expires_at, now + timedelta(minutes=settings.labs_queue_timeout_minutes))
+    else:
+        session.status = LabStatus.STARTING
+    db.commit()
+    return session
+
+
+def run_resume(factory: sessionmaker, settings: Settings, backend: LabBackend, session_id: uuid.UUID) -> None:
+    """Tâche d'arrière-plan : redémarre le conteneur d'un lab en veille (la base n'a pas bougé)."""
+    with factory() as db:
+        taken = db.execute(
+            update(LabSession)
+            .where(LabSession.id == session_id, LabSession.status == LabStatus.STARTING, LabSession.phase == "reprise")
+            .values(phase="demarrage")
+        )
+        db.commit()
+        if taken.rowcount != 1:
+            return
+        session = db.get(LabSession, session_id)
+        try:
+            alive = backend.ensure_running(session.name)
+        except Exception:
+            logger.exception("Reprise impossible du lab %s", session.name)
+            alive = False
+        db.refresh(session)
+        if session.status != LabStatus.STARTING:
+            return  # arrêté par l'apprenant pendant la reprise
+        if alive:
+            session.status = LabStatus.RUNNING
+            session.phase = "pret"
+            db.commit()
+        else:
+            session.error = "Votre lab n'a pas pu reprendre. Vous pouvez en démarrer un nouveau."
+            stop_session(db, backend, session)
+
+
+def _spawn(fn, *args) -> None:
+    threading.Thread(target=fn, args=args, daemon=True, name="labs-start").start()
+
+
+def promote_queue(
+    db: Session,
+    factory: sessionmaker,
+    settings: Settings,
+    backend: LabBackend,
+    catalog: dict[str, LabDefinition],
+    now: datetime,
+    spawn=None,
+) -> int:
+    """Fait entrer dans la plateforme les apprenants en attente, dans l'ordre d'arrivée.
+
+    Deux plafonds : les places libres, et les démarrages simultanés (chaque démarrage consomme ~1 CPU pendant
+    ~30 s : mille démarrages d'un coup saturent le serveur même s'il a la mémoire).
+    """
+    spawn = spawn or _spawn  # résolu à l'appel : les tests le remplacent par une exécution synchrone
+    free = min(settings.labs_max_active - slots_used(db), settings.labs_max_parallel_starts - starting_count(db))
+    if free <= 0:
+        return 0
+    waiting = db.scalars(
+        select(LabSession).where(LabSession.status == LabStatus.QUEUED).order_by(LabSession.created_at).limit(free)
+    ).all()
+    jobs: list[tuple[bool, LabDefinition | None, uuid.UUID]] = []
+    for session in waiting:
+        resuming = session.secrets is not None  # un lab en veille a déjà ses identifiants
+        lab = catalog.get(session.lab_id)
+        if not resuming and lab is None:
+            session.status, session.error = LabStatus.FAILED, "Ce lab n'est plus disponible."
+            continue
+        session.status = LabStatus.STARTING
+        session.phase = "reprise" if resuming else None
+        session.last_activity_at = now
+        session.expires_at = now + timedelta(minutes=settings.labs_ttl_minutes)
+        if not resuming:
+            session.created_at = now  # le chronomètre du SLA démarre avec le lab, pas dans la file
+        jobs.append((resuming, lab, session.id))
+    db.commit()
+    for resuming, lab, session_id in jobs:
+        if resuming:
+            spawn(run_resume, factory, settings, backend, session_id)
+        else:
+            spawn(run_start, factory, settings, backend, lab, session_id)
+    return len(jobs)
+
+
+# --- Nettoyage automatique -----------------------------------------------------------------------------------------
+
+
+@dataclass
+class JanitorState:
+    """Mémoire du nettoyage automatique (un seul processus l'exécute à la fois : voir app/labs/leader.py)."""
+
+    last_scan: datetime | None = None
+    orphans_seen: dict[str, datetime] = field(default_factory=dict)
+
+
+def refresh_activity(db: Session, backend: LabBackend, state: JanitorState, now: datetime) -> int:
+    """Marque comme actifs les labs qui ont reçu des requêtes depuis le dernier passage.
+
+    Le signal vient du journal d'Odoo, pas de la page de la plateforme : un onglet laissé ouvert ne maintient
+    plus un lab en vie, et un lab ouvert dans un autre onglet n'est pas arrêté pendant qu'on y travaille.
+    """
+    since = (state.last_scan or now - timedelta(minutes=2)).timestamp()
+    active = 0
+    for session in db.scalars(select(LabSession).where(LabSession.status == LabStatus.RUNNING)).all():
+        try:
+            if backend.has_http_activity(session.name, since):
+                session.last_activity_at = now
+                active += 1
+        except Exception:
+            logger.exception("Lecture de l'activité impossible pour le lab %s", session.name)
+    db.commit()
+    state.last_scan = now
+    return active
+
+
+def sweep_orphans(
+    db: Session, backend: LabBackend, settings: Settings, state: JanitorState, now: datetime
+) -> list[str]:
+    """Supprime les conteneurs, bases et rôles de labs qui n'appartiennent à aucune session en cours.
+
+    Une ressource n'est supprimée qu'après `labs_orphan_grace_minutes` d'orphelinat constaté : un démarrage en
+    cours ou un script de preuve (qui n'enregistre pas de session) a le temps de se terminer.
+    """
+    known = set(db.scalars(select(LabSession.name).where(LabSession.status.in_(ACTIVE))).all())
+    orphans = (backend.list_lab_containers() | backend.list_lab_resources()) - known
+    for name in set(state.orphans_seen) - orphans:
+        del state.orphans_seen[name]  # la ressource a disparu ou est redevenue légitime
+    grace = timedelta(minutes=settings.labs_orphan_grace_minutes)
+    removed: list[str] = []
+    for name in sorted(orphans):
+        if now - state.orphans_seen.setdefault(name, now) >= grace:
+            _safe_stop(backend, name)
+            state.orphans_seen.pop(name, None)
+            removed.append(name)
+    if removed:
+        logger.warning("Ressources de lab orphelines supprimées : %s", ", ".join(removed))
+    return removed
+
+
+def capacity_report(db: Session, settings: Settings, backend: LabBackend | None = None) -> dict:
+    """État de la capacité : places, file, veille, et adéquation avec la mémoire de la machine Docker."""
+    counts = {str(k): v for k, v in db.execute(
+        select(LabSession.status, func.count()).where(LabSession.status.in_(ACTIVE)).group_by(LabSession.status)
+    ).all()}  # fmt: skip
+    report = {
+        "running": counts.get("running", 0),
+        "starting": counts.get("starting", 0),
+        "sleeping": counts.get("sleeping", 0),
+        "queued": counts.get("queued", 0),
+        "slots_max": settings.labs_max_active,
+        "memory_per_lab_mb": settings.labs_memory_mb,
+        "required_mb": settings.labs_max_active * settings.labs_memory_mb + settings.labs_infra_memory_mb,
+    }
+    report["slots_used"] = report["running"] + report["starting"]
+    if backend is not None:
+        try:
+            host = backend.host_memory_mb()
+        except Exception:
+            host = None
+        report["host_memory_mb"] = host
+        if host is not None:
+            report["fits"] = report["required_mb"] <= host
+            report["safe_slots"] = max(0, (host - settings.labs_infra_memory_mb) // settings.labs_memory_mb)
+    return report
+
+
+def maintenance(
+    factory: sessionmaker,
+    settings: Settings,
+    backend: LabBackend,
+    catalog: dict[str, LabDefinition],
+    state: JanitorState,
+    now: datetime,
+    spawn=None,
+) -> dict[str, int]:
+    """Un passage du nettoyage automatique : activité, veille, expiration, file d'attente, orphelins.
+
+    L'ordre compte : l'activité est relevée d'abord (un lab utilisé ne dort ni n'expire), la veille et les
+    expirations libèrent des places, puis la file d'attente les attribue.
+    """
+    steps = [
+        ("actifs", lambda db: refresh_activity(db, backend, state, now)),
+        ("veille", lambda db: hibernate_idle(db, backend, settings, now)),
+        ("arretes", lambda db: reap(db, backend, settings, now)),
+        ("promus", lambda db: promote_queue(db, factory, settings, backend, catalog, now, spawn)),
+        ("orphelins", lambda db: len(sweep_orphans(db, backend, settings, state, now))),
+    ]
+    summary: dict[str, int] = {}
+    for label, step in steps:
+        try:
+            with factory() as db:
+                summary[label] = step(db)
+        except Exception:
+            logger.exception("Nettoyage des labs : étape « %s » en échec", label)
+    return summary
 
 
 def ensure_alive(db: Session, backend: LabBackend, session: LabSession) -> bool:
