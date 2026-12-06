@@ -28,6 +28,7 @@ from app.entretiens import (
     score_oral,
 )
 from app.models import Certificate, InterviewAttempt, LabAttempt, LabSession, LessonProgress, User
+from app.notifications import notify
 from app.routers.labs import user_version
 
 router = APIRouter(prefix="/entretiens", tags=["entretiens"])
@@ -190,6 +191,15 @@ def _finish(
             issued_at=now,
         )
         db.add(certificate)
+        # Cloche : même transaction que le grade et le certificat, donc jamais l'un sans l'autre.
+        notify(db, user.id, "grade", {"grade": attempt.grade, "titre": grade_for_level(attempt.grade).title}, now)
+        notify(
+            db,
+            user.id,
+            "certificat",
+            {"numero": certificate.number, "grade": attempt.grade, "titre": grade_for_level(attempt.grade).title},
+            now,
+        )
     db.commit()
     return certificate
 

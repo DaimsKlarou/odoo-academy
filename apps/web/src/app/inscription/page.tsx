@@ -1,8 +1,10 @@
 "use client";
 
+import { CameraIcon } from "@heroicons/react/24/outline";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AuthShell, PasswordField } from "@/components/auth-shell";
+import { AvatarPicker } from "@/components/avatar-picker";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
@@ -16,6 +18,7 @@ function RegisterForm() {
   const next = safeNext(useSearchParams().get("suite"));
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [photo, setPhoto] = useState<Blob | null>(null); // facultative : envoyée juste après la création du compte
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,7 +31,7 @@ function RegisterForm() {
     setPending(true);
     setError(null);
     try {
-      await register(String(form.get("email")), password, String(form.get("name")));
+      await register(String(form.get("email")), password, String(form.get("name")), photo);
       router.push(next);
     } catch (err) {
       // Même message que l'adresse existe ou non (l'API ne révèle pas les comptes existants).
@@ -57,6 +60,26 @@ function RegisterForm() {
         hint="12 caractères minimum."
       />
       <PasswordField label="Confirmer le mot de passe" name="confirm" autoComplete="new-password" minLength={12} />
+      <div>
+        <span className="text-sm font-semibold">
+          Photo de profil <span className="font-normal text-muted">(facultatif)</span>
+        </span>
+        <div className="mt-2">
+          <AvatarPicker
+            onPick={setPhoto}
+            disabled={pending}
+            label="Ajouter une photo"
+            placeholder={
+              <span
+                aria-hidden
+                className="flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-dashed border-border text-muted"
+              >
+                <CameraIcon className="h-7 w-7" />
+              </span>
+            }
+          />
+        </div>
+      </div>
       {error && (
         <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-sm text-bad">
           {error}

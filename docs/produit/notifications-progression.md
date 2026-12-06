@@ -40,6 +40,10 @@ en ouvrant plusieurs onglets (règle 10 du référentiel sécurité).
 | Push (PWA, Web Push + VAPID) | Rappels et événements importants | **Sur iPhone : uniquement si la PWA est installée sur l'écran d'accueil (iOS 16.4 ou plus récent)** |
 | E-mail | Secours et bilan hebdomadaire | Lien de désinscription dans chaque e-mail |
 
+> **État de livraison (06/12/2026)** : la **cloche** existe, avec les types `grade`, `certificat` et `mention`
+> (voir le §6). Le seul message envoyé par e-mail est le rappel quotidien (`app/rappels.py`). Le push, les autres
+> rappels et le type `defi` restent à faire.
+
 ### Types de notifications
 | Notification | Quand | Canaux |
 |---|---|---|
@@ -125,3 +129,48 @@ Le calcul de la maîtrise et l'envoi des rappels tournent dans des **tâches pla
 - Les abonnements push sont supprimés quand l'apprenant se désabonne ou supprime son compte.
 - La clé privée VAPID est un secret serveur (règles 18 et 19) ; seule la clé publique va au navigateur.
 - Le temps, la série et la maîtrise sont visibles par l'apprenant et ses mentors, **pas** par les autres apprenants.
+
+## 6. Livré : cloche de notifications et photo de profil (06/12/2026)
+
+### Cloche (en-tête, à la place du nom affiché)
+- **API** : `GET /me/notifications?limit=` (1 à 50, 20 par défaut) renvoie `{unread, items[{id, kind, payload,
+  created_at, read}]}` ; `POST /me/notifications/lues` marque comme lues toutes les notifications **de la personne
+  connectée** (jamais celles d'une autre).
+- **Types produits aujourd'hui** :
+  - `grade` et `certificat` : à la réussite d'un entretien, dans la même transaction que le grade et le certificat
+    (jamais l'un sans l'autre). Un entretien échoué ne notifie rien.
+  - `mention` : un message de la discussion contenant `@pseudo`. Seules sont prévenues les personnes **actives** qui
+    **peuvent lire l'espace** (grade suffisant, ou équipe pédagogique) : une mention ne révèle pas un espace fermé.
+    Jamais l'auteur, insensible à la casse, une adresse e-mail n'est pas une mention, au plus **5 personnes par
+    message** (anti-inondation).
+  - `defi` : **réservé**. Pour l'émettre, appeler `notify(db, user_id, "defi", {...}, now)` (`app/notifications.py`)
+    et ajouter son texte dans `describe()` de `components/notification-bell.tsx`.
+- **Historique de 30 jours** : les lignes plus anciennes ne sont jamais renvoyées, et celles d'une personne sont
+  effacées à chaque nouvelle notification qui la concerne (requête indexée sur `user_id, created_at`). Il n'y a donc
+  pas de tâche planifiée supplémentaire ; une personne qui ne reçoit plus rien garde ses anciennes lignes
+  (invisibles) jusqu'à la suppression de son compte, qui les efface en cascade.
+- **Affichage** : relève toutes les 30 s, **seulement quand l'onglet est visible**, et au retour sur l'onglet ;
+  pastille avec le nombre de non lues (99+ au-delà) ; « Tout marquer comme lu » ; Échap, clic extérieur ou sortie du
+  focus ferment le panneau. Une coupure réseau est sans effet : la cloche garde son état et réessaie.
+- **Limite connue** : chaque onglet visible fait une requête indexée toutes les 30 s. C'est largement suffisant pour
+  des milliers d'apprenants ; au-delà de quelques dizaines de milliers de personnes connectées en même temps, passer
+  à des événements poussés par le serveur (SSE ou WebSocket) au lieu de la relève.
+- **Écart avec l'ébauche du §4** : la table `notifications` n'a ni `channels_sent` (pas de push ni d'e-mail pour
+  l'instant) ni `notification_preference`.
+
+### Photo de profil
+- **API** : `PUT /me/avatar` (corps = image brute JPEG, PNG ou WebP), `GET /me/avatar`, `DELETE /me/avatar` ;
+  `users.avatar_version` vaut 0 sans photo et augmente à chaque changement (il renouvelle l'image en cache).
+- **Contrôle du fichier envoyé** (règle 11) : type vérifié **par signature** (ni extension ni en-tête), 2 Mo au
+  maximum côté serveur, 25 mégapixels au maximum, GIF et SVG refusés, puis décodage, recadrage carré, réduction à
+  256 x 256 et **réencodage WebP** : EXIF, position GPS et contenu actif sont écartés. 10 changements par heure au
+  plus, jeton CSRF obligatoire. Le navigateur recadre déjà la photo à 256 px avant l'envoi : une photo de téléphone de
+  plusieurs Mo (10 Mo maximum) passe donc sans dépasser la limite du serveur.
+- **Confidentialité** : la photo n'est lisible que par **son propriétaire** (`Cache-Control: private, no-cache`,
+  `nosniff`). La montrer aux autres (classement, discussion, défis) demandera une route dédiée avec une règle de
+  visibilité et le consentement de la personne.
+- **Stockage** : table `user_avatars` (quelques dizaines de Ko par photo) ; suppression en cascade avec le compte.
+  À migrer vers un stockage objet si la volumétrie le justifie.
+- **Interface** : l'avatar (photo, ou initiales sur fond coloré par défaut) ouvre un menu avec le nom, l'e-mail,
+  « Ajouter/Changer la photo », Réglages, Console (équipe pédagogique) et Déconnexion. La photo est proposée, sans
+  être obligatoire, à l'inscription et dans Réglages (section « Photo de profil »).

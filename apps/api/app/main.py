@@ -34,6 +34,7 @@ from app.routers import (
     academie,
     admin,
     auth,
+    avatar,
     aventure,
     carriere,
     certificats,
@@ -44,6 +45,7 @@ from app.routers import (
     labs,
     me,
     notes,
+    notifications,
     onboarding,
 )
 
@@ -220,6 +222,8 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(me.router)
+    app.include_router(avatar.router)
+    app.include_router(notifications.router)
     app.include_router(admin.router)
     app.include_router(labs.router)
     app.include_router(onboarding.router)

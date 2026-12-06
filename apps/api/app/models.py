@@ -12,6 +12,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     TypeDecorator,
@@ -82,6 +83,9 @@ class User(Base):
     theme: Mapped[str] = mapped_column(String(8), default="system", server_default="system")
     reminder_hour: Mapped[int | None] = mapped_column(Integer, nullable=True)
     reduced_motion: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+    # Photo de profil : 0 = aucune ; sinon un numéro qui change à chaque nouvelle photo (invalide le cache navigateur).
+    avatar_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 class RefreshToken(Base):
@@ -307,6 +311,31 @@ class PasswordReset(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
     used_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class UserAvatar(Base):
+    """Photo de profil : image réencodée par le serveur (WebP 256x256), jamais le fichier envoyé par l'utilisateur."""
+
+    __tablename__ = "user_avatars"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    content_type: Mapped[str] = mapped_column(String(32), default="image/webp")
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Notification(Base):
+    """Notification du centre de notifications (la cloche) : historique de 30 jours, lue ou non."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (Index("ix_notification_user_at", "user_id", "created_at"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(32))  # grade, certificat, mention (et défi, à venir)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    read_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
 class AdventureProgress(Base):

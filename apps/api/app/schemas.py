@@ -1,7 +1,7 @@
 """Schémas d'entrée et de sortie. Entrées strictes : tout champ inconnu est refusé (règle 7)."""
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from zoneinfo import available_timezones
 
@@ -69,6 +69,20 @@ class UserOut(BaseModel):
     theme: str = "system"
     reminder_hour: int | None = None
     reduced_motion: bool = False
+    avatar_version: int = 0  # 0 = pas de photo ; sinon à passer en paramètre de /me/avatar pour le cache
+
+
+class NotificationOut(BaseModel):
+    id: int
+    kind: str
+    payload: dict
+    created_at: datetime
+    read: bool
+
+
+class NotificationsOut(BaseModel):
+    unread: int
+    items: list[NotificationOut]
 
 
 class SessionOut(BaseModel):

@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { AvatarPicker } from "@/components/avatar-picker";
 import { RequireAuth } from "@/components/require-auth";
+import { UserAvatar } from "@/components/user-avatar";
 import { ApiError, api, type User } from "@/lib/api";
+import { deleteAvatar, uploadAvatar } from "@/lib/avatar";
 import { useSession } from "@/lib/session";
 
 function Settings() {
@@ -26,6 +29,16 @@ function Settings() {
     }
   }
 
+  async function removePhoto() {
+    setMessage(null);
+    try {
+      setUser(await deleteAvatar());
+      setMessage("Photo supprimée.");
+    } catch (e) {
+      setMessage(e instanceof ApiError ? e.message : "Suppression impossible.");
+    }
+  }
+
   async function changePassword() {
     setPwMessage(null);
     try {
@@ -43,6 +56,27 @@ function Settings() {
       <p className="label">Réglages</p>
       <h1 className="mt-1 text-2xl font-semibold">Préférences</h1>
       {message && <p className="mt-3 text-sm text-muted" role="status">{message}</p>}
+
+      <section id="photo" className="panel mt-6 scroll-mt-20 space-y-3 p-5">
+        <h2 className="font-semibold">Photo de profil</h2>
+        <AvatarPicker
+          showPreview={false}
+          label={user.avatar_version > 0 ? "Changer la photo" : "Ajouter une photo"}
+          placeholder={<UserAvatar user={user} size={72} />}
+          onPick={async (photo) => {
+            if (!photo) return;
+            setMessage(null);
+            setUser(await uploadAvatar(photo));
+            setMessage("Photo enregistrée.");
+          }}
+        />
+        {user.avatar_version > 0 && (
+          <button type="button" onClick={removePhoto} className="text-sm text-muted underline hover:text-foreground">
+            Supprimer la photo
+          </button>
+        )}
+        <p className="text-xs text-muted">Pour l&apos;instant, votre photo n&apos;est visible que par vous.</p>
+      </section>
 
       <section className="panel mt-6 space-y-4 p-5">
         <label className="block text-sm">

@@ -26,12 +26,15 @@ type Options = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: un
 
 function send(path: string, { method = "GET", body }: Options): Promise<Response> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  // Un fichier (Blob) part tel quel, avec son type ; tout le reste part en JSON.
+  const raw = body instanceof Blob ? body : null;
+  if (raw) headers["Content-Type"] = raw.type || "application/octet-stream";
+  else if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
   return fetch(`/backend${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : (raw ?? JSON.stringify(body)),
     credentials: "same-origin",
     cache: "no-store",
   });
@@ -92,7 +95,20 @@ export type User = {
   theme: "system" | "light" | "dark";
   reminder_hour: number | null;
   reduced_motion: boolean;
+  /** 0 = pas de photo ; sinon change à chaque nouvelle photo (sert à renouveler l'image en cache). */
+  avatar_version: number;
 };
+
+/** Notification de la cloche. `defi` est réservé aux défis entre utilisateurs (à venir). */
+export type AppNotification = {
+  id: number;
+  kind: "grade" | "certificat" | "mention" | "defi" | (string & {});
+  payload: Record<string, unknown>;
+  created_at: string;
+  read: boolean;
+};
+
+export type NotificationsState = { unread: number; items: AppNotification[] };
 
 export type Ticket = {
   client: string;

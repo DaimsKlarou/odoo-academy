@@ -2,12 +2,13 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, setCsrfToken, type User } from "@/lib/api";
+import { uploadAvatar } from "@/lib/avatar";
 
 type SessionState = {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, displayName: string) => Promise<void>;
+  register: (email: string, password: string, displayName: string, photo?: Blob | null) => Promise<void>;
   logout: () => Promise<void>;
   setUser: (user: User) => void;
 };
@@ -52,9 +53,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const register = useCallback(
-    async (email: string, password: string, displayName: string) => {
+    async (email: string, password: string, displayName: string, photo?: Blob | null) => {
       await api("/auth/register", { method: "POST", body: { email, password, display_name: displayName } });
       await login(email, password);
+      if (photo) {
+        // La photo est facultative : un échec ne doit jamais empêcher l'inscription (le menu proposera « Ajouter une photo »).
+        try {
+          setUser(await uploadAvatar(photo));
+        } catch {
+          // on garde le compte tel quel, sans photo
+        }
+      }
     },
     [login],
   );
