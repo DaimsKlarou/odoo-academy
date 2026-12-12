@@ -5,6 +5,7 @@ ordre: 2
 titre: Vues héritées, droits et règles d'enregistrement
 duree_minutes: 18
 xp: 30
+lab: modules-sur-mesure-deb-1
 contenu: |
   ## Hériter d'une vue avec xpath
   Pour ajouter un champ dans un formulaire natif, on ne copie pas la vue : on crée une vue qui **hérite** de l'originale.

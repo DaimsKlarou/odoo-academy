@@ -5,6 +5,7 @@ ordre: 3
 titre: 'Mises en situation : accès, vues et lenteurs'
 duree_minutes: 20
 xp: 30
+lab: debogage-deb-1
 contenu: |
   ## Cas 1 : une acheteuse ne peut plus créer d'article
   Symptôme : `AccessError` à la création d'un produit, alors que l'administrateur n'a aucun problème.

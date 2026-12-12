@@ -1,0 +1,31 @@
+id: orm-deb-1
+module: orm
+niveau: debutant
+titre: Nettoyer les données d'une pharmacie avec du code
+xp: 400
+odoo_modules: [sale_management]
+versions: [19]
+
+ticket:
+  client: Pharmacie Riviera Palmeraie
+  commune: Cocody
+  interlocuteur: M. Éric Gnahoré, pharmacien titulaire
+  priorite: P3
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Notre base compte des centaines de fiches et personne n'a le temps de les corriger à la main. Pouvez-vous
+    le faire par programme, en une fois ?
+    1. Notre catalogue contient d'anciens articles dont le nom commence par « [ANCIEN] ». Nous ne les vendons plus :
+       il faut les retirer des listes, mais sans les supprimer (nous avons des factures dessus) ;
+    2. nous voulons repérer nos clients fidèles, ceux qui ont au moins 3 commandes confirmées. Un devis non confirmé
+       ne compte pas. Ils doivent porter l'étiquette « Client fidèle », et eux seuls ;
+    3. sur la fiche client, nous voulons voir en permanence le nombre de commandes confirmées, dans un champ
+       nommé « x_nb_commandes » (il doit rester juste quand une nouvelle commande est confirmée).
+    Merci de ne rien supprimer ni modifier d'autre.
+
+objectifs:
+  - Archiver (sans supprimer) tous les articles « [ANCIEN] » avec une action serveur en Python
+  - Étiqueter « Client fidèle » les clients ayant au moins 3 commandes confirmées, et eux seuls
+  - Créer le champ calculé x_nb_commandes sur les clients (nombre de commandes confirmées)
+  - Ne supprimer ni modifier aucune autre donnée

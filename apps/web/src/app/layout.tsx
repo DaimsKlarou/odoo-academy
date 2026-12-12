@@ -49,8 +49,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col font-sans">
         <SessionProvider>
-          <header className="sticky top-0 z-40 border-b border-border bg-surface/80 backdrop-blur-md">
-            <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+          {/* Hauteur fixe de 57 px : le rail latéral, la carte de la ville et les labs s'y calent (calc(100vh-57px)). Pleine largeur, comme le rail. */}
+          <header className="sticky top-0 z-40 h-[57px] border-b border-border bg-surface/80 backdrop-blur-md">
+            <nav className="flex h-full items-center justify-between px-4 md:px-6">
               <Link
                 href="/"
                 className="flex items-center gap-2 font-semibold text-foreground"

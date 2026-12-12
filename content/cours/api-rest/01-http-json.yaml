@@ -5,6 +5,7 @@ ordre: 1
 titre: "HTTP et JSON : les bases de toute API"
 duree_minutes: 15
 xp: 30
+lab: api-rest-deb-1
 contenu: |
   ## Une requête, une réponse
   HTTP est un protocole **requête / réponse** : le client envoie une requête, le serveur renvoie une réponse.

@@ -5,6 +5,7 @@ ordre: 2
 titre: "Recordsets, domaines et environnement"
 duree_minutes: 16
 xp: 30
+lab: orm-deb-1
 contenu: |
   ## L'environnement
   Tout part de `self.env`, l'environnement de l'appel :

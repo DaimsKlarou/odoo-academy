@@ -1,0 +1,723 @@
+{
+ "produits": [
+  {
+   "sku": "CIM-50",
+   "nom": "Ciment CPJ 45 (sac de 50 kg)",
+   "prix": 6500
+  },
+  {
+   "sku": "FER-10",
+   "nom": "Fer à béton 10 mm (barre de 12 m)",
+   "prix": 4200
+  },
+  {
+   "sku": "SAB-01",
+   "nom": "Sable de lagune (m3)",
+   "prix": 9000
+  },
+  {
+   "sku": "PEI-20",
+   "nom": "Peinture blanche 20 L",
+   "prix": 28500
+  },
+  {
+   "sku": "TUY-32",
+   "nom": "Tuyau PVC 32 mm (barre de 6 m)",
+   "prix": 3800
+  }
+ ],
+ "commandes": [
+  {
+   "ref": "WEB-0001",
+   "client": {
+    "nom": "Moussa Sylla",
+    "email": "moussa.sylla@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "SAB-01",
+     "qte": 17
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0002",
+   "client": {
+    "nom": "Mariam Diallo",
+    "email": "mariam.diallo@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 20
+    },
+    {
+     "sku": "FER-10",
+     "qte": 18
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 14
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0003",
+   "client": {
+    "nom": "Nathalie Gnahoré",
+    "email": "nathalie.gnahore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 15
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 8
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 1
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0004",
+   "client": {
+    "nom": "Kouassi Aka",
+    "email": "kouassi.aka@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 4
+    },
+    {
+     "sku": "TUY-32",
+     "qte": 15
+    },
+    {
+     "sku": "FER-10",
+     "qte": 1
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0005",
+   "client": {
+    "nom": "Awa Traoré",
+    "email": "awa.traore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "PEI-20",
+     "qte": 13
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 9
+    },
+    {
+     "sku": "CIM-50",
+     "qte": 12
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0006",
+   "client": {
+    "nom": "Salimata Ouattara",
+    "email": "salimata.ouattara@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "PEI-20",
+     "qte": 11
+    },
+    {
+     "sku": "CIM-50",
+     "qte": 3
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0007",
+   "client": {
+    "nom": "Yao Brou",
+    "email": "yao.brou@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 15
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 5
+    },
+    {
+     "sku": "FER-10",
+     "qte": 19
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0008",
+   "client": {
+    "nom": "Nathalie Gnahoré",
+    "email": "nathalie.gnahore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 12
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 15
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0009",
+   "client": {
+    "nom": "Aya N'Dri",
+    "email": "aya.ndri@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 19
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 18
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0010",
+   "client": {
+    "nom": "Ibrahim Koné",
+    "email": "ibrahim.kone@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 17
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 20
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0011",
+   "client": {
+    "nom": "Salimata Ouattara",
+    "email": "salimata.ouattara@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "PEI-20",
+     "qte": 14
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 19
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0012",
+   "client": {
+    "nom": "Fatou Bamba",
+    "email": "fatou.bamba@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 19
+    },
+    {
+     "sku": "CIM-50",
+     "qte": 8
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0013",
+   "client": {
+    "nom": "Seydou Coulibaly",
+    "email": "seydou.coulibaly@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 17
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0014",
+   "client": {
+    "nom": "Aya N'Dri",
+    "email": "aya.ndri@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 5
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 16
+    },
+    {
+     "sku": "FER-10",
+     "qte": 8
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0015",
+   "client": {
+    "nom": "Mariam Diallo",
+    "email": "mariam.diallo@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "PEI-20",
+     "qte": 16
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0016",
+   "client": {
+    "nom": "Jean-Marc Yapi",
+    "email": "jeanmarc.yapi@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 13
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 10
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 18
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0017",
+   "client": {
+    "nom": "Fatou Bamba",
+    "email": "fatou.bamba@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 14
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 7
+    },
+    {
+     "sku": "FER-10",
+     "qte": 10
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0018",
+   "client": {
+    "nom": "Awa Traoré",
+    "email": "awa.traore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 5
+    },
+    {
+     "sku": "TUY-32",
+     "qte": 20
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0019",
+   "client": {
+    "nom": "Moussa Sylla",
+    "email": "moussa.sylla@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 12
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 7
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0020",
+   "client": {
+    "nom": "Mariam Diallo",
+    "email": "mariam.diallo@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "PEI-20",
+     "qte": 17
+    },
+    {
+     "sku": "TUY-32",
+     "qte": 16
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0021",
+   "client": {
+    "nom": "Nathalie Gnahoré",
+    "email": "nathalie.gnahore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 10
+    },
+    {
+     "sku": "CIM-50",
+     "qte": 11
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0022",
+   "client": {
+    "nom": "Kouassi Aka",
+    "email": "kouassi.aka@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 17
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 9
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0023",
+   "client": {
+    "nom": "Awa Traoré",
+    "email": "awa.traore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "FER-10",
+     "qte": 16
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 3
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0024",
+   "client": {
+    "nom": "Salimata Ouattara",
+    "email": "salimata.ouattara@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "SAB-01",
+     "qte": 4
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 7
+    },
+    {
+     "sku": "FER-10",
+     "qte": 14
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0025",
+   "client": {
+    "nom": "Yao Brou",
+    "email": "yao.brou@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "PEI-20",
+     "qte": 1
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0026",
+   "client": {
+    "nom": "Nathalie Gnahoré",
+    "email": "nathalie.gnahore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 15
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0027",
+   "client": {
+    "nom": "Aya N'Dri",
+    "email": "aya.ndri@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 7
+    },
+    {
+     "sku": "CIM-50",
+     "qte": 8
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 4
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0028",
+   "client": {
+    "nom": "Ibrahim Koné",
+    "email": "ibrahim.kone@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 12
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 5
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 1
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0029",
+   "client": {
+    "nom": "Salimata Ouattara",
+    "email": "salimata.ouattara@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 5
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 18
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0030",
+   "client": {
+    "nom": "Fatou Bamba",
+    "email": "fatou.bamba@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "PEI-20",
+     "qte": 19
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0031",
+   "client": {
+    "nom": "Seydou Coulibaly",
+    "email": "seydou.coulibaly@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 17
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0032",
+   "client": {
+    "nom": "Aya N'Dri",
+    "email": "aya.ndri@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 6
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 5
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0033",
+   "client": {
+    "nom": "Mariam Diallo",
+    "email": "mariam.diallo@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "SAB-01",
+     "qte": 5
+    },
+    {
+     "sku": "PEI-20",
+     "qte": 17
+    },
+    {
+     "sku": "FER-10",
+     "qte": 7
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0034",
+   "client": {
+    "nom": "Jean-Marc Yapi",
+    "email": "jeanmarc.yapi@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 13
+    },
+    {
+     "sku": "TUY-32",
+     "qte": 3
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0035",
+   "client": {
+    "nom": "Fatou Bamba",
+    "email": "fatou.bamba@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "SAB-01",
+     "qte": 12
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0036",
+   "client": {
+    "nom": "Awa Traoré",
+    "email": "awa.traore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "CIM-50",
+     "qte": 17
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0037",
+   "client": {
+    "nom": "Moussa Sylla",
+    "email": "moussa.sylla@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "SAB-01",
+     "qte": 15
+    },
+    {
+     "sku": "TUY-32",
+     "qte": 11
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0038",
+   "client": {
+    "nom": "Mariam Diallo",
+    "email": "mariam.diallo@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "PEI-20",
+     "qte": 15
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0039",
+   "client": {
+    "nom": "Nathalie Gnahoré",
+    "email": "nathalie.gnahore@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 19
+    },
+    {
+     "sku": "FER-10",
+     "qte": 17
+    },
+    {
+     "sku": "CIM-50",
+     "qte": 7
+    }
+   ]
+  },
+  {
+   "ref": "WEB-0040",
+   "client": {
+    "nom": "Kouassi Aka",
+    "email": "kouassi.aka@brico-client.example"
+   },
+   "lignes": [
+    {
+     "sku": "TUY-32",
+     "qte": 15
+    },
+    {
+     "sku": "SAB-01",
+     "qte": 20
+    }
+   ]
+  }
+ ]
+}

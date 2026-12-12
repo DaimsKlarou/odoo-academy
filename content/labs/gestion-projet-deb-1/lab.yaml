@@ -1,0 +1,33 @@
+id: gestion-projet-deb-1
+module: gestion-projet
+niveau: debutant
+titre: "Cadrer un déploiement Odoo : fit-gap, priorités et recette"
+xp: 450
+odoo_modules: [project]
+versions: [19]
+
+ticket:
+  client: Les Délices de Marcory
+  commune: Marcory
+  interlocuteur: Mme Aïcha Touré, directrice des opérations
+  priorite: P3
+  sla_minutes: 50
+  message: |
+    Bonjour,
+    Nous avons terminé les ateliers de cadrage. Vous trouverez dans le projet « Déploiement Odoo — Les Délices de
+    Marcory » (application Projet) nos 8 besoins, un par tâche, avec ce que nous avons dit en atelier.
+    Il nous faut votre analyse avant de signer le planning :
+    1. pour chaque besoin, dites s'il est un « Fit » (couvert par le standard ou par un simple paramétrage d'Odoo)
+       ou un « Gap » (nécessite un développement ou un connecteur) : utilisez les étiquettes ;
+    2. pour chaque Gap uniquement, donnez une priorité d'après ce que nous avons dit en atelier : « Indispensable
+       au démarrage », « Souhaitable » ou « Plus tard » ;
+    3. ajoutez au projet une tâche « Recette utilisateurs » : elle doit avoir un responsable et une échéance. Le
+       directeur exige au moins 2 semaines entre la fin de la recette et la date de mise en production, qui est la
+       date de fin du projet, pour corriger les anomalies.
+    Ne supprimez et ne renommez aucun besoin : nous les relirons un par un.
+
+objectifs:
+  - Qualifier chacun des 8 besoins avec l'étiquette « Fit » ou « Gap »
+  - Donner une priorité (étiquette) à chaque Gap, d'après ce qui a été dit en atelier
+  - Créer la tâche « Recette utilisateurs » avec un responsable et une échéance respectant les 2 semaines avant la mise en production
+  - Ne supprimer ni renommer aucun besoin

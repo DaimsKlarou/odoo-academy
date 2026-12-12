@@ -1,0 +1,36 @@
+id: securite-deb-1
+module: securite
+niveau: debutant
+titre: Auditer les accès d'une PME après un départ
+xp: 350
+odoo_modules: [sale_management, purchase]
+versions: [19]
+# Le correcteur interroge Odoo avec les droits réels de ces utilisateurs (ce que chacun voit et peut faire).
+api_key_users: [a.bamba, m.kouame, k.diallo]
+
+ticket:
+  client: Quincaillerie Adjamé SARL
+  commune: Adjamé
+  interlocuteur: M. Sékou Diomandé, directeur
+  priorite: P2
+  sla_minutes: 45
+  message: |
+    Bonjour,
+    Après le départ d'un commercial, nous avons demandé à un ami de jeter un œil à nos accès. Il nous a fait peur :
+    - Seydou Coulibaly a quitté l'entreprise il y a trois semaines, mais son compte fonctionne toujours : il peut
+      encore se connecter et consulter nos devis. Nous voulons pourtant garder tout l'historique de ses ventes ;
+    - Adama Bamba, notre nouveau vendeur, voit les devis de tous ses collègues. Les prix négociés sont
+      confidentiels : chaque vendeur ne doit voir que les siens ;
+    - notre acheteur, Kader Diallo, peut ouvrir les réglages de l'application et modifier les utilisateurs. Il doit
+      seulement gérer les achats ;
+    - n'importe qui peut se créer lui-même un compte depuis la page de connexion. Nous ne voulons des comptes que
+      sur invitation de notre part.
+    Merci de corriger cela sans gêner personne : Mariam Kouamé (vendeuse), Adama et Kader doivent continuer à
+    travailler normalement.
+
+objectifs:
+  - Désactiver le compte de Seydou Coulibaly sans supprimer son historique de ventes
+  - Limiter Adama Bamba à ses propres devis
+  - Retirer à Kader Diallo l'accès aux réglages en lui laissant les achats
+  - Passer la création des comptes clients « sur invitation »
+  - Vérifier que Mariam, Adama et Kader gardent l'accès dont ils ont besoin

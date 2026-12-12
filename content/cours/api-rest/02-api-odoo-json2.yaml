@@ -5,6 +5,7 @@ ordre: 2
 titre: "Les API d'Odoo : XML-RPC, JSON-RPC et JSON-2"
 duree_minutes: 16
 xp: 30
+lab: api-rest-deb-1
 contenu: |
   ## Ce que les API d'Odoo exposent
   Les API externes d'Odoo n'inventent rien : elles appellent les **méthodes publiques de l'ORM**

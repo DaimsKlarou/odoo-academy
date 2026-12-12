@@ -5,6 +5,7 @@ ordre: 1
 titre: "Modèles, champs, relations et contraintes"
 duree_minutes: 16
 xp: 30
+lab: orm-deb-1
 contenu: |
   ## Un ORM, c'est quoi ?
   Un **ORM** (correspondance objet-relationnel) fait le lien entre des classes Python et des tables SQL.

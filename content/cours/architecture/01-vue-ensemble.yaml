@@ -5,6 +5,7 @@ ordre: 1
 titre: "Vue d'ensemble : du clic à la base de données"
 duree_minutes: 15
 xp: 30
+lab: architecture-deb-1
 contenu: |
   ## Trois tiers et un filestore
   Odoo est une application web en **trois tiers** :

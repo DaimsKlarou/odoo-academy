@@ -1,0 +1,33 @@
+id: architecture-deb-1
+module: architecture
+niveau: debutant
+titre: Remettre d'aplomb les actions planifiées et l'adresse du serveur
+xp: 350
+odoo_modules: [contacts]
+versions: [19]
+
+ticket:
+  client: Transports Kouadio & Fils
+  commune: Yopougon
+  interlocuteur: M. Désiré Kouadio, gérant
+  priorite: P2
+  sla_minutes: 40
+  message: |
+    Bonjour,
+    Depuis la migration de notre serveur, plusieurs choses ne vont plus. Nous ne touchons pas au serveur lui-même,
+    seulement à ce qui se règle dans Odoo.
+    1. Les relances de devis expirés ne partent plus depuis deux semaines (action planifiée « Relance des devis
+       expirés »).
+    2. Le serveur ralentit toutes les minutes : la mise à jour des statistiques de flotte (« Recalcul des
+       statistiques de flotte ») est lancée trop souvent. Elle n'a besoin de tourner qu'une seule fois par jour.
+    3. Les liens dans les e-mails envoyés à nos clients pointent vers une mauvaise adresse. Notre adresse officielle
+       est https://erp.kouadio-transports.example. Quand nous la corrigeons, elle revient d'elle-même à l'ancienne
+       valeur au bout de quelques jours.
+    Attention : la facturation des abonnements (« Facturation des abonnements ») fonctionne, n'y touchez surtout pas.
+
+objectifs:
+  - Retrouver les actions planifiées dans Réglages › Technique › Actions planifiées
+  - Réactiver l'action « Relance des devis expirés »
+  - Espacer « Recalcul des statistiques de flotte » à une exécution par jour
+  - Corriger le paramètre système web.base.url et l'empêcher de se réécrire (web.base.url.freeze)
+  - Laisser « Facturation des abonnements » intacte

@@ -5,6 +5,7 @@ ordre: 3
 titre: "Workers, crons et multi-base"
 duree_minutes: 18
 xp: 30
+lab: architecture-deb-1
 contenu: |
   ## Mode multi-thread et mode prefork
   - Avec `workers = 0` (par défaut), Odoo tourne dans **un seul processus** avec plusieurs threads : idéal

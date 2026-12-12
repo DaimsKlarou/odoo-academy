@@ -5,6 +5,7 @@ ordre: 3
 titre: Formation, mise en production, support et méthodes
 duree_minutes: 16
 xp: 30
+lab: gestion-projet-deb-1
 contenu: |
   ## Formation et conduite du changement
   - Former d'abord les **utilisateurs clés** (formation de formateurs), qui relaient ensuite auprès de leurs équipes.

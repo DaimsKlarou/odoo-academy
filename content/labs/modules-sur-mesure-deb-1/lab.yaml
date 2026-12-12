@@ -1,0 +1,37 @@
+id: modules-sur-mesure-deb-1
+module: modules-sur-mesure
+niveau: debutant
+titre: Créer un suivi des demandes d'intervention sur mesure
+xp: 450
+odoo_modules: [contacts]
+versions: [19]
+# Le correcteur teste la fonctionnalité avec les droits réels d'un technicien (utilisateur interne, pas administrateur).
+api_key_users: [t.diabate]
+
+ticket:
+  client: Plateau Services Techniques
+  commune: Plateau
+  interlocuteur: M. Lassina Diabaté, chef d'atelier
+  priorite: P3
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nos techniciens notent leurs interventions sur des feuilles volantes. Nous voulons un petit suivi dans Odoo,
+    sans attendre un gros développement. Voici ce qu'il nous faut :
+    - un nouvel objet « Demande d'intervention » (nom technique : x_demande_intervention) avec : un champ
+      « Client » (x_client_id, lien vers les contacts), un champ « Priorité » (x_priorite, liste : Basse, Normale,
+      Urgente) et un champ « Description » (x_description, texte long) ;
+    - une vue liste (client, priorité) et une vue formulaire (tous les champs) ;
+    - un menu « Interventions » pour les ouvrir ;
+    - nos techniciens (utilisateurs internes) doivent pouvoir en créer, les lire et les modifier, mais pas les
+      supprimer : seule la direction supprime. Nous testerons avec un compte de technicien (t.diabate), pas avec
+      l'administrateur.
+    Vous êtes libre de choisir la méthode : nous voulons surtout que cela marche pour nos techniciens, pas
+    seulement pour l'administrateur.
+
+objectifs:
+  - Créer le modèle x_demande_intervention avec les champs x_client_id, x_priorite et x_description
+  - Créer une vue liste et une vue formulaire du modèle
+  - Créer le menu « Interventions » qui ouvre le modèle
+  - Donner aux utilisateurs internes les droits de lecture, d'écriture et de création, sans suppression
+  - "Relire les droits d'accès du modèle (onglet « Droits d'accès ») : ils concernent les techniciens, pas seulement l'administrateur"

@@ -5,6 +5,7 @@ ordre: 1
 titre: Lire une traceback et utiliser le mode développeur
 duree_minutes: 12
 xp: 30
+lab: debogage-deb-1
 contenu: |
   ## Le mode développeur
   - Activez-le dans *Paramètres › Activer le mode développeur*, ou ajoutez `?debug=1` à l'URL.

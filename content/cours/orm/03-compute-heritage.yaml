@@ -5,6 +5,7 @@ ordre: 3
 titre: "Champs calculés, onchange et héritage de modèles"
 duree_minutes: 20
 xp: 30
+lab: orm-deb-1
 contenu: |
   ## Un champ calculé
   Un champ calculé est déclaré avec `compute='_compute_marge'` et une méthode décorée par `@api.depends` :

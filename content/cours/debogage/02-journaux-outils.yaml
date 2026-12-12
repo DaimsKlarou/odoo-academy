@@ -5,6 +5,7 @@ ordre: 2
 titre: Journaux, niveaux de log, pdb et profiler
 duree_minutes: 16
 xp: 30
+lab: debogage-deb-1
 contenu: |
   ## Le journal du serveur
   - Chaque ligne indique la date, le processus, le niveau (`INFO`, `WARNING`, `ERROR`, `CRITICAL`), la base et le *logger* (souvent le chemin du module).

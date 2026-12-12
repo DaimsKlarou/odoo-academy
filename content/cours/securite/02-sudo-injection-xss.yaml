@@ -5,6 +5,7 @@ ordre: 2
 titre: sudo, injection SQL et XSS dans QWeb
 duree_minutes: 18
 xp: 30
+lab: securite-deb-1
 contenu: |
   ## sudo() et ses risques
   - `sudo()` exécute la suite en **superutilisateur** : droits d'accès et règles d'enregistrement ignorés.

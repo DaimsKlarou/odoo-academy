@@ -47,7 +47,7 @@ export function Rail() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-surface/90 backdrop-blur-md md:sticky md:top-[57px] md:h-[calc(100vh-57px)] md:w-24 md:shrink-0 md:flex-col md:justify-start md:gap-1 md:overflow-y-auto md:border-t-0 md:border-r md:py-3"
+      className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-surface/90 backdrop-blur-md md:sticky md:top-[57px] md:h-[calc(100dvh-57px)] md:w-24 md:shrink-0 md:flex-col md:justify-start md:gap-0.5 md:overflow-y-auto md:border-t-0 md:border-r md:py-2"
     >
       {ITEMS.map((item) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -57,7 +57,7 @@ export function Rail() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`group flex-col items-center gap-1 px-1 py-2 text-[11px] font-semibold transition md:mx-2 md:rounded-xl md:py-2.5 ${
+            className={`group flex-col items-center gap-1 px-1 py-2 text-[11px] font-semibold transition md:mx-2 md:min-h-12 md:max-h-[4.25rem] md:flex-1 md:justify-center md:rounded-xl md:py-1 md:[@media(max-height:770px)]:min-h-10 md:[@media(max-height:770px)]:gap-0.5 md:[@media(max-height:770px)]:py-0.5 ${
               item.desktop ? "hidden md:flex" : "flex"
             } ${
               active
@@ -67,7 +67,7 @@ export function Rail() {
           >
             <Icon
               aria-hidden
-              className={`h-6 w-6 transition ${active ? "" : "group-hover:scale-110"}`}
+              className={`h-6 w-6 transition md:[@media(max-height:770px)]:h-5 md:[@media(max-height:770px)]:w-5 ${active ? "" : "group-hover:scale-110"}`}
               strokeWidth={active ? 2 : 1.6}
             />
             {item.label}

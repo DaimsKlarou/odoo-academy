@@ -850,13 +850,20 @@ def test_saturated_platform_refuses_instead_of_growing_the_queue_forever():
 
 def test_every_module_has_a_beginner_lab_linked_from_its_lessons():
     from app.academie import load_courses
-    from app.labs.catalog import MODULES, load_catalog
+    from app.labs.catalog import MODULES, MODULES_TECHNIQUES, load_catalog
 
     catalog = load_catalog(REPO_CONTENT)
     courses = load_courses(REPO_CONTENT)
-    assert {lab.module for lab in catalog.values()} == set(MODULES)
+    # Modules fonctionnels : un lab débutant obligatoire, relié à toutes les leçons.
+    assert {lab.module for lab in catalog.values() if lab.module in MODULES} == set(MODULES)
     for module in MODULES:
         assert f"{module}-deb-1" in catalog
         lessons = courses.module_lessons(module)
         assert lessons and all(les.lab in catalog for les in lessons), f"{module} : leçon sans lab valide"
+    # Cours techniques : lab facultatif, mais une leçon qui en cite un doit citer un lab existant de son cours.
+    assert {lab.module for lab in catalog.values()} <= {*MODULES, *MODULES_TECHNIQUES}
+    for lesson in courses.lessons.values():
+        if lesson.module in MODULES_TECHNIQUES and lesson.lab:
+            assert lesson.lab in catalog, f"{lesson.id} : lab inconnu {lesson.lab}"
+            assert catalog[lesson.lab].module == lesson.module, f"{lesson.id} : lab d'un autre cours"
     assert all(lab.versions for lab in catalog.values() if lab.seed_mode == "rpc")

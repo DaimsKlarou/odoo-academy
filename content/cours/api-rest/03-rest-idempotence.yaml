@@ -5,6 +5,7 @@ ordre: 3
 titre: "Concevoir une API REST : pagination, erreurs et idempotence"
 duree_minutes: 20
 xp: 30
+lab: api-rest-deb-1
 contenu: |
   ## Les principes REST
   - Des **ressources** désignées par des URL : `/api/v1/orders`, `/api/v1/orders/42` ;

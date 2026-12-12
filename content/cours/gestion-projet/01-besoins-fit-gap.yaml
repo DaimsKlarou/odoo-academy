@@ -5,6 +5,7 @@ ordre: 1
 titre: Recueil des besoins, ateliers et fit-gap
 duree_minutes: 15
 xp: 30
+lab: gestion-projet-deb-1
 contenu: |
   ## Le rôle de l'intégrateur
   Un projet Odoo ne consiste pas à installer des modules : il s'agit d'adapter le logiciel aux processus du client, et parfois les processus au logiciel. Tout commence par la compréhension du métier.

@@ -5,6 +5,7 @@ ordre: 1
 titre: Anatomie d'un module Odoo
 duree_minutes: 15
 xp: 30
+lab: modules-sur-mesure-deb-1
 contenu: |
   ## Un module, c'est un dossier
   Tout développement spécifique Odoo vit dans un **module** : un dossier placé dans un chemin listé par l'option `addons_path`.

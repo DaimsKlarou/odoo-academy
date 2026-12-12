@@ -5,6 +5,7 @@ ordre: 2
 titre: Spécifications, reprise de données et recette
 duree_minutes: 18
 xp: 30
+lab: gestion-projet-deb-1
 contenu: |
   ## Paramétrage ou développement
   - **Paramétrage** : réglages, données de base, vues personnalisées sans code, automatisations, rapports. Rapide, conservé aux mises à jour.

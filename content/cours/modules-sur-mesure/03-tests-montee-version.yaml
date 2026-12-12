@@ -5,6 +5,7 @@ ordre: 3
 titre: Tests automatiques et montée de version
 duree_minutes: 20
 xp: 30
+lab: modules-sur-mesure-deb-1
 contenu: |
   ## Pourquoi tester
   Un développement n'est pas terminé tant qu'il n'a pas été vérifié avec les **droits réels** des utilisateurs, pas seulement avec l'administrateur. Les tests automatiques le prouvent à chaque mise à jour.

@@ -1,0 +1,33 @@
+id: api-rest-deb-1
+module: api-rest
+niveau: debutant
+titre: Importer les commandes d'une boutique en ligne par l'API
+xp: 450
+odoo_modules: [sale_management]
+versions: [19]
+
+ticket:
+  client: Brico-Abidjan SARL
+  commune: Koumassi
+  interlocuteur: M. Franck Yao, responsable e-commerce
+  priorite: P3
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Notre boutique en ligne exporte ses commandes dans un fichier JSON : il est joint à la fiche « Boutique en
+    ligne (export) » (menu Ventes › Clients). Il contient 40 commandes, chacune avec sa référence (WEB-0001…),
+    son client (nom et e-mail) et ses lignes (référence article « sku » et quantité).
+    Un premier import fait maison s'est arrêté au milieu : les 8 premières commandes sont déjà dans Odoo.
+    Nous voulons importer les autres par l'API d'Odoo (pas à la main : l'export sera livré chaque nuit).
+    Attention, l'import sera relancé automatiquement :
+    - une commande déjà importée ne doit jamais être créée une seconde fois ;
+    - un client (identifié par son e-mail) ne doit jamais exister en double ;
+    - les montants doivent correspondre aux prix actuels du catalogue Odoo.
+    Merci de nous laisser les 40 commandes en place, une seule fois chacune.
+
+objectifs:
+  - Récupérer le fichier d'export joint à la fiche « Boutique en ligne (export) »
+  - Obtenir une clé d'API (préférences de votre compte) et appeler l'API JSON-2 d'Odoo
+  - Importer les commandes manquantes avec leurs lignes, sans recréer celles qui existent
+  - Réutiliser les clients existants (même e-mail) au lieu de les dupliquer
+  - Vérifier que relancer l'import ne change rien (idempotence)

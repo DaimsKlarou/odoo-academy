@@ -11,10 +11,19 @@ from typing import Literal
 
 import yaml
 
-LAB_ID_PATTERN = re.compile(r"^[a-z]+-(deb|int|ava)-[0-9]+$")
+# Le module peut contenir des tirets (ex. « api-rest-deb-1 ») : niveau et numéro viennent en dernier.
+LAB_ID_PATTERN = re.compile(r"^[a-z]+(-[a-z]+)*-(deb|int|ava)-[0-9]+$")
+# Modules fonctionnels : chacun doit avoir son lab débutant, relié à toutes ses leçons (test_labs.py).
 MODULES = (
     "contacts", "crm", "ventes", "achats", "inventaire", "fabrication", "compta",
     "employes", "conges", "presence", "recrutement", "paie", "siteweb",
+)  # fmt: skip
+# Cours techniques (Fondations, développement, DevOps et sécurité, projet SI) : un lab est facultatif, ajouté
+# cours par cours. Les cours sans lab (contrôleurs, OWL, DevOps…) attendent un espace de code et un bac à sable.
+MODULES_TECHNIQUES = (
+    "architecture", "python", "orm", "postgresql", "api-rest",
+    "modules-sur-mesure", "controleurs", "owl", "debogage",
+    "devops", "securite", "gestion-projet",
 )  # fmt: skip
 NIVEAUX = {"deb": "debutant", "int": "intermediaire", "ava": "avance"}
 ODOO_VERSIONS = ("17", "18", "19")
@@ -89,8 +98,8 @@ def _load(path: Path) -> LabDefinition:
     lab_id = raw["id"]
     if lab_id != path.parent.name or not LAB_ID_PATTERN.match(lab_id):
         raise ValueError(f"{path}: identifiant invalide ou différent du nom du dossier")
-    module, niveau_code, _ = lab_id.split("-")
-    if raw["module"] != module or module not in MODULES:
+    module, niveau_code, _ = lab_id.rsplit("-", 2)
+    if raw["module"] != module or module not in (*MODULES, *MODULES_TECHNIQUES):
         raise ValueError(f"{path}: le module doit être « {module} » et faire partie du programme")
     if raw["niveau"] != NIVEAUX[niveau_code]:
         raise ValueError(f"{path}: niveau incohérent avec l'identifiant")

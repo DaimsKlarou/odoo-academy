@@ -1,0 +1,27 @@
+id: debogage-deb-1
+module: debogage
+niveau: debutant
+titre: Une panne bloque la confirmation des commandes
+xp: 400
+odoo_modules: [sale_management, base_automation]
+versions: [19]
+
+ticket:
+  client: Ets Kouadio et Frères
+  commune: Marcory
+  interlocuteur: Mme Aya Kouadio, responsable commerciale
+  priorite: P1
+  sla_minutes: 30
+  message: |
+    Bonjour, c'est urgent.
+    Depuis ce matin, aucun de nos commerciaux ne peut confirmer un devis : une fenêtre d'erreur s'affiche et la
+    commande reste à l'état de devis. Nous avons des clients qui attendent leur confirmation.
+    Autre point : dans le menu « Action » d'une commande, la fonction « Calculer la marge » plante sur certains
+    devis (pas tous). Notre ancien prestataire l'avait programmée, nous ne savons pas pourquoi elle échoue.
+    Le journal du serveur est affiché sous l'écran du lab, il devrait vous aider. Merci d'intervenir vite, mais
+    sans désactiver nos contrôles : la direction tient à l'alerte sur le plafond de crédit et au calcul de marge.
+
+objectifs:
+  - Retrouver dans le journal la cause qui empêche de confirmer un devis, et la corriger
+  - Corriger le calcul de marge pour qu'il ne plante plus sur aucun devis
+  - Conserver l'alerte de plafond de crédit et le calcul de marge (ne rien désactiver ni supprimer)

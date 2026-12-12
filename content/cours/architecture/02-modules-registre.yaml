@@ -5,6 +5,7 @@ ordre: 2
 titre: "Le serveur, les modules et le registre"
 duree_minutes: 15
 xp: 30
+lab: architecture-deb-1
 contenu: |
   ## Le serveur odoo-bin
   Le serveur se lance avec `odoo-bin`, en lui passant des options en ligne de commande ou un fichier
