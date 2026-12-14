@@ -5,6 +5,7 @@ ordre: 1
 titre: "Environnement, types et compréhensions"
 duree_minutes: 15
 xp: 30
+lab: python-deb-1
 contenu: |
   ## Un environnement virtuel par projet
   Odoo dépend de nombreuses bibliothèques (psycopg2, lxml, werkzeug…) listées dans son `requirements.txt`.

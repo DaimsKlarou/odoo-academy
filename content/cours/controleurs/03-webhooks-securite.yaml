@@ -5,6 +5,7 @@ ordre: 3
 titre: Webhooks entrants et sécurité des contrôleurs
 duree_minutes: 18
 xp: 30
+lab: controleurs-deb-1
 contenu: |
   ## Recevoir un webhook
   Un webhook est un appel HTTP envoyé par un service externe (paiement, transporteur, signature électronique) pour signaler un événement.

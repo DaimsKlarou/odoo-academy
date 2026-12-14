@@ -1,0 +1,35 @@
+id: owl-deb-1
+module: owl
+niveau: debutant
+titre: Un compteur de colis dans l'interface avec OWL
+xp: 450
+odoo_modules: [base]
+versions: [19]
+
+# Espace de code : l'apprenant écrit le composant OWL du module academy_owl (squelette dans starter/).
+workspace:
+  modules: [academy_owl]
+  starter: starter
+  ouvrir: academy_owl/static/src/compteur.js
+
+ticket:
+  client: Distri-Plus Yopougon
+  commune: Yopougon
+  interlocuteur: M. Ibrahim Sanogo, chef d'entrepôt
+  priorite: P3
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    À la réception des camions, mes équipes comptent les colis à la main et se trompent souvent. Je voudrais un petit écran dans Odoo avec un grand compteur et un bouton « +1 » : à chaque colis posé sur le quai, on clique et le nombre monte tout de suite, sans recharger la page.
+    Le module « academy_owl » est prêt dans l'onglet « Code » (le menu et l'action existent, il manque le composant) :
+    1. un composant OWL « Compteur » qui garde le nombre de colis dans un état réactif (useState) et le met à jour au clic sur un bouton ;
+    2. son gabarit XML, avec le nombre affiché et le bouton relié à une méthode du composant ;
+    3. l'enregistrement du composant comme action cliente, sous le nom « academy_owl.compteur » ;
+    4. la déclaration des fichiers dans le manifeste pour qu'Odoo les charge (bundle « web.assets_backend »).
+    Pensez à cliquer sur « Appliquer » pour mettre le module à jour. Ensuite ouvrez le menu « Compteur de colis » dans l'onglet « Odoo » pour l'essayer.
+
+objectifs:
+  - Écrire un composant OWL avec un état réactif (useState)
+  - Écrire le gabarit XML et relier un bouton à une méthode avec t-on-click
+  - Enregistrer le composant dans le registre des actions du client web
+  - Déclarer les fichiers JS et XML dans les assets du manifeste (web.assets_backend)

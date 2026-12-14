@@ -3,7 +3,9 @@
 import random
 import uuid
 from datetime import datetime, timedelta
+from pathlib import Path
 
+import yaml
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -19,11 +21,55 @@ from app.academie import (
 )
 from app.db import get_db
 from app.deps import get_current_user, get_now, require_csrf
+from app.domain import deblocage
 from app.models import LessonProgress, PlacementAttempt, User
 from app.routers.labs import user_version
 
 router = APIRouter(prefix="/academie", tags=["académie"])
 _random = random.SystemRandom()
+APERCU_FILE = Path("apercu") / "applications-hors-formation.yaml"
+
+
+def load_apercu(content_dir: Path) -> dict | None:
+    """Aperçu des applications Odoo hors programme : lu une fois au démarrage, servi tel quel (contenu statique).
+
+    Le lien de documentation de chaque application est calculé ici (base officielle + chemin relatif)
+    pour que le front n'ait aucune URL à assembler. Comme les fiches, un dossier de contenu sans ce fichier
+    (jeux de contenu réduits des tests) ne bloque pas le démarrage : la route répond alors 404.
+    """
+    path = content_dir / APERCU_FILE
+    if not path.exists():
+        return None
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    base = raw["documentation"]["base"]
+    familles = [
+        {
+            "id": famille["id"],
+            "titre": famille["titre"],
+            "resume": famille["resume"],
+            "applications": [
+                {
+                    "nom": app["nom"],
+                    "technique": app["technique"],
+                    "edition": app["edition"],
+                    "resume": app["resume"],
+                    "lien": app.get("lien"),
+                    "doc_url": base + app["doc"] if app.get("doc") else None,
+                }
+                for app in famille["applications"]
+            ],
+        }
+        for famille in raw["familles"]
+    ]
+    return {
+        "titre": raw["titre"],
+        "introduction": raw["introduction"].strip(),
+        "couvertes": raw["couvertes"],
+        "transverses": raw["transverses"],
+        "runbot": raw["runbot"],
+        "documentation": {"url": raw["documentation"]["url"], "resume": raw["documentation"]["resume"]},
+        "familles": familles,
+    }
 
 
 class AnswersIn(BaseModel):
@@ -32,6 +78,14 @@ class AnswersIn(BaseModel):
 
 def _courses(request: Request) -> Courses:
     return request.app.state.courses
+
+
+def _visible_lab(db: Session, user: User, courses: Courses, lesson) -> str | None:
+    """Le lab d'une leçon n'est montré qu'une fois le cours du module terminé ou son test de niveau réussi."""
+    if lesson.lab is None:
+        return None
+    unlocked = deblocage.unlocked_modules(db, user.id, user_version(db, user), courses)
+    return lesson.lab if lesson.module in unlocked else None
 
 
 def _progress(db: Session, user: User, version: str) -> dict[str, LessonProgress]:
@@ -62,6 +116,14 @@ RADAR_AXES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("rh", "RH et paie", ("employes", "conges", "presence", "recrutement", "paie")),
     ("technique", "Technique", ("modules-sur-mesure", "controleurs", "owl", "debogage", "devops", "securite")),
 )
+
+
+@router.get("/apercu", dependencies=[Depends(get_current_user)])
+def apercu(request: Request) -> dict:
+    """Les applications Odoo que la formation n'approfondit pas (réservé aux utilisateurs connectés)."""
+    if request.app.state.apercu is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Aperçu indisponible.")
+    return request.app.state.apercu
 
 
 @router.get("/radar")
@@ -104,6 +166,7 @@ def overview(
             else None
         )
         done = {les.id for les in lessons if progress.get(les.id) and progress[les.id].validated_at}
+        module_validated = bool(lessons) and len(done) == len(lessons)
         result.append(
             {
                 "module": module,
@@ -114,13 +177,14 @@ def overview(
                         "ordre": les.ordre,
                         "duree_minutes": les.duree_minutes,
                         "xp": les.xp,
-                        "lab": les.lab,
+                        "lab": les.lab if module_validated else None,  # jamais de lien avant la fin du cours
                         "validated": les.id in done,
                         "best_score": progress[les.id].best_score if les.id in progress else None,
                     }
                     for les in lessons
                 ],
-                "module_validated": bool(lessons) and len(done) == len(lessons),
+                "module_validated": module_validated,
+                "lab_locked": not module_validated and any(les.lab for les in lessons),
                 "test": {
                     "available": module in courses.test_banks,
                     "passed": bool(last and last.passed),
@@ -176,7 +240,7 @@ def read_lesson(
         "titre": lesson.titre,
         "duree_minutes": lesson.duree_minutes,
         "xp": lesson.xp,
-        "lab": lesson.lab,
+        "lab": _visible_lab(db, user, courses, lesson),
         "contenu": lesson.contenu,
         "lu": _is_read(row),
         "lecture_minimale_secondes": min(SECONDS_PER_SLIDE * slide_count(lesson.contenu), MAX_READ_SECONDS),
@@ -206,7 +270,7 @@ def lesson_exercises(
         "titre": lesson.titre,
         "module": lesson.module,
         "xp": lesson.xp,
-        "lab": lesson.lab,
+        "lab": _visible_lab(db, user, courses, lesson),
         "suivante": siblings[index + 1].id if index + 1 < len(siblings) else None,
         # Les bonnes réponses ne sont jamais envoyées au navigateur.
         "questions": [{"id": q.id, "enonce": q.enonce, "choix": list(q.choix)} for q in lesson.questions],
@@ -273,7 +337,14 @@ def answer_lesson(
         user.xp += awarded
     db.add(row)
     db.commit()
-    return {"score": score, "passed": passed, "results": results, "xp_awarded": awarded, "lab": lesson.lab}
+    # Le lab n'apparaît qu'avec la dernière leçon validée : jamais de raccourci vers un lab en cours de route.
+    return {
+        "score": score,
+        "passed": passed,
+        "results": results,
+        "xp_awarded": awarded,
+        "lab": _visible_lab(db, user, courses, lesson),
+    }
 
 
 @router.post("/modules/{module}/test", dependencies=[Depends(require_csrf)])

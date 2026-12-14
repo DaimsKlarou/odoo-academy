@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Protocol
 
+import httpx
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -15,8 +16,9 @@ from app import aventure as adventure_module
 from app.config import Settings
 from app.labs import crypto
 from app.labs.catalog import LabDefinition
-from app.labs.grading import CheckResult, GradingContext, run_checks
+from app.labs.grading import CheckResult, GradingContext, WorkspaceFiles, run_checks
 from app.labs.odoo_client import OdooClient
+from app.labs.workspace import ApplyOutcome, WorkspaceFile
 from app.models import AdventureProgress, LabAttempt, LabSession, LabStatus, User
 
 logger = logging.getLogger("academy.labs")
@@ -37,6 +39,13 @@ class LabBackend(Protocol):
     def list_lab_containers(self) -> set[str]: ...
     def list_lab_resources(self) -> set[str]: ...
     def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant") -> OdooClient: ...
+    # Espace de code (labs dont lab.yaml a un bloc `workspace:`).
+    def workspace_list(self, name: str) -> list[WorkspaceFile]: ...
+    def workspace_read(self, name: str, path: str) -> bytes | None: ...
+    def workspace_write(self, name: str, path: str, data: bytes) -> None: ...
+    def workspace_delete(self, name: str, path: str) -> bool: ...
+    def workspace_apply(self, name: str, modules: tuple[str, ...], version: str) -> ApplyOutcome: ...
+    def http(self, name: str) -> httpx.Client: ...
 
 
 class LabCapacityError(Exception):
@@ -200,10 +209,12 @@ def check_session(
     users = {
         login: backend.client(session.name, key, version, login) for login, key in keys.items() if login != "__admin__"
     }
+    files = WorkspaceFiles(backend, session.name) if lab.workspace is not None else None
+    http = backend.http(session.name) if lab.workspace is not None else None
     try:
-        results = run_checks(lab, GradingContext(admin, users), version)
+        results = run_checks(lab, GradingContext(admin, users, files=files, http=http), version)
     finally:
-        for client in (admin, *users.values()):
+        for client in (admin, *users.values(), *([http] if http is not None else [])):
             client.close()
 
     if lab.kind == "aventure":

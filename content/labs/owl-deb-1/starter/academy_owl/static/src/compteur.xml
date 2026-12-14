@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- À écrire : le gabarit « academy_owl.Compteur » (balise t-name).
+         Pistes : affichez l'état avec t-out="state.valeur" et reliez un bouton à la méthode du composant
+         avec t-on-click="incrementer". -->
+</templates>

@@ -281,6 +281,15 @@ function Dashboard() {
                 Tous les labs →
               </Link>
             </div>
+            {nextLabs.length === 0 && (
+              <p className="panel mt-3 p-4 text-sm text-muted">
+                Aucun lab débloqué pour l&apos;instant : terminez le cours d&apos;un module, ou réussissez son test de
+                niveau, et son lab apparaît ici.{" "}
+                <Link href="/academie" className="font-semibold text-brand">
+                  Aller aux cours →
+                </Link>
+              </p>
+            )}
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
               {nextLabs.map((lab) => (
                 <li key={lab.id}>

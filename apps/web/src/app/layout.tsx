@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Rail } from "@/components/rail";
@@ -41,12 +42,18 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Rendu à chaque requête : indispensable pour que la CSP à nonce de src/proxy.ts s'applique.
   await connection();
+  // Nonce de la requête (posé par src/proxy.ts) : l'éditeur de code l'applique à ses feuilles de style créées à
+  // l'exécution, sans quoi la CSP les bloquerait. Il n'est lisible que dans cette page, jamais stocké.
+  const nonce = (await headers()).get("x-nonce") ?? "";
 
   return (
     <html
       lang="fr"
       className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
+      <head>
+        <meta name="csp-nonce" content={nonce} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <SessionProvider>
           {/* Hauteur fixe de 57 px : le rail latéral, la carte de la ville et les labs s'y calent (calc(100vh-57px)). Pleine largeur, comme le rail. */}

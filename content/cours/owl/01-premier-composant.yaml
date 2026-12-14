@@ -5,6 +5,7 @@ ordre: 1
 titre: Premier composant OWL
 duree_minutes: 15
 xp: 30
+lab: owl-deb-1
 contenu: |
   ## OWL, le framework du client web
   Depuis Odoo 16, toute l'interface web (listes, formulaires, tableaux de bord) est construite avec **OWL** (Odoo Web Library), un framework à composants proche de React ou Vue. Odoo 17, 18 et 19 utilisent tous OWL 2.

@@ -11,10 +11,12 @@ import base64
 import contextlib
 import hashlib
 import importlib.util
+import io
 import logging
 import os
 import re
 import secrets
+import tarfile
 import threading
 import time
 from dataclasses import dataclass
@@ -24,6 +26,7 @@ import httpx
 from docker.errors import APIError, NotFound
 
 from app.config import Settings
+from app.labs import workspace
 from app.labs.catalog import LabDefinition
 from app.labs.odoo_client import JsonRpcClient, OdooClient
 
@@ -55,6 +58,7 @@ def without_demo_flag(version: str) -> str:
 
 
 NAME_PATTERN = re.compile(r"^(lab|tpl)_[a-z0-9_]+$")
+APPLY_TIMEOUT = 150  # secondes : durée maximale de l'installation d'un module de l'apprenant
 LABEL = "academy.lab"
 # Requête HTTP journalisée par Odoo : `werkzeug: 172.18.0.5 - - [06/Dec/2026 10:29:36] "GET /web/login HTTP/1.1" 200`.
 REQUEST_LOG = re.compile(r'werkzeug: \S+ - - \[[^\]]+\] "[A-Z]+ (\S+) HTTP/[\d.]+"')
@@ -272,7 +276,7 @@ class DockerLabBackend:
 
         phase("demarrage")
         lab_env = {"USER": name, "PASSWORD": role_password}
-        self.docker.containers.run(
+        container = self.docker.containers.create(
             self.image_for(version),
             name=name,
             entrypoint=["/bin/sh", "-c"],
@@ -293,8 +297,12 @@ class DockerLabBackend:
             pids_limit=512,
             security_opt=["no-new-privileges:true"],
             cap_drop=["ALL"],
-            detach=True,
         )
+        if lab.workspace is not None and lab.workspace.starter_dir is not None:
+            # Fichiers de départ de l'espace de code : posés avant le premier démarrage d'Odoo.
+            starter = workspace.load_starter(lab.workspace.starter_dir, lab.workspace.modules)
+            container.put_archive(workspace.ROOT, workspace.build_tar(starter))
+        container.start()
         self.sync_proxy()
         host = host_for(name, self.settings.labs_domain)
         self._wait_ready(host)
@@ -521,6 +529,139 @@ class DockerLabBackend:
                 return []
             raise
         return raw.splitlines()[-lines:]
+
+    # --- Espace de code : fichiers du module de l'apprenant et application des modifications -----------------
+
+    def _exec(self, name: str, command: list[str]) -> tuple[int, str]:
+        """Commande dans le conteneur du lab (sans shell : les arguments ne sont jamais interprétés)."""
+        self._check_name(name)
+        result = self.docker.containers.get(name).exec_run(command)
+        return result.exit_code, (result.output or b"").decode(errors="replace")
+
+    def workspace_list(self, name: str) -> list[workspace.WorkspaceFile]:
+        """Fichiers de l'espace de code. Les liens, fichiers cachés et dossiers de cache ne sont pas listés."""
+        code, output = self._exec(
+            name, ["find", workspace.ROOT, "-name", "__pycache__", "-prune", "-o", "-type", "f", "-printf", r"%P\t%s\n"]
+        )
+        if code != 0:
+            raise LabError(f"Liste des fichiers impossible : {output[-300:]}")
+        files = []
+        for line in output.splitlines():
+            path, _, size = line.partition("\t")
+            try:
+                files.append(workspace.WorkspaceFile(workspace.validate_path(path), int(size)))
+            except (workspace.WorkspaceError, ValueError):
+                continue  # un fichier créé par le code de l'apprenant avec un nom hors règles : on ne l'expose pas
+        return sorted(files, key=lambda f: f.path)[: workspace.MAX_LISTED]
+
+    def workspace_read(self, name: str, path: str) -> bytes | None:
+        """Contenu d'un fichier, ou None s'il n'existe pas (ou n'est pas un fichier ordinaire)."""
+        self._check_name(name)
+        workspace.validate_path(path)
+        try:
+            stream, _ = self.docker.containers.get(name).get_archive(f"{workspace.ROOT}/{path}")
+        except NotFound:
+            return None
+        raw = io.BytesIO()
+        for chunk in stream:
+            raw.write(chunk)
+            if raw.tell() > 2 * workspace.MAX_FILE_BYTES + 65536:
+                raise workspace.WorkspaceError("Fichier trop volumineux pour l'éditeur.")
+        raw.seek(0)
+        with tarfile.open(fileobj=raw, mode="r") as archive:
+            member = archive.next()
+            if member is None or not member.isfile():
+                return None
+            if member.size > workspace.MAX_FILE_BYTES:
+                raise workspace.WorkspaceError("Fichier trop volumineux pour l'éditeur.")
+            return archive.extractfile(member).read()
+
+    def workspace_write(self, name: str, path: str, data: bytes) -> None:
+        self._check_name(name)
+        workspace.validate_path(path)
+        self.docker.containers.get(name).put_archive(workspace.ROOT, workspace.build_tar({path: data}))
+
+    def workspace_delete(self, name: str, path: str) -> bool:
+        self._check_name(name)
+        workspace.validate_path(path)
+        code, _ = self._exec(name, ["rm", "-f", "--", f"{workspace.ROOT}/{path}"])
+        return code == 0
+
+    def workspace_apply(self, name: str, modules: tuple[str, ...], version: str) -> workspace.ApplyOutcome:
+        """Installe ou met à jour les modules du lab, puis redémarre Odoo avec le nouveau code.
+
+        L'installation se fait dans un second processus Odoo, pendant que le serveur tourne : si le code de
+        l'apprenant est faux (syntaxe, XML, dépendance), le serveur n'est pas touché et l'apprenant reçoit
+        l'erreur. Le serveur ne redémarre que si l'installation a réussi.
+        """
+        self._check_name(name)
+        if not modules or not all(workspace.MODULE_NAME.fullmatch(m) for m in modules):
+            raise LabError(f"Modules invalides : {modules!r}")
+        started = time.monotonic()
+        lock = "/tmp/academy-apply.lock"  # noqa: S108 (dans le conteneur du lab, pas sur la machine hôte)
+        # Verrou atomique dans le conteneur (valable avec plusieurs processus d'API) ; un verrou de plus de
+        # 5 minutes, resté après un incident, est ignoré.
+        self._exec(name, ["find", lock, "-maxdepth", "0", "-mmin", "+5", "-exec", "rmdir", "{}", "+"])
+        code, _ = self._exec(name, ["mkdir", lock])
+        if code != 0:
+            raise workspace.WorkspaceBusy
+        try:
+            return self._apply_locked(name, modules, started)
+        finally:
+            self._exec(name, ["rmdir", lock])
+
+    def _apply_locked(self, name: str, modules: tuple[str, ...], started: float) -> workspace.ApplyOutcome:
+        def outcome(ok: bool, summary: str, output: list[str]) -> workspace.ApplyOutcome:
+            return workspace.ApplyOutcome(ok, round(time.monotonic() - started, 1), summary, output)
+
+        # Fichiers compilés d'une version précédente : ignorés par Python si la date et la taille du source
+        # n'ont pas changé, ce qui ferait redémarrer Odoo avec l'ancien code.
+        self._exec(
+            name,
+            ["find", workspace.ROOT, "-name", "__pycache__", "-type", "d", "-prune", "-exec", "rm", "-rf", "{}", "+"],
+        )
+        listing = ",".join(f"'{m}'" for m in modules)  # noms validés par MODULE_NAME
+        states = self._psql(
+            f"SELECT name || ':' || state FROM ir_module_module WHERE name IN ({listing})",  # noqa: S608
+            database=name,
+        )
+        installed = {line.split(":")[0] for line in states.splitlines() if line.endswith(":installed")}
+        options = []
+        if missing := [m for m in modules if m not in installed]:
+            options.append(f"-i {','.join(missing)}")
+        if present := [m for m in modules if m in installed]:
+            options.append(f"-u {','.join(present)}")
+        command = (
+            f"timeout -k 5 {APPLY_TIMEOUT} odoo -d {name} --db-filter=^{name}$ {' '.join(options)} "
+            '--stop-after-init --no-http --max-cron-threads=0 --workers=0 --db_host="$HOST" --db_user="$USER" '
+            '--db_password="$PASSWORD"'
+        )
+        code, raw = self._exec(name, ["sh", "-c", command])
+        if code == 124 or code == 137:
+            return outcome(False, "L'installation a pris trop de temps et a été interrompue.", [])
+        if code != 0 or workspace.has_fatal_error(raw):
+            return outcome(False, "Le module n'a pas pu être installé. Le serveur n'a pas été modifié.",
+                           workspace.summarize_output(raw) or [raw.strip()[-400:]])  # fmt: skip
+        container = self.docker.containers.get(name)
+        container.restart(timeout=10)
+        try:
+            self._wait_ready(host_for(name, self.settings.labs_domain), timeout=90)
+        except LabError:
+            tail = container.logs(tail=200).decode(errors="replace")
+            return outcome(
+                False, "Le module est installé mais Odoo ne redémarre pas.", workspace.summarize_output(tail)
+            )
+        return outcome(True, "Modifications appliquées : le module est à jour et Odoo a redémarré.",
+                       workspace.summarize_output(raw))  # fmt: skip
+
+    def http(self, name: str) -> httpx.Client:
+        """Client HTTP du correcteur vers le lab, par le proxy (contrôleurs, assets…). Pas de suivi des redirections."""
+        return httpx.Client(
+            base_url=self.settings.labs_proxy_url,
+            headers={"Host": host_for(name, self.settings.labs_domain)},
+            timeout=15,
+            follow_redirects=False,
+        )
 
     def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant"):
         """Accès du correcteur au lab : JSON-2 en Odoo 19, JSON-RPC en 17 et 18 (même interface)."""

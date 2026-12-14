@@ -5,6 +5,7 @@ ordre: 1
 titre: 'Routes HTTP : http.route, auth et type'
 duree_minutes: 15
 xp: 30
+lab: controleurs-deb-1
 contenu: |
   ## Qu'est-ce qu'un contrôleur
   Un contrôleur répond à une URL. C'est une classe qui hérite de `odoo.http.Controller`, placée dans le dossier `controllers/` du module et importée par `__init__.py`.

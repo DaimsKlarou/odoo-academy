@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LabLoader } from "@/components/lab-loader";
 import { LabTerminal } from "@/components/lab-terminal";
+import { LabWorkspace } from "@/components/lab-workspace";
 import { RequireAuth } from "@/components/require-auth";
 import { api, ApiError, type CheckResponse, type CheckResult, type Lab, type LabSession } from "@/lib/api";
 import { moduleLabel, NIVEAUX } from "@/lib/modules";
@@ -82,10 +83,15 @@ function LabDetail({ id }: { id: string }) {
   const [check, setCheck] = useState<CheckResponse | null>(null);
   const [busy, setBusy] = useState<"start" | "resume" | "check" | "stop" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState<string | null>(null); // lab verrouillé : cours non terminé, test de niveau non réussi
   const [notice, setNotice] = useState<string | null>(null); // pourquoi le lab a disparu (attente expirée, suppression)
   const lastSession = useRef<LabSession | null>(null);
   const [hints, setHints] = useState<{ indices: string[]; nb_indices: number; explication: string | null } | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  // Labs de développement : onglet « Code » (par défaut) ou « Odoo ». Les deux restent montés pour ne rien perdre.
+  const [tab, setTab] = useState<"odoo" | "code">("code");
+  const [frameKey, setFrameKey] = useState(0); // change après « Appliquer » : le cadre Odoo se recharge
+  const [applying, setApplying] = useState(false);
 
   useEffect(() => {
     lastSession.current = session;
@@ -110,8 +116,12 @@ function LabDetail({ id }: { id: string }) {
       try {
         const found = await api<Lab>(`/labs/${id}`);
         if (!cancelled) setLab(found);
-      } catch {
-        if (!cancelled) setError("Impossible de charger ce lab.");
+      } catch (err) {
+        if (cancelled) return;
+        // 403 : le cours du module n'est pas terminé. Rien à précharger, on renvoie vers les cours.
+        if (err instanceof ApiError && err.status === 403) setLocked(err.message);
+        else setError("Impossible de charger ce lab.");
+        return;
       }
       if (cancelled) return;
       // Préchargement : le lab se prépare pendant la lecture du ticket (204 si un autre lab est ouvert).
@@ -203,6 +213,20 @@ function LabDetail({ id }: { id: string }) {
     }
   }
 
+  if (locked) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-16 text-center">
+        <h1 className="text-xl font-semibold">Ce lab est verrouillé</h1>
+        <p className="mt-3 text-sm text-muted">{locked}</p>
+        <p className="mt-1 text-sm text-muted">
+          Terminez les leçons du module et leurs exercices, ou réussissez son test de niveau.
+        </p>
+        <Link href="/academie" className="btn-primary mt-6 inline-block">
+          Aller aux cours
+        </Link>
+      </div>
+    );
+  }
   if (error && !lab) return <p className="px-4 py-16 text-center text-sm text-red-700">{error}</p>;
   if (!lab) return <p className="px-4 py-16 text-center text-sm text-muted">Chargement…</p>;
 
@@ -305,34 +329,77 @@ function LabDetail({ id }: { id: string }) {
   );
 
   return (
-    <div className="flex min-h-[calc(100vh-57px)] flex-col">
+    // Labs de code, grand écran : poste de travail à la hauteur de la fenêtre (éditeur et bouton « Appliquer »
+    // toujours visibles, le ticket défile à part). Ailleurs, la page défile normalement.
+    <div
+      className={`flex min-h-[calc(100vh-57px)] flex-col ${working && lab.workspace ? "lg:h-[calc(100vh-57px)]" : ""}`}
+    >
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* Scène : l'Odoo du lab */}
-        <section className="flex min-w-0 flex-1 flex-col">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
           {working ? (
             <>
               <div className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2 text-xs">
-                <span className="font-mono text-muted">
-                  Odoo {working.odoo_version} · {working.url?.replace(/^https?:\/\//, "")}
-                </span>
+                {lab.workspace ? (
+                  <div role="tablist" aria-label="Poste de travail" className="flex gap-1">
+                    {(["code", "odoo"] as const).map((name) => (
+                      <button
+                        key={name}
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === name}
+                        onClick={() => setTab(name)}
+                        className={`rounded-md px-3 py-1 font-medium ${
+                          tab === name ? "bg-brand/15 text-foreground" : "text-muted hover:text-foreground"
+                        }`}
+                      >
+                        {name === "code" ? "Code" : applying ? "Odoo (redémarrage…)" : "Odoo"}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="font-mono text-muted">
+                    Odoo {working.odoo_version} · {working.url?.replace(/^https?:\/\//, "")}
+                  </span>
+                )}
                 <a href={working.url ?? "#"} target="_blank" rel="noopener noreferrer" className="text-brand underline">
-                  Ouvrir dans un onglet ↗
+                  Ouvrir Odoo dans un onglet ↗
                 </a>
               </div>
-              {correctHost && (
-                <p role="alert" className="border-b border-accent/50 bg-accent/10 px-4 py-2 text-sm">
-                  La connexion à Odoo ne fonctionnera pas depuis cette adresse (cookies bloqués).{" "}
-                  <a href={correctHost} className="font-semibold text-brand underline">
-                    Ouvrir la plateforme sur la bonne adresse
-                  </a>
-                  .
-                </p>
+              <div className={`relative flex min-h-0 flex-1 flex-col ${lab.workspace && tab === "code" ? "hidden" : ""}`}>
+                {correctHost && (
+                  <p role="alert" className="border-b border-accent/50 bg-accent/10 px-4 py-2 text-sm">
+                    La connexion à Odoo ne fonctionnera pas depuis cette adresse (cookies bloqués).{" "}
+                    <a href={correctHost} className="font-semibold text-brand underline">
+                      Ouvrir la plateforme sur la bonne adresse
+                    </a>
+                    .
+                  </p>
+                )}
+                <iframe
+                  key={frameKey}
+                  src={working.url ?? undefined}
+                  title="Odoo du lab"
+                  className="min-h-[60vh] w-full flex-1 border-0 bg-white"
+                />
+                {applying && (
+                  <div
+                    role="status"
+                    className="absolute inset-0 z-10 flex items-center justify-center bg-surface/90 px-6 text-center text-sm"
+                  >
+                    Odoo redémarre avec votre code… Il sera de nouveau disponible dans quelques secondes.
+                  </div>
+                )}
+              </div>
+              {lab.workspace && (
+                <div className={tab === "code" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+                  <LabWorkspace
+                    sessionId={working.id}
+                    onApplyingChange={setApplying}
+                    onApplied={() => setFrameKey((n) => n + 1)}
+                  />
+                </div>
               )}
-              <iframe
-                src={working.url ?? undefined}
-                title="Odoo du lab"
-                className="min-h-[60vh] w-full flex-1 border-0 bg-white"
-              />
             </>
           ) : (
             <div className="mx-auto w-full max-w-2xl px-4 py-10">
@@ -471,7 +538,7 @@ function LabDetail({ id }: { id: string }) {
       </div>
 
       {/* Terminal : journal du serveur Odoo du lab */}
-      {working && <LabTerminal sessionId={working.id} />}
+      {working && <LabTerminal sessionId={working.id} defaultOpen={!lab.workspace} />}
     </div>
   );
 }

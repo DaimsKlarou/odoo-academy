@@ -80,7 +80,7 @@ export function ParcoursPersonnel() {
         {parcours.modules.map((module, index) => (
           <li key={module.code}>
             <Link
-              href={`/labs#${module.code}`}
+              href="/academie"
               className="flex items-center gap-3 rounded-lg border border-border p-3 hover:border-brand"
             >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/10 font-mono text-xs font-semibold text-brand">

@@ -5,6 +5,7 @@ ordre: 2
 titre: État réactif, hooks et services
 duree_minutes: 18
 xp: 30
+lab: owl-deb-1
 contenu: |
   ## L'état réactif
   - `this.state = useState({ compteur: 0 });` dans `setup()` crée un objet réactif.

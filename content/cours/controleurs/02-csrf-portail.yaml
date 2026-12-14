@@ -5,6 +5,7 @@ ordre: 2
 titre: CSRF, formulaires et portail client
 duree_minutes: 15
 xp: 30
+lab: controleurs-deb-1
 contenu: |
   ## La protection CSRF
   Une attaque CSRF pousse le navigateur d'un utilisateur connecté à envoyer une requête à son insu (ex. un formulaire caché sur un autre site).

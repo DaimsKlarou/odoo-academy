@@ -1,0 +1,33 @@
+id: python-deb-1
+module: python
+niveau: debutant
+titre: Écrire en Python le calcul des frais de livraison
+xp: 400
+odoo_modules: [base]
+versions: [19]
+
+# Espace de code : l'apprenant complète le module academy_livraison (squelette dans starter/).
+workspace:
+  modules: [academy_livraison]
+  starter: starter
+  ouvrir: academy_livraison/models/livraison.py
+
+ticket:
+  client: Lagune Logistique
+  commune: Marcory
+  interlocuteur: M. Serge Ouattara, responsable exploitation
+  priorite: P3
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Notre ancien tableur calculait les frais de livraison avec des formules que plus personne ne comprend. On nous a dit que ce calcul tient en quelques lignes de Python dans Odoo. Le squelette du module « academy_livraison » est prêt (onglet « Code ») : il manque le contenu de trois fonctions.
+    1. poids_par_commune(colis) : on reçoit une liste de colis, par exemple {"commune": " cocody ", "poids": 2.5}. Il faut renvoyer le poids total par commune, sous la forme {"Cocody": 4.0}. Les noms de commune sont nettoyés (espaces retirés, majuscule à chaque mot) et un colis dont le poids est nul ou négatif est ignoré ;
+    2. tarif(poids_kg) : 1 500 F jusqu'à 5 kg compris, puis 200 F par kilo supplémentaire entamé (5,2 kg compte pour 6 kg). Un poids nul, négatif ou qui n'est pas un nombre doit être refusé avec le message « Poids invalide » ;
+    3. en livraison express, le tarif est majoré de 50 %. Ce cas est dans un second fichier qui hérite du modèle d'origine : il doit réutiliser le tarif d'origine, pas le recopier.
+    Pensez à cliquer sur « Appliquer » pour installer le module dans votre Odoo.
+
+objectifs:
+  - Regrouper les poids par commune avec une compréhension (nom nettoyé, poids nuls ignorés)
+  - Écrire le tarif avec une fonction claire qui refuse les poids invalides par une exception d'Odoo
+  - Hériter du modèle et appeler super() pour ajouter la livraison express (+ 50 %)
+  - Installer le module avec le bouton « Appliquer » et corriger les erreurs affichées

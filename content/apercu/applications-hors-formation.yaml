@@ -1,0 +1,346 @@
+# Aperçu des applications Odoo 19 que la formation n'approfondit pas (page « Les autres applications Odoo », /academie/apercu).
+# Sources vérifiées le 14/12/2026 : manifestes et traductions fr.po d'Odoo 19 (noms, éditions), documentation officielle 19.0 (liens), page runbot.odoo.com.
+# Une application ajoutée ici ne doit être ni déjà couverte par le programme (clé « couvertes »), ni présente deux fois : tests/test_academie.py le contrôle.
+titre: "Les autres applications Odoo"
+introduction: |
+  La formation approfondit 13 applications. Odoo en propose une soixantaine : voici en quelques lignes les 48 autres, pour que vous sachiez qu'elles existent, à quoi elles servent et comment les vérifier vite. Un consultant n'a pas à tout maîtriser, mais il doit savoir répondre « oui, Odoo le fait, voici comment » ou « non, pas nativement », sans inventer.
+
+couvertes:
+  - Contacts
+  - CRM
+  - Ventes
+  - Achats
+  - Inventaire
+  - Fabrication
+  - Comptabilité
+  - Employés
+  - Congés
+  - Présences
+  - Recrutement
+  - Paie
+  - Site Web
+transverses:
+  - nom: Apps
+    resume: "Le catalogue pour installer ou désinstaller une application. Installer une application crée ses menus, ses droits et parfois des données : on ne le fait pas à la légère en production."
+  - nom: Paramètres
+    resume: "Les réglages généraux, utilisateurs et droits d'accès. Vous le retrouvez dans tous les modules du programme."
+
+runbot:
+  url: "https://runbot.odoo.com"
+  titre: "Essayer n'importe quelle application sur Runbot"
+  introduction: "Runbot est le serveur de tests publics d'Odoo : il construit en continu des instances de chaque version, avec toutes les applications installées et des données de démonstration. C'est l'endroit le plus rapide pour voir une application que vous n'avez pas sous la main ou vérifier un libellé de menu."
+  etapes:
+    - "Ouvrez https://runbot.odoo.com : la page liste les branches d'Odoo, de la plus récente aux versions 19.0, 18.0, 17.0…"
+    - "Sur la ligne « 19.0 », cliquez sur « Enterprise Run » : vous obtenez une instance avec toutes les applications, y compris les fonctions Enterprise. « Community Run » ne montre que l'édition Community. Pour une autre version, utilisez la ligne 18.0 ou 17.0."
+    - "Un contrôle de navigateur peut s'afficher quelques secondes avant l'ouverture de l'instance. Si une page de connexion apparaît, utilisez uniquement un compte de démonstration."
+    - "Ouvrez l'application, créez un enregistrement, déroulez le flux, puis comparez avec la documentation officielle."
+  precautions:
+    - "Instance temporaire : Runbot reconstruit régulièrement ses instances, l'adresse et les données changent. Ne vous en servez jamais pour une démonstration planifiée devant un client."
+    - "Version de développement : la branche 19.0 reçoit les correctifs au fil de l'eau, elle peut différer légèrement de la version installée chez votre client."
+    - "Serveur public : ne saisissez jamais de données réelles ni de vrais identifiants."
+
+documentation:
+  url: "https://www.odoo.com/documentation/19.0/fr/applications.html"
+  base: "https://www.odoo.com/documentation/19.0/fr/"
+  resume: "La documentation officielle d'Odoo 19, en français, classée par application. Chaque fiche ci-dessous renvoie à sa page quand elle existe."
+
+familles:
+  - id: collaboration
+    titre: "Collaboration et productivité"
+    resume: "Les outils qui font circuler l'information et les documents dans l'entreprise."
+    applications:
+      - nom: Discussion
+        technique: mail
+        edition: Community
+        resume: "Messagerie interne : canaux, messages privés, appels. C'est aussi le « chatter » affiché en bas de chaque document (devis, facture, fiche employé…) pour suivre les échanges."
+        lien: "Vous l'utilisez dans tous les modules du programme."
+        doc: applications/productivity/discuss.html
+      - nom: Calendrier
+        technique: calendar
+        edition: Community
+        resume: "Agenda partagé : réunions, invitations aux contacts et synchronisation avec les agendas Google et Outlook."
+        doc: applications/productivity/calendar.html
+      - nom: To-do
+        technique: project_todo
+        edition: Community
+        resume: "Notes personnelles et listes de choses à faire, privées par défaut. Une note peut devenir une tâche de projet."
+        doc: applications/productivity/to_do.html
+      - nom: Connaissances
+        technique: knowledge
+        edition: Enterprise
+        resume: "Base de connaissances interne : articles organisés en arbre, modèles de pages, favoris, procédures partagées avec l'équipe ou les clients."
+        doc: applications/productivity/knowledge.html
+      - nom: Documents
+        technique: documents
+        edition: Enterprise
+        resume: "Gestion électronique de documents : dossiers, étiquettes, partage et actions automatiques (créer une facture fournisseur, une tâche…) à partir d'un fichier déposé."
+        doc: applications/productivity/documents.html
+      - nom: Signature
+        technique: sign
+        edition: Enterprise
+        resume: "Signature électronique de contrats et de documents : modèles, plusieurs signataires dans un ordre défini, suivi de l'état de chaque signature."
+        doc: applications/productivity/sign.html
+      - nom: Validations
+        technique: approvals
+        edition: Enterprise
+        resume: "Demandes d'approbation (achat exceptionnel, déplacement, matériel…) avec des catégories et des approbateurs définis à l'avance."
+        doc: applications/hr/approvals.html
+      - nom: Rendez-vous
+        technique: appointment
+        edition: Enterprise
+        resume: "Pages de prise de rendez-vous en ligne : le client choisit un créneau libre dans l'agenda de l'équipe."
+        doc: applications/productivity/appointments.html
+      - nom: Salles de réunion
+        technique: room
+        edition: Enterprise
+        resume: "Réservation des salles de réunion de l'entreprise et visibilité sur leur disponibilité."
+      - nom: Réception
+        technique: frontdesk
+        edition: Enterprise
+        resume: "Gestion des visiteurs : borne d'accueil pour enregistrer l'arrivée, prévenir la personne attendue et garder une trace des visites."
+        doc: applications/hr/frontdesk.html
+
+  - id: commerce
+    titre: "Ventes récurrentes et commerce de détail"
+    resume: "Des modèles de vente qui prolongent le module Ventes."
+    applications:
+      - nom: Abonnements
+        technique: sale_subscription
+        edition: Enterprise
+        resume: "Ventes récurrentes : plans d'abonnement, facturation automatique à chaque période, renouvellement et suivi du revenu récurrent."
+        lien: "Prolonge le module Ventes."
+        doc: applications/sales/subscriptions.html
+      - nom: Location
+        technique: sale_renting
+        edition: Enterprise
+        resume: "Location de produits : prix selon la durée, disponibilité par période, suivi des sorties et des retours."
+        lien: "Prolonge Ventes et Inventaire."
+        doc: applications/sales/rental.html
+      - nom: Point de Vente
+        technique: point_of_sale
+        edition: Community
+        resume: "Caisse tactile pour magasins et restaurants : sessions de caisse, paiements multiples, tickets, fonctionnement avec une connexion instable."
+        lien: "Alimente Inventaire (sorties de stock) et Comptabilité (écritures à la clôture de la session)."
+        doc: applications/sales/point_of_sale.html
+      - nom: Écran de cuisine
+        technique: pos_enterprise
+        edition: Enterprise
+        resume: "Affichage des commandes en cuisine pour le Point de Vente restaurant : chaque plat suit ses étapes de préparation."
+        lien: "Extension du Point de Vente."
+
+  - id: services
+    titre: "Projets, services et temps"
+    resume: "Pour les entreprises qui vendent du temps, de l'expertise ou des interventions."
+    applications:
+      - nom: Projet
+        technique: project
+        edition: Community
+        resume: "Projets et tâches en tableau kanban : étapes, sous-tâches, échéances, partage avec le client via le portail."
+        lien: "Une vente de service peut créer automatiquement la tâche à réaliser. À ne pas confondre avec la gestion de projet d'implémentation vue dans le programme, qui est une méthode, pas l'application."
+        doc: applications/services/project.html
+      - nom: Feuilles de temps
+        technique: hr_timesheet
+        edition: Community
+        resume: "Saisie du temps passé sur les tâches et les projets, avec une vue en grille (Enterprise) pour saisir une semaine d'un coup."
+        lien: "Le temps passé peut être refacturé via Ventes."
+        doc: applications/services/timesheets.html
+      - nom: Planification
+        technique: planning
+        edition: Enterprise
+        resume: "Planning des équipes : créneaux, rôles, vue Gantt et publication des horaires aux employés."
+        lien: "S'appuie sur Employés."
+        doc: applications/services/planning.html
+      - nom: Services sur site
+        technique: industry_fsm
+        edition: Enterprise
+        resume: "Interventions chez les clients : tâches terrain, temps passé, produits utilisés, signature du client à la fin, puis facturation."
+        doc: applications/services/field_service.html
+      - nom: Assistance
+        technique: helpdesk
+        edition: Enterprise
+        resume: "Service d'assistance : tickets clients, équipes, délais de réponse (SLA), suivi par le portail ou par e-mail."
+        doc: applications/services/helpdesk.html
+
+  - id: marketing
+    titre: "Marketing et relation client"
+    resume: "Attirer, informer et garder le contact avec les clients et les prospects."
+    applications:
+      - nom: E-mail Marketing
+        technique: mass_mailing
+        edition: Community
+        resume: "Campagnes d'e-mails à des listes de contacts : modèles, envoi, taux d'ouverture et de clics."
+        lien: "Les destinataires viennent de Contacts et du CRM."
+        doc: applications/marketing/email_marketing.html
+      - nom: SMS Marketing
+        technique: mass_mailing_sms
+        edition: Community
+        resume: "Même principe par SMS : envoi en masse, désinscription, statistiques. L'envoi consomme des crédits du service SMS d'Odoo."
+        doc: applications/marketing/sms_marketing.html
+      - nom: Marketing Automation
+        technique: marketing_automation
+        edition: Enterprise
+        resume: "Scénarios automatiques : « 3 jours après l'inscription, envoyer tel e-mail, puis relancer par SMS si pas d'ouverture »."
+        doc: applications/marketing/marketing_automation.html
+      - nom: Marketing social
+        technique: social
+        edition: Enterprise
+        resume: "Publier et suivre ses messages sur les réseaux sociaux depuis Odoo, et envoyer des notifications aux visiteurs du site."
+        doc: applications/marketing/social_marketing.html
+      - nom: Carte Marketing
+        technique: marketing_card
+        edition: Community
+        resume: "Création de visuels dynamiques à partager sur les réseaux sociaux, personnalisés à partir des données d'Odoo."
+        doc: applications/marketing/marketing_card.html
+      - nom: Événements
+        technique: event
+        edition: Community
+        resume: "Organisation d'événements : inscriptions, billets payants, page web, badges, agenda des sessions."
+        lien: "S'appuie sur Site Web pour la page de l'événement."
+        doc: applications/marketing/events.html
+      - nom: Sondages
+        technique: survey
+        edition: Community
+        resume: "Questionnaires, enquêtes de satisfaction et évaluations notées, avec résultats analysés."
+        doc: applications/marketing/surveys.html
+      - nom: eLearning
+        technique: website_slides
+        edition: Community
+        resume: "Plateforme de cours en ligne : vidéos, documents, quiz, certificats, avec accès libre ou payant."
+        lien: "S'appuie sur Site Web."
+        doc: applications/websites/elearning.html
+      - nom: Live Chat
+        technique: im_livechat
+        edition: Community
+        resume: "Fenêtre de discussion en direct sur le site web, avec des opérateurs et des réponses prédéfinies."
+        lien: "S'appuie sur Site Web."
+        doc: applications/websites/livechat.html
+      - nom: WhatsApp
+        technique: whatsapp
+        edition: Enterprise
+        resume: "Envoyer et recevoir des messages WhatsApp depuis Odoo, avec des modèles de message à faire valider par WhatsApp."
+        doc: applications/productivity/whatsapp.html
+      - nom: Téléphone
+        technique: voip
+        edition: Enterprise
+        resume: "Passer et recevoir des appels depuis Odoo (clic sur un numéro, journal des appels), via un service de téléphonie IP."
+        lien: "Utile avec le CRM et Contacts."
+        doc: applications/productivity/phone.html
+
+  - id: production
+    titre: "Production et logistique avancées"
+    resume: "Les compléments des modules Inventaire et Fabrication pour les sites industriels et les entrepôts."
+    applications:
+      - nom: Atelier
+        technique: mrp_workorder
+        edition: Enterprise
+        resume: "Interface tactile pour les opérateurs : ordres de travail, instructions, contrôles qualité et temps passé, directement au poste."
+        lien: "Prolonge Fabrication."
+        doc: applications/inventory_and_mrp/manufacturing/shop_floor/shop_floor_overview.html
+      - nom: Qualité
+        technique: quality_control
+        edition: Enterprise
+        resume: "Points de contrôle sur les réceptions, la fabrication et les livraisons, et alertes qualité quand un contrôle échoue."
+        lien: "Prolonge Inventaire et Fabrication."
+        doc: applications/inventory_and_mrp/quality.html
+      - nom: Code-barres
+        technique: stock_barcode
+        edition: Enterprise
+        resume: "Traiter réceptions, livraisons et inventaires avec un lecteur de codes-barres ou le téléphone, sans passer par le clavier."
+        lien: "Prolonge Inventaire."
+        doc: applications/inventory_and_mrp/barcode.html
+      - nom: Maintenance
+        technique: maintenance
+        edition: Community
+        resume: "Parc d'équipements, demandes de maintenance corrective et préventive, calendrier et équipes d'intervention."
+        doc: applications/inventory_and_mrp/maintenance.html
+      - nom: Réparations
+        technique: repair
+        edition: Community
+        resume: "Ordres de réparation : pièces utilisées, garantie, facturation au client."
+        lien: "Mouvemente le stock (Inventaire) et peut facturer (Ventes)."
+        doc: applications/inventory_and_mrp/repairs.html
+      - nom: GCVP
+        technique: mrp_plm
+        edition: Enterprise
+        resume: "Gestion du cycle de vie des produits : versions des nomenclatures, ordres de modification technique et circuit d'approbation avant mise en production."
+        lien: "Prolonge Fabrication."
+        doc: applications/inventory_and_mrp/plm.html
+      - nom: IoT
+        technique: iot
+        edition: Enterprise
+        resume: "Connecter des appareils (balances, imprimantes, lecteurs, caméras) à Odoo via une boîte IoT ou un ordinateur relais."
+        doc: applications/general/iot.html
+
+  - id: rh
+    titre: "Ressources humaines, compléments"
+    resume: "Ce qui s'ajoute aux modules Employés, Congés, Présences, Recrutement et Paie."
+    applications:
+      - nom: Évaluations
+        technique: hr_appraisal
+        edition: Enterprise
+        resume: "Entretiens d'évaluation : modèles, objectifs, feedback à 360° et historique par employé."
+        lien: "S'appuie sur Employés."
+        doc: applications/hr/appraisals.html
+      - nom: Recommandations
+        technique: hr_referral
+        edition: Enterprise
+        resume: "Cooptation : les employés recommandent des candidats et gagnent des points ou des récompenses si la personne est embauchée."
+        lien: "Prolonge Recrutement."
+        doc: applications/hr/referrals.html
+      - nom: Parc automobile
+        technique: fleet
+        edition: Community
+        resume: "Véhicules de l'entreprise : conducteurs, contrats (leasing, assurance), échéances et coûts."
+        lien: "Le conducteur est un employé."
+        doc: applications/hr/fleet.html
+      - nom: Lunch
+        technique: lunch
+        edition: Community
+        resume: "Commande des repas des employés auprès de fournisseurs, avec compte prépayé par employé."
+        doc: applications/hr/lunch.html
+
+  - id: finance
+    titre: "Finance et pilotage"
+    resume: "Dépenses, indicateurs et obligations de reporting."
+    applications:
+      - nom: Dépenses
+        technique: hr_expense
+        edition: Community
+        resume: "Notes de frais : l'employé saisit ou photographie ses justificatifs, le manager valide, la compta rembourse ou refacture au client."
+        lien: "Génère des écritures dans Comptabilité."
+        doc: applications/finance/expenses.html
+      - nom: Tableaux de bord
+        technique: spreadsheet_dashboard
+        edition: Community
+        resume: "Tableaux de bord prêts à l'emploi par application (ventes, achats, stock…), construits sur des feuilles de calcul."
+        lien: "Alimentés par les données des modules du programme."
+        doc: applications/productivity/dashboards.html
+      - nom: Capitaux propres
+        technique: equity
+        edition: Enterprise
+        resume: "Registre des titres d'une société : actionnaires, transactions sur les titres et table de capitalisation."
+      - nom: ESG
+        technique: esg
+        edition: Enterprise
+        resume: "Calcul et suivi des indicateurs environnementaux, sociaux et de gouvernance, et production de rapports."
+        doc: applications/finance/esg.html
+
+  - id: outils
+    titre: "Outils d'administration et d'intelligence"
+    resume: "Des applications transversales, plus techniques que métier."
+    applications:
+      - nom: IA
+        technique: ai_app
+        edition: Enterprise
+        resume: "Agents et outils d'intelligence artificielle intégrés à Odoo. Avant de l'activer chez un client, vérifier quelles données sont envoyées au service d'IA."
+        doc: applications/productivity/ai.html
+      - nom: Nettoyage de données
+        technique: data_cleaning
+        edition: Enterprise
+        resume: "Règles pour reformater des champs texte en masse et pour détecter puis fusionner les doublons."
+        lien: "Prolonge la qualité des données vue dans Contacts."
+        doc: applications/productivity/data_cleaning.html
+      - nom: Bases de données
+        technique: databases
+        edition: Enterprise
+        resume: "Gérer un parc de bases de données Odoo (suivi des versions et des mises à jour). Destinée aux intégrateurs et aux hébergeurs, pas aux utilisateurs métier."

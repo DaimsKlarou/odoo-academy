@@ -6,6 +6,7 @@ Les tests unitaires utilisent un moteur simulé. Le test de bout en bout réel (
 
 import os
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,10 +14,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
+from app.academie import load_courses
 from app.labs.catalog import load_catalog
 from app.labs.docker_backend import StartedLab
 from app.main import create_app
-from app.models import LabSession, User
+from app.models import LabSession, LessonProgress, User
 from tests.conftest import PASSWORD, login
 
 REPO_CONTENT = Path(__file__).resolve().parents[3] / "content"
@@ -50,6 +52,44 @@ def plante(ctx):
 
 CHECKS = [("c1", "Ticket résolu", resolu), ("c2", "Vérification robuste", plante)]
 """
+
+
+FAKE_LESSON = """
+id: contacts-9{n}
+module: contacts
+niveau: debutant
+ordre: {n}
+titre: Leçon de test {n}
+duree_minutes: 5
+xp: 10
+lab: contacts-deb-9
+contenu: |
+  Cours de test
+questions:
+  - id: q1
+    enonce: Question ?
+    choix: [A, B]
+    reponse: 0
+"""
+
+ALL_VERSIONS = ("17", "18", "19")
+
+
+def unlock_course(db, user, courses, module="contacts", versions=ALL_VERSIONS):
+    """Cours terminé : toutes les leçons du module validées (c'est aussi ce que fait la réussite du test de niveau)."""
+    for lesson in courses.module_lessons(module):
+        for version in versions:
+            db.add(
+                LessonProgress(
+                    user_id=user.id,
+                    lesson_id=lesson.id,
+                    odoo_version=version,
+                    best_score=100,
+                    validated_at=datetime(2026, 1, 1, tzinfo=UTC),
+                    xp_awarded=0,
+                )
+            )
+    db.commit()
 
 
 class FakeClient(SimpleNamespace):
@@ -122,7 +162,25 @@ def content_dir(tmp_path) -> Path:
     (lab / "lab.yaml").write_text(FAKE_LAB, encoding="utf-8")
     (lab / "seed.py").write_text("pass\n", encoding="utf-8")
     (lab / "check.py").write_text(FAKE_CHECK, encoding="utf-8")
+    course = tmp_path / "cours" / "contacts"
+    course.mkdir(parents=True)
+    for n in (1, 2):
+        (course / f"0{n}-test.yaml").write_text(FAKE_LESSON.format(n=n), encoding="utf-8")
     return tmp_path
+
+
+@pytest.fixture
+def make_user(make_user, db, content_dir):
+    """Apprenants de ces tests : cours de contacts terminé (donc lab débloqué), sauf `unlocked=False`."""
+    courses = load_courses(content_dir)
+
+    def _make(*args, unlocked=True, **kwargs):
+        user = make_user(*args, **kwargs)
+        if unlocked:
+            unlock_course(db, user, courses)
+        return user
+
+    return _make
 
 
 @pytest.fixture
@@ -171,6 +229,62 @@ def test_catalog_lists_labs_by_module(labs_client, make_user):
     login(labs_client)
     assert [lab["id"] for lab in labs_client.get("/labs?module=contacts").json()] == ["contacts-deb-9"]
     assert labs_client.get("/labs?module=crm").json() == []
+
+
+# --- Déblocage par le cours ou le test de niveau ----------------------------------------------------------------
+
+
+def test_labs_stay_locked_until_the_course_is_done(labs_client, make_user, backend):
+    make_user(unlocked=False)
+    csrf = login(labs_client)
+    assert labs_client.get("/labs").json() == []  # un lab verrouillé n'apparaît pas
+    for response in (
+        labs_client.get("/labs/contacts-deb-9"),  # ni par son adresse
+        _prepare(labs_client, csrf),
+        _start(labs_client, csrf),
+    ):
+        assert response.status_code == 403 and "cours" in response.json()["detail"]
+    assert backend.started == []
+    assert labs_client.get("/labs/sessions/current").status_code == 404
+
+
+def test_a_half_finished_course_does_not_unlock_the_lab(labs_client, make_user, db, content_dir):
+    user = make_user(unlocked=False)
+    csrf = login(labs_client)
+    first, second = load_courses(content_dir).module_lessons("contacts")
+    db.add(LessonProgress(user_id=user.id, lesson_id=first.id, odoo_version="19", best_score=100, xp_awarded=0,
+                          validated_at=datetime(2026, 1, 1, tzinfo=UTC)))  # fmt: skip
+    db.add(LessonProgress(user_id=user.id, lesson_id=second.id, odoo_version="19", best_score=40, xp_awarded=0))
+    db.commit()  # deuxième leçon lue mais non validée
+    assert labs_client.get("/labs").json() == []
+    assert _start(labs_client, csrf).status_code == 403
+    row = db.get(LessonProgress, (user.id, second.id, "19"))
+    row.validated_at = datetime(2026, 1, 2, tzinfo=UTC)
+    db.commit()
+    assert [lab["id"] for lab in labs_client.get("/labs").json()] == ["contacts-deb-9"]
+    assert _start(labs_client, csrf).status_code == 202
+
+
+def test_course_progress_counts_per_odoo_version(labs_client, make_user, db, content_dir):
+    user = make_user(unlocked=False)
+    unlock_course(db, user, load_courses(content_dir), versions=("19",))
+    csrf = login(labs_client)
+    _set_version(labs_client, csrf, "17")  # cours terminé en 19 seulement
+    assert labs_client.get("/labs").json() == []
+    assert _start(labs_client, csrf).status_code == 403
+    _set_version(labs_client, csrf, "19")
+    assert _start(labs_client, csrf).status_code == 202
+
+
+def test_a_prepared_or_running_lab_cannot_be_reached_by_another_locked_learner(labs_client, make_user):
+    make_user("a@academy-demo.ci")
+    make_user("b@academy-demo.ci", unlocked=False)
+    csrf_a = login(labs_client, "a@academy-demo.ci")
+    session_id = _start(labs_client, csrf_a).json()["id"]
+    labs_client.cookies.clear()
+    csrf_b = login(labs_client, "b@academy-demo.ci")
+    assert _check(labs_client, csrf_b, session_id).status_code == 404
+    assert _start(labs_client, csrf_b).status_code == 403
 
 
 # --- Cycle de vie ---------------------------------------------------------------------------------------------
@@ -389,6 +503,7 @@ def test_docker_contacts_lab_end_to_end(app, settings, clock):
         user.created_at = clock.now
         db.add(user)
         db.commit()
+        unlock_course(db, user, application.state.courses)  # le cours de contacts est terminé
     csrf = login(client, "e2e@academy-demo.ci")
     session_id = _start(client, csrf, "contacts-deb-1").json()["id"]
     try:
@@ -590,7 +705,7 @@ def test_logs_of_a_lab_being_removed_are_empty():
     assert backend.logs("lab_0123456789") == []
 
 
-def test_docker_down_gives_a_503_not_a_500(app, make_user):
+def test_docker_down_gives_a_503_not_a_500(app, make_user, db):
     from docker.errors import DockerException
     from fastapi.testclient import TestClient
 
@@ -601,7 +716,7 @@ def test_docker_down_gives_a_503_not_a_500(app, make_user):
 
     app.state.lab_backend = boom
     client = TestClient(app, base_url="https://testserver", raise_server_exceptions=False)
-    make_user()
+    unlock_course(db, make_user(unlocked=False), app.state.courses)  # vrais cours du dépôt : contacts terminé
     csrf = login(client)
     response = client.post("/labs/contacts-deb-1/sessions", headers={"X-CSRF-Token": csrf})
     assert response.status_code == 503 and "indisponible" in response.json()["detail"]
@@ -848,12 +963,25 @@ def test_saturated_platform_refuses_instead_of_growing_the_queue_forever():
     assert result["max_queue"] <= 10 and result["max_slots_used"] <= 5
 
 
+def test_interview_practice_labs_belong_to_the_required_modules():
+    """L'épreuve pratique d'un entretien ouvre un lab : il doit être débloqué par les prérequis de l'entretien."""
+    from app.entretiens import load_interviews
+
+    catalog = load_catalog(REPO_CONTENT)
+    for interview in load_interviews(REPO_CONTENT).values():
+        assert catalog[interview.pratique_lab].module in interview.modules_requis
+
+
 def test_every_module_has_a_beginner_lab_linked_from_its_lessons():
     from app.academie import load_courses
     from app.labs.catalog import MODULES, MODULES_TECHNIQUES, load_catalog
 
     catalog = load_catalog(REPO_CONTENT)
     courses = load_courses(REPO_CONTENT)
+    # Un lab se débloque par le cours de son module : sans leçon, il ne s'ouvrirait jamais.
+    for lab in catalog.values():
+        if lab.kind == "lab":
+            assert courses.module_lessons(lab.module), f"{lab.id} : le module {lab.module} n'a aucun cours"
     # Modules fonctionnels : un lab débutant obligatoire, relié à toutes les leçons.
     assert {lab.module for lab in catalog.values() if lab.module in MODULES} == set(MODULES)
     for module in MODULES:

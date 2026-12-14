@@ -1,0 +1,37 @@
+id: controleurs-deb-1
+module: controleurs
+niveau: debutant
+titre: Recevoir un webhook de paiement signé
+xp: 450
+odoo_modules: [base]
+versions: [19]
+
+# Espace de code : l'apprenant écrit le contrôleur du module academy_webhook (squelette dans starter/).
+workspace:
+  modules: [academy_webhook]
+  starter: starter
+  ouvrir: academy_webhook/controllers/webhook.py
+
+ticket:
+  client: Boutique Cacao d'Or
+  commune: Cocody
+  interlocuteur: Mme Adjoua Konan, responsable e-commerce
+  priorite: P2
+  sla_minutes: 90
+  message: |
+    Bonjour,
+    Notre prestataire de paiement en ligne prévient notre ERP à chaque paiement reçu, par un appel automatique (un « webhook ») : POST /webhook/paiement avec un corps JSON du type {"reference": "CMD-1042", "montant": 15000}.
+    Le prestataire signe le corps de chaque appel : l'en-tête « X-Signature » contient le HMAC-SHA256 (en hexadécimal) du corps brut, calculé avec notre secret partagé. Ce secret est dans le paramètre système « academy.webhook_secret ».
+    Le modèle « academy.paiement » qui enregistre les paiements existe déjà dans le module « academy_webhook » (onglet « Code »). Il manque la route :
+    1. elle accepte les appels POST sans session (le prestataire n'est pas un utilisateur Odoo) et sans jeton CSRF ;
+    2. signature absente ou fausse : réponse 401 et rien n'est enregistré. Comparez les signatures avec une fonction résistante aux attaques par mesure du temps ;
+    3. corps qui n'est pas du JSON valide, ou sans « reference » ou sans « montant » : réponse 400 ;
+    4. sinon le paiement est enregistré et la réponse est 200 avec {"status": "ok"} ;
+    5. si le prestataire renvoie le même paiement (même référence), on répond 200 sans créer de doublon.
+    Pensez à cliquer sur « Appliquer » pour installer le module.
+
+objectifs:
+  - Déclarer une route POST publique sans CSRF avec http.route
+  - Vérifier la signature HMAC-SHA256 du corps avec hmac.compare_digest et répondre 401 si elle est fausse
+  - Répondre 400 à un corps invalide et 200 à un paiement valide, en JSON
+  - Rendre le traitement idempotent (même référence reçue deux fois, un seul paiement)

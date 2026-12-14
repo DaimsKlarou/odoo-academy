@@ -1,8 +1,16 @@
-# Labs des parcours techniques (phase 1)
+# Labs des parcours techniques (phases 1 et 2)
 
-Les parcours Fondations, Développement, DevOps et sécurité, et Projet SI ont maintenant leurs premiers labs.
+Les parcours Fondations, Développement, DevOps et sécurité, et Projet SI ont leurs labs.
 Même moteur et mêmes règles que les modules fonctionnels (voir `modules-fonctionnels.md`) : un ticket client,
 une instance Odoo isolée par apprenant, un correcteur qui lit le résultat sur l'instance.
+
+## Règle de déblocage (tous les labs de cours)
+
+**Un lab se mérite.** Il apparaît dans « Mes labs » seulement quand l'apprenant a **terminé toutes les leçons du
+module** (leçons et exercices) **ou réussi le test de niveau** du module, pour sa version d'Odoo. Un lien direct vers un
+lab verrouillé affiche « Ce lab est verrouillé » et renvoie aux cours ; l'API refuse (403) la liste, le détail, le
+préchargement et le démarrage. Un module sans leçon reste verrouillé. Les défis d'aventure gardent leur propre
+déblocage. Règle de sécurité L10 (`docs/securite/regles-securite.md`).
 
 ## Ce que couvre la phase 1
 
@@ -36,12 +44,29 @@ Chaque lab a un `solve.py` (la bonne correction, jamais montrée à l'apprenant)
 applique `solve.py`, vérifie qu'ils réussissent après, puis arrête le lab. Un lab n'est publié que s'il
 affiche « PREUVE FAITE ». À lancer **un lab à la fois** (mémoire de la VM Docker).
 
-## Ce que la phase 1 ne couvre pas encore
+## Phase 2 : labs avec espace de code
+
+Ces labs s'ouvrent sur deux onglets : **Code** (éditeur, arborescence du module, bouton « Appliquer ») et **Odoo**.
+L'apprenant complète un module au squelette fourni, clique sur « Appliquer » (installation ou mise à jour du module,
+redémarrage d'Odoo), vérifie dans l'onglet Odoo, puis clique sur « Vérifier mon travail ». Fonctionnement, sécurité
+et limites : `docs/infra/espace-de-code.md`. Version Odoo : **19 uniquement**.
+
+| Lab | Parcours | Ce que l'apprenant écrit | Ce que le correcteur lit (preuve sur Odoo 19 faite) |
+| --- | --- | --- | --- |
+| `python-deb-1` | Développement | Un module de tarif de livraison : regroupement des poids par commune, tarif par tranche, refus des poids invalides (`UserError`), option express par héritage et `super()` | Appels JSON-2 sur le modèle, message d'erreur, lecture du code (`super()` dans `express.py`) |
+| `modules-sur-mesure-int-1` | Développement | Un journal des visites clients : modèle et champs, droits sans suppression, règle « chaque commercial voit ses visites », onglet hérité sur la fiche contact | Visites créées et lues **avec les droits de deux commerciaux**, suppression refusée, vue réelle de la fiche contact |
+| `controleurs-deb-1` | Développement | Une route webhook `POST /webhook/paiement` : signature HMAC-SHA256, 401 / 400 / 200, sans doublon | Vrais appels HTTP (bonne signature, fausse, corps modifié, corps invalide, doublon) et lecture de `hmac.compare_digest` |
+| `owl-deb-1` | Développement | Un compteur de colis en OWL : état réactif, gabarit, enregistrement comme action cliente, assets du manifeste | **Structure** du composant (état, gabarit, enregistrement, assets) ; pas de rendu dans un navigateur |
+
+Les leçons des modules Python, Contrôleurs et OWL pointent vers leur lab ; `modules-sur-mesure-int-1`
+apparaît avec `modules-sur-mesure-deb-1` quand le module est terminé.
+
+## Ce que les phases 1 et 2 ne couvrent pas encore
 
 | Parcours | Manque | Besoin d'infrastructure |
 | --- | --- | --- |
-| Python, PostgreSQL | Aucun lab | Exercices dans le navigateur, ou console SQL en lecture seule |
-| Contrôleurs HTTP, OWL | Aucun lab | Espace de code (éditeur, fichiers, bouton de mise à jour du module, correcteur étendu) |
-| Modules sur mesure (vrais fichiers de module) | Le lab actuel passe par l'interface technique | Espace de code |
-| DevOps | Aucun lab | Bac à sable d'exploitation (terminal web, vérification de fichiers) ; règle L6 : pas de DevOps imbriqué sur les nœuds de la plateforme |
-| Versions 17 et 18 | Labs en 19 seulement | Adapter seeds et correcteurs |
+| PostgreSQL | Aucun lab (non autorisé à ce jour) | Console SQL en lecture seule, ou exercices dans le navigateur |
+| DevOps | Aucun lab (non autorisé à ce jour) | Bac à sable d'exploitation (terminal web, vérification de fichiers) ; règle L6 : pas de DevOps imbriqué sur les nœuds de la plateforme |
+| OWL | Le correcteur ne vérifie pas le rendu | Navigateur sans interface dans un conteneur à part |
+| Tous les labs de code | Pas de bouton « Lancer les tests du module » ; pas de quota de disque sur le volume du module | Voir `docs/infra/espace-de-code.md`, section 4 |
+| Versions 17 et 18 | Labs en 19 seulement | Adapter seeds, squelettes et correcteurs |

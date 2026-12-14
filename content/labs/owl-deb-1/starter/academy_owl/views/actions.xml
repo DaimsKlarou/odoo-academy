@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fourni : l'action cliente appelle le composant enregistré sous le nom « academy_owl.compteur ». -->
+    <record id="action_compteur" model="ir.actions.client">
+        <field name="name">Compteur de colis</field>
+        <field name="tag">academy_owl.compteur</field>
+    </record>
+
+    <menuitem id="menu_compteur" name="Compteur de colis" action="action_compteur" sequence="90"/>
+</odoo>

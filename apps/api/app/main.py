@@ -43,6 +43,7 @@ from app.routers import (
     entretiens,
     health,
     labs,
+    labs_workspace,
     me,
     notes,
     notifications,
@@ -169,6 +170,7 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.state.courses = load_courses(settings.content_dir)
     app.state.interviews = load_interviews(settings.content_dir)
     app.state.fiches = carriere.load_fiches(settings.content_dir)
+    app.state.apercu = academie.load_apercu(settings.content_dir)
     app.state.towns = load_towns(settings.content_dir)
 
     @cache
@@ -226,6 +228,7 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.include_router(notifications.router)
     app.include_router(admin.router)
     app.include_router(labs.router)
+    app.include_router(labs_workspace.router)
     app.include_router(onboarding.router)
     app.include_router(academie.router)
     app.include_router(entretiens.router)

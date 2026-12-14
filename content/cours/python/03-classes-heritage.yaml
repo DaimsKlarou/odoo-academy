@@ -5,6 +5,7 @@ ordre: 3
 titre: "Classes, héritage et MRO dans Odoo"
 duree_minutes: 18
 xp: 30
+lab: python-deb-1
 contenu: |
   ## Classes et instances
   Une classe décrit un type d'objet ; une instance est un objet de ce type.

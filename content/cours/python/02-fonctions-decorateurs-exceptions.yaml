@@ -5,6 +5,7 @@ ordre: 2
 titre: "Fonctions, décorateurs et exceptions"
 duree_minutes: 16
 xp: 30
+lab: python-deb-1
 contenu: |
   ## Les arguments d'une fonction
   - Arguments **positionnels** : `calculer(10, 2)` ;

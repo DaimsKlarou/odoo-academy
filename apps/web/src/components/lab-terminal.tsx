@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 
 /** Terminal du poste de travail : journal du serveur Odoo du lab, rafraîchi toutes les 3 secondes. */
-export function LabTerminal({ sessionId }: { sessionId: string }) {
+export function LabTerminal({ sessionId, defaultOpen = true }: { sessionId: string; defaultOpen?: boolean }) {
   const [lines, setLines] = useState<string[]>([]);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(defaultOpen);
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true); // suivre les nouvelles lignes tant que l'on est en bas du journal
   const last = useRef("");

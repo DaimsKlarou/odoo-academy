@@ -29,7 +29,9 @@ def test_overview_and_lesson_hide_answers(client, make_user):
     assert [les["id"] for les in contacts["lessons"]][:2] == ["contacts-01", "contacts-02"]
     assert contacts["test"]["available"] is True
     lesson = client.get("/academie/lecons/contacts-01").json()
-    assert lesson["lab"] == "contacts-deb-1" and lesson["lu"] is False and lesson["suivante"] == "contacts-02"
+    assert lesson["lab"] is None  # le lab n'est annoncé qu'une fois le cours terminé
+    assert contacts["lab_locked"] is True and all(les["lab"] is None for les in contacts["lessons"])
+    assert lesson["lu"] is False and lesson["suivante"] == "contacts-02"
     assert "questions" not in lesson  # les exercices sont sur une autre page, ouverte après la lecture
 
 
@@ -80,6 +82,9 @@ def _answers_for(db, attempt_id, correct_count):
 def test_placement_test_pass_validates_the_module(client, make_user, db):
     make_user()
     csrf = login(client)
+    # Avant : ni liste, ni fiche, ni lien dans le cours.
+    assert client.get("/labs").json() == []
+    assert client.get("/labs/contacts-deb-1").status_code == 403
     test = client.post("/academie/modules/contacts/test", headers=_csrf_headers(csrf)).json()
     assert len(test["questions"]) == 15 and test["pass_mark"] == 12
     result = client.post(
@@ -90,6 +95,12 @@ def test_placement_test_pass_validates_the_module(client, make_user, db):
     assert result["passed"] is True and result["score"] == 12
     contacts = next(m for m in client.get("/academie").json()["modules"] if m["module"] == "contacts")
     assert contacts["module_validated"] is True and contacts["test"]["passed"] is True
+    # Après : le test de niveau a validé le cours, donc le lab de ce module est débloqué.
+    assert contacts["lab_locked"] is False and contacts["lessons"][0]["lab"] == "contacts-deb-1"
+    assert "contacts-deb-1" in [lab["id"] for lab in client.get("/labs").json()]
+    assert client.get("/labs/contacts-deb-1").status_code == 200
+    assert client.get("/academie/lecons/contacts-01").json()["lab"] == "contacts-deb-1"
+    assert "ventes-deb-1" not in [lab["id"] for lab in client.get("/labs").json()]  # les autres modules restent fermés
 
 
 def test_failed_test_imposes_30_minutes(client, make_user, db, clock):
@@ -153,3 +164,51 @@ def test_radar_counts_validated_lessons_per_domain(client, make_user, db, clock)
     assert len(axes) == 6 and axes["commerce"]["validees"] == len(COURSES.module_lessons("contacts"))
     assert 0 < axes["commerce"]["pourcentage"] < 100 and axes["technique"]["pourcentage"] == 0
     assert radar["lecons_total"] == len(COURSES.lessons)
+
+
+DOC_BASE = "https://www.odoo.com/documentation/19.0/fr/applications/"
+
+
+def _apercu_apps(data):
+    return [app for famille in data["familles"] for app in famille["applications"]]
+
+
+def test_apercu_needs_a_login(client):
+    assert client.get("/academie/apercu").status_code == 401
+
+
+def test_apercu_missing_content_does_not_block_startup(tmp_path):
+    from app.routers.academie import load_apercu
+
+    assert load_apercu(tmp_path) is None  # l'API démarre ; la route répond 404
+    assert load_apercu(REPO_CONTENT)["familles"]  # le vrai contenu du dépôt, lui, se charge
+
+
+def test_apercu_is_readable_by_a_plain_learner_and_stays_consistent(client, make_user):
+    make_user()  # apprenant sans aucun droit particulier
+    login(client)
+    response = client.get("/academie/apercu")
+    assert response.status_code == 200
+    data = response.json()
+    apps = _apercu_apps(data)
+    names = [app["nom"] for app in apps]
+    assert len(names) == len(set(names)), "une application est listée deux fois"
+    assert not set(names) & set(data["couvertes"]), "une application couverte est listée comme hors programme"
+    assert all(famille["applications"] for famille in data["familles"])
+    # Les chiffres annoncés dans l'introduction suivent le contenu réel.
+    assert f"approfondit {len(data['couvertes'])} applications" in data["introduction"]
+    assert f"les {len(apps)} autres" in data["introduction"]
+    assert {app["edition"] for app in apps} <= {"Community", "Enterprise"}
+    assert all(app["resume"] and app["technique"] for app in apps)
+
+
+def test_apercu_links_only_point_to_the_official_odoo_sites(client, make_user):
+    make_user()
+    login(client)
+    data = client.get("/academie/apercu").json()
+    assert data["runbot"]["url"] == "https://runbot.odoo.com"
+    assert data["documentation"]["url"] == "https://www.odoo.com/documentation/19.0/fr/applications.html"
+    links = [app["doc_url"] for app in _apercu_apps(data) if app["doc_url"]]
+    assert links, "aucun lien de documentation"
+    assert all(url.startswith(DOC_BASE) and url.endswith(".html") for url in links)
+    assert len(links) == len(set(links)), "deux applications pointent vers la même page de documentation"

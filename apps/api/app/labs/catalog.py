@@ -11,6 +11,8 @@ from typing import Literal
 
 import yaml
 
+from app.labs.workspace import Workspace, parse_workspace
+
 # Le module peut contenir des tirets (ex. « api-rest-deb-1 ») : niveau et numéro viennent en dernier.
 LAB_ID_PATTERN = re.compile(r"^[a-z]+(-[a-z]+)*-(deb|int|ava)-[0-9]+$")
 # Modules fonctionnels : chacun doit avoir son lab débutant, relié à toutes ses leçons (test_labs.py).
@@ -69,6 +71,8 @@ class LabDefinition:
     seed_mode: str = "shell"  # "shell" : base modèle propre au lab ; "rpc" : base saine partagée + seed par API
     base_script: Path | None = None  # profil partagé (mode rpc) : données saines communes, exécutées dans odoo shell
     aventure: "Adventure | None" = None
+    # Espace de code : le lab demande d'écrire un module (éditeur, bouton « Appliquer »), voir labs/workspace.py.
+    workspace: Workspace | None = None
 
     def file_for(self, stem: str, version: str) -> Path:
         """Fichier propre à une version s'il existe (ex. check.17.py), sinon le fichier commun (check.py)."""
@@ -141,7 +145,17 @@ def _load(path: Path) -> LabDefinition:
         # Lab de formation en mode « profil » : base saine partagée + scénario injecté par API (comme l'aventure).
         seed_mode="rpc" if profile_dir is not None else "shell",
         base_script=profile_dir / "base.py" if profile_dir is not None else None,
+        workspace=_workspace(raw, path),
     )
+
+
+def _workspace(raw: dict, path: Path) -> Workspace | None:
+    if "workspace" not in raw:
+        return None
+    try:
+        return parse_workspace(raw["workspace"], path.parent)
+    except ValueError as exc:
+        raise ValueError(f"{path}: {exc}") from exc
 
 
 def load_catalog(content_dir: Path) -> dict[str, LabDefinition]:

@@ -27,12 +27,46 @@ class CheckResult:
         return asdict(self)
 
 
-class GradingContext:
-    """Accès au lab pendant la correction : en administrateur, ou avec les droits réels d'un utilisateur."""
+class WorkspaceFiles:
+    """Fichiers de l'espace de code, en lecture seule, tels qu'ils sont dans le conteneur au moment de la correction."""
 
-    def __init__(self, admin: OdooClient, users: dict[str, OdooClient]) -> None:
+    def __init__(self, backend, name: str) -> None:
+        self._backend = backend
+        self._name = name
+        self._paths: list[str] | None = None
+
+    def paths(self) -> list[str]:
+        if self._paths is None:
+            self._paths = [f.path for f in self._backend.workspace_list(self._name)]
+        return self._paths
+
+    def exists(self, path: str) -> bool:
+        return path in self.paths()
+
+    def read(self, path: str) -> str | None:
+        """Contenu du fichier, ou None s'il n'existe pas."""
+        data = self._backend.workspace_read(self._name, path)
+        return None if data is None else data.decode("utf-8", errors="replace")
+
+
+class GradingContext:
+    """Accès au lab pendant la correction : en administrateur, ou avec les droits réels d'un utilisateur.
+
+    Labs à espace de code : `files` lit les fichiers de l'apprenant, `http` (httpx.Client) appelle le serveur Odoo
+    du lab par le proxy, sans session, pour éprouver un contrôleur ou lire un fichier servi.
+    """
+
+    def __init__(
+        self,
+        admin: OdooClient,
+        users: dict[str, OdooClient],
+        files: WorkspaceFiles | None = None,
+        http=None,
+    ) -> None:
         self.odoo = admin
         self._users = users
+        self.files = files
+        self.http = http
 
     def as_user(self, login: str) -> OdooClient:
         return self._users[login]

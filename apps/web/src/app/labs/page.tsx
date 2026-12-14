@@ -44,7 +44,8 @@ function Catalogue() {
         )}
       </div>
       <p className="mt-2 text-muted">
-        Chaque lab est un ticket client à résoudre sur votre propre instance Odoo. Un lab appartient à un seul module.
+        Chaque lab est un ticket client à résoudre sur votre propre instance Odoo. Un lab se débloque quand vous avez
+        terminé le cours de son module ou réussi son test de niveau.
       </p>
 
       {current?.claimed && (
@@ -66,22 +67,34 @@ function Catalogue() {
       )}
       {!labs && !error && <p className="mt-10 text-sm text-muted">Chargement…</p>}
 
+      {labs && labs.length === 0 && (
+        <div className="mt-10 rounded-xl border border-border bg-surface p-6">
+          <p className="font-medium">Aucun lab débloqué pour l&apos;instant.</p>
+          <p className="mt-1 text-sm text-muted">
+            Terminez le cours d&apos;un module, ou réussissez son test de niveau : son lab s&apos;ouvre ici
+            automatiquement.
+          </p>
+          <Link href="/academie" className="btn-primary mt-4 inline-block">
+            Aller aux cours
+          </Link>
+        </div>
+      )}
+
+      {/* Seuls les modules dont le cours est terminé (ou le test de niveau réussi) ont des labs dans la liste. */}
       {labs &&
-        TRACKS.map((track) => (
-          <div key={track.code} className="mt-12">
-            <h2 className="border-b border-border pb-2 text-xl font-semibold">{track.label}</h2>
-            {track.modules.map((code) => {
-              const moduleLabs = labs.filter((lab) => lab.module === code);
-              return (
+        TRACKS.map((track) => {
+          const modules = track.modules.filter((code) => labs.some((lab) => lab.module === code));
+          if (modules.length === 0) return null;
+          return (
+            <div key={track.code} className="mt-12">
+              <h2 className="border-b border-border pb-2 text-xl font-semibold">{track.label}</h2>
+              {modules.map((code) => (
                 <section key={code} id={code} className="mt-6 scroll-mt-20">
                   <h3 className="text-lg font-semibold">{moduleLabel(code)}</h3>
-                  {moduleLabs.length === 0 ? (
-                    <p className="mt-2 text-sm text-muted">
-                      {version ? `Labs en préparation pour Odoo ${version}.` : "Labs en préparation."}
-                    </p>
-                  ) : (
-                    <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                      {moduleLabs.map((lab) => (
+                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {labs
+                      .filter((lab) => lab.module === code)
+                      .map((lab) => (
                         <li key={lab.id}>
                           <Link
                             href={`/labs/${lab.id}`} target="_blank" rel="noopener"
@@ -100,13 +113,12 @@ function Catalogue() {
                           </Link>
                         </li>
                       ))}
-                    </ul>
-                  )}
+                  </ul>
                 </section>
-              );
-            })}
-          </div>
-        ))}
+              ))}
+            </div>
+          );
+        })}
     </div>
   );
 }

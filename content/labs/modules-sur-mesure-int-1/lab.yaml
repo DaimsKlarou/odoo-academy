@@ -1,0 +1,36 @@
+id: modules-sur-mesure-int-1
+module: modules-sur-mesure
+niveau: intermediaire
+titre: Journal des visites clients, modèle, droits et vue héritée
+xp: 500
+odoo_modules: [contacts]
+versions: [19]
+# Deux commerciaux de test, avec leurs propres droits : le correcteur vérifie ce que chacun voit réellement.
+api_key_users: [awa.diarra, koffi.nguessan]
+
+# Espace de code : l'apprenant complète le module academy_visites (squelette dans starter/).
+workspace:
+  modules: [academy_visites]
+  starter: starter
+  ouvrir: academy_visites/models/visite.py
+
+ticket:
+  client: Agboville Assurances
+  commune: Plateau
+  interlocuteur: Mme Marie-Laure Agbo, directrice commerciale
+  priorite: P2
+  sla_minutes: 90
+  message: |
+    Bonjour,
+    Nos commerciaux notent leurs visites chez les clients dans des cahiers, et personne ne retrouve rien. Nous voulons les saisir dans Odoo. Le squelette du module « academy_visites » est prêt (onglet « Code »), il reste à le compléter :
+    1. un modèle « academy.visite » : un objet (texte, obligatoire), un client (une fiche contact, obligatoire), une date (aujourd'hui par défaut), le commercial (l'utilisateur connecté par défaut) et une note ;
+    2. des droits : tous les utilisateurs internes peuvent consulter, créer et modifier les visites, mais pas les supprimer ;
+    3. une règle : chaque commercial ne voit que SES visites. Les administrateurs voient tout ;
+    4. sur la fiche d'un contact, un onglet « Visites » qui liste les visites de ce client.
+    Deux commerciaux de test existent déjà : Awa Diarra et Koffi N'Guessan. N'oubliez pas « Appliquer » après chaque modification : les fichiers de droits et de vues ne sont lus qu'à l'installation ou à la mise à jour du module.
+
+objectifs:
+  - Déclarer le modèle academy.visite avec ses champs et leurs valeurs par défaut
+  - Donner les droits d'accès (lecture, écriture, création, sans suppression) aux utilisateurs internes
+  - Écrire la règle d'enregistrement qui limite chaque commercial à ses propres visites
+  - Ajouter l'onglet « Visites » à la fiche contact par héritage de vue

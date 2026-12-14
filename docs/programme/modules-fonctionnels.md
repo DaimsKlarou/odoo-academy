@@ -134,6 +134,23 @@ trois niveaux, avec ses propres cours et ses propres labs.
 
 ---
 
+## Applications hors programme
+
+Odoo 19 propose d'autres applications que ces 13 modules (collaboration, commerce de détail, services, marketing,
+production avancée, RH complémentaires, finance et pilotage, outils). Elles ne sont pas approfondies, mais les
+apprenants les découvrent dans **Cours → « Les autres applications Odoo »** (`/academie/apercu`) : un résumé par
+application, son édition (Community ou Enterprise), le lien avec les modules du programme et la page de la
+documentation officielle.
+
+- **Source unique** : `content/apercu/applications-hors-formation.yaml`. Les noms et les éditions viennent des
+  manifestes et des traductions d'Odoo 19, les liens de la documentation officielle 19.0.
+- **Vérification en pratique** : la page renvoie vers Runbot (https://runbot.odoo.com, ligne « 19.0 » puis
+  « Enterprise Run ») et rappelle ses limites : instance temporaire, branche de développement, serveur public où
+  l'on ne saisit jamais de données réelles.
+- **Maintenance** : quand un module entre dans le programme, le retirer des familles du fichier et l'ajouter à
+  `couvertes`. `tests/test_academie.py` refuse les doublons, une application à la fois « couverte » et « hors
+  programme », et des chiffres d'introduction qui ne correspondent plus au contenu.
+
 ## Données des labs
 
 Toutes les entreprises, personnes et chiffres des labs sont **fictifs**. Les montants sont en francs CFA (XOF),

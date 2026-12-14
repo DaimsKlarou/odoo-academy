@@ -137,7 +137,25 @@ export type Lab = {
     problemes: number;
     nb_indices: number;
   } | null;
+  /** Présent pour les labs de développement : l'apprenant écrit du code dans l'onglet « Code ». */
+  workspace: { modules: string[]; default_file: string | null } | null;
 };
+
+// --- Espace de code des labs (fichiers du module de l'apprenant) ----------------------------------------
+
+export type WorkspaceFile = { path: string; size: number };
+
+export type WorkspaceInfo = {
+  modules: string[];
+  default_file: string | null;
+  files: WorkspaceFile[];
+  max_file_kb: number;
+  max_files: number;
+  max_total_kb: number;
+};
+
+/** Résultat de « Appliquer » : `output` ne garde que les avertissements, erreurs et traces utiles. */
+export type ApplyResult = { ok: boolean; seconds: number; summary: string; output: string[] };
 
 export type CheckResult = { code: string; label: string; passed: boolean; detail: string };
 

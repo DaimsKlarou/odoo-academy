@@ -9,6 +9,7 @@ import { TRACKS, moduleLabel } from "@/lib/modules";
 type Module = {
   module: string;
   module_validated: boolean;
+  lab_locked: boolean;
   lessons: { id: string; titre: string; duree_minutes: number; xp: number; validated: boolean; lab: string | null }[];
   test: { available: boolean; passed: boolean; cooldown_until: string | null };
 };
@@ -81,6 +82,11 @@ function ModuleCard({ module, open, onToggle }: { module: Module; open: boolean;
                 Mettre en pratique : lab →
               </Link>
             )}
+            {!lab && module.lab_locked && (
+              <span className="text-muted">
+                🔒 Lab débloqué à la fin du cours, ou en réussissant le test de niveau.
+              </span>
+            )}
           </div>
         </div>
       )}
@@ -139,6 +145,17 @@ function Academie() {
           onToggle={() => setOpen(open === module.module ? null : module.module)}
         />
       ))}
+      <Link href="/academie/apercu" className="panel mt-8 flex items-center justify-between gap-4 p-4 hover:border-brand">
+        <span>
+          <span className="block font-semibold">Et les autres applications Odoo ?</span>
+          <span className="block text-sm text-muted">
+            Un aperçu de celles que la formation n&apos;approfondit pas, et où les essayer sur Runbot.
+          </span>
+        </span>
+        <span aria-hidden className="text-brand">
+          →
+        </span>
+      </Link>
     </div>
   );
 }

@@ -5,6 +5,7 @@ ordre: 3
 titre: Registres, patch et différences 17/18/19
 duree_minutes: 18
 xp: 30
+lab: owl-deb-1
 contenu: |
   ## Les registres
   Le client web découvre ses extensions grâce à des **registres**, importés avec `registry` depuis `@web/core/registry`.

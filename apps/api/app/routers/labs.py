@@ -9,9 +9,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import aventure as adventure
+from app.academie import Courses
 from app.config import Settings
 from app.db import get_db
 from app.deps import get_current_user, get_now, get_settings, require_csrf
+from app.domain import deblocage
 from app.domain.parcours import LATEST_VERSION
 from app.labs import crypto, service
 from app.labs.catalog import LabDefinition
@@ -38,6 +40,13 @@ class AdventureOut(BaseModel):
     nb_indices: int
 
 
+class WorkspaceInfoOut(BaseModel):
+    """Le lab demande d'écrire un module : l'éditeur de code est proposé (routes de labs_workspace.py)."""
+
+    modules: list[str]
+    default_file: str | None = None
+
+
 class LabOut(BaseModel):
     id: str
     module: str
@@ -49,6 +58,7 @@ class LabOut(BaseModel):
     versions: list[str]
     kind: str = "lab"
     aventure: AdventureOut | None = None
+    workspace: WorkspaceInfoOut | None = None
 
 
 class ConsultantOut(BaseModel):
@@ -115,6 +125,16 @@ def _catalog(request: Request) -> dict[str, LabDefinition]:
     return request.app.state.lab_catalog
 
 
+def _courses(request: Request) -> Courses:
+    return request.app.state.courses
+
+
+def _check_course_done(db: Session, user: User, courses: Courses, lab: LabDefinition, version: str) -> None:
+    """Un lab n'est accessible qu'une fois le cours de son module terminé ou son test de niveau réussi."""
+    if not deblocage.lab_unlocked(db, user.id, version, courses, lab):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, deblocage.LOCKED_MESSAGE)
+
+
 def _backend(request: Request):
     return request.app.state.lab_backend()
 
@@ -131,6 +151,11 @@ def _lab_out(lab: LabDefinition) -> LabOut:
                 problemes=lab.aventure.problemes, nb_indices=len(lab.aventure.indices),
             )
             if lab.aventure
+            else None
+        ),
+        workspace=(
+            WorkspaceInfoOut(modules=list(lab.workspace.modules), default_file=lab.workspace.default_file)
+            if lab.workspace
             else None
         ),
     )  # fmt: skip
@@ -203,13 +228,18 @@ def list_labs(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     catalog: dict[str, LabDefinition] = Depends(_catalog),
+    courses: Courses = Depends(_courses),
 ) -> list[LabOut]:
-    """Labs de la version d'Odoo de l'apprenant uniquement (un lab Odoo 17 n'est pas proposé en 19)."""
+    """Labs débloqués de la version d'Odoo de l'apprenant (cours terminé ou test de niveau réussi)."""
     version = user_version(db, user)
+    unlocked = deblocage.unlocked_modules(db, user.id, version, courses)
     return [
         _lab_out(lab)
         for lab in catalog.values()
-        if lab.kind == "lab" and version in lab.versions and (module is None or lab.module == module)
+        if lab.kind == "lab"
+        and version in lab.versions
+        and lab.module in unlocked
+        and (module is None or lab.module == module)
     ]
 
 
@@ -219,11 +249,14 @@ def read_lab(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     catalog: dict[str, LabDefinition] = Depends(_catalog),
+    courses: Courses = Depends(_courses),
 ) -> LabOut:
     """Un lab ou un défi d'aventure (le poste de travail les affiche de la même façon)."""
     lab = catalog.get(lab_id)
-    if lab is None or user_version(db, user) not in lab.versions:
+    version = user_version(db, user)
+    if lab is None or version not in lab.versions:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Lab introuvable pour votre version d'Odoo")
+    _check_course_done(db, user, courses, lab, version)
     return _lab_out(lab)
 
 
@@ -242,12 +275,14 @@ def start_lab(
     settings: Settings = Depends(get_settings),
     now: datetime = Depends(get_now),
     catalog: dict[str, LabDefinition] = Depends(_catalog),
+    courses: Courses = Depends(_courses),
 ) -> LabSessionOut:
     lab = catalog.get(lab_id)
     version = user_version(db, user)
     if lab is None or version not in lab.versions:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Lab introuvable en Odoo {version}")
     _check_adventure_unlocked(request, db, user, lab, version)
+    _check_course_done(db, user, courses, lab, version)
     backend = _backend(request)
     service.reap(db, backend, settings, now)
     prepared = service.active_session(db, user.id)
@@ -286,6 +321,7 @@ def prepare_lab(
     settings: Settings = Depends(get_settings),
     now: datetime = Depends(get_now),
     catalog: dict[str, LabDefinition] = Depends(_catalog),
+    courses: Courses = Depends(_courses),
 ) -> Response:
     """Préchargement : appelé quand l'apprenant ouvre la page d'un lab, pendant qu'il lit le ticket.
 
@@ -296,6 +332,7 @@ def prepare_lab(
     if lab is None or version not in lab.versions:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Lab introuvable en Odoo {version}")
     _check_adventure_unlocked(request, db, user, lab, version)
+    _check_course_done(db, user, courses, lab, version)
     backend = _backend(request)
     service.reap(db, backend, settings, now)
     session = service.prepare_session(db, settings, backend, user, lab, now, version)
