@@ -16,7 +16,7 @@ from app.deps import get_current_user, get_now, get_settings, require_csrf
 from app.domain import deblocage
 from app.domain.parcours import LATEST_VERSION
 from app.labs import crypto, service
-from app.labs.catalog import LabDefinition
+from app.labs.catalog import SANDBOX_ID, LabDefinition
 from app.models import AdventureProgress, LabAttempt, LabSession, LabStatus, LearnerProfile, User
 
 router = APIRouter(prefix="/labs", tags=["labs"])
@@ -254,7 +254,7 @@ def read_lab(
     """Un lab ou un défi d'aventure (le poste de travail les affiche de la même façon)."""
     lab = catalog.get(lab_id)
     version = user_version(db, user)
-    if lab is None or version not in lab.versions:
+    if lab is None or lab.kind == SANDBOX_ID or version not in lab.versions:  # instance libre : /bac-a-sable
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Lab introuvable pour votre version d'Odoo")
     _check_course_done(db, user, courses, lab, version)
     return _lab_out(lab)
@@ -279,7 +279,7 @@ def start_lab(
 ) -> LabSessionOut:
     lab = catalog.get(lab_id)
     version = user_version(db, user)
-    if lab is None or version not in lab.versions:
+    if lab is None or lab.kind == SANDBOX_ID or version not in lab.versions:  # instance libre : /bac-a-sable
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Lab introuvable en Odoo {version}")
     _check_adventure_unlocked(request, db, user, lab, version)
     _check_course_done(db, user, courses, lab, version)
@@ -329,7 +329,7 @@ def prepare_lab(
     """
     lab = catalog.get(lab_id)
     version = user_version(db, user)
-    if lab is None or version not in lab.versions:
+    if lab is None or lab.kind == SANDBOX_ID or version not in lab.versions:  # instance libre : /bac-a-sable
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Lab introuvable en Odoo {version}")
     _check_adventure_unlocked(request, db, user, lab, version)
     _check_course_done(db, user, courses, lab, version)
@@ -391,6 +391,8 @@ def check_lab(
     catalog: dict[str, LabDefinition] = Depends(_catalog),
 ) -> CheckResponse:
     session = _own_session(db, session_id, user)
+    if session.lab_id == SANDBOX_ID:
+        raise HTTPException(status.HTTP_409_CONFLICT, "L'instance libre n'est pas notée : il n'y a rien à vérifier.")
     if session.status != LabStatus.RUNNING:
         raise HTTPException(status.HTTP_409_CONFLICT, "Le lab n'est pas démarré")
     backend = _backend(request)

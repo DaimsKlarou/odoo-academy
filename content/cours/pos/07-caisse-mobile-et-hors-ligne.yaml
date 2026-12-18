@@ -1,0 +1,131 @@
+id: pos-07
+module: pos
+niveau: intermediaire
+ordre: 7
+titre: "Caisse mobile et fonctionnement hors ligne"
+duree_minutes: 25
+xp: 40
+lab: pos-deb-1
+contenu: |
+  ## Le besoin : vendre même quand le réseau tombe
+  Les Pagnes d'Adjamé ont une boutique et tiennent, pendant les foires, un stand à Treichville. Au stand, une tablette et un téléphone servent de caisses, connectés en 4G. Le réseau coupe souvent l'après-midi. La gérante ne veut ni refuser des ventes, ni retrouver des tickets en double le soir.
+
+  La caisse d'Odoo est une application web qui tourne dans le navigateur. Elle charge ses données à l'ouverture et sait continuer à encaisser sans connexion. Ce chapitre explique précisément ce qui fonctionne hors ligne, ce qui ne fonctionne pas, comment éviter les doublons et comment brancher le matériel. Un consultant doit pouvoir le dire avant le premier jour de foire, pas après.
+
+  ## La caisse sur tablette ou téléphone
+  - Pas de logiciel à installer : on ouvre la caisse depuis Odoo, dans le navigateur de l'appareil. Le menu de la caisse propose *Installer l'application* pour l'épingler sur l'écran d'accueil.
+  - L'écran s'adapte : sur un téléphone, le catalogue et le panier s'affichent tour à tour.
+  - Si le navigateur le permet, le bouton *Lecteur de codes-barres* utilise la **caméra** de l'appareil, sur l'écran des articles et dans la liste des commandes.
+  - Un lecteur de codes-barres USB ou Bluetooth qui se comporte comme un clavier fonctionne directement. La *Nomenclature des codes-barres* (bloc *Inventaire* des paramètres) est commune à toutes les caisses.
+
+  ## Le mécanisme hors ligne
+  1. À l'ouverture, la caisse télécharge ses données (articles, prix, programmes, modes de paiement, clients les plus fréquents) et les garde dans la base locale du navigateur (IndexedDB).
+  2. Chaque commande reçoit, dès sa création sur l'appareil, un identifiant unique : l'**uuid**.
+  3. Au paiement, la caisse envoie la commande au serveur par la méthode `sync_from_ui`. Sans réseau, la commande est quand même marquée payée et enregistrée localement, le ticket s'imprime et la vente suivante commence.
+  4. Une icône rouge de chaîne brisée apparaît dans la barre du haut, et le message « Connexion perdue » prévient que la caisse fonctionne avec des fonctionnalités limitées.
+  5. Quand le navigateur signale le retour du réseau, la caisse le vérifie par un appel au serveur, puis renvoie toutes les commandes en attente.
+
+  Exemple chiffré : coupure de 14 h à 16 h, la tablette enregistre 37 tickets pour 412 500 FCFA. À 16 h, la connexion revient : les 37 commandes partent vers le serveur, rejoignent la session et créent leurs mouvements de stock.
+
+  ## Pas de doublon, même si l'envoi est répété
+  Côté serveur, `sync_from_ui` cherche d'abord une commande portant le même uuid :
+  - absente, elle est créée ;
+  - présente en brouillon, elle est mise à jour ;
+  - déjà payée, l'envoi est ignoré.
+
+  La base refuse de toute façon deux commandes avec le même uuid. Si la session a été fermée entre-temps, la commande est rattachée à la session ouverte de la même caisse ; s'il n'y en a aucune, le serveur répond « Aucune session ouverte disponible. Veuillez ouvrir une nouvelle session pour obtenir la commande. »
+
+  Différence 18/19 : en Odoo 19, chaque appareil reçoit un identifiant propre qui entre dans la référence du ticket (année et appareil, caisse, numéro). Deux tablettes d'une même caisse numérotent donc sans collision, même hors ligne. En Odoo 18, la référence combinait la session, un numéro de connexion et un compteur.
+
+  ## Les limites à connaître
+  - **Ouvrir et fermer** la session demandent le serveur. À la clôture, la caisse renvoie d'abord les commandes en attente et s'arrête si l'envoi échoue.
+  - **Données figées** : un nouvel article ou un nouveau prix n'arrive qu'après *Recharger les données* (menu de la caisse, masqué hors ligne).
+  - **Clients** : seuls les plus fréquents sont chargés (100 par défaut) ; chercher un autre client interroge le serveur.
+  - **Hors ligne**, la caisse n'affiche pas le stock (N/A), ne peut pas vérifier les numéros de lot existants (elle propose de continuer sans contrôle), ne valide pas les coupons et cartes cadeaux, vérifiés par le serveur, et ne télécharge pas la facture au comptoir : elle sera créée à la synchronisation.
+  - **Ne rechargez pas la page** tant que la connexion n'est pas revenue : le navigateur avertit « Vous êtes actuellement hors ligne. Si vous rechargez la page, vous risquez de perdre des données non sauvegardées. » Et ne videz jamais les données du navigateur d'une caisse.
+
+  ## Le matériel
+  Tout se règle dans *Point de Vente › Configuration › Paramètres*, bloc *Périphériques connectés*.
+  - **Imprimante de tickets sans boîtier** : cochez *Imprimante ePos*, saisissez l'*Adresse IP de l'imprimante de reçus Epson* ; *Lier le tiroir-caisse* ouvre le tiroir branché sur cette imprimante. L'appareil doit être sur le même réseau local que l'imprimante.
+  - **Sans imprimante déclarée**, le bouton *Imprimer le ticket* passe par la fenêtre d'impression du navigateur.
+  - **Boîtier IoT** : réglage *IoT Box* avec son adresse IP, puis cases *Lecteur de codes-barres/Lecteur de cartes*, *Balance électronique*, *Imprimante de reçu*, *Tiroir caisse*. Quand l'application IoT est installée (fonction **Enterprise**, module `pos_iot`), on choisit les *Appareils IoT* dans une liste.
+  - **Balance** : elle passe par le boîtier IoT ; l'article doit être coché *À peser avec une balance*.
+
+  ## Plusieurs caisses, plusieurs appareils
+  - Une caisse (`pos.config`) n'a qu'une session ouverte à la fois : « Une autre session est déjà ouverte pour ce point de vente. »
+  - Plusieurs appareils peuvent travailler sur la même session : chacun a son identifiant, et les commandes se synchronisent entre eux. Si l'un ferme la session, les autres sont prévenus et rechargés.
+  - Un mode de paiement en espèces ne peut appartenir qu'à une seule caisse : chaque caisse a son propre mode Espèces et son journal de caisse. Pour deux tiroirs, créez donc deux caisses.
+  - *Partager les commandes ouvertes* (bloc *Interface du PdV*) et le champ *PdV sécurisé* permettent à une caisse de reprendre les commandes en cours d'une autre.
+
+  ## Bonne pratique : préparer la journée en ligne
+  Avant de partir au stand : ouvrez la session au bureau ou sur un réseau stable, vérifiez que le catalogue et les prix sont à jour (*Recharger les données*), faites une vente test et imprimez son ticket. Gardez le même navigateur sur chaque appareil, sans nettoyage automatique. Le soir, attendez que l'icône de chaîne brisée ait disparu avant de fermer la session : la clôture n'aboutit que si tout est envoyé.
+
+  ## Erreur à éviter : clôturer alors qu'un appareil n'a pas tout envoyé
+  - **Symptôme** : le soir, la session compte 25 tickets alors que l'équipe en a fait 37. Cause : 12 commandes sont restées dans le téléphone, rangé sans réseau ; la clôture faite depuis la tablette n'envoie que ses propres commandes. Au retour du réseau, ces 12 commandes iront dans la session ouverte suivante de la caisse, ou seront refusées s'il n'y en a pas. Correctif : reconnecter chaque appareil et attendre la fin de l'envoi avant de clôturer ; ne jamais effacer les données du navigateur.
+  - **Ouvrir une session sur un appareil déjà hors ligne** : impossible, l'ouverture passe par le serveur. Correctif : ouvrir avant de partir.
+  - **Une seule caisse pour deux tiroirs** : impossible de contrôler chaque fond de caisse. Correctif : une caisse par tiroir.
+
+  ## Au client : « la caisse continue sans réseau, puis rattrape »
+  « Si Internet coupe, la caisse continue d'encaisser et garde les tickets dans la tablette. Dès que le réseau revient, elle envoie tout au bureau, sans créer de doublon, car chaque ticket porte un numéro unique. Deux règles : on ouvre la caisse quand on a du réseau, et on ne recharge pas la page tant que le réseau n'est pas revenu. »
+
+  ## À retenir
+  - La caisse garde ses données et ses commandes dans le navigateur (IndexedDB) et continue d'encaisser hors ligne.
+  - Chaque commande a un uuid : `sync_from_ui` crée, met à jour ou ignore, jamais de doublon.
+  - Ouvrir et fermer une session demandent le serveur ; la clôture renvoie d'abord les commandes en attente.
+  - Hors ligne : pas de stock affiché, pas de coupons ni de cartes cadeaux, pas de nouveaux clients lointains, pas de rechargement.
+  - Matériel : imprimante Epson ePOS sans boîtier, sinon impression du navigateur ; balance et appareils IoT par le boîtier (application IoT en Enterprise).
+questions:
+  - id: q1
+    enonce: "Pendant une coupure, la tablette a envoyé une commande au moment même où le réseau tombait. Au retour de la connexion, la caisse la renvoie. Que fait le serveur ?"
+    choix:
+      - "Il crée une deuxième commande identique"
+      - "Il refuse toutes les commandes de la session"
+      - "Il trouve une commande avec le même uuid déjà payée et ignore l'envoi"
+      - "Il annule la première commande"
+    reponse: 2
+    explication: "sync_from_ui cherche la commande par son uuid : une commande déjà payée n'est pas recréée, et la base interdit deux uuid identiques."
+  - id: q2
+    enonce: "Une vendeuse veut ouvrir la session du stand alors que la 4G ne passe pas encore. Que lui répondez-vous ?"
+    choix:
+      - "Ce n'est pas possible : l'ouverture de session passe par le serveur, il faut l'ouvrir avant de perdre le réseau"
+      - "Elle peut l'ouvrir et la session sera créée plus tard"
+      - "Il suffit de recharger la page"
+      - "Il faut passer en mode À la fermeture de la session"
+    reponse: 0
+    explication: "Le hors ligne permet de continuer une session déjà chargée, pas d'en ouvrir une. On ouvre la caisse sur un réseau stable."
+  - id: q3
+    enonce: "Le réseau est coupé depuis une heure. La caissière veut recharger la page parce que l'écran lui semble lent. Que lui dites-vous ?"
+    choix:
+      - "Oui, cela envoie les commandes plus vite"
+      - "Oui, mais seulement après avoir vidé le cache"
+      - "Oui, puis rouvrir la session"
+      - "Non : recharger hors ligne peut faire perdre les commandes non envoyées"
+    reponse: 3
+    explication: "Les commandes en attente sont dans le navigateur ; Odoo lui-même avertit qu'un rechargement hors ligne peut faire perdre des données."
+  - id: q4
+    enonce: "Pendant une coupure, un client présente une carte cadeau. Que se passe-t-il ?"
+    choix:
+      - "La carte est acceptée et déduite plus tard"
+      - "La caisse ne peut pas la valider, car le code est vérifié par le serveur"
+      - "La carte est convertie en remise manuelle"
+      - "La carte est automatiquement prolongée"
+    reponse: 1
+    explication: "Les coupons et cartes cadeaux sont contrôlés côté serveur au moment de la saisie : hors ligne, ils ne passent pas."
+  - id: q5
+    enonce: "Une boutique sans boîtier IoT veut imprimer ses tickets sur une imprimante Epson compatible ePOS et ouvrir le tiroir branché dessus. Que configurez-vous ?"
+    choix:
+      - "L'application IoT et une IoT Box"
+      - "Rien : Odoo détecte l'imprimante tout seul"
+      - "Imprimante ePos avec l'adresse IP de l'imprimante, et Lier le tiroir-caisse"
+      - "Une balance électronique"
+    reponse: 2
+    explication: "Le réglage Imprimante ePos relie la caisse à une imprimante Epson par son adresse IP, sans boîtier, et peut piloter le tiroir branché dessus."
+  - id: q6
+    enonce: "Le client veut deux tiroirs-caisses au stand, chacun avec son fond de caisse contrôlé. Que proposez-vous ?"
+    choix:
+      - "Deux caisses, chacune avec son propre mode de paiement Espèces"
+      - "Une seule caisse ouverte sur deux tablettes, avec le même mode Espèces"
+      - "Une caisse et deux sessions ouvertes en même temps"
+      - "Une caisse et un seul mode Espèces partagé avec la boutique"
+    reponse: 0
+    explication: "Une caisse n'a qu'une session ouverte et un mode Espèces ne peut servir qu'une caisse : un tiroir contrôlé = une caisse."

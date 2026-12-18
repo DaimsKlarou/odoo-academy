@@ -1,0 +1,43 @@
+id: gestion-projet-int-1
+module: gestion-projet
+niveau: intermediaire
+titre: "Étude de cas : stock par camion, caisse mobile et promotion"
+xp: 600
+odoo_modules: [l10n_ci, sale_management, sale_stock, point_of_sale, sale_loyalty, pos_loyalty]
+versions: [19]
+
+ticket:
+  client: Lagune Frais Distribution SARL
+  commune: Vridi
+  interlocuteur: Mme Clarisse N'Dri, directrice des opérations
+  priorite: P2
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Nous livrons et vendons nos produits frais dans les boutiques d'Abidjan avec deux camions. Aujourd'hui, le
+    stock des camions est suivi sur un cahier : le soir, personne ne sait ce qui a été vendu, ce qui reste à bord
+    ni ce qui manque. Nous voulons que chaque camion soit suivi dans Odoo comme un petit dépôt qui roule :
+    - Activez ce qu'il faut pour gérer des emplacements et des routes en plusieurs étapes.
+    - Créez dans le dépôt un emplacement « Camions » qui regroupe « Camion 01 » et « Camion 02 ». Les camions
+      contiennent du stock ; « Camions » ne sert qu'à les ranger.
+    - Créez un type d'opération « Chargement camion » : un transfert interne qui part du stock du dépôt.
+    - Ce matin, le Camion 01 a chargé 40 yaourts nature 1 L : enregistrez et validez ce chargement.
+    - Le Camion 01 ne doit jamais partir avec moins de 20 yaourts nature ; on le recharge jusqu'à 60, depuis le
+      stock du dépôt. Faites en sorte qu'Odoo le propose tout seul.
+    - Le chauffeur du Camion 01 encaissera sur une tablette : créez une caisse « Caisse Camion 01 » dont les
+      ventes sortent du stock du Camion 01, avec ses propres espèces et le Mobile Money (saisi à la main).
+    - Promotion du mois : -10 % sur le yaourt nature 1 L, avec une date de début et de fin, valable sur les
+      commandes des boutiques comme à la caisse du camion.
+    - Hier soir, la tablette était en panne et des ventes n'ont pas été saisies : le chauffeur a compté
+      31 yaourts nature restant à bord. Mettez le stock du Camion 01 à jour (ne saisissez pas de vente).
+    Ne supprimez rien : nous voulons garder tout l'historique.
+
+objectifs:
+  - Activer les emplacements de stockage et les routes en plusieurs étapes
+  - Ranger « Camion 01 » et « Camion 02 » (emplacements internes) sous un emplacement « Camions » de type Vue
+  - Créer le type d'opération « Chargement camion » (transfert interne depuis le stock du dépôt)
+  - Valider le chargement de 40 yaourts nature 1 L dans le Camion 01
+  - Réassort automatique du Camion 01 en yaourt nature (min 20, max 60) depuis le stock du dépôt
+  - Créer la « Caisse Camion 01 », qui vend depuis le Camion 01, avec ses espèces et le Mobile Money
+  - Créer la promotion datée de -10 % sur le yaourt nature 1 L, en ventes et en caisse
+  - Ramener le stock de yaourt nature du Camion 01 à 31 par un inventaire

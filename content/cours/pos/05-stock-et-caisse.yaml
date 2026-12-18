@@ -1,0 +1,134 @@
+id: pos-05
+module: pos
+niveau: intermediaire
+ordre: 5
+titre: "Stock et caisse : emplacement, sorties de stock et réassort"
+duree_minutes: 25
+xp: 40
+lab: pos-deb-1
+contenu: |
+  ## Le besoin : savoir ce qui reste en boutique et dans le camion
+  La Quincaillerie de la Riviera vend à Abidjan depuis une boutique de Cocody et depuis un camion de tournée qui dessert les petits commerces de Yopougon. Les deux encaissent avec le point de vente d'Odoo. Le soir, le gérant veut savoir combien de sacs de ciment et de pots de peinture restent en boutique, et combien restent dans le camion. Si toutes les ventes sortent du même stock, impossible de savoir quoi recharger le lendemain matin.
+
+  La caisse n'est pas un module isolé : chaque ticket validé devient un mouvement de stock, comme une livraison classique. Ce chapitre explique d'où la caisse prend la marchandise, à quel moment le stock baisse, comment rattacher une caisse mobile à l'emplacement du camion et comment le recharger sans ressaisie.
+
+  ## Le mécanisme : le type d'opération de la caisse
+  Chaque caisse (`pos.config`) porte un champ obligatoire *Type d'opération*, de catégorie *Livraison*. À la création d'un entrepôt, Odoo crée un type « Commandes du PdV » (préfixe POS) qui part du stock de l'entrepôt (WH/Stock) vers l'emplacement des clients.
+  - À chaque vente, Odoo crée un transfert de ce type : les articles partent de l'**emplacement d'origine par défaut** du type.
+  - Le transfert est validé automatiquement ; la caissière ne voit rien.
+  - Un retour (quantité négative) suit le chemin inverse : vers la destination du *Type de retour* s'il est renseigné, sinon vers l'emplacement d'origine du type.
+  - Seuls les biens créent un mouvement ; les services n'en créent pas.
+
+  Le réglage se trouve dans *Point de Vente › Configuration › Paramètres* : choisissez la caisse en haut de page, puis bloc *Inventaire*, champ *Type d'opération*.
+
+  ## À chaque vente ou à la clôture de la session
+  Dans le même bloc, le réglage *Gestion de l'inventaire* (visible seulement en **mode développeur**, commun à toutes les caisses de la société) propose deux valeurs.
+  - **En temps réel** (valeur par défaut) : chaque commande reçue par le serveur crée et valide son propre transfert. Le stock du back-office est juste à tout moment.
+  - **À la fermeture de la session** : un transfert groupé est créé à la clôture pour toutes les ventes de la session. C'est plus léger pour une caisse très chargée, mais le stock reste en retard toute la journée, et la fiche d'information de l'article dans la caisse précise « (dès l'ouverture) ».
+
+  Odoo mémorise le mode sur la session à son ouverture : un changement ne vaut que pour les sessions ouvertes ensuite. Deux cas créent quand même un mouvement immédiat : les commandes à expédier plus tard, et les commandes facturées dans une société en comptabilité anglo-saxonne (option inactive par défaut avec le plan SYSCOHADA). Ce réglage est le même en Odoo 18.
+
+  ## Configuration pas à pas : la caisse du camion
+  Prérequis : *Inventaire › Configuration › Paramètres*, cochez *Emplacements de stockage*.
+  1. *Inventaire › Configuration › Gestion de l'entrepôt › Emplacements › Nouveau* : *Nom de l'emplacement* « Camion 1 », *Emplacement parent* l'emplacement de l'entrepôt (WH) et non WH/Stock, *Type d'emplacement* Interne.
+  2. *Inventaire › Configuration › Gestion de l'entrepôt › Types d'opérations › Nouveau* : nom « Ventes camion 1 », champ *Type d'opération* Livraison, *Préfixe de la Séquence* CAM1, *Emplacement d'origine* WH/Camion 1, *Emplacement de destination* Clients. Laissez *Type de retour* vide : les retours reviendront dans le camion.
+  3. *Point de Vente › Configuration › Paramètres*, caisse « Camion 1 », bloc *Inventaire*, *Type d'opération* « Ventes camion 1 ».
+  4. Chargez le camion par un transfert interne de WH/Stock vers WH/Camion 1, ouvrez une session et vendez un sac : le transfert créé part bien de WH/Camion 1.
+
+  ## Vendre sans stock, lots et numéros de série
+  **Stock insuffisant.** La caisse standard ne bloque pas la vente : le transfert est validé et la quantité de l'emplacement devient négative. La fiche d'information de l'article affiche le *Stock disponible* par **entrepôt**, pas par emplacement : pour le camion, ce chiffre inclut la boutique. Interdire la vente sans stock demande un développement.
+
+  **Lots et numéros de série.** Si l'article est suivi (*Suivi* : Par lots ou Par numéro de série unique, réglage *Lots & Numéros de série* actif), la caisse ouvre la fenêtre « Numéro(s) de lot/série requis pour ». Le groupe *Lots/Numéros de série* du type d'opération décide du comportement.
+  - *Utiliser les existants* : la caisse propose les lots en stock dans l'emplacement d'origine de la caisse.
+  - *Créer nouveau* : la caissière peut saisir un numéro inconnu, qui sera créé.
+  - Seule la première case cochée et aucun lot en stock : message « Aucun numéro de série/lot existant ».
+  - Deux cases décochées : la caisse ne demande aucun numéro.
+
+  Au paiement, s'il manque un numéro, la caisse avertit (« Certains numéros de lot/série sont manquants ») mais laisse continuer : la traçabilité est alors perdue.
+
+  ## Expédier plus tard
+  Un client achète 30 sacs de ciment en boutique et veut être livré jeudi. Cochez *Autoriser l'expédition ultérieure* (bloc *Inventaire*) et renseignez l'*Entrepôt*, éventuellement une *Route spécifique*, et la *Politique d'expédition* (*Aussi vite que possible* ou *Quand tous les articles sont prêts*).
+  - À l'écran de paiement, le bouton *Expédier plus tard* demande une date.
+  - La caisse exige un client avec nom, rue, ville et pays ; sinon : « Le client sélectionné a besoin d'une adresse. »
+  - Au lieu d'un transfert validé, Odoo lance les règles de stock de l'entrepôt : un bon de livraison est créé, que le magasin prépare et valide à la date prévue. La date figure sur le ticket.
+
+  ## Réassort du camion par règle min/max
+  Le camion se recharge depuis WH/Stock. Il faut une route qui « tire » la marchandise du stock vers le camion ; activez d'abord *Routes en plusieurs étapes* dans les paramètres de l'Inventaire.
+  1. *Inventaire › Configuration › Gestion de l'entrepôt › Routes › Nouveau* : « Réassort camion », *Applicable à* : cochez *Produits*, sinon la route n'est pas proposée sur la règle de réassort.
+  2. Ajoutez une règle : *Action* Tirer depuis, *Type d'opération* les transferts internes de l'entrepôt, *Emplacement d'origine* WH/Stock, *Emplacement de destination* WH/Camion 1, *Méthode d'approvisionnement* Prendre dans le stock.
+  3. *Inventaire › Opérations › Approvisionnement › Réassort › Nouveau* : article Ciment 50 kg, emplacement WH/Camion 1, *Route* Réassort camion, *Min* 40, *Max* 120.
+
+  Exemple chiffré : le soir, il reste 25 sacs dans le camion. 25 est sous le minimum de 40 : la règle propose 120 − 25 = **95 sacs**. Le bouton *Commander* crée un transfert interne WH/Stock → WH/Camion 1 que le magasinier prépare pour le départ du lendemain. Ce calcul suppose le mode **En temps réel** : à la clôture seulement, le stock du camion ne baisse qu'à la fermeture de la session.
+
+  ## Inventaire de fin de journée
+  Au retour du camion, fermez la session, puis comptez : *Inventaire › Opérations › Ajustements › Inventaire physique*, filtrez sur WH/Camion 1, saisissez la *Quantité comptée* et cliquez *Appliquer*. L'écart part vers l'emplacement d'ajustement d'inventaire. Un écart régulier sur un même article signale des ventes non saisies, de la casse ou un vol. Comptez toujours après la clôture : en mode clôture, les ventes du jour ne sont pas encore sorties du stock avant.
+
+  ## Bonne pratique : un type d'opération dédié par lieu de vente
+  Créez un type d'opération propre à chaque caisse qui ne vend pas depuis WH/Stock, au lieu de modifier « Commandes du PdV ». Raison vérifiée dans le code d'Odoo 19 : quand on change les étapes de réception ou de livraison de l'entrepôt, Odoo remet l'emplacement d'origine de « Commandes du PdV » sur WH/Stock. Placez aussi le camion à côté de WH/Stock et non dessous : un emplacement enfant est compté dans le stock de WH/Stock, et ses quantités se mélangent avec celles de la boutique.
+
+  ## Erreur à éviter : une caisse mobile qui vend depuis la boutique
+  - **Caisse du camion laissée sur « Commandes du PdV »** : le stock du camion ne baisse jamais et la boutique passe en négatif sur des articles bien présents en rayon. Correctif : type d'opération dédié, puis inventaire des deux emplacements.
+  - **Mode « À la fermeture de la session » avec un réassort serré** : la règle min/max ne voit pas les ventes du jour et ne propose rien avant la clôture. Correctif : mode En temps réel.
+  - **Lots non saisis** : la caisse laisse passer, la traçabilité d'un lot rappelé devient impossible. Correctif : former les caissières à scanner le lot.
+
+  ## Au client : « chaque caisse vend depuis un endroit précis »
+  « Chaque caisse est rattachée à un emplacement de stock : la boutique pour la caisse de la boutique, le camion pour la caisse du camion. Chaque ticket sort la marchandise de cet emplacement, automatiquement. Le soir, vous voyez ce qui reste dans le camion, et Odoo vous propose ce qu'il faut recharger d'après le minimum que vous avez fixé. Le comptage du retour confirme les chiffres. »
+
+  ## À retenir
+  - La caisse sort le stock de l'emplacement d'origine de son *Type d'opération* ; les retours y reviennent si aucun type de retour n'est défini.
+  - *Gestion de l'inventaire* (mode développeur) : En temps réel par défaut, ou À la fermeture de la session ; le mode est figé à l'ouverture.
+  - Une caisse mobile = un emplacement interne + un type d'opération dédié.
+  - La caisse ne bloque pas la vente sans stock ; le stock affiché est celui de l'entrepôt.
+  - *Expédier plus tard* crée un bon de livraison et exige un client avec adresse complète.
+  - Réassort de la caisse : route Tirer depuis WH/Stock + règle min/max sur l'emplacement de la caisse.
+questions:
+  - id: q1
+    enonce: "La règle de réassort du camion a un minimum de 40 sacs et un maximum de 120 sacs. Il reste 25 sacs et aucun transfert n'est en cours. Que propose Odoo ?"
+    choix: ["40 sacs", "95 sacs", "120 sacs", "Rien, car le stock est positif"]
+    reponse: 1
+    explication: "25 est sous le minimum de 40 : Odoo propose le maximum moins la prévision, soit 120 − 25 = 95 sacs."
+  - id: q2
+    enonce: "Depuis la mise en service du camion, le stock du camion ne baisse jamais et celui de la boutique devient négatif. Quelle est la cause la plus probable ?"
+    choix:
+      - "Le mode de mise à jour du stock est En temps réel"
+      - "Les articles du camion ne sont pas suivis par lots"
+      - "La règle de réassort du camion est en déclencheur Manuel"
+      - "La caisse du camion utilise encore le type « Commandes du PdV », qui part de WH/Stock"
+    reponse: 3
+    explication: "La caisse sort le stock de l'emplacement d'origine de son type d'opération. Il faut un type dédié qui part de WH/Camion 1."
+  - id: q3
+    enonce: "À 14 h, l'administrateur passe la Gestion de l'inventaire sur « À la fermeture de la session » alors que la caisse de la boutique est ouverte. Que se passe-t-il pour cette session ?"
+    choix:
+      - "Rien ne change : le mode est mémorisé à l'ouverture de la session, il vaudra pour les sessions suivantes"
+      - "Les transferts déjà créés sont annulés"
+      - "La session se ferme automatiquement"
+      - "Les ventes de l'après-midi ne créent plus aucun mouvement de stock"
+    reponse: 0
+    explication: "Odoo enregistre le mode sur la session quand elle s'ouvre ; un changement ne s'applique qu'aux sessions ouvertes ensuite."
+  - id: q4
+    enonce: "Un client veut être livré jeudi. Au paiement, la caisse affiche « Le client sélectionné a besoin d'une adresse. » Que faites-vous ?"
+    choix:
+      - "Vous désactivez Expédier plus tard et vous faites un bon de livraison à la main"
+      - "Vous choisissez un autre entrepôt"
+      - "Vous complétez la fiche du client : rue, ville et pays"
+      - "Vous changez la politique d'expédition"
+    reponse: 2
+    explication: "Pour expédier plus tard, la caisse exige un client avec nom, rue, ville et pays, car un bon de livraison va être créé à son adresse."
+  - id: q5
+    enonce: "Une perceuse est suivie par numéro de série. Le type d'opération de la caisse n'a que la case « Utiliser les existants ». La caisse affiche « Aucun numéro de série/lot existant ». Pourquoi ?"
+    choix:
+      - "La perceuse n'a pas de prix de vente"
+      - "Aucun numéro de série de cette perceuse n'est en stock dans l'emplacement d'origine de la caisse"
+      - "Le mode de stock est À la fermeture de la session"
+      - "La caissière n'a pas les droits d'administrateur"
+    reponse: 1
+    explication: "Avec seulement « Utiliser les existants », la caisse ne propose que les numéros présents dans son emplacement d'origine, et la création est interdite."
+  - id: q6
+    enonce: "Le gérant demande ce que fait Odoo standard si la caissière vend un article dont le stock est à zéro. Que répondez-vous ?"
+    choix:
+      - "La vente passe, le transfert est validé et le stock de l'emplacement devient négatif"
+      - "La caisse refuse d'ajouter l'article"
+      - "La caisse transforme la vente en devis"
+      - "La vente passe mais le transfert reste en attente jusqu'au prochain réassort"
+    reponse: 0
+    explication: "La caisse ne contrôle pas le stock : le transfert est validé et la quantité passe en négatif. Bloquer la vente demande un développement."

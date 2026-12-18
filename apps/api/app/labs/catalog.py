@@ -18,7 +18,7 @@ LAB_ID_PATTERN = re.compile(r"^[a-z]+(-[a-z]+)*-(deb|int|ava)-[0-9]+$")
 # Modules fonctionnels : chacun doit avoir son lab débutant, relié à toutes ses leçons (test_labs.py).
 MODULES = (
     "contacts", "crm", "ventes", "achats", "inventaire", "fabrication", "compta",
-    "employes", "conges", "presence", "recrutement", "paie", "siteweb",
+    "employes", "conges", "presence", "recrutement", "paie", "siteweb", "pos",
 )  # fmt: skip
 # Cours techniques (Fondations, développement, DevOps et sécurité, projet SI) : un lab est facultatif, ajouté
 # cours par cours. Les cours sans lab (contrôleurs, OWL, DevOps…) attendent un espace de code et un bac à sable.
@@ -29,6 +29,9 @@ MODULES_TECHNIQUES = (
 )  # fmt: skip
 NIVEAUX = {"deb": "debutant", "int": "intermediaire", "ava": "avance"}
 ODOO_VERSIONS = ("17", "18", "19")
+# Instance libre (content/bac-a-sable/instance.yaml) : un Odoo de démonstration pour s'entraîner sans consigne,
+# sans note ni XP, arrêté après `sandbox_minutes`. Elle occupe une place de lab comme les autres.
+SANDBOX_ID = "bac-a-sable"
 
 
 @dataclass(frozen=True)
@@ -68,7 +71,9 @@ class LabDefinition:
     # Défis du mode Aventure : le scénario (anomalies à trouver) est injecté par l'API au démarrage, sur une
     # base saine partagée par jeu de modules. `kind == "lab"` pour les labs de formation.
     kind: str = "lab"
-    seed_mode: str = "shell"  # "shell" : base modèle propre au lab ; "rpc" : base saine partagée + seed par API
+    # "shell" : base modèle propre au lab ; "rpc" : base saine partagée + seed par API ; "aucun" : modules seuls
+    seed_mode: str = "shell"
+    demo: bool = False  # données de démonstration d'Odoo dans la base modèle (instance libre)
     base_script: Path | None = None  # profil partagé (mode rpc) : données saines communes, exécutées dans odoo shell
     aventure: "Adventure | None" = None
     # Espace de code : le lab demande d'écrire un module (éditeur, bouton « Appliquer »), voir labs/workspace.py.
@@ -87,6 +92,8 @@ class LabDefinition:
             digest.update(self.file_for("seed", version).read_bytes())
         elif self.base_script is not None:
             digest.update(self.base_script.read_bytes())
+        if self.demo:  # ajouté seulement ici : les bases modèles des labs existants gardent leur nom
+            digest.update(b"demo")
         return f"{self.template_prefix(version)}{digest.hexdigest()[:8]}"
 
     def template_prefix(self, version: str) -> str:
@@ -164,6 +171,46 @@ def load_catalog(content_dir: Path) -> dict[str, LabDefinition]:
         lab = _load(path)
         labs[lab.id] = lab
     return labs
+
+
+def load_sandbox(content_dir: Path) -> LabDefinition | None:
+    """Instance libre, ou None si le contenu n'en définit pas (bases de test, déploiement sans bac à sable).
+
+    Elle réutilise LabDefinition pour passer par la même file, les mêmes places et le même nettoyage que les labs :
+    le message du « ticket » porte sa présentation et les objectifs la liste de ses applications.
+    """
+    path = content_dir / SANDBOX_ID / "instance.yaml"
+    if not path.is_file():
+        return None
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    version = str(raw.get("version", "19"))
+    if version not in ODOO_VERSIONS:
+        raise ValueError(f"{path}: version d'Odoo invalide {version}")
+    modules = tuple(raw["odoo_modules"])
+    if not modules or any(not re.fullmatch(r"[a-z0-9_]+", name) for name in modules):
+        raise ValueError(f"{path}: liste de modules invalide")
+    return LabDefinition(
+        id=SANDBOX_ID,
+        module=SANDBOX_ID,
+        niveau="libre",
+        titre=raw["titre"],
+        xp=0,
+        odoo_modules=modules,
+        ticket=Ticket(
+            client=raw["titre"],
+            commune="",
+            interlocuteur="",
+            priorite="P3",
+            sla_minutes=0,
+            message=raw["description"].strip(),
+        ),
+        objectifs=tuple(raw.get("applications", [])),
+        directory=path.parent,
+        versions=(version,),
+        kind=SANDBOX_ID,
+        seed_mode="aucun",
+        demo=bool(raw.get("donnees_demo", True)),
+    )
 
 
 AVENTURE_ID_PATTERN = re.compile(r"^v(0[1-9]|10)-m(0[1-9]|10)$")

@@ -1,0 +1,138 @@
+id: pos-02
+module: pos
+niveau: debutant
+ordre: 2
+titre: "Articles, catégories et prix à la caisse"
+duree_minutes: 25
+xp: 40
+lab: pos-deb-1
+contenu: |
+  ## Le besoin : le bon article, au bon prix, en un geste
+  À la Supérette Akwaba, la caissière ne doit jamais chercher un article ni se demander quel prix appliquer. Le riz au détail est pesé sur une balance qui imprime une étiquette, les sodas existent en plusieurs parfums, et les maquis du quartier achètent par carton à un prix de gros. La gérante, elle, veut contrôler qui a le droit de baisser un prix.
+
+  Dans Odoo, la caisse ne crée pas ses propres articles : elle lit les **produits** du catalogue commun aux ventes, aux achats et au stock. Votre travail de consultant consiste à décider quels produits apparaissent en caisse, comment on les trouve (catégories, codes-barres), quel prix s'applique (listes de prix, TTC ou HT) et qui peut le modifier (remises, contrôle des prix).
+
+  ## Le mécanisme : un produit, plusieurs filtres
+  Un produit apparaît dans la caisse si deux cases sont cochées en haut de sa fiche : *Ventes* et *Point de Vente* (le champ technique s'appelle *Disponible dans le PdV*). Cocher *Point de Vente* coche aussi *Ventes* ; décocher *Ventes* retire l'article de la caisse.
+
+  Une fois la case cochée, un onglet *Point de Vente* apparaît sur la fiche, avec :
+  - *Catégorie* : les catégories de caisse (`pos.category`), qui servent seulement à ranger les boutons à l'écran ;
+  - *À peser avec une balance*, pour les articles vendus au poids ;
+  - *Ventes incitatives & croisées*, des articles suggérés à l'ajout.
+
+  Attention : la **catégorie de caisse** n'est pas la **catégorie de produits** interne. La seconde porte les comptes comptables et la valorisation du stock. La première ne sert qu'à l'affichage.
+
+  ## Configuration pas à pas du catalogue
+  1. *Point de Vente › Configuration › Produits › Catégories de produits du PdV* : créez par exemple Épicerie, Boissons, Entretien. Une *Catégorie parente* permet des sous-niveaux (Boissons › Sodas).
+  2. *Point de Vente › Produits › Produits* : ce menu filtre les articles disponibles en caisse, et un article créé ici est déjà coché *Point de Vente*. Renseignez le *Prix de vente*, les taxes, le code-barres, puis la *Catégorie* dans l'onglet *Point de Vente*.
+  3. *Configuration › Paramètres*, bloc *Catégories produits et PdV* : *Limiter les catégories* affiche seulement les articles des catégories choisies. Exemple : la caisse du rayon boissons ne montre que Boissons. Un article sans catégorie de caisse disparaît alors de cet écran.
+  4. Si un article est ajouté pendant une session ouverte, le caissier utilise *Recharger les données* dans le menu de la caisse.
+
+  Odoo interdit d'archiver ou de supprimer un article disponible en caisse tant qu'une session est ouverte : fermez d'abord les sessions.
+
+  ## Codes-barres et nomenclature
+  Chaque produit ou variante a un champ *Code-barres* : le scan ajoute l'article au ticket. La règle de lecture est la *Nomenclature des codes-barres*, choisie dans *Paramètres*, bloc *Inventaire*. Ce réglage est commun à toutes les caisses.
+
+  La nomenclature par défaut contient des règles utiles. Les codes commençant par **21** sont des étiquettes de poids, au motif `21.....{NNDDD}` : cinq chiffres identifient l'article, puis cinq chiffres donnent le poids avec trois décimales. Exemple pour le riz vendu au détail à 1 000 FCFA le kilo TTC :
+  1. Sur la fiche, saisissez le code « de base », avec la partie poids à zéro : `2100123000005`. Mettez l'unité en kg.
+  2. La balance du rayon imprime `2100123012503`, soit 01,250 kg.
+  3. Au scan, Odoo retrouve le riz grâce au code de base et met la quantité à **1,250 kg** : la ligne vaut 1 250 FCFA.
+
+  Pour une balance raccordée directement à la caisse, cochez *À peser avec une balance* sur l'article et activez la *Balance électronique* dans les réglages matériel (voir la leçon sur le matériel). Sans balance, la caissière tape le poids avec la touche *Qté*. Un code-barres de **conditionnement** (par exemple un carton de 12) ajoute directement la quantité du carton.
+
+  ## Variantes et unités
+  Un soda décliné en orange, cola et ananas est **un modèle** avec trois **variantes**. En caisse, toucher la vignette ouvre une fenêtre de choix des attributs. Scanner le code-barres propre à une variante l'ajoute directement, sans fenêtre. Donnez donc un code-barres à chaque variante, sinon la caissière doit choisir à chaque vente.
+
+  L'unité de vente est celle du produit. La touche *Qté* accepte les décimales : 1,5 sur un article au kg donne 1,5 kg. Pour un article vendu à la pièce, gardez l'unité *Unités* et un prix unitaire.
+
+  ## Prix TTC ou HT : deux réglages à ne pas confondre
+  - **Le prix saisi** : dans *Facturation › Configuration › Paramètres*, bloc *Taxes par défaut*, le champ *Prix* indique si les prix de vente sont *Toutes taxes comprises* ou *Hors taxes*. Une taxe peut aussi forcer *Inclus dans le prix*. Ce choix change le calcul : 5 900 FCFA TTC donne 5 000 FCFA HT et 900 FCFA de TVA à 18 %. Le réglage se verrouille dès la première écriture comptable.
+  - **Le prix affiché** : le réglage *Prix des produits* du point de vente (bloc *Tarif*) affiche *Montant toutes taxes comprises* ou *Prix hors taxes* sur l'écran et le ticket. Il ne change pas le montant dû.
+
+  Pour un commerce de détail, affichez le TTC : le client paie ce qu'il voit en rayon.
+
+  ## Listes de prix en caisse
+  1. *Paramètres*, bloc *Tarif* : cochez *Listes de prix flexibles*. Choisissez les listes *Disponible* et celle *Par défaut*, qui doit faire partie des listes disponibles.
+  2. Créez par exemple une liste « Gros maquis » avec une règle de 10 % de remise sur la catégorie Boissons.
+  3. Sur la fiche du client, onglet *Ventes & Achats*, champ *Liste de prix* : choisissez « Gros maquis ».
+
+  En caisse, dès que la caissière sélectionne ce client, Odoo applique sa liste, à condition qu'elle soit **disponible** sur ce point de vente. Sinon, c'est la liste par défaut. Un carton de sodas affiché 6 000 FCFA passe ainsi à **5 400 FCFA**. La caissière peut aussi changer de liste avec le bouton *Liste de prix* de la fenêtre *Actions* (bouton ⋮).
+
+  ## Remises et contrôle des prix
+  - **Remise sur ligne** : *Remises appliquées à la ligne*, active par défaut, donne la touche *%* du pavé. Une huile à 7 080 FCFA avec 5 % passe à 6 726 FCFA.
+  - **Remise globale** : *Remises globales* installe le module `pos_discount`. Enregistrez, puis choisissez le *Produit de remise* et la *Remise %* par défaut (10 %). Le bouton *Remise* de la fenêtre *Actions* ajoute une ligne négative : sur un ticket de 18 880 FCFA, −1 888 FCFA, soit 16 992 FCFA à payer. La ligne est recalculée si le ticket change. Sans produit de remise, Odoo refuse d'ouvrir la session.
+  - **Qui modifie le prix** : *Contrôle des prix*, case *Limiter les modifications de prix aux managers*. La touche *Prix* est alors grisée pour un utilisateur sans droit *Administrateur* du point de vente. Avec la connexion par employé, des rôles plus fins existent (voir la leçon sur les caissiers et les droits).
+
+  Tout est natif et se paramètre ; seule une règle métier sur mesure, comme un plafond de remise par caissier, demanderait un développement.
+
+  ## Bonne pratique : un code-barres par variante, un prix par liste
+  Donnez un code-barres unique à chaque variante, et réglez les prix de gros dans des listes de prix plutôt qu'en remises manuelles. La liste s'applique seule et reste la même d'une caisse à l'autre. La remise manuelle dépend de la caissière et se contrôle mal. Gardez la remise sur ligne pour les cas exceptionnels, et activez le contrôle des prix.
+
+  ## Erreur à éviter : l'article « introuvable » en caisse
+  Symptôme : un article existe dans Odoo mais n'apparaît pas à l'écran, ou le scan affiche un code non trouvé. Causes fréquentes :
+  - la case *Point de Vente* n'est pas cochée ;
+  - *Limiter les catégories* est actif et l'article n'a pas la bonne catégorie de caisse ;
+  - le code-barres est porté par le modèle et non par la variante ;
+  - l'article a été créé après l'ouverture de la session.
+  Correctif : vérifier ces points, puis *Recharger les données*.
+
+  ## Au client : « La caisse lit votre catalogue, elle ne l'invente pas »
+  « Vos articles sont gérés une seule fois dans Odoo. Vous cochez ceux qui doivent apparaître en caisse et vous les rangez par rayon pour la caissière. Le scan trouve l'article, même pesé à la balance. Les prix de gros sont rattachés au client : la caissière le sélectionne et le bon prix s'affiche. Vous décidez qui peut toucher aux prix. »
+
+  ## À retenir
+  - Un produit apparaît en caisse si les cases *Ventes* et *Point de Vente* de sa fiche sont cochées.
+  - La catégorie de caisse sert à l'affichage ; la catégorie de produits porte la comptabilité.
+  - Une étiquette de poids commençant par 21 donne la quantité ; le produit porte le code de base, poids à zéro.
+  - Liste de prix du client : appliquée seulement si elle est disponible sur le point de vente.
+  - Remise sur ligne (touche %), remise globale (module `pos_discount`), prix réservé aux managers avec le contrôle des prix.
+questions:
+  - id: q1
+    enonce: "Une caissière ne trouve pas un nouveau jus dans l'écran de caisse, alors que l'article existe dans le catalogue. La caisse a « Limiter les catégories » activé sur Boissons. Le jus est coché Point de Vente, mais sans catégorie de caisse. Que faites-vous ?"
+    choix:
+      - "Désactiver la TVA du jus"
+      - "Lui donner la catégorie de caisse Boissons, puis recharger les données de la caisse"
+      - "Changer sa catégorie de produits interne"
+      - "Créer une nouvelle liste de prix"
+    reponse: 1
+    explication: "Avec Limiter les catégories, seuls les articles des catégories de caisse choisies sont chargés ; la catégorie interne ne joue aucun rôle à l'écran."
+  - id: q2
+    enonce: "La balance du rayon imprime l'étiquette 2100123012503. Quel code-barres faut-il saisir sur la fiche du riz pour que le scan fonctionne ?"
+    choix:
+      - "2100123012503, le code exact de l'étiquette"
+      - "21, le préfixe seul"
+      - "2100123000005, le code de base avec la partie poids à zéro"
+      - "Aucun : la balance crée l'article"
+    reponse: 2
+    explication: "La règle de poids 21.....{NNDDD} lit le poids et recherche le produit par son code de base, où les chiffres du poids sont remplacés par des zéros."
+  - id: q3
+    enonce: "Le client « Gros maquis » a la liste de prix Grossistes sur sa fiche, mais en caisse il paie le prix public. Quelle est la cause la plus probable ?"
+    choix:
+      - "La liste Grossistes ne fait pas partie des listes disponibles de ce point de vente"
+      - "Le client n'a pas de code-barres"
+      - "La remise sur ligne est désactivée"
+      - "La caissière n'est pas administratrice"
+    reponse: 0
+    explication: "Odoo applique la liste du client seulement si elle est disponible sur le point de vente ; sinon il prend la liste par défaut."
+  - id: q4
+    enonce: "Le prix de vente d'une huile est saisi 6 000 FCFA, les prix de la société sont Hors taxes et la TVA est de 18 %. Le point de vente affiche les prix TTC. Combien paie le client ?"
+    choix: ["6 000 FCFA", "5 085 FCFA", "6 180 FCFA", "7 080 FCFA"]
+    reponse: 3
+    explication: "Le prix saisi est HT : 6 000 × 1,18 = 7 080 FCFA. Le réglage d'affichage du point de vente ne change que la présentation, pas le montant dû."
+  - id: q5
+    enonce: "La gérante veut que seules les responsables puissent modifier un prix à la caisse, mais que les caissières gardent la remise sur ligne. Que paramétrez-vous ?"
+    choix:
+      - "Désactiver Remises appliquées à la ligne"
+      - "Installer les remises globales"
+      - "Cocher Limiter les modifications de prix aux managers et laisser la remise sur ligne active"
+      - "Retirer la liste de prix par défaut"
+    reponse: 2
+    explication: "Le contrôle des prix grise la touche Prix pour les non-administrateurs du point de vente ; la touche % dépend du réglage séparé des remises sur ligne."
+  - id: q6
+    enonce: "Après installation des remises globales, l'ouverture de la caisse échoue avec un message sur le produit de remise. Que manque-t-il ?"
+    choix:
+      - "Le Produit de remise dans les paramètres du point de vente"
+      - "Une catégorie de caisse Remises"
+      - "Un code-barres sur chaque produit"
+      - "Une liste de prix à 10 %"
+    reponse: 0
+    explication: "La remise globale ajoute une ligne avec le produit de remise ; sans ce produit configuré, Odoo bloque l'ouverture de la session."

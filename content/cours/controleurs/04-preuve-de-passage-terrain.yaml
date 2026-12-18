@@ -1,0 +1,144 @@
+id: controleurs-04
+module: controleurs
+niveau: avance
+ordre: 4
+titre: "Prouver un passage sur le terrain : QR code à jeton changeant, géolocalisation et photo"
+duree_minutes: 20
+xp: 30
+lab: controleurs-deb-1
+contenu: |
+  ## Le besoin : prouver qu'on est passé
+  Clim Services Abidjan entretient les climatiseurs de 300 clients, une visite par mois. Le contrat prévoit une
+  pénalité de 25 000 FCFA par visite manquée, et certains clients contestent des passages pourtant déclarés.
+  Il faut prouver que le technicien était **devant l'appareil**, au bon moment, photo à l'appui.
+
+  ## Ce qu'Odoo 19 fait déjà
+  - *Services sur site* (Field Service, Enterprise) : l'option *Géolocalisation* d'un projet enregistre la
+    position du technicien au démarrage et à l'arrêt du minuteur, et l'écrit dans le chatter de la tâche avec un
+    lien vers la carte. C'est une nouveauté de la 19, absente en 18.
+  - *Présences* (`hr_attendance`) enregistre aussi une latitude et une longitude au pointage.
+  - `base_geolocalize` remplit `partner_latitude` et `partner_longitude` du contact (champs définis dans `base`)
+    à partir de l'adresse, via OpenStreetMap ou Google.
+
+  Rien de cela ne compare la position à celle du client, ne lie le passage à un équipement ni n'empêche de
+  rejouer une preuve : c'est ce qu'il faut coder.
+
+  ## Le QR code et son jeton
+  L'étiquette collée sur le climatiseur (un `maintenance.equipment`, ou votre propre modèle) porte une URL :
+  `/passage/<id>?t=<jeton>`. Un identifiant seul ne prouve rien : photographié une fois, il servirait tous les
+  mois depuis le bureau. Deux conceptions :
+  - **jeton à usage unique** : stocké sur l'équipement, comparé avec `consteq` (comparaison à temps constant),
+    puis remplacé après chaque passage validé ; le technicien colle la nouvelle étiquette imprimée depuis Odoo.
+    Une photo de l'ancienne ne sert plus ; et si quelqu'un rejoue la nouvelle sans venir, le prochain vrai scan
+    échoue : la fraude devient visible ;
+  - **jeton signé et daté** : `tools.hmac(env(su=True), 'passage', (equipement_id, creneau))`, le créneau
+    durant 10 minutes ; il est affiché par un appareil sur place (petit écran, ou portail du client sur son
+    téléphone) et une photo expire avec son créneau.
+
+  Le jeton voyage dans l'URL, donc dans les journaux : c'est acceptable seulement parce qu'il est à usage unique
+  ou de courte durée.
+
+  ## Le contrôleur pas à pas
+  1. `@http.route('/passage/<int:equipement_id>', type='http', auth='user', methods=['GET', 'POST'])` : un
+     technicien non connecté est renvoyé vers `/web/login`, puis revient sur le lien scanné.
+  2. En GET, le serveur vérifie le jeton et que l'équipement figure dans une intervention assignée à cet
+     utilisateur, puis affiche un formulaire QWeb.
+  3. La page demande la position par `navigator.geolocation.getCurrentPosition` (l'appel qu'utilise *Services
+     sur site*) et une photo par un champ fichier `accept="image/*"`. La géolocalisation du navigateur exige HTTPS.
+  4. Le formulaire revient en POST avec le champ caché `csrf_token` : la protection CSRF reste active, car
+     c'est un humain doté d'une session.
+  5. Le serveur revérifie tout, enregistre le passage et renouvelle le jeton dans une seule transaction.
+
+  ## Comparer la position
+  Le téléphone envoie latitude, longitude et précision en mètres. Le serveur calcule la distance (formule de
+  haversine) avec le point de référence, ici 5.3600, -3.9900, et une tolérance de 150 m :
+  - téléphone à 5.3603, -3.9898 : 40 m, passage conforme ;
+  - téléphone à 5.3612, -3.9873 : 327 m, passage enregistré avec l'anomalie « hors zone ».
+
+  Choisissez bien la référence : quand la rue est inconnue, le géocodage retombe sur la seule ville, et
+  `base_geolocalize` remet les coordonnées à 0 quand l'adresse change. Relevez plutôt la position à
+  l'installation et stockez-la sur l'équipement. Signalez au lieu de bloquer : dans un local technique, le
+  GPS peut dériver de 100 m.
+
+  ## Bonne pratique : le serveur décide, date et archive
+  L'application peut afficher « vous êtes dans la zone », mais seul le serveur tranche : une décision prise
+  dans le navigateur se contourne en modifiant la requête.
+  - L'heure du passage est `fields.Datetime.now()` côté serveur, jamais celle du téléphone.
+  - La photo devient un `ir.attachment` dont `res_model` et `res_id` désignent le passage ; contrôlez type et
+    taille avant de l'accepter.
+  - Odoo calcule le `checksum` (SHA-1 du contenu) de chaque pièce jointe : une photo déjà déposée sur un autre
+    passage se repère par une recherche sur ce champ.
+
+  ## Limites honnêtes et parades
+  - **Position falsifiable** : une application de faux GPS ou les outils du navigateur trompent la
+    géolocalisation. Parades : trajets impossibles entre deux passages (20 km en 5 minutes), contrôle croisé avec le jeton.
+  - **Photo réutilisée** : la même image est repérée par son `checksum`, pas une autre photo prise le mois
+    précédent. Parades : exiger un élément variable dans le cadre (l'afficheur du climatiseur), audits aléatoires.
+  - **Complicité** : un collègue scanne à la place du titulaire. Parade : signature du client sur place.
+
+  Le dispositif donne une **preuve raisonnable**, pas une certitude : il rend la fraude coûteuse et visible.
+
+  ## Erreur à éviter : une route publique en sudo()
+  Pour épargner la connexion aux techniciens, on déclare la route `auth='public'` et on écrit en `sudo()`.
+  Conséquence : quiconque a vu l'étiquette valide un passage, et l'historique l'attribue à l'utilisateur
+  public, car `sudo()` ne change pas d'utilisateur. Le client conteste, vous ne savez pas qui est venu.
+  Correctif : `auth='user'`, session durable sur le téléphone du technicien, intervention assignée vérifiée.
+
+  ## Au client : un code qui change à chaque visite
+  « Sur chaque climatiseur, une étiquette porte un code qui change après chaque visite. Le technicien la scanne
+  avec son téléphone : Odoo vérifie le code, compare sa position à celle de l'appareil, garde une photo et l'heure
+  exacte. Une visite douteuse est signalée au responsable. Ce n'est pas infaillible, mais tricher devient
+  difficile et se voit. »
+
+  ## À retenir
+  - Odoo 19 enregistre des positions (Services sur site, Présences) mais ne les compare à rien : la preuve de passage se code.
+  - Un QR à jeton à usage unique ou signé et daté, comparé avec `consteq` ; jamais un identifiant seul.
+  - Route `auth='user'` avec jeton CSRF ; contrôles, distance et horodatage faits par le serveur.
+  - Référence GPS relevée sur place, tolérance et anomalies plutôt que blocage aveugle.
+  - Photo en `ir.attachment`, doublons repérés par `checksum` ; une preuve raisonnable, pas absolue.
+questions:
+  - id: q1
+    enonce: "Un technicien photographie le QR code d'un climatiseur, qui ne contient que l'identifiant de l'équipement, puis « valide » les visites suivantes depuis le bureau. Quelle parade ?"
+    choix:
+      - "Imprimer un QR code plus grand"
+      - "Un jeton vérifié par le serveur et renouvelé après chaque passage, ou signé avec un créneau horaire"
+      - "Exiger que le technicien soit connecté"
+      - "Raccourcir l'URL du QR code"
+    reponse: 1
+    explication: "Être connecté prouve qui scanne, pas qu'il est sur place ; seul un jeton qui change rend une photo du QR inutilisable."
+  - id: q2
+    enonce: "Quel horodatage retenez-vous pour dater le passage ?"
+    choix:
+      - "L'heure envoyée par le téléphone"
+      - "L'heure enregistrée dans la photo"
+      - "L'heure saisie par le technicien"
+      - "fields.Datetime.now(), calculé par le serveur à la réception"
+    reponse: 3
+    explication: "L'horloge et les métadonnées d'un téléphone se modifient ; seule l'heure du serveur échappe au technicien."
+  - id: q3
+    enonce: "Le téléphone est à 327 m du point de référence, pour une tolérance de 150 m, dans un immeuble. Que fait le serveur ?"
+    choix:
+      - "Il enregistre le passage avec l'anomalie « hors zone », pour revue par le responsable"
+      - "Il supprime la photo"
+      - "Il valide sans rien noter, le GPS se trompe souvent"
+      - "Il bloque le compte du technicien"
+    reponse: 0
+    explication: "Le GPS dérive à l'intérieur : signaler sans perdre le passage laisse un humain trancher sur des faits."
+  - id: q4
+    enonce: "Pour tous les clients d'une même commune, la distance calculée tourne autour de 2 km. Cause la plus probable ?"
+    choix:
+      - "Le jeton HMAC a expiré"
+      - "La protection CSRF est désactivée"
+      - "Les coordonnées de référence viennent d'un géocodage retombé sur la ville ; il faut relever la position sur place"
+      - "Les téléphones n'ont pas de caméra"
+    reponse: 2
+    explication: "Sans rue reconnue, le géocodage se rabat sur la ville : la référence est fausse pour tous ; une position relevée à l'installation la corrige."
+  - id: q5
+    enonce: "Pourquoi garder auth='user' et le jeton CSRF sur la route de passage ?"
+    choix:
+      - "Pour accélérer l'enregistrement"
+      - "Le passage est attribué à un technicien authentifié, avec ses droits, et le formulaire ne peut pas être soumis à son insu"
+      - "Parce qu'une route auth='public' n'accepte pas de fichier"
+      - "Parce que l'API JSON-2 l'impose"
+    reponse: 1
+    explication: "auth='user' identifie le technicien ; le jeton CSRF empêche un autre site de poster le formulaire avec sa session."

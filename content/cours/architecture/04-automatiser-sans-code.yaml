@@ -1,0 +1,121 @@
+id: architecture-04
+module: architecture
+niveau: intermediaire
+ordre: 4
+titre: "Automatiser sans code : règles d'automatisation, actions de serveur et actions planifiées"
+duree_minutes: 20
+xp: 30
+lab: architecture-deb-1
+contenu: |
+  ## Trois outils, un même moteur
+  - Une **action de serveur** (`ir.actions.server`) décrit *quoi faire* : mettre à jour un champ, créer une activité, envoyer un e-mail…
+  - Une **règle d'automatisation** (`base.automation`) décrit *quand* le faire : à la création, quand un statut change, X jours après une date. Elle porte une ou plusieurs actions de serveur.
+  - Une **action planifiée** (`ir.cron`) exécute une action à intervalle régulier (leçon 3).
+
+  Les règles viennent du module **Règles d'automatisation** (`base_automation`, Community). Il n'est pas marqué comme application : dans **Applications**, retirez le filtre *Applications* pour le trouver. Les menus sont sous **Paramètres › Technique**, visibles en **mode développeur** (lien *Activer le mode développeur* des Paramètres) : **Automatisation › Règles d'automatisation**, **Automatisation › Actions planifiées** et **Actions › Actions de serveur**. Un administrateur trouve aussi l'entrée **Automatisations** dans le menu d'une colonne de vue kanban groupée.
+
+  ## Les déclencheurs disponibles en 19
+  Le champ **Déclencher** regroupe les déclencheurs par famille.
+  - *Valeurs mises à jour* : **L'étape est définie sur**, **L'utilisateur est défini**, **L'étiquette est ajoutée**, **Le statut est défini sur**, **La priorité est définie sur**, **Lors de l'archivage**, **Lors du désarchivage**. Seuls ceux qui ont un sens pour le modèle s'affichent.
+  - Événements d'e-mail : **En cas de message entrant**, **En cas de message sortant** (modèles avec discussion).
+  - *Conditions temporelles* : **Sur la base du champ de date** (délai **Avant** ou **Après**, en minutes, heures, jours ou mois), **Après la création**, **Après la dernière mise à jour**.
+  - *Personnalisé* : **À la création**, **À la création et modification**, **Lors de la suppression**, **Lors de la modification de l'interface utilisateur**.
+  - *Externe* : **Sur webhook**, qui fournit une **URL secrète** à appeler par un autre système.
+
+  En 18, le déclencheur courant s'appelait **Lors de l'enregistrement** ; en 19 il devient **À la création et modification**.
+
+  ## Les conditions : un domaine
+  - **Appliquer sur** : un domaine que l'enregistrement doit satisfaire, par exemple « Client est une société ».
+  - **Lors de la mise à jour** (avec *À la création et modification*) : les champs surveillés. Laissé vide, **tous** les champs déclenchent la règle.
+  - **Avant la mise à jour du domaine** : la condition à remplir *avant* la modification, visible en mode développeur.
+
+  Les déclencheurs de valeur posent eux-mêmes le domaine : *Le statut est défini sur Commande client* revient à « le statut vaut maintenant Commande client ».
+
+  ## Les actions sans code
+  Dans l'onglet **Actions à effectuer**, chaque ligne a un **Type**.
+  - **Mettre à jour l'enregistrement** : choisir un champ, y compris d'un enregistrement lié (*Client › Étiquettes*). Pour un champ plusieurs-à-plusieurs, l'opération est **Ajouter**, **Supprimer**, **Définir sur** ou **L'effacer**.
+  - **Créer un enregistrement** et **Dupliquer l'enregistrement**.
+  - **Créer une activité** : type, résumé, échéance en jours, semaines ou mois, utilisateur spécifique ou utilisateur pris sur l'enregistrement.
+  - **Envoyer un e-mail** : avec un modèle, en *E-mail*, *Message* ou *Note*. **Envoyer un SMS** existe aussi.
+  - **Ajouter des abonnés** et **Supprimer des abonnés**.
+  - **Envoyer une notification webhook** : un POST vers une **URL webhook** avec les champs choisis.
+  - **Actions multiples** : enchaîner des actions existantes.
+
+  ## Exemple : retirer l'étiquette « Dormant » à la confirmation
+  1. **Paramètres › Technique › Automatisation › Règles d'automatisation › Nouveau** ; **Modèle** : *Commande client*.
+  2. **Déclencher** : *Le statut est défini sur*, valeur *Commande client*.
+  3. **Actions à effectuer** : type **Mettre à jour l'enregistrement**, champ *Client › Étiquettes*, opération **Supprimer**, valeur *Dormant*.
+  4. Enregistrez, puis confirmez un devis de test pour un client étiqueté *Dormant* : l'étiquette disparaît de sa fiche.
+
+  Si l'étiquette est posée sur la société et que la commande vise un de ses contacts, passez par *Client › Entité commerciale › Étiquettes*.
+
+  ## Ce qui relève du développement
+  - **Exécuter le code** : du Python, que seuls les administrateurs des paramètres peuvent lire et écrire ; à relire et tester comme tout code.
+  - Le type de valeur **Calculer** d'une mise à jour : une expression Python.
+  - **Lors de la modification de l'interface utilisateur** : n'accepte que des actions *Exécuter le code*.
+  - **Sur webhook** : l'**Enregistrement cible** se trouve par une expression Python.
+  - Les **actions planifiées** créées à la main : Odoo n'y accepte que du code.
+
+  Pour un traitement périodique sans code, utilisez une règle à **condition temporelle**. Odoo l'exécute par l'action planifiée *Règles d'automatisation : vérification et exécution*, activée dès qu'une telle règle existe ; sa fréquence se resserre selon le plus petit délai, entre 1 minute et 4 heures.
+
+  ## Pièges : boucles, volumes, droits
+  - **Boucles** : une règle ne se relance pas sur le même enregistrement dans la même opération, mais deux règles qui se modifient l'une l'autre, ou une règle sans champ surveillé, font des cascades. Surveillez un champ précis.
+  - **Volumes** : une règle temporelle sur des dizaines de milliers d'enregistrements alourdit chaque passage ; restreignez le domaine.
+  - **Droits** : les actions d'une règle s'exécutent en superutilisateur. Le vendeur qui confirme retire l'étiquette même s'il ne peut pas modifier les clients ; l'historique garde son nom. Une action planifiée, elle, tourne avec les droits de l'**Utilisateur de l'outil de planification**.
+  - **Erreurs** : si une action échoue, l'opération de l'utilisateur échoue avec elle.
+
+  ## Bonne pratique : tester comme un utilisateur, sur une copie
+  Testez d'abord sur une base de test, avec un utilisateur métier et non l'administrateur : le vendeur confirme, vous vérifiez la fiche client et son historique. Pour une règle temporelle, le lien **Action planifiée** de la règle (mode développeur) ouvre la tâche ; **Exécuter manuellement** la lance aussitôt. Pour suspendre une règle, archivez-la plutôt que de la supprimer. Raison : une règle mal bornée agit sur toutes les données réelles.
+
+  ## À retenir
+  - Action de serveur = quoi ; règle d'automatisation = quand ; action planifiée = à intervalle régulier.
+  - Module **Règles d'automatisation** (Community), menus en mode développeur sous Paramètres › Technique.
+  - Mise à jour d'un champ lié, étiquettes ajoutées ou retirées, activités, e-mails, abonnés et webhooks se font sans code.
+  - **Exécuter le code**, **Calculer**, les déclencheurs d'interface et les actions planifiées manuelles relèvent du développement.
+  - Surveillez un champ précis, bornez le domaine, souvenez-vous que les actions tournent en superutilisateur, testez avec un profil métier.
+questions:
+  - id: q1
+    enonce: "Le client veut qu'à la confirmation d'une commande, l'étiquette « Dormant » soit retirée de la fiche du client. Quelle configuration choisissez-vous ?"
+    choix:
+      - "Une action planifiée quotidienne avec du code Python"
+      - "Une règle sur Commande client, déclencheur Le statut est défini sur Commande client, action Mettre à jour l'enregistrement sur Client › Étiquettes avec l'opération Supprimer"
+      - "Une règle sur Contact, déclencheur À la création"
+      - "Un champ calculé ajouté par un module"
+    reponse: 1
+    explication: "Le déclencheur de statut cible le bon moment ; la mise à jour d'un champ lié avec l'opération Supprimer retire l'étiquette sans code."
+  - id: q2
+    enonce: "Une règle « À la création et modification » sans champ surveillé envoie un e-mail à chaque modification d'une commande. Que corrigez-vous ?"
+    choix:
+      - "Je renseigne le champ Lors de la mise à jour avec le seul champ qui doit déclencher la règle"
+      - "Je supprime le modèle d'e-mail"
+      - "J'augmente le nombre de workers"
+      - "Je passe la règle en action planifiée"
+    reponse: 0
+    explication: "Laissé vide, Lors de la mise à jour surveille tous les champs : n'importe quelle modification relance la règle."
+  - id: q3
+    enonce: "Un consultant fonctionnel doit relancer les devis 7 jours après leur date, sans écrire de code. Que propose-t-il ?"
+    choix:
+      - "Une action planifiée créée à la main"
+      - "Une règle Lors de la modification de l'interface utilisateur"
+      - "Une action de serveur Exécuter le code"
+      - "Une règle à condition temporelle Sur la base du champ de date, 7 jours après, avec une action Créer une activité"
+    reponse: 3
+    explication: "Les règles temporelles sont traitées par l'action planifiée du module ; une action planifiée manuelle n'accepte que du code."
+  - id: q4
+    enonce: "Un vendeur sans droit de modification sur les contacts confirme une commande et l'étiquette du client est bien retirée. Pourquoi ?"
+    choix:
+      - "Le vendeur a reçu les droits d'administrateur"
+      - "L'étiquette n'était pas enregistrée"
+      - "Les actions d'une règle d'automatisation s'exécutent en superutilisateur"
+      - "Les étiquettes ne sont soumises à aucun droit"
+    reponse: 2
+    explication: "Le moteur lance les actions en superutilisateur : c'est pratique, mais une règle mal bornée peut modifier des données que l'utilisateur ne voit pas."
+  - id: q5
+    enonce: "Le client demande une règle qui recalcule un prix selon une formule dès que l'utilisateur change une quantité, avant même d'enregistrer. Comment la classez-vous ?"
+    choix:
+      - "Configuration simple : Mettre à jour l'enregistrement avec une valeur fixe"
+      - "Développement : ce déclencheur n'accepte que du code et la formule demande une expression Python"
+      - "Impossible dans Odoo"
+      - "Une action planifiée toutes les minutes"
+    reponse: 1
+    explication: "Le déclencheur Lors de la modification de l'interface utilisateur n'admet que des actions Exécuter le code : c'est du développement, à relire et tester comme tel."

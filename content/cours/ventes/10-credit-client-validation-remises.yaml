@@ -1,0 +1,196 @@
+id: ventes-10
+module: ventes
+niveau: intermediaire
+ordre: 10
+titre: "Crédit client et validation des remises"
+duree_minutes: 25
+xp: 40
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : vendre plus sans laisser filer le risque
+  Céramiques du Plateau livre à crédit une trentaine de quincailleries. Deux d'entre elles doivent déjà plus
+  de trois mois de factures, et pourtant les vendeurs continuent à leur confirmer des commandes. Dans le même
+  temps, certains vendeurs accordent 15 ou 20 % de remise pour boucler une affaire, sans que le directeur
+  commercial le sache avant la facture.
+
+  Le client demande deux choses : « prévenez-moi quand un client dépasse son crédit » et « aucune grosse
+  remise sans mon accord ». Odoo y répond avec des outils de niveaux différents : la **limite de crédit**
+  et les **avertissements** (natifs, Community), les **relances** et les **règles de validation Studio**
+  (Enterprise), et pour certains besoins un développement. Le consultant doit savoir dire, pour chaque
+  demande, ce qui est natif, ce qui se paramètre et ce qui demande du code.
+
+  ## Limite de crédit : ce qu'Odoo calcule
+  La limite se règle par société. Sur un devis, Odoo additionne pour le client (sa société mère) :
+  - le **Total du compte client** : les factures validées non encore réglées, moins les paiements non
+    lettrés ;
+  - le montant TTC **restant à facturer** sur ses commandes confirmées ;
+  - le total TTC du devis en cours.
+  Si la somme dépasse la limite, un bandeau jaune s'affiche en haut du devis : « … a atteint sa limite de
+  crédit de : … », avec le montant total dû. Le même bandeau apparaît sur une facture en brouillon.
+
+  Ce bandeau **avertit sans bloquer** : le vendeur peut toujours cliquer sur **Confirmer**, rien dans la
+  confirmation ne vérifie le crédit. Il n'apparaît que sur les devis (statuts Devis et Envoyé). Une limite à
+  zéro signifie « pas de contrôle ».
+
+  ## Configuration pas à pas : crédit, avertissements et conditions de paiement
+  1. *Comptabilité › Configuration › Paramètres*, bloc **Factures clients** : cochez **Limite de crédit de
+     vente** et saisissez la **Limite de crédit par défaut** (0 = aucun contrôle).
+  2. Fiche client, onglet **Facturation**, bloc **Limites de crédit** : cochez **Limite du partenaire** et
+     saisissez le montant propre à ce client. Ce bloc n'est visible qu'avec un droit de facturation ou de
+     comptabilité.
+  3. *Comptabilité › Configuration › Facturation › Conditions de paiement* : créez « 30 jours » ou « 50 %
+     à la commande, solde à 30 jours ». Placez-les sur la fiche client, onglet **Ventes & Achats** (champ
+     lui aussi réservé aux droits de facturation).
+  4. *Ventes › Configuration › Paramètres*, bloc **Devis & Commandes** : cochez **Avertissements de
+     vente**.
+  5. Fiche client, onglet **Notes**, zone **Avertissement commandes client et factures** : saisissez le
+     message, par exemple « Paiement comptant uniquement ».
+  6. Testez avec un compte vendeur : le devis doit afficher les deux bandeaux.
+
+  ## Avertissements, conditions de paiement et relances
+  En Odoo 19, l'avertissement client est un **texte** affiché en bandeau sur ses devis, commandes et
+  factures. Il n'existe plus d'option bloquante : Odoo 18 proposait un *Message bloquant* qui vidait le
+  champ client du devis ; cette option a disparu. Un avertissement informe, il n'empêche rien.
+
+  Les **conditions de paiement** du client passent sur le devis puis sur la facture, qui en tire ses dates
+  d'échéance. Pour un client risqué, préférez des conditions courtes ou un acompte à la commande (leçon 6).
+
+  Les **relances** (module `account_followup`, **Enterprise**) se règlent dans
+  *Comptabilité › Configuration › Facturation › Niveaux de relance* : pour chaque niveau, un **Retard
+  d'échéance** en jours, l'envoi d'un e-mail ou d'un SMS, une activité à planifier. Sur les clients,
+  l'action **Générer les relances** lance le traitement. Les relances recouvrent l'argent ; elles ne
+  bloquent pas non plus les ventes.
+
+  ## Gouverner les remises
+  Le réglage **Remises** (*Ventes › Configuration › Paramètres*, bloc **Tarif**) ajoute la colonne
+  **Rem.%** et le bouton **Remise**. Attention : il s'applique à **tous les utilisateurs internes**. Odoo
+  ne propose ni droit de remise par vendeur ni plafond de remise. Et même sans ce réglage, un vendeur peut
+  retaper le prix unitaire tant que la ligne n'est pas facturée.
+
+  La gouvernance repose donc sur trois leviers :
+  - les **listes de prix** (leçon 3) pour toutes les remises récurrentes : décidées une fois, identiques
+    pour tous les vendeurs ;
+  - les **programmes de promotion** (leçon 9) pour les opérations commerciales datées ;
+  - une **validation** pour les remises exceptionnelles, au-delà d'un seuil.
+
+  ## Règle de validation Studio sur la confirmation (Enterprise)
+  Avec Studio (**Enterprise**), on peut exiger une validation avant l'exécution d'un bouton :
+  1. Ouvrez un devis, activez Studio et cliquez sur le bouton **Confirmer**.
+  2. Dans le panneau, section **Validations**, cliquez sur **Ajouter une étape de validation**.
+  3. Choisissez les **Validateurs** ou un **Groupe d'approbateurs**, et une **Description**.
+  4. Avec l'icône de filtre, posez la condition : par exemple *Lignes de commande › Remise (%)* supérieure
+     à 10.
+  5. Enregistrez et testez avec un vendeur, sous puis au-dessus du seuil.
+
+  Le validateur reçoit une activité ; tant qu'il n'a pas approuvé, **Confirmer** affiche « Il manque une
+  validation » et ne fait rien. La règle (`studio.approval.rule`) garde la trace de qui a approuvé et quand.
+  Limite : une confirmation faite par le système, quand le client signe ou paie en ligne, n'est pas
+  soumise à la règle.
+
+  L'application **Validations** (Enterprise, *Validations › Configuration › Catégories de validation*)
+  gère des demandes libres : catégorie avec **A un montant**, **A un contact**, **Validateurs**,
+  **Validation minimale**. Mais une demande n'est pas reliée à la commande et ne la bloque pas : elle
+  convient à une dérogation ponctuelle, pas à un contrôle systématique.
+
+  ## Ce qui demande un développement
+  - **Bloquer la confirmation au-delà du crédit** : la limite ne fait qu'avertir. Une condition « encours +
+    commande > limite » compare deux montants : elle ne s'écrit pas dans le filtre d'une règle Studio. Il
+    faut un module qui contrôle la confirmation.
+  - **Plafond de remise par vendeur** ou droit de remise réservé à certains utilisateurs.
+  - **Relier une demande de l'application Validations au devis** et bloquer tant qu'elle n'est pas
+    approuvée.
+  Ce qui reste paramétrable : une règle Studio conditionnée au montant de la commande, à la remise, ou à
+  une étiquette client comme « Crédit à surveiller ».
+
+  ## Exemple chiffré : la quincaillerie de Koumassi
+  Limite du partenaire : 5 000 000 FCFA. Factures validées non payées : 3 200 000 TTC. Commande confirmée,
+  livrée, pas encore facturée : 600 000 TTC.
+  - Nouveau devis : 1 500 000 HT, TVA 18 % 270 000, soit 1 770 000 TTC.
+  - Total : 3 200 000 + 600 000 + 1 770 000 = 5 570 000 FCFA, au-dessus de 5 000 000 : le bandeau
+    s'affiche, la confirmation reste possible.
+  - Une autre commande de 900 000 TTC, confirmée mais pas livrée, avec des produits facturés sur les
+    quantités livrées, n'entre pas dans le calcul : il n'y a encore rien à facturer.
+  - Remise : le vendeur saisit 15 % sur une ligne. La règle Studio « Remise (%) > 10 » retient la
+    confirmation jusqu'à l'accord du directeur.
+
+  ## Bonne pratique : des listes de prix pour la règle, une validation pour l'exception
+  Mettez toutes les remises négociées dans des listes de prix et réservez la validation aux dépassements.
+  La raison : une validation sur chaque devis épuise le directeur et pousse les vendeurs à contourner, alors
+  qu'une validation rare est lue et respectée. Côté crédit, fixez la limite avec le comptable, revoyez-la à
+  chaque relance, et écrivez la règle de conduite : que fait le vendeur quand le bandeau apparaît ?
+
+  ## Erreur à éviter : promettre un blocage qui n'existe pas
+  Le consultant active la limite de crédit et annonce au client que « les clients en dépassement sont
+  bloqués ». Symptôme : un mois plus tard, une commande de 4 000 000 FCFA est confirmée pour un client déjà
+  au-delà de sa limite, le bandeau jaune a été ignoré. Correctif : présentez la limite comme un
+  avertissement, ajoutez une règle de validation sur un critère simple (étiquette, montant), et chiffrez un
+  développement si le blocage automatique est exigé.
+
+  ## Au client : comment lui expliquer le crédit et les remises
+  « Chaque client a un plafond de crédit. Dès qu'un devis le ferait dépasser, Odoo affiche une alerte au
+  vendeur, avec le montant total dû. L'alerte ne bloque pas : c'est votre règle interne qui dit quoi faire.
+  Les remises habituelles sont dans vos listes de prix ; au-delà d'un seuil que vous fixez, la commande
+  attend votre accord avant d'être confirmée. »
+
+  ## À retenir
+  - Limite de crédit : réglage **Limite de crédit de vente**, montant sur la fiche client (onglet
+    **Facturation**) ; elle avertit, elle ne bloque pas.
+  - Calcul : factures non réglées + commandes confirmées restant à facturer + devis en cours, TTC.
+  - Odoo 19 n'a plus d'avertissement client bloquant ; relances et validations Studio sont Enterprise.
+  - Le réglage **Remises** vaut pour tous ; on gouverne par listes de prix et validation au-delà d'un seuil.
+  - Bloquer automatiquement au-delà du crédit demande un développement.
+questions:
+  - id: q1
+    enonce: "Un client a une limite de 5 000 000 FCFA et en doit déjà 5 400 000. Un vendeur crée un devis pour lui et clique sur Confirmer. Que se passe-t-il ?"
+    choix:
+      - "Odoo refuse la confirmation avec un message d'erreur"
+      - "Le devis passe en attente de validation comptable"
+      - "La commande est confirmée ; le bandeau de dépassement s'affichait seulement sur le devis"
+      - "Odoo vide le champ client du devis"
+    reponse: 2
+    explication: "La limite de crédit affiche un bandeau d'avertissement sur le devis ; rien dans la confirmation ne contrôle le crédit."
+  - id: q2
+    enonce: "Une vendeuse veut renseigner la limite de crédit d'un nouveau client, mais ne trouve pas le bloc Limites de crédit sur la fiche. Le réglage est actif. Quelle est la cause la plus probable ?"
+    choix:
+      - "Elle n'a pas de droit de facturation ou de comptabilité"
+      - "Le client n'a pas de liste de prix"
+      - "Le réglage Remises n'est pas activé"
+      - "Le client n'a pas encore de commande"
+    reponse: 0
+    explication: "Le bloc Limites de crédit de l'onglet Facturation est réservé aux utilisateurs ayant un droit de facturation ou de comptabilité."
+  - id: q3
+    enonce: "Le directeur commercial veut approuver toute commande dont une ligne dépasse 10 % de remise, avant sa confirmation. Le client a Odoo Enterprise. Que proposez-vous ?"
+    choix:
+      - "Retirer le réglage Remises aux vendeurs concernés"
+      - "Une règle de validation Studio sur le bouton Confirmer, conditionnée à Remise (%) supérieure à 10"
+      - "Un avertissement client sur chaque fiche"
+      - "Une limite de crédit à zéro"
+    reponse: 1
+    explication: "La règle de validation Studio retient le bouton Confirmer jusqu'à l'accord des validateurs, et sa condition limite le contrôle aux remises au-delà du seuil."
+  - id: q4
+    enonce: "Un client migré depuis Odoo 18 utilisait un avertissement « Message bloquant » sur ses mauvais payeurs. Qu'en est-il en Odoo 19 ?"
+    choix:
+      - "L'option existe toujours dans l'onglet Notes"
+      - "Elle a été déplacée dans les paramètres de Comptabilité"
+      - "Elle est remplacée par la limite de crédit, qui bloque"
+      - "L'avertissement n'est plus qu'un message affiché ; aucune option ne bloque"
+    reponse: 3
+    explication: "Odoo 19 ne garde qu'un texte d'avertissement affiché en bandeau ; le blocage d'Odoo 18 a disparu."
+  - id: q5
+    enonce: "Limite 5 000 000 FCFA ; factures non payées 3 200 000 TTC ; commande livrée non facturée 600 000 TTC ; nouveau devis 1 770 000 TTC. Quel montant total dû affiche le bandeau ?"
+    choix:
+      - "3 200 000 FCFA"
+      - "5 570 000 FCFA"
+      - "4 970 000 FCFA"
+      - "3 800 000 FCFA"
+    reponse: 1
+    explication: "Odoo additionne l'encours, le restant à facturer des commandes confirmées et le devis en cours : 3 200 000 + 600 000 + 1 770 000."
+  - id: q6
+    enonce: "Le client exige qu'aucune commande ne puisse être confirmée si elle fait dépasser la limite de crédit. Que lui répondez-vous ?"
+    choix:
+      - "C'est un développement : la limite n'avertit que, et la comparaison encours + commande / limite ne s'écrit pas dans une règle Studio"
+      - "Il suffit de cocher Limite de crédit de vente"
+      - "Il faut activer les relances de paiement"
+      - "Il faut une condition de paiement immédiat"
+    reponse: 0
+    explication: "Le contrôle natif est un avertissement ; un blocage automatique sur le dépassement suppose un module qui contrôle la confirmation."

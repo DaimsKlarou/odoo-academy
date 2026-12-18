@@ -110,7 +110,7 @@ def _last_attempt(db: Session, user: User, module: str, version: str) -> Placeme
 
 RADAR_AXES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("fondations", "Fondations", ("architecture", "python", "orm", "postgresql", "api-rest")),
-    ("commerce", "Ventes et achats", ("contacts", "crm", "ventes", "achats")),
+    ("commerce", "Ventes et achats", ("contacts", "crm", "ventes", "achats", "pos")),
     ("logistique", "Stock et fabrication", ("inventaire", "fabrication")),
     ("compta", "Comptabilité", ("compta",)),
     ("rh", "RH et paie", ("employes", "conges", "presence", "recrutement", "paie")),

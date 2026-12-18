@@ -77,6 +77,8 @@ class Settings(BaseSettings):
     labs_queue_max: int = 200  # au-delà, la plateforme répond « saturée » au lieu d'allonger la file
     labs_max_parallel_starts: int = 2  # démarrages simultanés (chaque démarrage consomme ~1 CPU pendant ~30 s)
     labs_janitor_seconds: int = 60  # période du nettoyage automatique
+    # Instance libre (bac à sable) : arrêtée tant de minutes après être prête, jamais prolongée.
+    sandbox_minutes: int = 40
 
     @property
     def is_production(self) -> bool:

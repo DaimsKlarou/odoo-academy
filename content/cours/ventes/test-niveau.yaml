@@ -223,3 +223,30 @@ questions:
       - "Aucun : la facture reste en FCFA"
     reponse: 1
     explication: "La facture calcule son taux à partir de sa date de facturation ; sa contre-valeur en FCFA peut donc différer de celle du devis."
+  - id: t27
+    enonce: "Un programme Promotions donne 10 % sur la commande. Sur un devis éligible créé dans les Ventes, aucune ligne de remise n'apparaît. Que fait le vendeur ?"
+    choix:
+      - "Il confirme : la remise s'ajoutera à la facture"
+      - "Il change la liste de prix du client"
+      - "Il saisit 10 % dans la colonne Rem.% de chaque ligne"
+      - "Il clique sur le bouton Récompense du devis"
+    reponse: 3
+    explication: "Dans les Ventes, les récompenses s'ajoutent par le bouton Récompense ; la confirmation ne les ajoute pas, elle signale seulement les récompenses disponibles."
+  - id: t28
+    enonce: "Un client dépasse sa limite de crédit. Que se passe-t-il quand le vendeur confirme son devis dans Odoo 19 ?"
+    choix:
+      - "La commande est confirmée ; Odoo avait seulement affiché un avertissement sur le devis"
+      - "Odoo bloque la confirmation"
+      - "Le devis part en validation chez le comptable"
+      - "Odoo retire le client du devis"
+    reponse: 0
+    explication: "La limite de crédit avertit sans bloquer ; un blocage automatique demande une règle de validation ou un développement."
+  - id: t29
+    enonce: "Dans l'analyse des ventes d'Odoo 19, comment comparer 2025 et 2026 côte à côte ?"
+    choix:
+      - "Avec le menu Comparaison, Année précédente"
+      - "En cochant les deux années dans le filtre Date de la commande et en regroupant les colonnes par année"
+      - "En créant un tableau de bord par année"
+      - "Ce n'est pas possible sans développement"
+    reponse: 1
+    explication: "Odoo 19 a retiré la section Comparaison des filtres ; plusieurs périodes cochées se combinent et le regroupement par année les juxtapose."

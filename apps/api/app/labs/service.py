@@ -5,7 +5,7 @@ import secrets
 import threading
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
 import httpx
@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app import aventure as adventure_module
 from app.config import Settings
 from app.labs import crypto
-from app.labs.catalog import LabDefinition
+from app.labs.catalog import SANDBOX_ID, LabDefinition
 from app.labs.grading import CheckResult, GradingContext, WorkspaceFiles, run_checks
 from app.labs.odoo_client import OdooClient
 from app.labs.workspace import ApplyOutcome, WorkspaceFile
@@ -28,6 +28,11 @@ SLOT_STATES = (LabStatus.STARTING, LabStatus.RUNNING)
 # Lab « en cours » d'un apprenant : il n'en a qu'un à la fois, qu'il attende, démarre, travaille ou dorme.
 ACTIVE = (LabStatus.QUEUED, LabStatus.STARTING, LabStatus.RUNNING, LabStatus.SLEEPING)
 SLA_BONUS = 0.15  # docs/produit/mecaniques.md, §4 : +15 % si le ticket est résolu dans le SLA
+
+
+def utcnow() -> datetime:
+    """Horloge des tâches d'arrière-plan (les routes utilisent get_now ; les tests remplacent les deux)."""
+    return datetime.now(UTC)
 
 
 class LabBackend(Protocol):
@@ -174,6 +179,9 @@ def run_start(
         session.phase = "pret"
         session.url = started.url
         session.secrets = crypto.encrypt(settings.secret_key, started.secrets)
+        if lab.kind == SANDBOX_ID:
+            # Instance libre : durée fixe à partir du moment où elle est prête, jamais prolongée ensuite.
+            session.expires_at = utcnow() + timedelta(minutes=settings.sandbox_minutes)
         db.commit()
 
 
@@ -347,7 +355,8 @@ def resume_session(db: Session, settings: Settings, session: LabSession, now: da
     session.phase = "reprise"
     if slots_used(db) >= settings.labs_max_active:
         session.status = LabStatus.QUEUED
-        session.expires_at = min(session.expires_at, now + timedelta(minutes=settings.labs_queue_timeout_minutes))
+        if session.lab_id != SANDBOX_ID:  # l'instance libre garde son heure de fin : l'attente compte dedans
+            session.expires_at = min(session.expires_at, now + timedelta(minutes=settings.labs_queue_timeout_minutes))
     else:
         session.status = LabStatus.STARTING
     db.commit()
@@ -418,7 +427,8 @@ def promote_queue(
         session.status = LabStatus.STARTING
         session.phase = "reprise" if resuming else None
         session.last_activity_at = now
-        session.expires_at = now + timedelta(minutes=settings.labs_ttl_minutes)
+        if not (resuming and session.lab_id == SANDBOX_ID):  # instance libre reprise : jamais prolongée
+            session.expires_at = now + timedelta(minutes=settings.labs_ttl_minutes)
         if not resuming:
             session.created_at = now  # le chronomètre du SLA démarre avec le lab, pas dans la file
         jobs.append((resuming, lab, session.id))

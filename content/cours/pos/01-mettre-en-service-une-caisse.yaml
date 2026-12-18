@@ -1,0 +1,139 @@
+id: pos-01
+module: pos
+niveau: debutant
+ordre: 1
+titre: "Mettre en service une caisse : point de vente, sessions et écran de caisse"
+duree_minutes: 25
+xp: 40
+lab: pos-deb-1
+contenu: |
+  ## Le besoin : encaisser vite sans perdre la trace
+  La Supérette Akwaba, à Cocody Angré, vend du riz, de l'huile, des boissons et des produits d'entretien. Le samedi, la file d'attente s'allonge : la caissière doit scanner, encaisser et rendre la monnaie en quelques secondes. Le soir, la gérante veut savoir combien d'argent doit se trouver dans le tiroir, pourquoi il manque 1 500 FCFA et ce qui est sorti du stock.
+
+  Une facture classique pour chaque client serait trop lente. L'application **Point de Vente** d'Odoo apporte un écran de caisse tactile, qui fonctionne dans le navigateur. Chaque vente y est enregistrée comme un ticket, et la comptabilité reçoit une écriture groupée à la fermeture de la caisse.
+
+  Cette leçon met en service une première caisse, du réglage initial à la première fermeture. Vous saurez aussi expliquer à la gérante ce que la caisse produit dans Odoo.
+
+  ## Le mécanisme : point de vente, session, commande
+  Trois objets portent toute la logique.
+  - Le **point de vente** (`pos.config`) décrit une caisse : son nom, ses modes de paiement, ses listes de prix, son type d'opération de stock et ses journaux.
+  - La **session** (`pos.session`) est une période de travail sur ce point de vente, en général une journée. Elle commence par un fond de caisse et se termine par un comptage. Une seule session peut être ouverte à la fois par point de vente.
+  - La **commande du point de vente** (`pos.order`) est un ticket. Elle contient les lignes vendues et les paiements. Ses statuts sont *Nouveau*, *Payé*, *Comptabilisé* ou *Annulé*.
+
+  Une session passe par quatre états : *Contrôle à l'ouverture*, *En cours*, *Contrôle à la fermeture* et *Fermée & Comptabilisée*. Si un ticket arrive au serveur après la fermeture de sa session, Odoo crée une *Session de récupération* pour l'accueillir.
+
+  ## Installer et créer le point de vente
+  1. *Applications* : cherchez **Point de Vente** et cliquez sur *Activer*. Une société avec un plan comptable installé est obligatoire : sans plan, Odoo refuse d'ouvrir une session.
+  2. Donnez les droits : sur la fiche de l'utilisateur, rubrique *Point de Vente*, choisissez **Utilisateur** pour les caissières et **Administrateur** pour la gérante. Seul l'administrateur voit le menu *Configuration*.
+  3. *Point de Vente › Configuration › Point de vente › Nouveau* : saisissez le nom, par exemple « Caisse 1 Angré ». Vous pouvez aussi passer par *Configuration › Paramètres* et le bouton *+ Nouvelle boutique*.
+  4. Au tout premier point de vente, Odoo crée trois modes de paiement : *Espèces* (avec son propre journal de caisse), *Carte* (journal de banque) et *Compte client*. Pour une deuxième boutique, aucun mode *Espèces* n'est repris : un mode Espèces ne peut servir qu'à **un seul** point de vente, il faut en créer un nouveau.
+  5. La case *Est un bar/restaurant* active le mode restaurant (plan de salle, tables). Une supérette n'en a pas besoin.
+
+  ## Les réglages essentiels
+  Presque tout se règle dans *Point de Vente › Configuration › Paramètres*. En haut de la page, un sélecteur indique **le point de vente concerné** : chaque réglage s'applique à celui-ci uniquement.
+  - Bloc *Paiement* : *Modes de paiement* disponibles, *Arrondi des paiements en espèces*, et *Fixer l'écart maximum* avec son *Écart autorisé*.
+  - Bloc *Tarif* : *Listes de prix flexibles*, *Prix des produits* (TTC ou HT affiché), remises (voir la leçon sur les articles et les prix).
+  - Bloc *Comptabilité* : *Taxe de vente par défaut* et *Journaux par défaut* (*Commandes* et *Factures clients*).
+  - Bloc *Factures & Reçus* : *En-tête & pied de page personnalisés* du ticket.
+  - Bloc *Inventaire* : *Type d'opération* de stock utilisé par la caisse.
+
+  Prérequis à contrôler : le journal de caisse doit avoir un *Compte de profit* et un *Compte des pertes*, sinon Odoo bloque l'ouverture avec le message « Vous devez avoir un compte de résultat sur votre journal de caisse ». Certains réglages sont verrouillés tant qu'une session est ouverte : un bandeau jaune le signale.
+
+  ## Ouvrir la session : le fond de caisse
+  Le *Tableau de bord* affiche une carte par point de vente. Le bouton **Ouvrir la caisse** crée la session. Quand le point de vente a un mode Espèces, le contrôle de caisse est actif et la fenêtre *Contrôle à l'ouverture* demande les *Espèces à l'ouverture*.
+  1. Odoo propose le montant compté à la fermeture précédente, par exemple **50 000 FCFA**.
+  2. La caissière recompte le tiroir. L'icône billets ouvre une grille de comptage par coupure.
+  3. Elle ajoute si besoin une *Note d'ouverture*, puis clique sur **Ouvrir la caisse**.
+
+  Odoo écrit dans le fil de discussion de la session le montant attendu, le montant compté et l'écart. La gérante voit ainsi tout fond de caisse incomplet dès le matin.
+
+  ## Vendre un ticket
+  L'écran de caisse affiche les produits par catégorie, une barre de recherche et un pavé numérique avec les touches *Qté*, *%* et *Prix*. Exemple :
+  - 2 sacs de riz de 5 kg à 5 900 FCFA TTC et 1 bidon d'huile de 5 L à 7 080 FCFA TTC.
+  - Total : **18 880 FCFA TTC**, soit 16 000 FCFA HT et 2 880 FCFA de TVA à 18 %.
+  - La caissière clique sur **Paiement**, choisit *Espèces* et saisit 20 000 FCFA. Odoo affiche la monnaie à rendre : **1 120 FCFA**.
+  - Elle clique sur **Valider**. L'écran *Paiement réussi* permet d'imprimer le ticket ou d'ouvrir une *Nouvelle commande*.
+
+  Le rendu de monnaie n'existe qu'avec un mode Espèces : sur une caisse sans espèces, le client doit payer le montant exact. Le menu (icône à trois traits) de la barre supérieure donne aussi *Cash entrant/sortant*, *Backend* (retour au back-office sans fermer) et *Fermer la caisse*.
+
+  ## Fermer la session : compter et constater l'écart
+  En fin de journée, la caissière choisit *Fermer la caisse*. La fenêtre *Fermeture de la caisse* calcule le montant attendu en espèces : fond d'ouverture, plus encaissements en espèces, plus ou moins les entrées et sorties d'espèces.
+  - Ouverture 50 000 + espèces encaissées 402 000 − sortie de 15 000 pour des sachets = **437 000 FCFA attendus**.
+  - Comptage saisi dans *Comptage de caisse* : 435 500 FCFA. *Différence* : **− 1 500 FCFA**.
+  - Avec un *Écart autorisé* de 2 000 FCFA, la caissière confirme l'*Écart de règlement* avec **Poursuivre**. Au-delà, Odoo répond « L'écart maximum autorisé s'élève à … Veuillez contacter votre manager ». Un administrateur du point de vente peut toujours valider.
+
+  L'écart est passé en comptabilité sur le *Compte des pertes* (manque) ou le *Compte de profit* (excédent) du journal de caisse. Odoo refuse la fermeture tant qu'un ticket du jour reste en brouillon. Si la clôture échoue, la session reste en *Contrôle à la fermeture* : l'administrateur la termine depuis *Commandes › Sessions* avec le bouton *Valider la fermeture & Enregistrer les écritures*.
+
+  ## Ce que la caisse produit dans Odoo
+  - **Commandes** : chaque ticket est dans *Point de Vente › Commandes › Commandes*. Il passe de *Payé* à *Comptabilisé* à la fermeture.
+  - **Stock** : par défaut, chaque ticket crée sa livraison en temps réel. Le réglage *Mettre à jour les quantités en stock* peut la reporter à la fermeture (voir la leçon sur le stock et la caisse).
+  - **Écriture de session** : une seule pièce dans le *Journal du point de vente*. Elle crédite les ventes HT (7011 en SYSCOHADA) et la TVA facturée (4431), en contrepartie du compte débiteur du point de vente, 4113 *Clients (PoS)*.
+  - **Espèces** : une ligne dans le journal de caisse solde le 4113 vers la caisse (571).
+  - **Carte** : un paiement groupé par mode et par session dans le journal de banque, en attente de rapprochement avec le relevé.
+
+  ## Bonne pratique : une session par jour, fermée le jour même
+  Ouvrez et fermez la session chaque jour, avec un vrai comptage. Une session fermée produit des écritures propres et un écart daté. Le tableau de bord affiche d'ailleurs le badge *À clôturer* quand une session reste ouverte trop longtemps. Fixez un *Écart autorisé* raisonnable : la caissière ferme seule les petites différences, et la gérante contrôle les grosses.
+
+  ## Erreur à éviter : laisser la session ouverte toute la semaine
+  Symptôme : le lundi, l'écart de caisse porte sur sept jours et personne ne sait d'où il vient. La comptabilité ne voit aucune vente tant que la session n'est pas fermée. Autre erreur fréquente : supprimer le mode Espèces pour « simplifier ». Odoo désactive alors le contrôle de caisse et refuse de rendre la monnaie. Correctif : une session par jour, un mode Espèces par caisse, des comptes d'écart renseignés sur le journal de caisse.
+
+  ## Au client : « La caisse, c'est une journée qu'on ouvre et qu'on ferme »
+  « Chaque matin, votre caissière compte son fond de caisse et ouvre la journée. Elle encaisse les clients sur l'écran, en espèces ou par carte. Le soir, elle recompte le tiroir et Odoo lui dit combien il devrait y avoir. S'il manque de l'argent, l'écart est enregistré et vous le voyez tout de suite. La comptabilité et le stock sont mis à jour sans ressaisie. »
+
+  ## À retenir
+  - Point de vente = la caisse, session = la journée de travail, commande = le ticket.
+  - Les réglages se font dans *Configuration › Paramètres*, pour le point de vente choisi en haut de la page.
+  - Un mode Espèces par point de vente ; son journal doit avoir un compte de profit et un compte des pertes.
+  - À la fermeture, attendu = ouverture + espèces encaissées ± entrées et sorties ; l'écart va en profit ou en perte.
+  - La fermeture produit une écriture de session dans le journal du point de vente ; le stock bouge en temps réel par défaut.
+questions:
+  - id: q1
+    enonce: "Ouverture 50 000 FCFA, espèces encaissées 402 000 FCFA, une sortie d'espèces de 15 000 FCFA. Combien Odoo attend-il dans le tiroir à la fermeture ?"
+    choix: ["452 000 FCFA", "437 000 FCFA", "402 000 FCFA", "467 000 FCFA"]
+    reponse: 1
+    explication: "Attendu = fond d'ouverture + espèces encaissées − sorties : 50 000 + 402 000 − 15 000 = 437 000 FCFA."
+  - id: q2
+    enonce: "La gérante crée une deuxième boutique et veut y rattacher le mode Espèces de la première. Que se passe-t-il ?"
+    choix:
+      - "Les deux caisses partagent le même tiroir sans problème"
+      - "Odoo fusionne les deux sessions"
+      - "Odoo refuse : un mode Espèces ne peut servir qu'à un seul point de vente, il faut en créer un autre"
+      - "Odoo convertit le mode en Carte"
+    reponse: 2
+    explication: "Une contrainte d'Odoo interdit de rattacher le même mode Espèces à plusieurs points de vente : chaque caisse a son mode et son journal de caisse."
+  - id: q3
+    enonce: "Une caissière (droit Utilisateur) compte 5 000 FCFA de moins que prévu. L'écart autorisé est de 2 000 FCFA. Que se passe-t-il au clic sur Fermer la caisse ?"
+    choix:
+      - "Odoo affiche l'écart maximum autorisé et lui demande de contacter son manager"
+      - "Odoo ferme la session et ignore l'écart"
+      - "Odoo supprime les tickets du jour"
+      - "Odoo ajoute automatiquement 5 000 FCFA au fond de caisse"
+    reponse: 0
+    explication: "Au-delà de l'écart autorisé, seul un administrateur du point de vente peut valider la fermeture ; la caissière reçoit un message lui demandant de contacter son manager."
+  - id: q4
+    enonce: "Un consultant veut ouvrir la première session, mais Odoo répond qu'il faut un compte de résultat sur le journal de caisse. Que corrigez-vous ?"
+    choix:
+      - "Le compte de revenus de la catégorie de produits"
+      - "Le Compte de profit et le Compte des pertes du journal de caisse"
+      - "La taxe de vente par défaut"
+      - "Le journal des factures du point de vente"
+    reponse: 1
+    explication: "Avec un mode Espèces, Odoo exige un compte de profit et un compte des pertes sur le journal de caisse pour y passer les écarts de comptage."
+  - id: q5
+    enonce: "Le comptable ne voit aucune vente de la semaine dans le journal du point de vente. Les tickets existent pourtant dans les commandes. Quelle est la cause la plus probable ?"
+    choix:
+      - "Les produits n'ont pas de code-barres"
+      - "La TVA n'est pas à 18 %"
+      - "Les caissières n'ont pas le droit Administrateur"
+      - "La session est toujours ouverte : l'écriture de session n'est créée qu'à la fermeture"
+    reponse: 3
+    explication: "Les ventes de caisse sont comptabilisées en une écriture groupée au moment de la fermeture de la session ; tant qu'elle est ouverte, rien n'est passé dans le journal."
+  - id: q6
+    enonce: "Un client achète pour 18 880 FCFA et paie avec un billet de 20 000 FCFA, mais la caisse n'a qu'un mode Carte. Que fait Odoo ?"
+    choix:
+      - "Il rend 1 120 FCFA sur la carte"
+      - "Il crée un avoir de 1 120 FCFA"
+      - "Il refuse de valider : sans mode Espèces, on ne peut pas rendre la monnaie et le montant doit être exact"
+      - "Il enregistre 1 120 FCFA de pourboire"
+    reponse: 2
+    explication: "Le rendu de monnaie n'est possible qu'avec un mode de paiement en espèces sur la caisse ; sinon Odoo exige le montant exact."

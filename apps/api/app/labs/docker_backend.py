@@ -57,6 +57,13 @@ def without_demo_flag(version: str) -> str:
     return "--without-demo" if version == "19" else "--without-demo=all"
 
 
+def demo_flag(version: str, demo: bool) -> str:
+    """Données de démonstration : Odoo 19 ne les charge que sur demande (--with-demo), 17 et 18 par défaut."""
+    if not demo:
+        return without_demo_flag(version)
+    return "--with-demo" if version == "19" else ""
+
+
 NAME_PATTERN = re.compile(r"^(lab|tpl)_[a-z0-9_]+$")
 APPLY_TIMEOUT = 150  # secondes : durée maximale de l'installation d'un module de l'apprenant
 LABEL = "academy.lab"
@@ -203,7 +210,7 @@ class DockerLabBackend:
             logger.info("Construction de la base modèle %s", template)
             self._run_odoo_once(
                 version,
-                f"-d {build} -i {','.join(lab.odoo_modules)} {without_demo_flag(version)} --stop-after-init "
+                f"-d {build} -i {','.join(lab.odoo_modules)} {demo_flag(version, lab.demo)} --stop-after-init "
                 "--log-level=warn",
                 self._admin_env(),
             )
@@ -359,6 +366,14 @@ class DockerLabBackend:
             "WHERE table_name = 'res_users' AND column_name = 'tour_enabled') THEN "
             "UPDATE res_users SET tour_enabled = false; END IF; END $$"
         )
+        if lab.demo:
+            # Les données de démonstration créent des comptes aux mots de passe connus (demo/demo, portal/portal) :
+            # sans ce verrou, quiconque connaît l'adresse de l'instance pourrait s'y connecter.
+            locked = odoo_hash(secrets.token_urlsafe(24), PASSWORD_ROUNDS)
+            statements.append(
+                f"UPDATE res_users SET password = '{locked}' "  # noqa: S608
+                f"WHERE id <> {int(admin_id)} AND password IS NOT NULL"
+            )
         keys: dict[str, str] = {}
         targets = [("__admin__", int(admin_id))]
         for login in lab.api_key_users:

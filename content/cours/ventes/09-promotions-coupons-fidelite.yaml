@@ -1,0 +1,197 @@
+id: ventes-09
+module: ventes
+niveau: intermediaire
+ordre: 9
+titre: "Promotions, coupons et fidélité"
+duree_minutes: 25
+xp: 40
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : animer les ventes sans casser la grille de prix
+  Céramiques du Plateau veut écouler son carrelage de saison sèche : 10 % de remise sur toute commande d'au
+  moins 1 000 000 FCFA hors taxes, pendant le mois de mars. Elle veut aussi récompenser ses quincailleries
+  fidèles et distribuer des codes de remise lors d'un salon du bâtiment. Aujourd'hui, chaque vendeur applique
+  la remise de mémoire, oublie la date de fin, et personne ne sait en avril ce que la promotion a coûté.
+
+  Odoo traite ce besoin avec les **programmes de promotion et de fidélité**. Une promotion devient un
+  programme écrit une fois : conditions, récompense, dates, limite d'utilisation. Le vendeur n'invente plus
+  la remise, il l'applique ; la direction retrouve chaque remise sur une ligne identifiable. Le consultant
+  doit savoir le configurer, l'expliquer, et dire honnêtement ce qu'Odoo mesure et ce qu'il ne mesure pas.
+
+  ## Le mécanisme : un programme, des règles, des récompenses
+  Un programme (`loyalty.program`) porte un **Type de programme**, des **règles** (`loyalty.rule`, les
+  conditions) et des **récompenses** (`loyalty.reward`). Les types proposés :
+  - **Promotions** : s'applique sans code dès que les conditions sont remplies ;
+  - **Code de remise** : un code saisi sur la règle, que l'on communique aux clients ;
+  - **Bons de réduction** : des codes uniques générés en série, par exemple pour un salon ;
+  - **Bons de réduction pour la prochaine commande** : un code à usage unique créé à la confirmation ;
+  - **Cartes de fidélité** : le client cumule des points et les échange contre une récompense ;
+  - **Achetez X Recevez Y** : X articles achetés donnent droit à Y articles offerts.
+  Les **cartes-cadeaux** et l'**e-wallet** ont leur propre menu : ils servent de moyen de paiement.
+
+  Chaque récompense crée un produit de service à son nom, par exemple « 10% sur votre commande ». Sur le
+  devis, la remise est une ligne de ce produit à prix négatif ; un produit offert est une ligne du produit
+  lui-même avec 100 % de remise. Ces lignes portent les champs `reward_id` et `is_reward_line` : c'est ce
+  qui permet de les retrouver ensuite.
+
+  ## Configuration pas à pas : activer et créer une promotion
+  1. *Ventes › Configuration › Paramètres*, bloc **Tarif** : cochez **Promotions, Fidélité &
+     Cartes-Cadeaux** et enregistrez. Odoo installe les modules `loyalty` et `sale_loyalty` (Community).
+  2. Ouvrez *Ventes › Produits › Remise & Fidélité*, menu réservé aux **Administrateurs** des ventes, puis
+     **Nouveau**.
+  3. Saisissez le **Nom du programme** et le **Type de programme**, ici *Promotions*.
+  4. Fixez la **Date de début** et la **Date de fin**, toutes deux incluses, et si besoin une **Limite
+     d'utilisation**, qui compte les commandes.
+  5. Sous **Disponible sur**, cochez **Ventes**, et **Point de Vente** ou **Site Web** si ces applications
+     sont installées : un seul programme sert les trois canaux.
+  6. Onglet **Règles & Récompenses** : **Ajouter une règle**, puis **Ajouter une récompense**.
+  7. Testez sur un devis avec un compte vendeur, sous le seuil puis au-dessus.
+
+  ## Conditions, récompenses et restrictions
+  La règle, bloc **Conditions**, combine :
+  - une **Quantité minimale** et un **Achat minimum**, avec le choix *taxes incluses* (valeur par défaut) ou
+    *hors taxes* ;
+  - un périmètre **Parmi** : **Produits**, **Catégories** ou **Étiquette de produit** ; vide, la règle vaut
+    pour tous les produits ;
+  - pour une carte de fidélité, les points à **Délivrer** : par commande, par montant dépensé ou par unité
+    payée.
+
+  La récompense a un **Type de récompense** :
+  - **Remise** : en pourcentage, en montant fixe ou en montant par point, sur la **Commande**, le **Produit
+    le moins cher** ou des **Produits spécifiques**, avec une **Remise maximale** facultative ;
+  - **Produit gratuit** : le produit offert et sa quantité.
+  Les **Points nécessaires** fixent le prix d'une récompense en points. Le champ **Liste de prix** du
+  programme le réserve aux devis d'une liste donnée, de même devise.
+
+  ## Au quotidien : la promotion sur le devis
+  Dans les Ventes, la promotion ne s'ajoute pas seule. Le vendeur clique sur **Récompense** : Odoo
+  recalcule les programmes, ajoute directement la récompense s'il n'y en a qu'une, sinon ouvre un assistant
+  de choix. Le bouton **Code promotionnel** sert à saisir un code de remise ou un bon de réduction.
+
+  À la confirmation, Odoo revérifie les programmes à la **date du jour** : une ligne de récompense dont le
+  programme n'est plus valable est retirée. Si une récompense disponible n'a pas été ajoutée, la notification
+  « Récompenses disponibles » s'affiche, sans bloquer. Les points de fidélité sont crédités et les bons pour
+  la prochaine commande partent par e-mail. Une commande annulée perd ses lignes de récompense, et les points
+  qu'elle avait donnés ou consommés sont annulés.
+
+  ## Cumul, priorité et différence avec une liste de prix
+  - **Une seule remise globale** (pourcentage ou montant sur toute la commande) : Odoo garde la plus
+    avantageuse pour le client et refuse l'autre avec « Une meilleure remise globale est déjà appliquée. ».
+    Aucun réglage ne permet de choisir une autre priorité.
+  - Les remises sur des produits précis, sur le produit le moins cher et les produits gratuits se cumulent
+    avec la remise globale ; une même récompense ne s'applique qu'une fois par commande.
+  - Cartes-cadeaux et e-wallet passent en dernier, comme un paiement.
+  - La promotion se calcule sur le montant des lignes, donc **après** la liste de prix : les deux se cumulent.
+
+  La liste de prix (leçon 3) change le prix de chaque ligne selon le client, le produit, la quantité et la
+  date, sans trace séparée. La promotion ajoute une ligne visible et sait faire ce que la liste ne fait pas :
+  un seuil sur le montant de la commande, un code, une limite d'utilisation, des points, un bon pour la
+  prochaine commande.
+
+  ## Exemple chiffré : la promotion de saison sèche
+  Programme *Promotions* du 1er au 31 mars, **Achat minimum** 1 000 000 FCFA *hors taxes*, récompense
+  10 % sur la commande.
+  - Devis de 150 m² à 8 500 FCFA : 1 275 000 HT, au-dessus du seuil. **Récompense** ajoute la ligne
+    « 10% sur votre commande » de −127 500.
+  - Hors taxes : 1 147 500. TVA 18 % : 206 550. Total : 1 354 050 FCFA.
+  - Seuil laissé en *taxes incluses* : 847 458 FCFA HT suffisent (1 000 000 / 1,18). Un devis de 100 m²
+    (850 000 HT, 1 003 000 TTC) obtiendrait la remise, contre la décision de la direction.
+  - Fin mars, l'analyse des ventes regroupée par produit affiche « 10% sur votre commande » à −1 530 000 FCFA
+    sur 12 commandes : c'est le coût de la promotion.
+
+  ## Mesurer les résultats, et les limites de la mesure
+  Ce qu'Odoo donne nativement :
+  - *Ventes › Analyse › Ventes*, regroupé par **Produit** : chaque récompense a sa ligne, avec montant et
+    nombre de lignes ; la mesure **Montant de la remise** inclut les produits offerts à 100 % ;
+  - sur le programme, avec **Limite d'utilisation** cochée, le nombre de commandes qui l'ont déjà utilisé ;
+  - sur une carte de fidélité, l'onglet **Lignes d'historique** : points délivrés et utilisés par commande ;
+  - depuis *Ventes › Commandes*, **Exporter** les commandes avec *Lignes de commande › Récompense*.
+
+  Les limites : l'analyse des ventes (`sale.report`) n'a **aucun champ programme de promotion**. Elle
+  n'isole pas les commandes promues et ne calcule pas le chiffre supplémentaire apporté. Odoo 19 a retiré la
+  section *Comparaison* des filtres d'Odoo 18 : pour comparer mars et février, cochez les deux mois dans le
+  filtre **Date de la commande** et regroupez les colonnes du pivot par date. Comparer avec une zone ou une
+  période sans promotion reste un rapport à construire : export vers un tableur, ou développement.
+
+  ## Bonne pratique : une promotion = des dates, un seuil hors taxes, un indicateur
+  Avant de publier un programme, fixez la date de fin, choisissez *hors taxes* pour le seuil si la direction
+  raisonne en HT, et notez l'indicateur de succès (chiffre de mars contre février, panier moyen). La raison :
+  une promotion sans date de fin ne s'arrête jamais, et une promotion sans indicateur ne se juge pas.
+  Désactivez les programmes terminés plutôt que de les supprimer : un programme actif ne peut pas être
+  supprimé, et l'historique reste.
+
+  ## Erreur à éviter : confirmer le devis après la fin de la promotion
+  Le vendeur envoie le 30 mars un devis avec la ligne « 10% sur votre commande » ; le client signe le
+  3 avril. Symptôme : à la confirmation, la ligne de remise disparaît et le total remonte de 150 450 FCFA
+  TTC, le client conteste. Correctif : alignez la date de fin du programme sur la validité des devis, ou
+  accordez le geste par une remise manuelle autorisée (leçon 10).
+
+  ## Au client : comment lui expliquer les promotions
+  « Chaque promotion est une fiche avec ses conditions, sa récompense et ses dates. Vos vendeurs n'ont plus
+  à calculer la remise : un clic l'ajoute au devis si le client y a droit. La remise apparaît sur une ligne
+  à part, donc vous savez exactement combien chaque promotion vous a coûté. La même fiche peut servir au
+  magasin et sur le site. »
+
+  ## À retenir
+  - Un programme = un type, des règles (conditions) et des récompenses ; réglage **Promotions, Fidélité &
+    Cartes-Cadeaux**, menu *Ventes › Produits › Remise & Fidélité*.
+  - Sur un devis, le vendeur clique sur **Récompense** ; la confirmation revérifie les dates et retire les
+    remises expirées.
+  - Une seule remise globale, la plus avantageuse ; la promotion se calcule après la liste de prix.
+  - Le seuil **Achat minimum** est *taxes incluses* par défaut.
+  - On mesure le coût par le produit de la récompense ; l'analyse des ventes n'a pas de champ promotion.
+questions:
+  - id: q1
+    enonce: "La direction veut 10 % sur toute commande d'au moins 1 000 000 FCFA hors taxes. Après configuration, un devis de 850 000 FCFA HT (1 003 000 TTC) reçoit la remise. Que corrigez-vous ?"
+    choix:
+      - "La date de fin du programme"
+      - "Le mode du seuil Achat minimum, à passer de taxes incluses à hors taxes"
+      - "La liste de prix du client"
+      - "Le type de programme, à passer en Code de remise"
+    reponse: 1
+    explication: "Le seuil Achat minimum est taxes incluses par défaut : 1 003 000 TTC dépasse 1 000 000. En hors taxes, le devis reste sous le seuil."
+  - id: q2
+    enonce: "Une vendeuse crée un devis éligible à la promotion de saison, mais aucune ligne de remise n'apparaît. Que doit-elle faire ?"
+    choix:
+      - "Confirmer la commande, la remise s'ajoutera ensuite"
+      - "Créer une liste de prix à 10 %"
+      - "Cliquer sur le bouton Récompense du devis"
+      - "Saisir une remise manuelle de 10 % sur chaque ligne"
+    reponse: 2
+    explication: "Dans les Ventes, les récompenses s'ajoutent par le bouton Récompense ; la confirmation n'ajoute rien et se contente d'afficher la notification Récompenses disponibles."
+  - id: q3
+    enonce: "Un devis porte une remise globale de 5 % d'un code promo. Le vendeur saisit ensuite un bon de réduction de 10 % sur toute la commande. Que fait Odoo ?"
+    choix:
+      - "Il garde une seule remise globale, la plus avantageuse, soit 10 %"
+      - "Il cumule les deux remises : 15 %"
+      - "Il garde la première remise appliquée, 5 %"
+      - "Il refuse le bon de réduction car un code est déjà saisi"
+    reponse: 0
+    explication: "Une commande ne porte qu'une remise globale : Odoo conserve la plus avantageuse pour le client et retire l'autre."
+  - id: q4
+    enonce: "Le directeur demande combien la promotion de mars a coûté. Où trouvez-vous le chiffre le plus directement ?"
+    choix:
+      - "Dans la fiche client, onglet Facturation"
+      - "Dans le champ Programme de l'analyse des ventes"
+      - "Dans les paramètres de Ventes"
+      - "Dans l'analyse des ventes regroupée par produit, sur le produit de la récompense"
+    reponse: 3
+    explication: "Chaque récompense crée son propre produit de remise ; ses lignes négatives donnent le coût. L'analyse des ventes n'a pas de champ programme."
+  - id: q5
+    enonce: "Un devis envoyé le 30 mars porte la remise d'une promotion qui finit le 31 mars. Le client signe le 3 avril. Que se passe-t-il à la confirmation ?"
+    choix:
+      - "La remise reste, car elle était sur le devis"
+      - "La ligne de remise est retirée, car Odoo revérifie le programme à la date du jour"
+      - "Odoo bloque la confirmation"
+      - "Odoo prolonge automatiquement le programme"
+    reponse: 1
+    explication: "La confirmation recalcule les programmes à la date du jour ; un programme expiré perd sa ligne de récompense."
+  - id: q6
+    enonce: "Le client veut comparer les ventes d'une zone avec promotion et d'une zone sans promotion, commandes promues à part. Que lui répondez-vous ?"
+    choix:
+      - "C'est un filtre natif de l'analyse des ventes"
+      - "Il suffit d'activer Promotions, Fidélité & Cartes-Cadeaux"
+      - "C'est un rapport à construire : export vers un tableur ou développement, faute de champ promotion dans l'analyse"
+      - "Il faut créer une liste de prix par zone"
+    reponse: 2
+    explication: "L'analyse des ventes n'a pas de champ programme ; Odoo donne les montants par période ou par équipe, mais l'attribution à la promotion se construit à part."

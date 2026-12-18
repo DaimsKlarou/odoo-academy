@@ -6,7 +6,8 @@ classiques**. Un cours qui se contente de lister des boutons a échoué.
 
 ## 1. Format d'un fichier
 
-Un fichier par leçon : `content/cours/<module>/NN-<slug>.yaml` (`NN` sur deux chiffres, de `01` à `08`).
+Un fichier par leçon : `content/cours/<module>/NN-<slug>.yaml` (`NN` sur deux chiffres, à partir de `01` ; les
+modules approfondis — Ventes, Achats, Inventaire, Comptabilité, Point de vente — en comptent au moins 8).
 
 ```yaml
 id: inventaire-04            # <module>-NN, unique, stable (ne jamais renuméroter une leçon publiée)
@@ -99,11 +100,11 @@ cd apps/api && uv run python - <<'PY'
 from pathlib import Path
 from app.academie import load_courses
 c = load_courses(Path("../../content"))
-for m in ("inventaire", "achats", "ventes", "compta"):
+for m in ("inventaire", "achats", "ventes", "compta", "pos"):
     ls = c.module_lessons(m)
     print(m, len(ls), [len(l.contenu.split()) for l in ls])
 PY
 ```
 
-Le chargement ne doit lever aucune erreur ; chaque leçon doit dépasser 1 200 mots et chaque module compter
-8 leçons. Rechercher aussi les noms interdits (`grep -ril` sur les noms de clients réels du projet).
+Le chargement ne doit lever aucune erreur ; chaque leçon doit dépasser 1 200 mots et chaque module approfondi
+compter au moins 8 leçons. Rechercher aussi les noms interdits (`grep -ril` sur les noms de clients réels du projet).

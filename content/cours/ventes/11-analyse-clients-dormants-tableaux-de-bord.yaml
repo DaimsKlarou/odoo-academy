@@ -1,0 +1,192 @@
+id: ventes-11
+module: ventes
+niveau: intermediaire
+ordre: 11
+titre: "Analyser les ventes : clients dormants, segmentation et tableaux de bord"
+duree_minutes: 25
+xp: 40
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : passer du chiffre d'affaires aux décisions
+  Le directeur de Céramiques du Plateau connaît son chiffre d'affaires mensuel, mais pas la réponse à trois
+  questions simples : quels clients n'ont plus commandé depuis un an, quels segments progressent, et quels
+  clients appeler en priorité cette semaine. Chaque mois, l'assistante exporte les commandes, retravaille
+  le fichier pendant deux jours, et le tableau arrive quand il ne sert plus.
+
+  Odoo couvre une grande partie du besoin avec ses rapports, ses filtres enregistrés, ses étiquettes et ses
+  règles d'automatisation, sans développement. Le consultant doit savoir monter ces analyses, et dire
+  clairement où s'arrête le natif : un score client calculé automatiquement, par exemple, demande un
+  tableur ou un développement.
+
+  ## Les rapports de vente : pivot, graphique, liste
+  Le menu *Ventes › Analyse* (réservé aux **Administrateurs** des ventes) propose **Ventes**, **Vendeurs**,
+  **Produits** et **Clients**. Tous lisent le même modèle, `sale.report` : une ligne par ligne de commande,
+  avec le client, le produit, le vendeur, l'équipe, la date et les montants.
+  - Le rapport **Ventes** filtre par défaut les **Commandes clients** (confirmées) des 365 derniers jours ;
+    le rapport **Clients** ne filtre que la période : ajoutez **Commandes clients**, sinon devis et
+    annulations comptent.
+  - La vue **graphique** (barres, lignes, camembert) montre une tendance ; la vue **pivot** croise lignes et
+    colonnes ; la vue liste ouvre le détail.
+  - Le menu **Mesures** choisit les chiffres : **Total hors taxes**, **Montant de la remise**, quantités,
+    **# de lignes**.
+  - Les regroupements natifs : **Vendeur**, **Équipe commerciale**, **Client**, **Pays du client**,
+    **Secteur d'activité du client**, **Produit**, **Catégorie de produits**, **Date de la commande**. Le
+    **Groupe personnalisé** ajoute les autres champs, comme **Entité client** (la société mère).
+
+  ## Comparer des périodes et partager une analyse
+  Odoo 19 a retiré la section *Comparaison* (période précédente, année précédente) des filtres d'Odoo 18.
+  Pour comparer, cochez plusieurs périodes dans le filtre **Date de la commande** (par exemple 2025 et
+  2026), puis regroupez les colonnes du pivot par **Date de la commande : Année**. Les deux années
+  s'affichent côte à côte.
+
+  Pour réutiliser une analyse :
+  1. Réglez filtres, regroupements et mesures.
+  2. **Favoris › Enregistrer la recherche actuelle** : nommez-la, cochez **Filtre par défaut** si besoin,
+     cliquez sur **Enregistrer**.
+  3. Pour la partager, utilisez **Modifier** : le champ **Partagé avec** vide signifie **Tous les
+     utilisateurs**.
+  4. **Télécharger le xlsx** exporte le pivot tel qu'il est affiché.
+
+  ## Repérer les clients dormants : la méthode native
+  Un client dormant a déjà acheté, mais plus depuis une durée fixée par la direction (ici 12 mois). Deux
+  outils natifs suffisent.
+  - **Vue d'ensemble** : *Ventes › Analyse › Clients*, vue pivot, filtre **Commandes clients**, filtre
+    des 365 jours retiré, **Date de la commande** sur 2025 et 2026, colonnes par année. Un client avec un
+    montant en 2025 et une case vide en 2026 est dormant.
+  - **Liste exploitable** : *Ventes › Commandes › Clients*, **Filtre personnalisé...**. Condition 1 :
+    **Commande client** *correspond* **Statut** = Commande client. Condition 2 : **Commande client**
+    *ne correspond à aucun des* **Statut** = Commande client et **Date de la commande** *est dans* **12
+    derniers mois**. Enregistrez le favori « Clients dormants », partagé.
+  La période « 12 derniers mois » glisse seule, mais s'arrête au début du mois en cours : vérifiez les
+  commandes du mois.
+
+  Exemple : sur 180 clients ayant acheté en 2025, le filtre en trouve 37 sans commande depuis 12 mois. Ils
+  pesaient 46 000 000 FCFA HT en 2025, soit 1 243 000 FCFA en moyenne : la liste d'appels est prête.
+
+  ## Étiquettes et segmentation
+  Deux sortes d'étiquettes coexistent, à ne pas confondre :
+  - les **Étiquettes** du contact (`res.partner.category`, menu *Contacts › Configuration › Étiquettes de
+    contact*) décrivent le **client** : « Dormant », « Grand compte », « Revendeur » ;
+  - les étiquettes de *Ventes › Configuration › Commandes clients › Étiquettes* décrivent un **devis**.
+  Pour l'analyse, préférez le **Secteur d'activité** du client : c'est un regroupement natif de l'analyse
+  des ventes. Les étiquettes de contact servent à filtrer (**Filtre personnalisé** sur *Client ›
+  Étiquettes*), pas à regrouper. Elles permettent aussi de générer des bons de réduction pour un segment
+  (leçon 9).
+
+  ## Configuration pas à pas : étiqueter sans code
+  La règle d'automatisation (module `base_automation`, Community) s'ouvre en mode développeur.
+  1. *Paramètres › Technique › Automatisation › Règles d'automatisation › Nouveau*. **Modèle** : Commande
+     client.
+  2. **Déclencher** : *Le statut est défini sur* « Commande client ».
+  3. **Actions à effectuer** : une action **Mettre à jour l'enregistrement**, **Champ à mettre à jour**
+     *Client › Étiquettes*, opération **Supprimer**, étiquette « Dormant ». Le client qui recommande perd
+     son étiquette.
+  4. Seconde règle sur le même déclencheur, **Appliquer sur** *Total* supérieur à 5 000 000 : opération
+     **Ajouter**, étiquette « Grand compte ».
+  5. Pour poser « Dormant » : une action de serveur **Mettre à jour l'enregistrement** sur les contacts,
+     puis **Créer une action contextuelle**. On l'applique chaque mois au favori « Clients dormants », par
+     le menu **Actions**.
+  Poser l'étiquette automatiquement à date exacte demande un champ « date de dernière commande » sur le
+  client : c'est un développement.
+
+  ## Tableaux de bord : Community et Enterprise
+  - **Community** : l'application **Tableaux de bord** propose des tableaux prêts à l'emploi, dont **Ventes**
+    et **Produit**, réservés aux administrateurs des ventes, en lecture seule avec leurs filtres. Avec le
+    module `board` installé, le menu ⚙ d'une analyse propose **Ajouter à mon tableau de bord**, qui épingle
+    la vue dans **Mon tableau de bord**, personnel.
+  - **Enterprise** : les tableaux sont des feuilles de calcul Odoo, modifiables et publiables. Le bouton
+    **Insérer dans feuille de calcul** d'un pivot y place des données qui restent liées à Odoo.
+
+  ## Le score RFM : principe et ce qu'il demande
+  RFM note chaque client sur trois axes : **Récence** (jours depuis la dernière commande), **Fréquence**
+  (nombre de commandes sur 12 mois), **Montant** (chiffre HT sur 12 mois). On classe les clients et on
+  donne 1 à 5 par axe, par quintile.
+  - Client A : dernière commande il y a 20 jours, 14 commandes, 18 500 000 FCFA. Score 5-5-5 : à fidéliser.
+  - Client B : 250 jours, 6 commandes, 9 000 000 FCFA. Score 1-3-4 : gros client qui décroche, à appeler
+    en premier.
+  Fréquence et montant se lisent dans *Ventes › Commandes › Commandes*, vue pivot par client (mesures
+  **Nombre** et **Montant hors taxes**). La récence n'existe pas comme mesure : il faut exporter les dates.
+  Le calcul des quintiles se fait dans un **tableur** ; un score tenu à jour sur la fiche client, utilisable
+  dans les filtres et les règles, est un **développement**.
+
+  ## Bonne pratique : une définition écrite, un favori partagé
+  Faites valider par la direction la définition de « dormant », de « grand compte » et de chaque segment,
+  puis traduisez-la en favoris partagés et en étiquettes. La raison : si chaque commercial a son propre
+  filtre, les chiffres ne concordent plus et la réunion du lundi tourne au débat sur les données au lieu de
+  l'action.
+
+  ## Erreur à éviter : déclarer dormant un client qui commande par ses contacts
+  Les devis d'une quincaillerie sont faits au nom de sa gérante, contact de la société. Le filtre posé sur
+  les commandes de la société ne voit rien. Symptôme : la société est étiquetée « Dormant » alors qu'elle a
+  commandé la semaine dernière, et le commercial reçoit un appel agacé. Correctif : vérifiez dans
+  l'analyse regroupée par **Entité client**, et appliquez le filtre au contact qui passe les commandes.
+
+  ## Au client : comment lui expliquer l'analyse des ventes
+  « Vos ventes sont déjà dans Odoo : il suffit de les regarder sous le bon angle. Nous enregistrons pour
+  vous des vues prêtes, comme la liste des clients sans commande depuis un an, que toute l'équipe partage.
+  Des étiquettes classent vos clients, et Odoo en retire certaines tout seul quand un client recommande.
+  Pour un score client plus fin, nous partons d'un tableur, puis nous l'automatisons si vous l'adoptez. »
+
+  ## À retenir
+  - *Ventes › Analyse* lit `sale.report` ; pivot et graphique croisent dates, clients, produits et équipes.
+  - Odoo 19 n'a plus de menu Comparaison : on coche plusieurs périodes et on regroupe par date.
+  - Dormants : pivot par année, puis **Filtre personnalisé** *ne correspond à aucun des* enregistré en favori.
+  - Étiquettes de contact pour filtrer et cibler, **Secteur d'activité** pour regrouper ; une règle
+    d'automatisation ajoute ou retire une étiquette sans code.
+  - Tableaux prêts en Community, modifiables en Enterprise ; un score RFM demande un tableur ou un
+    développement.
+questions:
+  - id: q1
+    enonce: "Le directeur veut comparer le chiffre d'affaires 2025 et 2026 côte à côte dans l'analyse des ventes d'Odoo 19, mais ne trouve pas le menu Comparaison. Que faites-vous ?"
+    choix:
+      - "Cocher 2025 et 2026 dans le filtre Date de la commande et regrouper les colonnes par année"
+      - "Installer un module de comparaison"
+      - "Exporter les deux années dans deux fichiers"
+      - "Créer deux équipes commerciales, une par année"
+    reponse: 0
+    explication: "Odoo 19 a retiré la section Comparaison ; plusieurs périodes cochées se combinent et le regroupement par année les place côte à côte."
+  - id: q2
+    enonce: "La direction veut la liste des clients qui ont déjà acheté mais n'ont plus passé de commande confirmée depuis 12 mois, à jour chaque fois qu'on l'ouvre. Quelle méthode native retenez-vous ?"
+    choix:
+      - "Trier la liste des clients par date de création"
+      - "Un filtre personnalisé sur Commande client avec « ne correspond à aucun des » et une date dans les 12 derniers mois, enregistré en favori partagé"
+      - "Le filtre Archivé de la liste des clients"
+      - "Une étiquette de devis « Dormant » posée à la main"
+    reponse: 1
+    explication: "Le filtre personnalisé exprime l'absence de commande récente ; la période relative glisse seule et le favori partagé donne la même liste à tous."
+  - id: q3
+    enonce: "Un client étiqueté « Dormant » repasse commande. Le directeur veut que l'étiquette disparaisse automatiquement, sans développement. Que configurez-vous ?"
+    choix:
+      - "Un avertissement de vente sur la fiche client"
+      - "Un programme de fidélité"
+      - "Une règle d'automatisation sur Commande client, déclenchée au statut Commande client, qui met à jour Client › Étiquettes en supprimant « Dormant »"
+      - "Un tableau de bord Ventes"
+    reponse: 2
+    explication: "L'action Mettre à jour l'enregistrement peut retirer une valeur d'un champ d'étiquettes, y compris à travers le champ Client de la commande."
+  - id: q4
+    enonce: "Le client veut regrouper son chiffre d'affaires par segment dans l'analyse des ventes. Ses segments sont aujourd'hui des étiquettes de contact. Que lui conseillez-vous ?"
+    choix:
+      - "Les étiquettes de contact sont un regroupement natif de l'analyse"
+      - "Utiliser les étiquettes de devis à la place"
+      - "Ce n'est possible qu'avec Studio"
+      - "Porter le segment dans le Secteur d'activité du client, regroupement natif ; les étiquettes de contact servent à filtrer"
+    reponse: 3
+    explication: "L'analyse des ventes regroupe par Secteur d'activité du client mais n'a pas de champ étiquette de contact ; on peut seulement filtrer sur Client › Étiquettes."
+  - id: q5
+    enonce: "Un client en Odoo Community veut un tableau de bord commercial. Que pouvez-vous lui proposer sans Enterprise ?"
+    choix:
+      - "Les tableaux prêts de l'application Tableaux de bord, en lecture, et Mon tableau de bord alimenté par Ajouter à mon tableau de bord"
+      - "Des tableaux de feuilles de calcul modifiables"
+      - "Le bouton Insérer dans feuille de calcul"
+      - "Rien : les tableaux de bord sont réservés à Enterprise"
+    reponse: 0
+    explication: "Community fournit les tableaux prêts en lecture et le tableau personnel ; l'édition des tableaux et l'insertion dans une feuille de calcul sont Enterprise."
+  - id: q6
+    enonce: "Le client demande un score RFM recalculé chaque nuit sur la fiche de chaque client, utilisable dans les filtres. Que répondez-vous ?"
+    choix:
+      - "C'est un réglage de l'application Ventes"
+      - "C'est un développement ; en attendant, fréquence et montant viennent du pivot des commandes et le calcul se fait dans un tableur"
+      - "Il suffit d'une étiquette par client"
+      - "Le champ existe dans l'analyse des ventes"
+    reponse: 1
+    explication: "Odoo ne calcule pas de score RFM ; la récence n'est même pas une mesure native. Un score stocké et tenu à jour sur le client demande du code."

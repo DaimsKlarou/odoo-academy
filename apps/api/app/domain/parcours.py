@@ -22,6 +22,7 @@ MODULES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("recrutement", "Recrutement", ("employes",)),
     ("paie", "Paie", ("employes", "conges", "presence", "compta")),
     ("siteweb", "Site Web", ("ventes", "inventaire")),
+    ("pos", "Point de vente", ("ventes", "inventaire")),
 )
 MODULE_CODES = tuple(code for code, _, _ in MODULES)
 _LABELS = {code: label for code, label, _ in MODULES}

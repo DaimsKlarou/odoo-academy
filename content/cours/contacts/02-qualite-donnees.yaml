@@ -3,27 +3,68 @@ module: contacts
 niveau: debutant
 ordre: 2
 titre: Doublons, étiquettes et archivage
-duree_minutes: 12
+duree_minutes: 20
 xp: 30
 lab: contacts-deb-1
 contenu: |
-  ## Fusionner les doublons
-  Deux fiches pour le même client dispersent l'historique (devis, factures, échanges). Sélectionnez les
-  fiches dans la liste, puis **Action › Fusionner** : l'assistant conserve une fiche de destination et y
-  rattache les documents des autres. Avant de valider, vérifiez que les informations utiles (téléphone,
-  e-mail) sont bien reprises.
+  ## Le besoin : une seule fiche par client
+  Gaz du Banco livre des bouteilles de gaz aux commerces d'Abidjan. Le client *Quincaillerie Adjamé Moderne* existe trois fois : le commercial l'a créé pour un devis, la comptable l'a recréé avec son numéro fiscal, et un import l'a ajouté une troisième fois. Les devis sont sur la première fiche, les factures sur la deuxième, les relances par e-mail partent de la troisième. La première fiche montre 1 250 000 FCFA d'impayés, la deuxième 430 000 FCFA : personne ne voit que ce client doit en réalité 1 680 000 FCFA.
 
-  ## Étiqueter
-  Les **étiquettes** (`res.partner.category`) classent les contacts : *Client grossiste*, *VIP*… Elles se
-  filtrent et se regroupent dans toutes les vues.
+  Un doublon disperse l'historique, fausse les statistiques et les relances. Voyons comment le fusionner, le chercher en série et surtout l'éviter.
 
-  ## Archiver plutôt que supprimer
-  Un contact lié à des documents ne doit pas être supprimé : vous perdriez son historique, voire Odoo
-  refusera. **Archivez-le** (Action › Archiver) : il disparaît des listes et des choix, mais reste dans les
-  documents passés. Le filtre *Archivés* permet de le retrouver et de le désarchiver.
+  ## Fusionner pas à pas
+  1. Ouvrez *Contacts* en vue liste ou kanban et cochez **2 ou 3 fiches** du même tiers.
+  2. Menu *Actions* › **Fusionner**. L'assistant affiche *Fusionner les contacts suivants* : identifiant, nom, e-mail, société, TVA et pays de chaque fiche.
+  3. Choisissez le **Contact de destination**, la fiche qui restera. Par défaut, Odoo propose la fiche active la plus ancienne. Retirez de la liste une fiche que vous ne voulez finalement pas fusionner.
+  4. Cliquez sur **Fusionner les contacts**.
+
+  L'assistant exige le droit de création sur les contacts. Au-delà de 3 fiches, Odoo refuse : « Pour des raisons de sécurité, vous ne pouvez pas fusionner plus de 3 contacts ». Pour cinq doublons, faites deux passes vers la même fiche de destination.
+
+  ## Ce que la fusion transfère
+  - **Tous les documents** qui pointent vers les fiches sources (devis, commandes, factures, écritures, livraisons, contacts enfants) sont rattachés à la destination.
+  - Les **messages**, **pièces jointes**, **abonnés** et **activités** du chatter suivent aussi.
+  - Les **comptes bancaires** passent sur la destination ; un numéro de compte identique n'est gardé qu'une fois.
+  - Les **étiquettes** des fiches s'additionnent.
+  - Pour les champs simples, la destination **garde ses valeurs** ; ses champs vides sont complétés par ceux des sources.
+
+  Les fiches sources sont ensuite **supprimées**, pas archivées, et un message « Fusionnés avec les partenaires suivants » est publié sur la destination. Aucun bouton ne défait une fusion. Dans l'exemple, la fiche restante affiche enfin 1 680 000 FCFA d'impayés et tout l'historique du client.
+
+  ## Ce qui bloque une fusion
+  - **Plus de 3 fiches** sélectionnées.
+  - **Une société et l'un de ses contacts** : « Vous ne pouvez pas fusionner un contact avec l'un de ses parents. »
+  - Des fiches liées à **plus d'un utilisateur**, même si un seul est actif.
+  - Des **adresses e-mail différentes** : seul un administrateur peut fusionner ces fiches. Une fiche sans e-mail compte comme différente. Corrigez l'e-mail des sources, ou confiez la fusion à l'administrateur.
+
+  ## La déduplication assistée
+  Cet assistant n'a pas de menu. À la fin d'une fusion, l'écran *Il n'y a plus de contacts à fusionner pour cette demande* propose le bouton **Déduplication des autres contacts**. Il cherche les doublons sur toute la base.
+  - *Recherche de doublons basés sur les données dupliquées dans* : **E-mail**, **Nom**, **Est une société**, **TVA**, **Société parente**. Si vous cochez plusieurs cases, Odoo ne propose que les fiches qui ont **toutes** ces valeurs en commun. Le nom et l'e-mail sont comparés sans tenir compte des majuscules, la TVA sans les espaces.
+  - *Exclure les contacts avec* : un utilisateur associé, ou des écritures comptables associées.
+  - *Limite maximum du groupe de contacts* : le nombre de groupes traités.
+  - **Fusionner avec vérification manuelle** présente chaque groupe : vous choisissez la destination, puis *Fusionner les contacts* ou *Ignorer ces contacts*. Les boutons de fusion automatique fusionnent sans relecture : à éviter sur une base réelle.
+
+  Avec Odoo Enterprise, l'application *Nettoyage de données* ajoute le menu **Déduplication** : des règles (nom, N° TVA, e-mail, référence) qu'une tâche planifiée applique chaque jour pour proposer les doublons.
+
+  ## Bonne pratique : empêcher le doublon à la création
+  - Avant de créer un client, cherchez-le par nom, téléphone et e-mail.
+  - Saisissez le **numéro fiscal** : si une autre fiche, même archivée, porte le même numéro ou le même registre du commerce, le formulaire affiche **Doublons potentiels :** avec un lien. Réactivez l'ancienne fiche au lieu d'en créer une nouvelle.
+  - Importez toujours avec une colonne `id` (leçon 3) : un second import met à jour au lieu de dupliquer.
+  - Fixez une règle d'écriture des noms : raison sociale complète, sans abréviation.
+
+  ## Erreur à éviter : garder la mauvaise fiche
+  Symptôme : après la fusion, la fiche restante affiche l'ancienne adresse et un téléphone qui ne répond plus. Cause : la destination garde ses propres valeurs et ne prend aux sources que ce qui lui manque. Correctif : prenez comme destination la fiche la plus juste, ou corrigez-la juste après. Relisez la liste avant de valider : une fusion ne se défait pas.
+
+  ## Étiquettes et archivage
+  Les **étiquettes** (`res.partner.category`) classent les contacts : *Grossiste*, *Revendeur*, *VIP*. Elles se gèrent dans *Contacts › Configuration › Étiquettes de contact* (administrateurs) et le champ *Catégorie* les hiérarchise (*Clients / Grossistes*). Elles servent à filtrer et regrouper.
+
+  Un client qui a des factures ne peut pas être supprimé. **Archivez-le** (*Actions › Archiver*) : il disparaît des listes et des choix, mais reste sur les documents passés ; le filtre *Archivés* le retrouve. Un contact lié à un utilisateur actif ne s'archive qu'après l'utilisateur.
 
   ## À retenir
-  - Fusionner sans perdre d'information, étiqueter pour piloter, archiver au lieu de supprimer.
+  - Une fusion porte sur 2 ou 3 fiches ; tous les documents passent sur la fiche de destination et les sources sont supprimées.
+  - La destination garde ses valeurs : choisissez la fiche la plus juste.
+  - Sociétés et contacts enfants, plusieurs utilisateurs ou e-mails différents bloquent la fusion.
+  - La déduplication assistée cherche les fiches qui partagent tous les critères cochés.
+  - Prévenir vaut mieux que fusionner : recherche, numéro fiscal, import par identifiant externe.
+  - Étiqueter pour piloter, archiver au lieu de supprimer.
 questions:
   - id: q1
     enonce: Un fournisseur n'est plus utilisé mais a des factures passées. Que faites-vous ?
@@ -48,3 +89,21 @@ questions:
       - À créer des adresses
     reponse: 1
     explication: Les étiquettes classent les contacts et servent dans les filtres et regroupements.
+  - id: q4
+    enonce: "Un client existe cinq fois dans la base. Une commerciale les sélectionne toutes et lance Fusionner. Que se passe-t-il ?"
+    choix:
+      - "Odoo fusionne les cinq fiches dans la plus ancienne"
+      - "Odoo archive les quatre fiches en trop"
+      - "Odoo fusionne seulement les deux premières"
+      - "Odoo refuse au-delà de 3 fiches : il faut faire deux passes vers la même destination"
+    reponse: 3
+    explication: "Par sécurité, l'assistant fusionne au plus 3 contacts à la fois. On le relance autant de fois que nécessaire."
+  - id: q5
+    enonce: "Après une fusion, la fiche restante affiche l'ancien téléphone du client, alors que le bon numéro était sur l'autre fiche. Pourquoi ?"
+    choix:
+      - "La fiche de destination garde ses propres valeurs et ne complète que ses champs vides"
+      - "La fusion a échoué et doit être relancée"
+      - "Les téléphones ne sont jamais transférés"
+      - "Il faut désarchiver la fiche source pour récupérer le numéro"
+    reponse: 0
+    explication: "Odoo ne remplace pas une valeur déjà renseignée sur la destination. Il faut choisir la fiche la plus juste comme destination, ou la corriger après."

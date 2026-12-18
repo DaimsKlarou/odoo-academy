@@ -1,0 +1,139 @@
+id: pos-06
+module: pos
+niveau: intermediaire
+ordre: 6
+titre: "Promotions, fidélité, coupons et cartes cadeaux à la caisse"
+duree_minutes: 25
+xp: 40
+lab: pos-deb-1
+contenu: |
+  ## Le besoin : animer les ventes sans perdre le contrôle des remises
+  La Supérette des Deux Plateaux, à Cocody, veut fidéliser ses clients du quartier : 10 % de remise le week-end dès 20 000 FCFA d'achat, une carte de fidélité, des cartes cadeaux pour les fêtes et un code promo distribué sur les réseaux sociaux. Aujourd'hui, les caissières accordent les remises « à l'œil », et personne ne sait ce que coûtent les promotions.
+
+  Odoo répond avec des **programmes** paramétrés une fois par le responsable, puis appliqués par la caisse selon des règles. Ce chapitre explique comment les configurer, comment ils se comportent devant le client, qui peut accorder une remise manuelle, et comment mesurer ce qu'une promotion a coûté.
+
+  ## Le mécanisme : programmes, règles, récompenses
+  Tout repose sur le module **loyalty** (programmes) et sur **pos_loyalty**, qui s'installe automatiquement avec la caisse. Un programme (`loyalty.program`) contient :
+  - des **règles** : les conditions (*Quantité minimale*, *Achat minimum*, articles concernés) et les points délivrés ;
+  - des **récompenses** : ce que le client obtient en échange de points ;
+  - éventuellement des **cartes** (`loyalty.card`) : coupons, cartes de fidélité, cartes cadeaux, e-wallets, chacune avec un code et un solde de points.
+
+  Huit *Types de programme* existent : Promotions, Achetez X Recevez Y, Code de remise, Bons de réduction, Bons de réduction pour la prochaine commande, Cartes de fidélité, Carte-cadeau et e-wallet. Le type préremplit règles et récompenses : choisissez-le avant de toucher au reste.
+
+  ## Configuration pas à pas
+  1. *Point de Vente › Configuration › Paramètres*, bloc *Tarif* : cochez *Promotions, bons de réduction, cartes-cadeaux & programmes de fidélité*, puis enregistrez.
+  2. *Point de Vente › Produits › Remise & Fidélité › Nouveau* (menu réservé à l'administrateur du point de vente) : *Nom du programme*, *Type de programme*.
+  3. *Date de début* et *Date de fin* : les deux jours sont inclus. *Limite d'utilisation* plafonne le nombre de commandes.
+  4. *Disponible sur* : laissez cochée la case **Point de Vente**. Le champ *Point de vente* qui apparaît restreint le programme à certaines caisses ; vide, il vaut pour toutes (« Tous les PdV »). La devise du programme doit être celle de la caisse.
+  5. Onglet *Règles & Récompenses* : *Ajouter une règle*, puis *Ajouter une récompense*.
+  6. Rechargez la caisse : la liste des programmes est calculée au chargement (date du jour, caisse, liste de prix, devise).
+
+  Si une récompense offre un article non disponible en caisse, Odoo refuse d'ouvrir la session : « Pour continuer, rendez les produits de récompense suivants disponibles en Point de Vente. »
+
+  ## Règles et récompenses : un exemple chiffré
+  Programme Promotions « Week-end 10 % » :
+  - Règle : *Achat minimum* 20 000 FCFA taxes incluses, *Délivrer* 1 point par commande.
+  - Récompense : *Remise* 10 % sur la *Commande*, *Remise maximale* 5 000 FCFA.
+
+  Panier de 35 400 FCFA TTC : remise de **3 540 FCFA**. Panier de 60 000 FCFA : 10 % feraient 6 000 FCFA, plafonnés à **5 000 FCFA**. Panier de 18 000 FCFA : aucune remise.
+
+  Les autres réglages utiles : points *par commande*, *par F dépensé* ou *par unité payée* ; remise en %, en montant fixe ou en montant *par point* ; applicable à la *Commande*, au *Produit le moins cher* ou à des *Produits spécifiques* ; ou récompense *Produit gratuit* (Achetez X Recevez Y). Pour une carte de fidélité, *En échange de* fixe les *Points nécessaires* : par exemple 1 point par commande dès 5 000 FCFA, et 2 000 FCFA de remise contre 10 points.
+
+  ## À la caisse : automatique, bouton Récompense, code
+  - Un programme qui n'a **qu'une récompense** et n'est pas nominatif s'applique tout seul : une ligne négative apparaît dans le ticket.
+  - Sinon, le bouton **Récompense** s'allume et la caissière choisit la récompense.
+  - Les programmes de fidélité et l'e-wallet sont **nominatifs** : sans client sélectionné, aucun point n'est compté.
+  - Code promo ou coupon : bouton **Saisir un code**, ou scan du code-barres. Les coupons se créent au back-office avec *Générer des bons de réduction*.
+  - *Réinitialiser les programmes* retire les récompenses et les codes saisis, puis réapplique les promotions automatiques.
+
+  Chaque récompense est une **ligne de commande négative**, portée par un article de remise propre à la récompense. Même un produit gratuit apparaît ainsi : l'article à son prix, plus une ligne négative du même montant.
+
+  ## Cartes cadeaux et e-wallet
+  Menu *Point de Vente › Produits › Cartes-cadeaux & e-wallet*.
+  - **Carte cadeau** : vendre l'article Carte-cadeau crée une carte dont le solde égale le prix payé (1 point par FCFA). Le lien *Vendre des cartes cadeaux physiques ?* permet d'associer le numéro d'une carte préimprimée, avec un montant et une date d'expiration. À l'utilisation, *Saisir un code* : la carte devient une ligne négative, et le *Solde actuel* s'affiche. Carte de 25 000 FCFA, achat de 18 000 FCFA : il reste **7 000 FCFA** sur la carte. La caisse exige un modèle d'e-mail et un rapport d'impression sur le programme avant d'ouvrir la session.
+  - **e-wallet** : le client recharge son portefeuille en achetant l'article e-wallet, puis paie avec le bouton *Paiement avec e-wallet*. Un client doit être sélectionné.
+
+  ## Remises manuelles : qui a le droit ?
+  Trois réglages, bloc *Tarif* des paramètres de la caisse :
+  - *Remises appliquées à la ligne* (actif par défaut) : touche **%** du pavé numérique.
+  - *Remises globales* : bouton **Remise** ; la caissière saisit un pourcentage, prérempli avec la *Remise %* prévue, et une ligne négative est ajoutée avec le *Produit de remise*.
+  - *Contrôle des prix* : seule la modification du **prix** est réservée aux administrateurs du point de vente ; la touche % reste ouverte.
+
+  Avec la connexion des employés (voir la leçon sur les caissiers et les droits), les employés en *Droits minimaux* n'ont ni la touche %, ni le bouton Remise, ni le bouton Récompense. Bloquer une remise au-delà d'un pourcentage demande un développement.
+
+  ## Mesurer l'effet d'une promotion, et ses limites
+  - *Point de Vente › Analyse › Commandes*, regroupé par *Produit* : chaque récompense a son article de remise, donc une ligne négative chiffrée. C'est le coût de la promotion.
+  - La mesure *Remise totale* ne compte que les remises manuelles en % : les récompenses de programme n'y figurent pas.
+  - Sur le programme, cochez *Limite d'utilisation* pour voir le compteur « (N utilisés) ».
+  - Sur chaque carte, l'onglet *Lignes d'historique* liste les points émis et consommés, commande par commande.
+
+  Limite : Odoo ne calcule pas le chiffre d'affaires « gagné » grâce à la promotion. Comparez vous-même deux périodes ou deux caisses dans l'analyse.
+
+  ## Bonne pratique : une promotion = un programme daté
+  Créez un programme par opération commerciale, avec des dates de début et de fin et un nom parlant (« Week-end 10 % – décembre »). Testez-le sur une caisse de formation avant d'ouvrir les sessions du jour. Coupez la touche % si la politique commerciale passe uniquement par des programmes : chaque remise est alors tracée par un article de remise et mesurable.
+
+  ## Erreur à éviter : croire que Contrôle des prix bloque les remises
+  - **Symptôme** : le gérant active *Contrôle des prix*, puis découvre des lignes à 50 % de remise. La touche % n'est pas concernée. Correctif : décocher *Remises appliquées à la ligne*, ou passer les caissières en *Droits minimaux*.
+  - **Programme créé pendant la journée** : la caisse ouverte ne le voit pas. Correctif : recharger la caisse.
+  - **Carte de fidélité sans client** : le client ne gagne aucun point. Correctif : sélectionner le client avant le paiement.
+
+  ## Au client : « vos promotions sont des règles, pas des faveurs »
+  « Vous décrivez une fois la promotion : à partir de combien, sur quels articles, quelle remise, jusqu'à quelle date. La caisse l'applique toute seule, de la même façon pour tous vos clients. Chaque remise apparaît comme une ligne sur le ticket, donc vous savez exactement ce qu'elle vous a coûté. Les remises libres, vous décidez qui a le droit d'en faire. »
+
+  ## À retenir
+  - Programmes dans *Point de Vente › Produits › Remise & Fidélité* ; case *Point de Vente* et champ *Point de vente* pour choisir les caisses.
+  - Une récompense unique et non nominative s'applique seule ; sinon bouton Récompense ou Saisir un code.
+  - Chaque récompense est une ligne négative avec son propre article de remise : c'est ainsi qu'on mesure le coût.
+  - Fidélité et e-wallet exigent un client ; la carte cadeau se consomme par son code.
+  - *Contrôle des prix* protège le prix, pas la remise en % ; les *Droits minimaux* retirent les remises.
+questions:
+  - id: q1
+    enonce: "Promotion : 10 % sur la commande dès 20 000 FCFA, remise maximale 5 000 FCFA. Un client achète pour 60 000 FCFA. Quelle remise reçoit-il ?"
+    choix: ["6 000 FCFA", "2 000 FCFA", "5 000 FCFA", "Aucune, le panier dépasse le plafond"]
+    reponse: 2
+    explication: "10 % de 60 000 font 6 000 FCFA, mais la Remise maximale plafonne la récompense à 5 000 FCFA."
+  - id: q2
+    enonce: "Le gérant a activé Contrôle des prix, et il trouve pourtant des lignes à 50 % de remise. Que lui conseillez-vous ?"
+    choix:
+      - "Activer le contrôle des prix une seconde fois"
+      - "Décocher Remises appliquées à la ligne, ou mettre les caissières en Droits minimaux"
+      - "Supprimer les commandes concernées"
+      - "Passer les articles en Suivre l'inventaire"
+    reponse: 1
+    explication: "Contrôle des prix ne protège que la touche Prix. La touche % dépend de Remises appliquées à la ligne et du rôle de l'employé."
+  - id: q3
+    enonce: "Une cliente présente sa carte de fidélité, mais la caissière encaisse sans sélectionner de client. Que se passe-t-il ?"
+    choix:
+      - "Les points sont crédités sur une carte anonyme"
+      - "Odoo refuse le paiement"
+      - "Les points sont ajoutés au prochain client sélectionné"
+      - "Aucun point n'est compté, car le programme de fidélité est nominatif"
+    reponse: 3
+    explication: "Les programmes de fidélité sont nominatifs : sans client sur la commande, le programme ne s'applique pas."
+  - id: q4
+    enonce: "À 11 h, l'administrateur crée un code promo valable dès aujourd'hui. À 11 h 30, la caisse répond que le code est inconnu. Quelle est la cause la plus probable ?"
+    choix:
+      - "La caisse a été chargée avant la création du programme : il faut la recharger"
+      - "Les codes promo ne fonctionnent qu'en ligne"
+      - "Le code doit être en majuscules"
+      - "Il faut fermer la session et attendre le lendemain"
+    reponse: 0
+    explication: "La liste des programmes d'une caisse est calculée au chargement. Un programme créé après n'est pas connu tant qu'on ne recharge pas."
+  - id: q5
+    enonce: "Le directeur veut connaître le coût de la promotion du week-end. Où regardez-vous ?"
+    choix:
+      - "La mesure Remise totale de l'analyse, qui inclut les programmes"
+      - "L'analyse des commandes regroupée par produit : la ligne de l'article de remise de la récompense"
+      - "Le rapport de stock"
+      - "La balance âgée des clients"
+    reponse: 1
+    explication: "Chaque récompense crée une ligne négative avec son propre article de remise. La Remise totale ne compte que les remises manuelles en %."
+  - id: q6
+    enonce: "Un client utilise une carte cadeau de 25 000 FCFA pour un achat de 18 000 FCFA. Que se passe-t-il ?"
+    choix:
+      - "La carte est soldée, les 7 000 FCFA restants sont perdus"
+      - "La caisse rend 7 000 FCFA en espèces"
+      - "La carte est utilisée comme mode de paiement et le reste est remboursé"
+      - "Une ligne négative de 18 000 FCFA est ajoutée et il reste 7 000 FCFA sur la carte"
+    reponse: 3
+    explication: "La carte cadeau est une récompense de 1 FCFA par point : elle ne consomme que le montant de l'achat, le solde reste sur la carte."

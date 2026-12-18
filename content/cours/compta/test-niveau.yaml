@@ -237,3 +237,25 @@ questions:
   - Émettre un avoir partiel de 50 000 hors taxes plus 9 000 de TVA
   reponse: 3
   explication: L'avoir réduit les ventes et la TVA collectée en gardant la numérotation et la piste d'audit.
+- id: t26
+  enonce: Un copieur prêté à un client a reçu 1 260 000 FCFA de recettes hors taxes et 400 000 FCFA de coûts
+    sur son compte analytique. Quelle marge affiche le bouton Marge brute de ce compte ?
+  choix:
+  - 1 660 000 FCFA
+  - 1 260 000 FCFA
+  - 1 486 800 FCFA
+  - 860 000 FCFA
+  reponse: 3
+  explication: 'Les écritures analytiques sont hors taxes : recettes positives, coûts négatifs, le solde du
+    compte est la marge.'
+- id: t27
+  enonce: Les factures fournisseurs de maintenance arrivent sans compte analytique et faussent la marge par
+    équipement. Quel réglage empêche de les confirmer ainsi ?
+  choix:
+  - Une date de verrouillage sur le journal des achats
+  - Une applicabilité Obligatoire sur la dimension Équipements pour le domaine Facture fournisseur
+  - Une étiquette sur la fiche du fournisseur
+  - Un journal d'achats par équipement
+  reponse: 1
+  explication: Une dimension obligatoire bloque la confirmation tant que la ligne n'est pas répartie à 100 %
+    sur cette dimension.

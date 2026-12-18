@@ -1,0 +1,136 @@
+id: modules-sur-mesure-04
+module: modules-sur-mesure
+niveau: avance
+ordre: 4
+titre: "Étendre une règle métier sans casser le standard : bloquer une confirmation"
+duree_minutes: 20
+xp: 30
+lab: modules-sur-mesure-deb-1
+contenu: |
+  ## Le besoin : un avertissement ne suffit plus
+  Céramiques du Plateau vend à crédit aux entreprises du bâtiment. Odoo affiche déjà une alerte quand un client
+  dépasse sa limite ; la direction veut désormais **empêcher** la confirmation, sauf décision d'un responsable.
+
+  Situation : Bâtir Cocody a une limite de 10 000 000 FCFA, 7 500 000 FCFA de créances et 1 500 000 FCFA de
+  commandes confirmées non facturées. Un devis de 2 000 000 FCFA HT, soit 2 360 000 FCFA TTC avec la TVA à 18 %,
+  porterait l'encours à 11 360 000 FCFA : la confirmation doit être refusée. Un devis de 590 000 FCFA TTC
+  (9 590 000 FCFA au total) passe normalement.
+
+  ## Ce que fait le standard
+  - Le module `account` ajoute sur le contact `credit_limit` (valeur par société) et `use_partner_credit_limit`,
+    et sur la société `account_use_credit_limit`, l'option *Limite de crédit de vente* des paramètres comptables.
+  - Sur le devis, `sale` calcule `partner_credit_warning` : créances (`credit`) + commandes confirmées restant
+    à facturer (`credit_to_invoice`) + montant TTC du devis, comparés à la limite du partenaire commercial.
+  - Résultat : un **bandeau jaune**, rien de plus. Le bouton *Confirmer* reste actif.
+  - Ces champs sont réservés aux groupes comptables (`account.group_account_invoice`,
+    `account.group_account_readonly`) : Odoo calcule donc l'alerte en `sudo()`.
+
+  ## Où brancher le contrôle
+  `action_confirm()` de `sale.order` appelle, pour chaque commande, `_confirmation_error_message()` ; si ce
+  crochet renvoie un texte, Odoo lève une `UserError` **avant** toute écriture. Deux points d'entrée propres :
+  - surcharger `_confirmation_error_message` (présent en 18 et en 19), en commençant par `super()` ;
+  - ou surcharger `action_confirm`, contrôler **avant** `return super().action_confirm()` et lever `UserError`.
+
+  Pas ailleurs : une `@api.constrains` ou un `write` surchargé se déclencheraient aussi lors d'imports et de
+  traitements automatiques ; un `onchange` ne vit que dans le formulaire, l'API l'ignore. Notez enfin que la
+  signature sur le portail (`_validate_order`) et le paiement en ligne confirment eux aussi par `action_confirm` :
+  décidez avec le client s'ils doivent être bloqués.
+
+  ## Le code pas à pas
+  1. Un module qui dépend de `sale`, avec un groupe « Peut dépasser la limite de crédit » déclaré dans
+     `security/` (rattaché à un privilège en 19).
+  2. Une classe `_inherit = 'sale.order'` qui redéfinit `_confirmation_error_message(self)`.
+  3. Appeler `super()` d'abord : si le standard renvoie déjà un message, le renvoyer tel quel.
+  4. Si `self.env.user.has_group('mon_module.group_depassement_credit')`, renvoyer `False`.
+  5. Si `self.partner_credit_warning` est rempli, renvoyer un message traduisible et clair : client, limite, action attendue.
+  6. Sinon, renvoyer `False`.
+
+  La dérogation passe par un **groupe**, jamais par un identifiant d'utilisateur codé en dur. `self.env.user`
+  désigne toujours l'utilisateur réel, même sous `sudo()`. Tracez chaque dérogation dans le chatter avec
+  `message_post` : qui, quand, quel dépassement.
+
+  ## Bonne pratique : réutiliser le calcul natif
+  Plutôt que de recoder créances + commandes à facturer, lisez `partner_credit_warning`. Odoo le calcule déjà
+  au niveau du partenaire commercial, dans la devise de la société, et en `sudo()` pour les champs réservés.
+  Votre module tient en quelques lignes et profite des corrections d'Odoo à chaque version. Il respecte aussi
+  le réglage du client : si l'option *Limite de crédit de vente* est désactivée, rien n'est bloqué.
+
+  ## Erreur à éviter : lire un champ réservé au nom du vendeur
+  Écrire `order.partner_id.credit_limit` dans la surcharge semble naturel. Mais ce champ est réservé aux
+  groupes comptables : pour un vendeur, Odoo lève une `AccessError` sur le champ. Symptôme : en administrateur
+  tout fonctionne ; en recette, aucun vendeur ne confirme plus la moindre commande, même sous la limite.
+  Correctif : passer par `partner_credit_warning`, ou lire en `sudo()` la seule valeur utile. Et ne jamais
+  **écrire** un tel champ (une limite par défaut posée dans un `create` ou un `onchange`) au nom de l'utilisateur.
+
+  ## Tester avec les vrais droits, puis monter de version
+  - `new_test_user(env, login='vendeur', groups='sales_team.group_sale_salesman')` : un vendeur sans droit comptable.
+  - `order.with_user(vendeur).action_confirm()` sous la limite : la commande passe à l'état `sale`.
+  - Au-dessus de la limite : `with self.assertRaises(UserError)`, puis le même parcours avec un membre du groupe de dérogation.
+  - Un test en administrateur ne prouve rien ici : il possède les droits comptables.
+  - À chaque montée de version, relancez ces tests : un crochet privé peut être renommé. En 19, les
+    utilisateurs portent `group_ids` (et non plus `groups_id`) ; l'appel à `super()` garde le standard intact.
+
+  ## Sans code : la règle d'approbation Studio
+  En Enterprise, Studio crée une **règle d'approbation** (`studio.approval.rule`) sur la méthode `action_confirm`
+  de `sale.order` : un groupe approbateur, un domaine facultatif, des utilisateurs à notifier. Préférez-la quand
+  un domaine simple suffit (montant total supérieur à 5 000 000 FCFA, étiquette « client à risque ») et que le
+  client veut une **validation** plutôt qu'un refus : un responsable débloque en un clic, sans module à maintenir.
+  Le code se justifie en Community, pour un calcul propre au client ou pour un message et une trace sur mesure.
+
+  ## Au client : un verrou, pas une refonte
+  « Aujourd'hui, Odoo vous prévient quand un client dépasse sa limite de crédit, mais laisse confirmer. Nous
+  ajoutons un verrou : la commande est refusée avec un message clair, sauf si un responsable désigné la
+  confirme lui-même. Chaque dérogation est notée sur la commande. Le reste d'Odoo ne change pas. »
+
+  ## À retenir
+  - Le standard avertit sans bloquer : le blocage est un développement, ou une approbation Studio en Enterprise.
+  - Brancher le contrôle sur `_confirmation_error_message` ou avant `super().action_confirm()`, jamais dans une contrainte ou un `onchange`.
+  - Dérogation par groupe, vérifiée avec `has_group`, tracée dans le chatter.
+  - Aucun champ réservé lu ou écrit au nom de l'utilisateur : réutiliser `partner_credit_warning`.
+  - Un test `with_user` par profil (vendeur, responsable), relancé à chaque montée de version.
+questions:
+  - id: q1
+    enonce: "Le client veut empêcher la confirmation d'un devis qui fait dépasser la limite de crédit. Où placez-vous le contrôle ?"
+    choix:
+      - "Dans une contrainte @api.constrains sur le champ state"
+      - "Dans un onchange sur le client"
+      - "Dans _confirmation_error_message, après l'appel à super()"
+      - "Dans la vue, en masquant le bouton Confirmer"
+    reponse: 2
+    explication: "action_confirm transforme ce message en UserError avant toute écriture ; une contrainte se déclencherait partout et un onchange ou une vue ne protègent pas l'API."
+  - id: q2
+    enonce: "Votre module marche en administrateur, mais en recette aucun vendeur ne peut plus confirmer, même sous la limite. Cause la plus probable ?"
+    choix:
+      - "La surcharge lit credit_limit, champ réservé aux groupes comptables"
+      - "Le serveur doit être redémarré"
+      - "Les vendeurs n'ont pas de limite de crédit"
+      - "Le module n'appelle pas la traduction"
+    reponse: 0
+    explication: "Lire un champ groups= au nom d'un utilisateur sans ce groupe lève une AccessError ; il faut réutiliser partner_credit_warning ou lire en sudo() la seule valeur utile."
+  - id: q3
+    enonce: "Quelle est la bonne façon d'autoriser la directrice commerciale à confirmer malgré le dépassement ?"
+    choix:
+      - "Tester son identifiant d'utilisateur dans le code"
+      - "Désactiver le module pendant qu'elle confirme"
+      - "Lui donner le groupe Administration"
+      - "Un groupe de dérogation dédié, vérifié avec has_group, et la dérogation tracée dans le chatter"
+    reponse: 3
+    explication: "Un groupe se donne et se retire sans toucher au code ; la trace dit qui a pris le risque."
+  - id: q4
+    enonce: "Le client a Odoo Enterprise et veut seulement qu'un responsable valide les commandes de plus de 5 000 000 FCFA. Que proposez-vous ?"
+    choix:
+      - "Un module qui surcharge action_confirm"
+      - "Une règle d'approbation Studio sur action_confirm avec ce domaine"
+      - "Un script SQL qui bloque les commandes"
+      - "Un avertissement dans le chatter"
+    reponse: 1
+    explication: "Un seuil fixe s'exprime par un domaine : l'approbation Studio répond au besoin sans module à maintenir."
+  - id: q5
+    enonce: "Quel test prouve que le blocage ne gêne pas les vendeurs sous la limite ?"
+    choix:
+      - "Confirmer la commande en sudo()"
+      - "Confirmer avec with_user(vendeur), un utilisateur créé par new_test_user sans droit comptable"
+      - "Confirmer la commande en administrateur"
+      - "Vérifier visuellement le bandeau jaune"
+    reponse: 1
+    explication: "Seul un parcours rejoué avec les groupes réels d'un vendeur détecte une erreur d'accès ; sudo() et l'administrateur la masquent."

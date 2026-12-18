@@ -28,6 +28,7 @@ const DISTRICTS: District[] = [
   { module: "ventes", name: "Marcory", subtitle: "Commercial et résidentiel", hue: "#2f7bf5" },
   { module: "fabrication", name: "Koumassi", subtitle: "Résidentiel et industriel", hue: "#14a36b" },
   { module: "inventaire", name: "Vridi", subtitle: "Zone industrielle et portuaire", hue: "#14a36b" },
+  { module: "pos", name: "Bingerville", subtitle: "Commerces et marchés", hue: "#2f7bf5" },
 ];
 
 const COLS = 5;

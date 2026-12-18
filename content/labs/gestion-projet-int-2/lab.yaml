@@ -1,0 +1,42 @@
+id: gestion-projet-int-2
+module: gestion-projet
+niveau: intermediaire
+titre: "Étude de cas : crédit, remises, doublons et clients dormants"
+xp: 600
+odoo_modules: [l10n_ci, sale_management, base_automation, web_studio]
+versions: [19]
+
+ticket:
+  client: Lagune Frais Distribution SARL
+  commune: Vridi
+  interlocuteur: M. Hervé Aka, directeur administratif et financier
+  priorite: P2
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Nos ventes aux boutiques et aux grossistes augmentent, mais nous perdons le contrôle. Voici ce que la
+    direction a décidé, à mettre en place dans Odoo sans développement :
+    - Le Supermarché Riviera Plus ne doit pas dépasser 2 000 000 FCFA d'encours : les commerciaux doivent être
+      prévenus quand ils dépassent cette limite.
+    - Plus aucune commande avec une remise supérieure à 10 % ne doit être confirmée sans l'accord d'un
+      responsable des ventes.
+    - « Boutique Treichville Express » existe deux fois dans nos clients : gardez une seule fiche, sans perdre
+      aucune de ses commandes.
+    - Repérez les clients qui n'ont rien commandé depuis plus de 90 jours et marquez-les avec une étiquette
+      « Dormant » (eux seulement), pour que l'équipe les relance.
+    - Quand un client « Dormant » repasse commande, l'étiquette doit disparaître toute seule dès que la commande
+      est confirmée.
+    - Nos deux grossistes (Grossiste Adjamé Roxy et Grossiste Yopougon Siporex) ont droit à 8 % de moins sur
+      les produits frais : créez une liste de prix « Grossistes » et attribuez-la-leur.
+    - Awa Touré est commerciale : elle ne doit voir que ses propres devis et commandes. Aujourd'hui elle a
+      bien plus de droits que ça.
+    Ne supprimez ni n'annulez aucune commande.
+
+objectifs:
+  - Activer la limite de crédit et la fixer à 2 000 000 FCFA pour le Supermarché Riviera Plus
+  - Soumettre à l'accord d'un responsable des ventes toute confirmation de commande avec une remise de plus de 10 %
+  - Fusionner les deux fiches « Boutique Treichville Express » sans perdre de commande
+  - Étiqueter « Dormant » les clients sans commande depuis plus de 90 jours, et eux seuls
+  - Retirer automatiquement l'étiquette « Dormant » à la confirmation d'une commande (sans code)
+  - Créer la liste de prix « Grossistes » (-8 % sur les produits frais) et l'attribuer aux deux grossistes
+  - Limiter Awa Touré à ses propres documents de vente

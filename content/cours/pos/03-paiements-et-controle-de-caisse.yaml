@@ -1,0 +1,135 @@
+id: pos-03
+module: pos
+niveau: debutant
+ordre: 3
+titre: "Modes de paiement et contrôle de la caisse"
+duree_minutes: 25
+xp: 40
+lab: pos-deb-1
+contenu: |
+  ## Le besoin : chaque franc encaissé doit retrouver son compte
+  À la Supérette Akwaba, un client paie en espèces, un autre par carte, un troisième par Mobile Money depuis son téléphone. Un maquis du quartier prend ses cartons à crédit et règle en fin de mois. Le soir, la gérante veut trois chiffres justes : l'argent du tiroir, ce que la banque et l'opérateur vont verser, et ce que les clients doivent encore.
+
+  Dans Odoo, chaque façon de payer est un **mode de paiement** du point de vente (`pos.payment.method`). Le mode est relié à un **journal comptable**, et c'est ce journal qui décide où l'argent arrive en comptabilité. Bien régler les modes de paiement, c'est garantir une clôture sans écart inexpliqué et un rapprochement simple.
+
+  ## Le mécanisme : le journal fait le type
+  Le type d'un mode de paiement n'est pas choisi dans une liste : il découle du *Journal* choisi.
+  - Journal de type **Espèces** : mode *Espèces*. Il compte dans le tiroir et active le contrôle de caisse. Un journal de caisse ne sert qu'à un seul mode, et ce mode qu'à un seul point de vente.
+  - Journal de type **Banque** : mode *Banque* (carte, virement, Mobile Money). Il exige un *Compte en suspens* qui attend le rapprochement.
+  - **Aucun journal** : mode *Compte client*, c'est-à-dire la vente à crédit.
+
+  Pendant la session, les paiements restent dans la caisse. À la fermeture, Odoo les passe sur le compte débiteur du point de vente (4113 *Clients (PoS)* en SYSCOHADA), puis vers la caisse, la banque ou le compte du client. Le champ *Compte intermédiaire* remplace ce 4113 pour un mode précis.
+
+  ## Créer un mode de paiement pas à pas
+  1. Créez d'abord le journal : *Facturation › Configuration › Comptabilité › Journaux › Nouveau*, type *Espèces* ou *Banque*. Pour un journal de caisse, renseignez le *Compte de profit* et le *Compte des pertes*, qui recevront les écarts de comptage.
+  2. *Point de Vente › Configuration › Modes de paiement › Nouveau* : saisissez le *Mode* (le nom affiché en caisse) et le *Journal*.
+  3. *Intégration* : *Non requis* pour une saisie manuelle, *Terminal* pour un terminal de paiement intégré. *Application bancaire (code QR)* n'apparaît que si un format de QR bancaire est disponible pour le pays de la banque.
+  4. *Identifier le client* : obligatoire pour le compte client ; sur un autre mode, il impose un client et détaille l'écriture par client (clôture plus lente).
+  5. Rattachez le mode au point de vente : champ *Point de Vente* du mode, ou *Paramètres*, bloc *Paiement*, *Modes de paiement*.
+
+  Un mode utilisé par une session ouverte ne peut plus être modifié : fermez la session d'abord.
+
+  ## Espèces : fond, arrondi, entrées et sorties
+  - **Arrondi** : la petite monnaie manque souvent. *Paramètres › Paiement › Arrondi des paiements en espèces*, avec une *Méthode d'arrondi* de *Précision d'arrondi* 5, *Au plus proche*, et la *Stratégie d'arrondi* *Ajouter une ligne d'arrondi*, seule acceptée par la caisse. Cochez *Uniquement sur les modes de paiement en espèces* : 18 883 FCFA payés en espèces deviennent 18 885 FCFA.
+  - **Entrées et sorties** : menu de la caisse, *Cash entrant/sortant*, avec un montant et un *Motif* obligatoires. Exemple : sortie de 15 000 FCFA pour acheter des sachets. Le bouton n'apparaît que pour un administrateur du point de vente ou un utilisateur ayant le droit *Facturation*.
+
+  Chaque entrée ou sortie crée une ligne de relevé dans le journal de caisse. Sa contrepartie reste sur le *Compte d'attente* du journal jusqu'à ce que le comptable l'affecte (charge, dépôt en banque).
+
+  ## Carte : terminaux intégrés ou saisie manuelle
+  Sans intégration, la caissière tape le montant sur le terminal de la banque, puis choisit *Carte* dans Odoo. Avec un terminal intégré, Odoo envoie le montant au terminal et reçoit la réponse : aucune double saisie. Modules natifs d'Odoo 19 :
+  - Dans *Paramètres*, bloc *Terminaux de paiement* : `pos_adyen`, `pos_stripe`, `pos_viva_com`, `pos_razorpay`, `pos_mercado_pago`, `pos_pine_labs`, `pos_qfpay`.
+  - Depuis *Applications* : `pos_mollie`, `pos_dpopay` (prestataire orienté Afrique, carte et Mobile Money selon les pays couverts), `pos_safaricom` (Mobile Money d'un opérateur kényan).
+  - **Enterprise** : `pos_tyro`, et `pos_iot_ingenico`, `pos_iot_worldline`, `pos_iot_six` via une IoT Box.
+
+  Chacun exige un contrat avec le prestataire, et le prestataire doit couvrir la Côte d'Ivoire et le FCFA. Vérifiez-le avant de promettre une intégration.
+
+  ## Mobile Money : natif en saisie manuelle, intégré par développement
+  Odoo traite le Mobile Money comme un mode de type **Banque**, saisi à la main :
+  1. Créez un journal *Banque* « Mobile Money » et un mode « Mobile Money » relié à ce journal, *Intégration* *Non requis*.
+  2. En caisse, le client paie depuis son téléphone sur le numéro marchand. La caissière attend la confirmation de l'opérateur, choisit « Mobile Money » et valide.
+  3. À la fermeture, Odoo crée un paiement groupé par session dans le journal Mobile Money, à rapprocher avec le relevé de l'opérateur.
+
+  Limite : Odoo ne vérifie rien auprès de l'opérateur et ne stocke pas sa référence de transaction. Une vraie liaison demande soit un prestataire déjà intégré qui couvre le pays, soit un **développement** : appel de l'API de l'opérateur avec les identifiants du compte marchand, demande de paiement envoyée au téléphone du client, adresse de retour publique qui reçoit la confirmation, et interface de paiement dans la caisse. C'est ce que fait `pos_safaricom` pour son opérateur.
+
+  ## Paiement réparti et compte client
+  **Paiement réparti** : sur l'écran *Paiement*, la caissière ajoute plusieurs lignes. Ticket de 47 200 FCFA : 20 000 FCFA en espèces, puis « Mobile Money » qui propose le reste, 27 200 FCFA. La monnaie ne se rend qu'en espèces. Sans mode Espèces sur la caisse, Odoo refuse un montant supérieur au reste dû.
+
+  **Compte client** : la vente à crédit. Le mode a *Identifier le client* coché : sans client sur le ticket, Odoo répond « Le client est requis pour le mode de paiement Compte client ». À la fermeture, le montant passe au débit du compte client du tiers (4111), avec son nom. Le maquis qui prend 85 000 FCFA à crédit apparaît dans le solde de ses créances. Il règle ensuite par un paiement enregistré en facturation. L'encaissement de cette dette directement à la caisse (*Régler les commandes*, *Dépôt*) est une fonction **Enterprise** (`pos_settle_due`), qui affiche aussi la limite de crédit.
+
+  ## Écarts de clôture et rapprochement
+  À la fermeture, chaque mode *Banque* utilisé dans la session a aussi son comptage, prérempli avec le montant attendu. Le relevé de l'opérateur annonce 309 900 FCFA contre 312 400 FCFA dans Odoo ? Saisissez 309 900 : l'écart de −2 500 FCFA est passé sur le *Compte des pertes* du journal Mobile Money. Pour les espèces, l'écart va sur le compte de profit ou de pertes du journal de caisse, dans la limite de l'*Écart autorisé*.
+
+  Le **rapprochement** consiste ensuite à pointer chaque paiement groupé, en attente sur le compte en suspens, avec la ligne du relevé bancaire ou opérateur. L'outil de rapprochement bancaire fait partie de l'application Comptabilité **Enterprise**. Un écart qui revient chaque soir trahit un oubli de saisie ou un mauvais mode choisi.
+
+  ## Bonne pratique : un mode par canal d'encaissement
+  Créez un mode, et un journal, par canal qui arrive sur un compte distinct : Espèces, Carte, Mobile Money. Ne regroupez jamais carte et Mobile Money dans un même mode « Électronique » : le rapprochement deviendrait impossible. Chaque soir, comparez le total de chaque mode au ticket du terminal ou au relevé de l'opérateur avant de fermer.
+
+  ## Erreur à éviter : le compte client sans client, la carte dans le tiroir
+  - **Compte client sans client** : Odoo bloque la validation, la caissière s'énerve et choisit « Espèces » pour avancer. Le tiroir est alors faux le soir. Correctif : créer le client en caisse.
+  - **Mauvais mode** : un paiement par carte saisi en espèces crée un écart positif sur la carte et négatif en caisse. Correctif : rembourser et ressaisir le ticket le jour même.
+  - **Comptes d'écart absents** sur le journal de caisse : Odoo refuse d'ouvrir la session.
+
+  ## Au client : « Un mode de paiement, c'est un tiroir dans la comptabilité »
+  « Chaque moyen de paiement a son propre tiroir comptable : la caisse, la banque, le Mobile Money, le crédit client. Le soir, Odoo compare ce qui est arrivé dans chaque tiroir avec ce qui a été encaissé. Les écarts sont enregistrés et visibles. Le Mobile Money fonctionne tout de suite en saisie manuelle ; le relier automatiquement à l'opérateur est un projet à part. »
+
+  ## À retenir
+  - Le type du mode découle du journal : Espèces, Banque, ou aucun journal pour le Compte client.
+  - Un mode Espèces par point de vente, avec comptes de profit et de pertes sur son journal.
+  - Mobile Money natif = mode Banque saisi à la main ; l'intégration à l'opérateur demande un prestataire ou un développement.
+  - Le compte client exige un client et alimente son solde (4111) à la fermeture ; le règlement en caisse est Enterprise.
+  - Chaque mode Banque se compte à la fermeture puis se rapproche avec le relevé.
+questions:
+  - id: q1
+    enonce: "Un client veut payer 47 200 FCFA : 20 000 FCFA en espèces et le reste par Mobile Money. Que fait la caissière ?"
+    choix:
+      - "Elle crée deux tickets séparés"
+      - "Elle ajoute une ligne Espèces de 20 000 FCFA, puis une ligne Mobile Money de 27 200 FCFA sur le même ticket"
+      - "Elle encaisse tout en espèces et note la différence"
+      - "Elle passe le ticket en Compte client"
+    reponse: 1
+    explication: "L'écran Paiement accepte plusieurs lignes de modes différents ; chaque mode est ensuite comptabilisé dans son propre journal."
+  - id: q2
+    enonce: "Une boutique d'Abidjan veut que le paiement Mobile Money soit confirmé automatiquement par l'opérateur dans Odoo. Que lui répondez-vous ?"
+    choix:
+      - "C'est natif : il suffit de cocher Identifier le client"
+      - "C'est impossible avec Odoo"
+      - "Il suffit de choisir l'intégration Application bancaire (code QR)"
+      - "En natif, c'est un mode Banque saisi à la main ; l'automatiser demande un prestataire intégré qui couvre le pays ou un développement sur l'API de l'opérateur"
+    reponse: 3
+    explication: "Odoo ne connaît pas l'opérateur : la confirmation automatique suppose un module de paiement (prestataire ou développement) avec appel d'API et retour de confirmation."
+  - id: q3
+    enonce: "Une caissière essaie de valider un ticket en Compte client sans avoir choisi de client. Que se passe-t-il ?"
+    choix:
+      - "Odoo refuse : le client est requis pour ce mode de paiement"
+      - "Odoo crée un client anonyme"
+      - "Le montant passe en espèces"
+      - "Le ticket est validé et la dette est perdue"
+    reponse: 0
+    explication: "Le mode Compte client a Identifier le client coché : la créance doit être rattachée à un tiers, donc le client est obligatoire."
+  - id: q4
+    enonce: "Pourquoi un mode Espèces ne peut-il pas être rattaché à deux boutiques ?"
+    choix:
+      - "Parce que la TVA serait comptée deux fois"
+      - "Parce que chaque caisse a son propre tiroir à compter : Odoo impose un mode et un journal de caisse par point de vente"
+      - "Parce que les espèces sont réservées à l'administrateur"
+      - "Parce qu'un journal de caisse ne peut pas avoir de compte de pertes"
+    reponse: 1
+    explication: "Le contrôle de caisse compare le tiroir d'une caisse avec ses propres encaissements ; un mode Espèces partagé rendrait le comptage impossible."
+  - id: q5
+    enonce: "À la fermeture, Odoo annonce 312 400 FCFA en Mobile Money, mais le relevé de l'opérateur indique 309 900 FCFA. Quelle est la bonne démarche ?"
+    choix:
+      - "Saisir 312 400 FCFA pour éviter un écart"
+      - "Supprimer un ticket de 2 500 FCFA"
+      - "Chercher la transaction manquante, puis saisir le montant réellement reçu : l'écart restant va sur le compte de pertes du journal"
+      - "Fermer sans compter"
+    reponse: 2
+    explication: "Le comptage d'un mode Banque doit refléter le montant réel ; Odoo passe la différence sur le compte de profit ou de pertes du journal, et l'écart reste visible."
+  - id: q6
+    enonce: "Une caissière veut sortir 15 000 FCFA du tiroir pour acheter des sachets, mais le bouton Cash entrant/sortant n'apparaît pas. Pourquoi ?"
+    choix:
+      - "La caisse n'a pas de liste de prix"
+      - "Le bouton est réservé aux administrateurs du point de vente et aux utilisateurs ayant le droit Facturation"
+      - "Les sorties d'espèces sont une fonction Enterprise"
+      - "Il faut d'abord fermer la session"
+    reponse: 1
+    explication: "Odoo n'affiche les entrées et sorties d'espèces qu'aux administrateurs du point de vente ou aux utilisateurs du groupe Facturation, et seulement si la caisse a un mode Espèces."

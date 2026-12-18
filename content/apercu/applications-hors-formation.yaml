@@ -3,7 +3,7 @@
 # Une application ajoutée ici ne doit être ni déjà couverte par le programme (clé « couvertes »), ni présente deux fois : tests/test_academie.py le contrôle.
 titre: "Les autres applications Odoo"
 introduction: |
-  La formation approfondit 13 applications. Odoo en propose une soixantaine : voici en quelques lignes les 48 autres, pour que vous sachiez qu'elles existent, à quoi elles servent et comment les vérifier vite. Un consultant n'a pas à tout maîtriser, mais il doit savoir répondre « oui, Odoo le fait, voici comment » ou « non, pas nativement », sans inventer.
+  La formation approfondit 14 applications. Odoo en propose une soixantaine : voici en quelques lignes les 47 autres, pour que vous sachiez qu'elles existent, à quoi elles servent et comment les vérifier vite. Un consultant n'a pas à tout maîtriser, mais il doit savoir répondre « oui, Odoo le fait, voici comment » ou « non, pas nativement », sans inventer.
 
 couvertes:
   - Contacts
@@ -19,6 +19,7 @@ couvertes:
   - Recrutement
   - Paie
   - Site Web
+  - Point de Vente
 transverses:
   - nom: Apps
     resume: "Le catalogue pour installer ou désinstaller une application. Installer une application crée ses menus, ses droits et parfois des données : on ne le fait pas à la légère en production."
@@ -116,12 +117,6 @@ familles:
         resume: "Location de produits : prix selon la durée, disponibilité par période, suivi des sorties et des retours."
         lien: "Prolonge Ventes et Inventaire."
         doc: applications/sales/rental.html
-      - nom: Point de Vente
-        technique: point_of_sale
-        edition: Community
-        resume: "Caisse tactile pour magasins et restaurants : sessions de caisse, paiements multiples, tickets, fonctionnement avec une connexion instable."
-        lien: "Alimente Inventaire (sorties de stock) et Comptabilité (écritures à la clôture de la session)."
-        doc: applications/sales/point_of_sale.html
       - nom: Écran de cuisine
         technique: pos_enterprise
         edition: Enterprise

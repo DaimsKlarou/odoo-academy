@@ -1,0 +1,135 @@
+id: inventaire-10
+module: inventaire
+niveau: intermediaire
+ordre: 10
+titre: "Matériel confié aux clients : numéros de série, emplacement dédié et entretien"
+duree_minutes: 25
+xp: 40
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : du matériel à vous, chez les autres
+  La Laiterie de Yopougon vend des yaourts et du lait frais à 300 boutiques d'Abidjan. Pour que ses produits restent au froid, elle prête à ses meilleurs clients un réfrigérateur présentoir à sa marque, d'une valeur de 450 000 FCFA. Elle en possède 120 : 85 sont chez des clients, 30 au dépôt, 5 à l'atelier. Le même problème se pose pour des bouteilles de gaz consignées ou des palettes laissées chez un client.
+
+  Le matériel reste la propriété de l'entreprise. Il faut donc savoir à tout moment quel appareil est chez quel client, ne jamais le vendre par erreur, le garder dans la valeur des actifs et organiser son entretien. Un tableur ne résiste pas à 85 appareils qui changent de boutique : Odoo sait le faire avec trois outils natifs, le **numéro de série**, un **emplacement dédié** et l'application **Maintenance**.
+
+  ## Le principe : un numéro de série dans un emplacement interne hors de l'entrepôt
+  Chaque réfrigérateur est une unité du même article, suivie **par numéro de série unique**. Quand il part chez un client, il ne quitte pas l'entreprise : il passe dans un **emplacement interne** dédié, placé **hors de l'arbre de l'entrepôt**, par exemple `Parc clients/Supérette Les Palmiers`.
+
+  Odoo procède exactement ainsi pour son application Location : l'emplacement *Rental* est de type Interne, rangé sous *Customers*, et le code précise que les produits loués restent des actifs de l'entreprise. Pour des bouteilles de gaz ou des palettes, le numéro de série est souvent trop lourd : un suivi par quantité dans l'emplacement du client suffit (« 12 bouteilles chez ce client »).
+
+  ## Valorisation et réservation : ce que dit le code
+  Le code d'Odoo 19 justifie ce choix point par point.
+  - **Valorisation** : un emplacement est valorisé s'il appartient à une société et s'il est de type Interne ou Transit. Le parc reste donc dans la valeur du stock, et la pose, d'un emplacement valorisé à un autre, ne passe aucune écriture.
+  - **Réservation** : une livraison réserve dans son emplacement d'origine et ses enfants. Elle part de `ABJ/Stock` et ne réserve jamais un appareil posé chez un client.
+  - **Quantité Disponible** : sans précision, Odoo additionne les emplacements placés sous les entrepôts. Le parc, hors entrepôt, n'y apparaît pas : le commercial voit 35 réfrigérateurs (dépôt et atelier), pas 120.
+
+  Situation chiffrée en coût moyen à 450 000 FCFA : les 120 appareils valent **54 000 000 FCFA** en stock, où qu'ils soient. Livrés par erreur vers *Customers*, les 85 appareils posés sortiraient du stock comme une vente : **38 250 000 FCFA** disparaîtraient de la valeur du stock. Si votre comptable traite ce parc comme une immobilisation, décidez avec lui avant la première pose comment le suivre, pour ne pas le compter deux fois.
+
+  ## Configuration pas à pas
+  1. *Inventaire › Configuration › Paramètres* : bloc *Entrepôt*, cochez **Emplacements de stockage** ; bloc *Traçabilité*, cochez **Lots & Numéros de série**. Enregistrez.
+  2. Créez l'article *Réfrigérateur présentoir 400 L* : *Type de produit* Biens, **Suivre l'inventaire** coché, **Suivi** *Par numéro de série unique*. Décochez *Ventes* s'il ne se vend jamais.
+  3. *Configuration › Gestion de l'entrepôt › Emplacements* : créez `Parc clients`, *Type d'emplacement* **Virtuel**, sans emplacement parent. Dessous, un emplacement **Interne** par client équipé. Créez aussi `ABJ/Atelier`, interne, à côté de `ABJ/Stock` et non dessous, pour les appareils en réparation.
+  4. *Types d'opérations* : *Pose chez client* (**Transfert interne**, préfixe `PCL`, origine `ABJ/Stock`, destination `Parc clients`) et *Reprise chez client* (interne, origine `Parc clients`, destination `ABJ/Atelier`).
+  5. Réceptionnez les appareils avec leur numéro de série, un par unité, lu sur la plaque du fabricant.
+
+  Le parent Virtuel en destination par défaut est une sécurité : Odoo refuse de valider un mouvement vers un emplacement de type vue, le magasinier doit donc choisir la boutique exacte.
+
+  ## Pose, reprise et traçabilité d'un appareil
+  **Pose** : un transfert *Pose chez client*, avec le client dans le champ *Contact*, le numéro de série choisi sur la ligne et la destination `Parc clients/Supérette Les Palmiers`. **Reprise** : le transfert inverse, de la boutique vers `ABJ/Atelier`. Après contrôle, un transfert interne remet l'appareil dans `ABJ/Stock`. Un appareil qui change de client passe par le dépôt ou va directement d'une boutique à l'autre : dans les deux cas, chaque geste est un transfert.
+
+  Pour retrouver un appareil, ouvrez *Inventaire › Produits › Lots/Numéros de série*. La fiche du numéro de série affiche son **Emplacement** actuel quand il n'est qu'à un seul endroit (visible pour l'administrateur de l'inventaire), donc la boutique. Le bouton **Traçabilité** liste tous ses mouvements : réception, poses, reprises. La liste des numéros de série se regroupe aussi par emplacement : c'est la carte du parc.
+
+  ## Entretien : l'application Maintenance
+  L'application *Maintenance* est incluse dans Odoo Community.
+  - *Maintenance › Configuration › Catégories d'équipement* : *Réfrigérateurs présentoirs*, avec un responsable.
+  - *Maintenance › Équipement* : une fiche par appareil, avec son **Numéro de série**, son fournisseur, sa date de garantie et son coût. Deux équipements ne peuvent pas porter le même numéro.
+  - *Maintenance › Maintenance › Demandes de maintenance* : une panne est une demande **Corrective** ; un nettoyage planifié est une demande **Préventive**. Cochez *Récurrente*, puis *Répéter tou(te)s les* 3 mois, *Pour toujours* ou *Jusqu'au* une date. Quand la demande passe dans une étape terminée (*Réparé* par défaut), Odoo crée la suivante à la date planifiée plus l'intervalle.
+
+  Nouveauté d'Odoo 19 : le module *Stock - Maintenance*, installé automatiquement avec Inventaire et Maintenance, relie les deux. L'équipement reçoit un champ **Lieu d'utilisation** (un emplacement interne) et un bouton qui ouvre le numéro de série de stock portant le même nom ; la fiche de l'emplacement affiche un bouton **Équipements**. Ce lien est manuel : le *Lieu d'utilisation* ne suit pas les transferts, il se met à jour à chaque pose. Odoo 18 n'avait pas ce module.
+
+  Exemple : 85 appareils nettoyés tous les trimestres, ce sont 340 visites par an, que le *Calendrier des maintenances* affiche avec leur technicien.
+
+  ## Matériel loué : l'application Location
+  Si le matériel est loué et non prêté, l'application **Location** (fonction Enterprise) prend le relais. L'article est coché *Location* et porte ses tarifs. La commande de location passe par les statuts *Réservé*, *Enlevé* puis *Retourné*. Avec le paramètre *Transferts de produits de location*, Odoo crée de vraies livraisons et réceptions, le numéro de série se choisit sur la ligne, et l'appareil loué rejoint l'emplacement interne *Rental*. Le prêt gratuit, lui, reste un simple transfert interne.
+
+  ## Inventaire du parc et limites du natif
+  Le parc se compte comme un dépôt : *Opérations › Ajustements › Inventaire physique*, filtré sur `Parc clients`, une ligne par numéro de série. Programmez une *Fréquence d'inventaire* de 90 jours sur chaque emplacement de client pour que le contrôle tourne. Si la tournée ne retrouve que 83 appareils sur 85, appliquez l'écart avec un motif clair : 2 appareils, soit 900 000 FCFA, sortent du stock et la direction le voit.
+
+  Ce qui demande un développement :
+  - une **preuve de visite géolocalisée** : une demande de maintenance ne porte ni position GPS ni photo horodatée ;
+  - une **rentabilité automatique par appareil** : la base native est la *Comptabilité analytique*, avec un compte analytique par appareil ou par client sur les factures et les dépenses ; l'affectation automatique des ventes de chaque boutique à son appareil reste à développer.
+  - la mise à jour automatique du *Lieu d'utilisation* à chaque transfert.
+
+  ## Bonne pratique : un geste, un transfert, un numéro
+  Ne posez jamais un appareil sans transfert validé, même en urgence. Collez l'étiquette du numéro de série sur la porte, faites-la scanner à la pose et à la reprise, et faites signer un bon de prêt au client. Un emplacement par client équipé suffit ; créez-le au moment de la première pose, pas pour tout le fichier client.
+
+  ## Erreur à éviter : « livrer » le matériel ou le confier à un propriétaire
+  - **Livrer vers *Customers*** : l'appareil sort de la valeur du stock et n'apparaît plus dans aucun emplacement interne. Symptôme : le parc semble vendu et l'inventaire ne le trouve plus.
+  - **Mettre le client en *Propriétaire*** (paramètre *Consignation*) : ce champ dit que la marchandise appartient au client. Odoo exclut alors ces quantités de votre valorisation, ce qui est l'inverse de la réalité.
+  - **Ranger le parc sous `ABJ/Stock`** : les livraisons peuvent réserver un appareil posé en boutique.
+  Correctif : remettre chaque appareil concerné dans son emplacement sous `Parc clients`, par un transfert qui porte son numéro de série, après avis du comptable sur la valeur.
+
+  ## Au client : « Chaque appareil a son adresse »
+  « Chaque réfrigérateur a un numéro unique. Quand vous l'installez chez un client, Odoo le range dans la "case" de ce client : il reste à vous, dans votre inventaire, mais personne ne peut le vendre. En un clic, vous savez où est chaque appareil, depuis quand, et quand il doit être nettoyé. Une fois par trimestre, vous vérifiez sur le terrain que le compte est bon. »
+
+  ## À retenir
+  - Matériel prêté : suivi par numéro de série, posé dans un emplacement Interne hors de l'entrepôt.
+  - Il reste valorisé, mais n'est ni réservé par les livraisons ni compté dans la quantité Disponible des entrepôts.
+  - Pose et reprise sont des transferts internes, avec le client en Contact ; la fiche du numéro de série montre où il est.
+  - Maintenance gère équipements, demandes correctives et préventives récurrentes ; Odoo 19 relie équipement, numéro de série et emplacement.
+  - Jamais de livraison vers Customers ni de Propriétaire client pour du matériel qui reste à vous.
+questions:
+  - id: q1
+    enonce: "Une laiterie prête des réfrigérateurs à ses clients et veut les garder dans la valeur de son stock. Où les place-t-elle ?"
+    choix:
+      - "Dans l'emplacement Customers, par une livraison"
+      - "Dans ABJ/Stock, avec une étiquette au nom du client"
+      - "Dans un emplacement Interne dédié, hors de l'arbre de l'entrepôt"
+      - "Dans l'emplacement d'ajustement d'inventaire"
+    reponse: 2
+    explication: "Un emplacement Interne d'une société est valorisé. Hors de l'entrepôt, il n'est ni réservé par les livraisons ni compté dans la quantité Disponible."
+  - id: q2
+    enonce: "Un consultant a posé les appareils en mettant le client dans le champ Propriétaire. Le comptable constate que la valeur du stock a baissé. Pourquoi ?"
+    choix:
+      - "Odoo exclut de la valorisation les quantités dont le propriétaire n'est pas la société"
+      - "Le numéro de série a été supprimé"
+      - "Le coût moyen a été recalculé à zéro"
+      - "La pose a créé une facture client"
+    reponse: 0
+    explication: "Le Propriétaire sert à la consignation : il indique que la marchandise appartient à un tiers. Pour du matériel prêté, on change d'emplacement, pas de propriétaire."
+  - id: q3
+    enonce: "120 réfrigérateurs à 450 000 FCFA : 85 sont posés chez des clients dans un emplacement Interne dédié, 30 au dépôt, 5 à l'atelier. Quelle valeur de stock Odoo affiche-t-il pour cet article ?"
+    choix:
+      - "13 500 000 FCFA"
+      - "38 250 000 FCFA"
+      - "15 750 000 FCFA"
+      - "54 000 000 FCFA"
+    reponse: 3
+    explication: "Les trois emplacements sont internes et valorisés : 120 × 450 000 = 54 000 000 FCFA, où que soient les appareils."
+  - id: q4
+    enonce: "Un client signale une panne. Le technicien demande où est l'appareil 7Q-0412 et ce qu'il a vécu depuis sa réception. Où regardez-vous ?"
+    choix:
+      - "Dans la fiche du client, onglet Ventes et achats"
+      - "Dans la fiche du numéro de série : Emplacement actuel, puis le bouton Traçabilité"
+      - "Dans la règle de réapprovisionnement"
+      - "Dans l'analyse des ventes"
+    reponse: 1
+    explication: "La fiche du numéro de série affiche l'emplacement où il se trouve, et la traçabilité liste la réception, les poses et les reprises."
+  - id: q5
+    enonce: "Le directeur veut un nettoyage de chaque réfrigérateur tous les 3 mois, sans ressaisir les demandes. Que paramétrez-vous ?"
+    choix:
+      - "Une règle de réapprovisionnement de 3 mois"
+      - "Une fréquence d'inventaire de 90 jours"
+      - "Une demande de maintenance Préventive, Récurrente, répétée tous les 3 mois"
+      - "Une route de reprise automatique"
+    reponse: 2
+    explication: "Une demande préventive récurrente crée la suivante quand elle passe dans une étape terminée. La fréquence d'inventaire sert au comptage, pas à l'entretien."
+  - id: q6
+    enonce: "Le client voudrait voir automatiquement la marge réalisée par chaque appareil. Que lui répondez-vous ?"
+    choix:
+      - "C'est un rapport standard de l'Inventaire"
+      - "C'est impossible dans Odoo"
+      - "Il suffit d'activer le suivi par lots"
+      - "La base native est la comptabilité analytique ; l'affectation automatique par appareil demande un développement"
+    reponse: 3
+    explication: "Un compte analytique par appareil ou par client se renseigne sur les factures et dépenses ; relier automatiquement les ventes de la boutique à l'appareil sort du standard."

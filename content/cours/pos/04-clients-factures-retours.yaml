@@ -1,0 +1,135 @@
+id: pos-04
+module: pos
+niveau: intermediaire
+ordre: 4
+titre: "Clients, factures, retours et remboursements"
+duree_minutes: 25
+xp: 40
+lab: pos-deb-1
+contenu: |
+  ## Le besoin : vendre au comptoir, mais à des clients identifiés
+  Électroménager du Plateau vend des ventilateurs, des fers à repasser et des rallonges. La plupart des clients repartent avec un simple ticket. Mais une entreprise, Lagune Services, exige une facture à son nom pour sa comptabilité. Le lendemain, un particulier rapporte un ventilateur qui ne tourne pas, et un autre veut échanger son fer contre un modèle supérieur.
+
+  Si la caissière improvise (facture refaite à la main, argent sorti du tiroir sans trace, article remis en rayon sans mouvement), le stock et la comptabilité divergent en quelques semaines. Cette leçon montre comment Odoo 19 gère le client sur le ticket, la facture, le remboursement, le retour en stock, l'avoir et l'échange, **en natif**, depuis l'écran de caisse.
+
+  ## Le mécanisme : un ticket, parfois une facture, toujours un lien
+  - Le **ticket** est la commande du point de vente. Sans facture, ses ventes sont comptabilisées dans l'écriture groupée de la session.
+  - La **facture** est une vraie facture client (`account.move`) dans le *Journal des factures* du point de vente, au nom du client. Les ventes d'un ticket facturé passent par la facture, et non par l'écriture de session : rien n'est compté deux fois.
+  - Le **remboursement** est une nouvelle commande, en quantités négatives, liée ligne par ligne au ticket d'origine. Odoo sait donc toujours ce qui a déjà été rendu.
+
+  Dans Odoo 19, un ticket facturé passe au statut *Comptabilisé* et affiche un bouton *Facture*. Odoo 18 avait encore un statut *Facturé* distinct.
+
+  ## Le client sur le ticket
+  Le bouton *Client* de l'écran de caisse ouvre la fenêtre *Choisir le client*. On peut y chercher par nom, téléphone ou e-mail ; la touche Entrée lance aussi la recherche sur le serveur.
+  - **Création rapide** : le bouton *Créer* ouvre la fiche contact standard d'Odoo dans une fenêtre. Saisissez au minimum le nom, et pour une entreprise l'adresse et le numéro d'identification fiscale exigés sur ses factures.
+  - **Carte client** : le champ *Code-barres* du groupe *Point de vente*, sur la fiche contact, permet de scanner la carte du client. La nomenclature par défaut reconnaît les codes commençant par 042.
+  - **Effets** : choisir un client applique sa liste de prix et sa position fiscale, s'ils sont disponibles sur ce point de vente. La fiche du client affiche ensuite ses *Commandes du PdV*.
+
+  Un client est obligatoire pour facturer, pour le mode *Compte client* et pour expédier plus tard.
+
+  ## Facturer depuis la caisse
+  Prérequis : un journal de type Ventes dans *Paramètres*, bloc *Comptabilité*, *Journaux par défaut*, ligne *Factures clients*. Sans ce journal, le bouton affiche *Pas disponible*.
+  1. La caissière ajoute 2 ventilateurs à 35 400 FCFA TTC, soit 70 800 FCFA (60 000 HT et 10 800 de TVA).
+  2. Sur l'écran *Paiement*, elle choisit le client Lagune Services et active le bouton *Facture*.
+  3. Elle encaisse, puis clique sur *Valider*. Sans client, Odoo répond : « Vous devez sélectionner un client avant de pouvoir facturer ou expédier une commande ».
+  4. Odoo crée et comptabilise la facture, la marque payée, et télécharge son PDF. Le ticket reste imprimable.
+
+  Pour une vente au *Compte client* facturée, la facture reste à payer, avec les conditions de paiement du client.
+
+  ## Facturer après coup
+  Le client revient trois jours plus tard pour demander sa facture.
+  - **Depuis la caisse** : bouton *Commandes* de la barre supérieure, filtre *Payé*, recherche par *Numéro de reçu*, *Client* ou *Date*. Sélectionnez le ticket, puis *Facture*. Odoo demande le client s'il manque. Pour un ticket déjà facturé, le bouton devient *Réimprimer une facture*.
+  - **Depuis le back-office** : *Point de Vente › Commandes › Commandes*, ouvrez le ticket, bouton *Facture*.
+  - **Si la session est fermée**, la facture est datée du jour. Odoo passe aussi une *Extourne de l'écriture de fermeture du PdV* pour retirer cette vente de l'écriture de session.
+  - **Le client facture lui-même** : *Facturation en libre-service* (bloc *Factures & Reçus*, actif par défaut) imprime sur le ticket un QR code et une adresse. Sur le portail, le client saisit son numéro de ticket et ses coordonnées pour obtenir la facture.
+
+  ## Rembourser une vente
+  Le particulier rapporte 1 ventilateur sur les 2 achetés la veille.
+  1. *Commandes*, filtre *Payé*, retrouvez le ticket. Le bouton *Remboursement* de la fenêtre *Actions* ouvre directement cette liste, filtrée sur le client du ticket en cours.
+  2. Touchez la ligne, tapez **1** au pavé : la ligne affiche « À rembourser : 1 ».
+  3. Cliquez sur **Remboursement**. Odoo crée une commande de −35 400 FCFA et ouvre l'écran *Paiement*.
+  4. Choisissez le mode de remboursement, par exemple *Espèces* pour −35 400 FCFA, puis *Valider*.
+
+  Garde-fous natifs : Odoo refuse de rembourser plus que la quantité vendue moins ce qui a déjà été rendu (*Maximum dépassé*). Le prix, la remise et les taxes reprennent ceux du ticket d'origine et ne se modifient pas. Le ticket d'origine peut venir d'une **session déjà fermée** : le remboursement entre dans la session ouverte du jour. Depuis le back-office, le bouton *Retourner les produits* d'un ticket exige qu'une session soit ouverte sur ce point de vente.
+
+  ## Retour en stock et avoir
+  - **Stock** : à la validation, Odoo crée un transfert d'entrée qui remet l'article dans l'emplacement de stock de la caisse, ou dans celui du type d'opération de retour s'il est configuré. Un ventilateur défectueux revient donc en stock vendable : sortez-le ensuite par un rebut (voir la leçon sur le stock et la caisse).
+  - **Avoir** : si le ticket d'origine était **facturé**, Odoo active d'office l'option *Facture* sur le remboursement et la verrouille. Il crée un **avoir** client référencé « Extourne de : » suivi du numéro de la facture. Si le ticket n'était pas facturé, le remboursement reste un ticket négatif, comptabilisé dans l'écriture de session.
+
+  ## L'échange : deux tickets, pas un
+  Odoo 19 refuse de mélanger, dans une même commande, une ligne remboursée et une nouvelle vente : « Assurez-vous de valider le remboursement avant de passer une autre commande ». L'échange se fait donc en deux temps :
+  1. Rembourser le fer à 11 800 FCFA et valider, par exemple en *Espèces*.
+  2. Ouvrir une *Nouvelle commande* avec le modèle supérieur à 17 700 FCFA et l'encaisser.
+
+  Au final, le tiroir gagne la différence, 5 900 FCFA, et chaque mouvement de stock est tracé. Pour laisser le montant chez le commerçant plutôt que de le rendre, voyez les cartes cadeaux et le porte-monnaie électronique dans la leçon sur les promotions, la fidélité et les cartes cadeaux. Un motif de retour obligatoire ou une validation par un responsable avant chaque remboursement ne sont pas natifs : ils demandent un développement, ou les rôles décrits dans la leçon sur les caissiers et les droits.
+
+  ## Bonne pratique : toujours partir du ticket d'origine
+  Faites tout remboursement depuis le ticket d'origine (*Commandes*, filtre *Payé*), jamais en saisissant à la main une quantité négative sur une nouvelle vente. Le lien avec l'origine bloque les doubles remboursements, reprend le bon prix et la bonne TVA, et crée l'avoir quand il faut. Facturez au moment de la vente quand le client est connu : c'est plus simple qu'après la clôture.
+
+  ## Erreur à éviter : la facture refaite à la main
+  Symptôme : le comptable trouve la même vente deux fois, une fois dans l'écriture de session et une fois dans une facture créée à la main dans *Facturation*. Le chiffre d'affaires et la TVA sont doublés. Correctif : annuler la facture manuelle et facturer le ticket lui-même (bouton *Facture*). Odoo gère alors l'extourne de l'écriture de session.
+
+  ## Au client : « Chaque retour part du ticket »
+  « Vos clients reçoivent un ticket, ou une facture à leur nom quand ils la demandent, même plusieurs jours après. Pour un retour, la caissière retrouve le ticket d'origine, choisit l'article et la quantité, et rembourse. Odoo remet l'article en stock et fait l'avoir si une facture existait. Un échange, c'est un remboursement puis une nouvelle vente : tout reste tracé. »
+
+  ## À retenir
+  - Un client est obligatoire pour facturer ; le créer en caisse ouvre la fiche contact complète.
+  - La facture se fait à la vente (bouton Facture) ou après coup, même session fermée, avec extourne automatique.
+  - Le remboursement part du ticket d'origine, dans la limite des quantités non rendues, dans la session ouverte du jour.
+  - Le retour crée une entrée en stock ; un ticket facturé donne un avoir.
+  - Un échange = un remboursement validé, puis une nouvelle vente.
+questions:
+  - id: q1
+    enonce: "Une entreprise cliente demande une facture pour un ticket payé il y a trois jours ; la session de ce jour-là est fermée. Que faites-vous ?"
+    choix:
+      - "Créer une facture à la main dans Facturation avec les mêmes lignes"
+      - "Rouvrir l'ancienne session"
+      - "Retrouver le ticket (filtre Payé) et cliquer sur Facture : Odoo facture et extourne la vente de l'écriture de session"
+      - "Rembourser le ticket et le ressaisir"
+    reponse: 2
+    explication: "Facturer le ticket lui-même évite le double comptage : pour une session fermée, Odoo date la facture du jour et passe une extourne de l'écriture de fermeture."
+  - id: q2
+    enonce: "Un client a acheté 2 ventilateurs. Il en a déjà rapporté un. Il revient avec le second, puis la caissière tape 2 en quantité à rembourser. Que se passe-t-il ?"
+    choix:
+      - "Odoo rembourse 2 ventilateurs"
+      - "Odoo affiche Maximum dépassé : une seule unité reste remboursable"
+      - "Odoo crée un avoir de 2 unités"
+      - "Odoo annule le ticket d'origine"
+    reponse: 1
+    explication: "Le remboursement est lié ligne par ligne au ticket d'origine : la quantité remboursable est la quantité vendue moins ce qui a déjà été rendu."
+  - id: q3
+    enonce: "Un client veut échanger un fer à 11 800 FCFA contre un modèle à 17 700 FCFA. La caissière tente d'ajouter le nouveau fer dans la commande de remboursement. Quel est le bon déroulé ?"
+    choix:
+      - "Valider d'abord le remboursement, puis créer une nouvelle commande pour le modèle supérieur"
+      - "Modifier le prix de la ligne remboursée à 17 700 FCFA"
+      - "Saisir une quantité négative sur une nouvelle vente"
+      - "Passer la différence en remise globale"
+    reponse: 0
+    explication: "Odoo 19 interdit de mélanger remboursement et vente dans une même commande : l'échange se fait par deux tickets, et chaque mouvement reste tracé."
+  - id: q4
+    enonce: "Un ticket facturé est remboursé en caisse. Quel document Odoo crée-t-il ?"
+    choix:
+      - "Aucun : le ticket négatif suffit"
+      - "Une nouvelle facture positive"
+      - "Une écriture d'opérations diverses à saisir à la main"
+      - "Un avoir client, car l'option Facture est activée d'office sur le remboursement"
+    reponse: 3
+    explication: "Quand le ticket d'origine est facturé, Odoo active et verrouille l'option Facture sur le remboursement, ce qui produit un avoir lié à la facture d'origine."
+  - id: q5
+    enonce: "La caissière veut facturer une vente mais le bouton de l'écran Paiement affiche Pas disponible. Que corrigez-vous ?"
+    choix:
+      - "Le Journal des factures (Journaux par défaut, Factures clients) du point de vente"
+      - "La liste de prix du client"
+      - "Le mode de paiement Compte client"
+      - "La nomenclature des codes-barres"
+    reponse: 0
+    explication: "La facturation en caisse dépend du journal des factures configuré sur le point de vente ; sans lui, l'option n'est pas disponible."
+  - id: q6
+    enonce: "Un ventilateur rapporté est défectueux. Après le remboursement en caisse, où se trouve-t-il dans Odoo ?"
+    choix:
+      - "Nulle part : un remboursement ne touche pas au stock"
+      - "Directement au rebut"
+      - "De retour dans l'emplacement de stock de la caisse (ou du type de retour configuré) : il faut le sortir par un rebut"
+      - "Chez le fournisseur"
+    reponse: 2
+    explication: "Le remboursement crée un transfert d'entrée vers le stock ; Odoo ne sait pas que l'article est défectueux, d'où un rebut à faire ensuite."

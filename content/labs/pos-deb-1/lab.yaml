@@ -1,0 +1,39 @@
+id: pos-deb-1
+module: pos
+niveau: debutant
+titre: Mettre en service la caisse d'une boutique, de l'ouverture à la clôture
+xp: 400
+profil: pos
+versions: [19]
+
+ticket:
+  client: Boutique Marcory Distribution SARL
+  commune: Treichville
+  interlocuteur: M. Serge Kouamé, responsable des boutiques
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nous ouvrons lundi un petit kiosque au marché de Treichville et je voudrais qu'il encaisse avec Odoo, comme
+    la boutique de Marcory :
+    - Créez une caisse « Kiosque Treichville ».
+    - Les espèces du kiosque doivent être comptées à part de celles de Marcory : le kiosque a son propre tiroir.
+    - Beaucoup de clients paient par Mobile Money : ajoutez ce mode de paiement au kiosque (nous saisirons la
+      référence de la transaction à la main, pas de liaison avec l'opérateur pour l'instant).
+    - L'huile de palme 1 L doit pouvoir se vendre au kiosque, à 1 800 FCFA (le prix actuel n'est plus bon).
+    - Koffi Yao tiendra le kiosque : il doit pouvoir encaisser, mais pas modifier la configuration.
+    Ensuite, faites un essai complet : ouvrez la caisse avec un fond de 10 000 FCFA, vendez 2 sacs de riz
+    parfumé et 3 bouteilles d'huile payés par Mobile Money, remboursez en espèces une bouteille d'huile que le
+    client rapporte, puis fermez la caisse en comptant les espèces.
+    Ne touchez pas à la caisse de Marcory.
+    Merci !
+
+objectifs:
+  - Créer le point de vente « Kiosque Treichville »
+  - Donner au kiosque son propre mode de paiement en espèces
+  - Créer le mode de paiement « Mobile Money » (type banque) et le proposer au kiosque
+  - Rendre l'huile de palme 1 L vendable en caisse à 1 800 FCFA
+  - Donner à Koffi Yao le droit « Utilisateur » du Point de vente, pas « Administrateur »
+  - Encaisser la vente de 2 sacs de riz et 3 bouteilles d'huile par Mobile Money
+  - Rembourser en espèces une bouteille d'huile rapportée
+  - Fermer la session du kiosque

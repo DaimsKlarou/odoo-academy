@@ -1,6 +1,6 @@
 # Programme des modules fonctionnels
 
-Les 13 modules natifs d'Odoo les plus utilisés en entreprise. Chaque module est un parcours autonome, en
+Les 14 modules natifs d'Odoo les plus utilisés en entreprise. Chaque module est un parcours autonome, en
 trois niveaux, avec ses propres cours et ses propres labs.
 
 ## Règles
@@ -38,6 +38,7 @@ trois niveaux, avec ses propres cours et ses propres labs.
 | 11 | Recrutement | `hr_recruitment` | Employés | Community |
 | 12 | Paie | `hr_payroll` | Employés, Congés, Présence, Comptabilité | **Enterprise** |
 | 13 | Site Web | `website`, `website_sale` | Ventes, Inventaire | Community |
+| 14 | Point de vente | `point_of_sale` | Ventes, Inventaire | Community |
 
 ---
 
@@ -60,6 +61,8 @@ trois niveaux, avec ses propres cours et ses propres labs.
 - **Débutant** : produits et listes de prix, devis → bon de commande → facture, acompte, **annulation, avoir,
   retour**, commande partiellement facturée, remises, conditions de paiement, rapports, droits des vendeurs.
 - **Intermédiaire** : règles de prix, variantes, signature et paiement en ligne, abonnements de base,
+  promotions, coupons et fidélité, crédit client et validation des remises, analyse des ventes et clients
+  dormants,
   **ticket « la nouvelle commerciale ne voit pas les Ventes »** (droits au moindre privilège).
 - **Avancé** : marges, politiques de facturation, multi-devises, performance des listes de prix.
 - **Labs** : `ventes-deb-1` Cycle de vente complet et ses flux inverses · `ventes-int-1` Ticket : droits de
@@ -77,7 +80,8 @@ trois niveaux, avec ses propres cours et ses propres labs.
   inventaire physique et ajustements, unités de mesure et conditionnements, lots et numéros de série,
   valorisation (lien avec la comptabilité), rapports, droits.
 - **Intermédiaire** : routes (MTO, réception en 2 ou 3 étapes, livraison en 2 ou 3 étapes), règles de stock
-  minimum, multi-entrepôts, rangement.
+  minimum, multi-entrepôts, rangement, emplacements mobiles (véhicules de vente et de livraison), matériel
+  confié aux clients (numéros de série, entretien).
 - **Avancé** : traçabilité, dropshipping, performance des mouvements de stock.
 - **Labs** : `inventaire-deb-1` Organiser un entrepôt et traiter réceptions, livraisons et retours.
 
@@ -92,7 +96,8 @@ trois niveaux, avec ses propres cours et ses propres labs.
 - **Débutant** : plan comptable **SYSCOHADA**, journaux, taxes, factures et avoirs clients et fournisseurs,
   paiements, **lettrage et rapprochement bancaire**, **annulation et extourne d'écritures**, états financiers,
   droits du comptable.
-- **Intermédiaire** : clôture mensuelle, immobilisations, multi-devises, relevés bancaires.
+- **Intermédiaire** : clôture mensuelle, immobilisations, multi-devises, relevés bancaires, comptabilité
+  analytique et rentabilité (par équipement, zone ou commercial).
 - **Avancé** : clôture annuelle, consolidation multi-sociétés, tableaux de bord du DAF (lien avec le palier
   Données et KPI).
 - **Labs** : `compta-deb-1` Tenir la comptabilité d'un mois : factures, paiements, rapprochement.
@@ -132,11 +137,20 @@ trois niveaux, avec ses propres cours et ses propres labs.
 - **Intermédiaire** : référencement, multi-sites, blog, promotions.
 - **Labs** : `siteweb-deb-1` Mettre en ligne la boutique d'un artisan.
 
+## 14. Point de vente
+- **Débutant** : mise en service d'une caisse, sessions (ouverture, fond de caisse, clôture, écarts), articles et
+  prix à la caisse, modes de paiement (espèces, carte, Mobile Money saisi à la main, compte client), clients,
+  factures, **retours et remboursements**.
+- **Intermédiaire** : stock et caisse (emplacement de sortie, caisse mobile dans un véhicule, réassort),
+  promotions, fidélité, coupons et cartes cadeaux, caisse mobile et fonctionnement hors ligne, matériel.
+- **Avancé** : caissiers et droits, comptabilisation à la clôture, analyse, plusieurs caisses et sociétés.
+- **Labs** : `pos-deb-1` Mettre en service la caisse d'une boutique, de l'ouverture à la clôture.
+
 ---
 
 ## Applications hors programme
 
-Odoo 19 propose d'autres applications que ces 13 modules (collaboration, commerce de détail, services, marketing,
+Odoo 19 propose d'autres applications que ces 14 modules (collaboration, commerce de détail, services, marketing,
 production avancée, RH complémentaires, finance et pilotage, outils). Elles ne sont pas approfondies, mais les
 apprenants les découvrent dans **Cours → « Les autres applications Odoo »** (`/academie/apercu`) : un résumé par
 application, son édition (Community ou Enterprise), le lien avec les modules du programme et la page de la

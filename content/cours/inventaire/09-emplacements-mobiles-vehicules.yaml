@@ -1,0 +1,134 @@
+id: inventaire-09
+module: inventaire
+niveau: intermediaire
+ordre: 9
+titre: "Emplacements mobiles : stocker, vendre et déstocker depuis un véhicule"
+duree_minutes: 25
+xp: 40
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : un dépôt qui roule
+  Eaux et Boissons d'Anoumabo distribue de l'eau minérale et des sodas à Abidjan. Le dépôt `ABJ` charge chaque matin trois camions de vente qui passent dans les boutiques, les maquis et les kiosques. Le chauffeur-vendeur encaisse sur place. Le soir, le directeur pose toujours les mêmes questions : combien de packs reste-t-il dans chaque camion, combien en a-t-on vendu, et où sont passés les packs manquants ?
+
+  Tant que le stock « sort » du dépôt au chargement, Odoo considère qu'il est vendu. Personne ne sait ce qui roule encore, les écarts ne sont jamais attribués à un camion et le vendeur du dépôt promet des packs qui sont déjà sur la route. La solution : traiter chaque véhicule comme un **emplacement interne mobile**, rattaché à l'entrepôt.
+
+  ## Un emplacement par véhicule, pas un entrepôt
+  On crée sous l'entrepôt un emplacement parent **Véhicules**, de type **Virtuel** (valeur technique `view`, appelé *Vue* dans Odoo 18), puis un emplacement de type **Interne** par camion : `Véhicules/Camion 1`, `Véhicules/Camion 2`… Le code d'Odoo 19 en tire trois conséquences utiles.
+  - **Le stock du camion reste à l'entrepôt** : la quantité *Disponible* d'un produit additionne tous les emplacements internes placés sous l'emplacement de l'entrepôt, donc ceux des camions.
+  - **Le dépôt ne vend pas ce qui roule** : un transfert réserve seulement dans son emplacement d'origine et ses enfants. Une livraison qui part de `ABJ/Stock` ne réserve jamais un pack de `Véhicules/Camion 1`, qui n'est pas sous `ABJ/Stock`.
+  - **Le stock du camion est valorisé** : un emplacement interne d'une société compte dans la valeur du stock.
+
+  Un chargement devient un simple transfert interne : un seul document, sans écriture comptable, et un historique par camion.
+
+  ## Quand un entrepôt par véhicule se justifie
+  Un entrepôt par camion est possible, mais plus lourd. Chaque entrepôt génère ses emplacements, ses types d'opérations et ses routes. Le réapprovisionnement depuis le dépôt passe par la route inter-entrepôts (leçon 3) : une livraison vers le transit puis une réception, soit deux documents par chargement au lieu d'un.
+
+  Il se justifie dans quelques cas :
+  - le véhicule est un **dépôt avancé** qui reste plusieurs jours en province et reçoit lui-même des livraisons ;
+  - chaque véhicule vend surtout par **commandes de vente**, et l'on veut choisir le camion par le champ *Entrepôt* de la commande plutôt que ligne par ligne ;
+  - le véhicule appartient à une **autre société** du groupe.
+
+  Dans tous les autres cas, l'emplacement suffit.
+
+  ## Configuration pas à pas
+  1. *Inventaire › Configuration › Paramètres*, bloc *Entrepôt* : cochez **Emplacements de stockage** et **Routes en plusieurs étapes**. Enregistrez.
+  2. *Configuration › Gestion de l'entrepôt › Emplacements › Nouveau* : *Nom de l'emplacement* `Véhicules`, *Emplacement parent* `ABJ` (l'emplacement de l'entrepôt), *Type d'emplacement* **Virtuel**.
+  3. Créez `Camion 1`, `Camion 2`, `Camion 3` : *Emplacement parent* `Véhicules`, *Type d'emplacement* **Interne**. Ajoutez un code-barres si les chauffeurs scannent.
+  4. *Configuration › Gestion de l'entrepôt › Types d'opérations › Nouveau* : *Chargement camion 1*, *Type d'opération* **Transfert interne**, *Préfixe de la Séquence* `CH1`, entrepôt `ABJ`, *Emplacement d'origine* `ABJ/Stock`, *Emplacement de destination* `Véhicules/Camion 1`.
+  5. Créez de même *Retour camion 1* (interne, du camion vers `ABJ/Stock`) et *Ventes camion 1* (type **Livraison**, du camion vers l'emplacement *Customers*).
+  6. Répétez pour chaque camion. Résultat : chaque véhicule a ses cartes dans *Inventaire › Vue d'ensemble*.
+
+  Pour une grande flotte, un seul type de chargement peut servir : le magasinier change alors l'emplacement de destination sur chaque transfert, au prix d'un risque d'erreur.
+
+  ## Chargement du matin et réassort automatique
+  Le chargement se fait par un transfert *Chargement camion 1*, créé à la main ou par une règle de réapprovisionnement. La règle min/max (leçon 4) fonctionne sur n'importe quel emplacement interne, donc sur un camion.
+  1. *Configuration › Gestion de l'entrepôt › Routes › Nouveau* : *Réassort camion 1*. Dans **Applicable à**, laissez *Produits* coché : c'est ce qui la rend sélectionnable sur une règle de réapprovisionnement.
+  2. Ajoutez une règle : *Action* **Tirer depuis**, *Emplacement d'origine* `ABJ/Stock`, *Emplacement de destination* `Véhicules/Camion 1`, *Type d'opération* *Chargement camion 1*, *Méthode d'approvisionnement* **Prendre dans le stock**.
+  3. *Opérations › Approvisionnement › Réassort › Nouveau* : produit, *Emplacement* `Véhicules/Camion 1`, *Quantité min*, *Quantité max*, *Route* *Réassort camion 1*.
+
+  Sans cette route, Odoo cherche dans les routes du produit et de l'entrepôt une règle dont la destination est le camion ou l'un de ses parents : il n'en trouve aucune et le chargement n'est jamais créé. En déclencheur automatique, le planificateur crée le transfert de chargement pendant la nuit ; en manuel, le responsable clique *Commander* le matin.
+
+  ## Vendre depuis le véhicule
+  **Par une caisse mobile** (module Point de vente) : une caisse par camion, sur tablette. Dans *Point de Vente › Configuration › Paramètres* (administrateur), pour la caisse du camion, bloc *Inventaire*, le champ **Type d'opération** reçoit *Ventes camion 1* : les produits sont consommés depuis l'emplacement d'origine par défaut de ce type, donc le camion. Par défaut, chaque commande crée sa livraison en temps réel. La caisse gère un mode hors ligne : les commandes non envoyées restent en attente puis se synchronisent, mais Odoo prévient qu'un rechargement de page hors ligne peut faire perdre des données.
+
+  **Par une commande de vente** : créez une route *Vente camion 1* avec une règle *Tirer depuis* du camion vers *Customers*, type *Ventes camion 1*, *Prendre dans le stock*. Dans **Applicable à**, cochez **Lignes de commande** (champ *Sélectionnable dans les lignes de ventes*). Sur la ligne de commande, la colonne optionnelle **Routes** permet alors de choisir le camion : la livraison part de `Véhicules/Camion 1`. Odoo 18 proposait un seul champ *Route* sur la ligne ; Odoo 19 accepte plusieurs routes.
+
+  ## Retours, inventaire du soir et rapprochement
+  Le soir, les invendus qui doivent rentrer (produits proches de la date limite, fin de semaine) repartent par *Retour camion 1*. Puis le chauffeur compte son camion : *Opérations › Ajustements › Inventaire physique*, filtré sur `Véhicules/Camion 1`, *Quantité comptée*, puis **Appliquer**. L'écart part vers l'emplacement d'ajustement, rattaché au camion.
+
+  Situation chiffrée, pack d'eau de 6 bouteilles, règle min 40 / max 150 packs.
+  - Stock de départ : 25 packs. Chargé : 150 − 25 = **125 packs**.
+  - Vendu en caisse : 118 packs. Retourné au dépôt : 12 packs.
+  - Reste théorique : 25 + 125 − 118 − 12 = **20 packs**.
+  - Compté : 18 packs. Écart : **−2 packs**, soit 3 000 FCFA à 1 500 FCFA de coût, imputés au camion 1.
+  - Le lendemain, la prévision (18) est sous le minimum : Odoo propose 150 − 18 = **132 packs**.
+
+  ## Suivre chaque véhicule en temps réel
+  - *Inventaire › Analyse › Emplacements* (administrateur) : les quantités par emplacement, à regrouper par emplacement pour voir chaque camion. Le magasinier obtient la même liste dans *Inventaire physique*, filtrée sur le camion.
+  - *Analyse › Historique des mouvements*, filtré sur le camion : les entrées (chargé), les sorties vers *Customers* (vendu) et vers `ABJ/Stock` (retourné). C'est la base du rapprochement.
+  - *Analyse › Analyse des mouvements* en tableau croisé : emplacement d'origine en ligne, jour en colonne, pour comparer les camions.
+
+  Ce qui sort du natif : une application terrain tierce, hors ligne pendant toute la tournée, avec sa propre synchronisation. Elle demande une **intégration à développer** par l'API d'Odoo (création des ventes et des transferts, gestion des conflits). Le GPS du camion et le calcul des tournées ne sont pas couverts par ce paramétrage.
+
+  ## Bonne pratique : un camion, un emplacement, un responsable
+  Nommez les emplacements comme les plaques ou les numéros peints sur les camions, et affectez chaque véhicule à un seul chauffeur-vendeur. Faites compter le camion chaque soir, avant le retour au dépôt, par le chauffeur et un magasinier. Un écart compté le jour même s'explique ; un écart découvert en fin de mois ne s'explique plus.
+
+  ## Erreur à éviter : ranger les camions sous ABJ/Stock
+  Symptôme : une livraison du dépôt passe *Prête* alors que l'allée est vide, et le magasinier ne trouve pas les packs réservés. Cause : `Camion 1` a été créé sous `ABJ/Stock`. Une livraison réserve dans son emplacement d'origine **et ses enfants** : elle a réservé des packs qui roulent. Correctif : déplacez les camions sous l'emplacement Virtuel `Véhicules`, frère de `ABJ/Stock`, puis vérifiez la disponibilité des transferts.
+
+  ## Au client : « Chaque camion est un petit dépôt qui roule »
+  « Le matin, le dépôt charge le camion : la marchandise change d'endroit mais reste à vous. Le chauffeur vend avec sa tablette et chaque vente sort du camion, pas du dépôt. Le soir, il compte ce qui reste. Odoo compare avec ce qui a été chargé, vendu et rendu, et vous dit tout de suite s'il manque quelque chose, camion par camion. »
+
+  ## À retenir
+  - Un véhicule est un emplacement Interne sous un parent Virtuel *Véhicules* de l'entrepôt, jamais sous Stock.
+  - Son stock compte dans l'entrepôt et dans la valeur, mais n'est pas réservé par les livraisons du dépôt.
+  - Chargement et retour sont des transferts internes ; les ventes passent par une caisse ou par une route choisie sur la ligne.
+  - Une règle min/max sur le camion, avec une route qui tire du stock principal, prépare le chargement.
+  - Départ + chargé − vendu − retourné = reste théorique, à comparer chaque soir au comptage.
+questions:
+  - id: q1
+    enonce: "Un distributeur de boissons veut suivre le stock de ses trois camions de vente. Quelle structure proposez-vous ?"
+    choix:
+      - "Un emplacement Interne par camion, sous un emplacement Virtuel Véhicules de l'entrepôt"
+      - "Un emplacement Interne par camion, sous ABJ/Stock"
+      - "Un emplacement de type Client par camion"
+      - "Une étiquette par camion sur les produits"
+    reponse: 0
+    explication: "Sous un parent Virtuel, le stock du camion reste dans l'entrepôt et sa valeur, sans être réservé par les livraisons qui partent de ABJ/Stock."
+  - id: q2
+    enonce: "Depuis la création des camions, des livraisons du dépôt réservent des packs introuvables en rayon. Quelle est la cause la plus probable ?"
+    choix:
+      - "La règle min/max du camion est trop haute"
+      - "La caisse mobile est en mode hors ligne"
+      - "Les emplacements des camions ont été créés sous ABJ/Stock"
+      - "Le type d'opération de chargement n'a pas de préfixe"
+    reponse: 2
+    explication: "Un transfert réserve dans son emplacement d'origine et ses enfants. Placés sous ABJ/Stock, les camions deviennent une réserve des livraisons du dépôt."
+  - id: q3
+    enonce: "Le camion 1 a une règle min 40, max 150 packs. Le comptage du soir donne 18 packs. Que propose Odoo pour le chargement suivant ?"
+    choix: ["40 packs", "150 packs", "112 packs", "132 packs"]
+    reponse: 3
+    explication: "La prévision (18) est sous le minimum : maximum moins prévision, soit 150 − 18 = 132 packs."
+  - id: q4
+    enonce: "Vous créez une règle de réapprovisionnement sur Véhicules/Camion 1 sans route. Aucun transfert de chargement n'est jamais créé. Pourquoi ?"
+    choix:
+      - "Les règles min/max ne marchent que sur ABJ/Stock"
+      - "Les routes de l'entrepôt n'ont aucune règle vers le camion : il faut une route qui tire de ABJ/Stock vers le camion"
+      - "Il faut d'abord créer un entrepôt par camion"
+      - "Le planificateur ne tourne que le dimanche"
+    reponse: 1
+    explication: "Odoo cherche une règle dont la destination est le camion. Une route dédiée, sélectionnable sur les produits, avec une règle Tirer depuis ABJ/Stock, règle le problème."
+  - id: q5
+    enonce: "Un commercial saisit une commande de vente et veut qu'elle soit livrée par le camion 2. Que faut-il avoir configuré ?"
+    choix:
+      - "Une route Vente camion 2 applicable aux Lignes de commande, choisie dans la colonne Routes de la ligne"
+      - "Un ajustement d'inventaire sur le camion 2"
+      - "Un second client pour le camion 2"
+      - "Le champ Propriétaire sur le stock du camion"
+    reponse: 0
+    explication: "Une route cochée Lignes de commande devient sélectionnable sur la ligne ; sa règle Tirer depuis le camion crée la livraison au départ du camion."
+  - id: q6
+    enonce: "Départ 25 packs, chargés 125, vendus 118, retournés au dépôt 12. Le chauffeur compte 18 packs. Quel écart faut-il expliquer ?"
+    choix: ["Aucun", "−2 packs", "−7 packs", "+2 packs"]
+    reponse: 1
+    explication: "Reste théorique : 25 + 125 − 118 − 12 = 20 packs. Avec 18 comptés, il manque 2 packs, imputés au camion par l'inventaire."

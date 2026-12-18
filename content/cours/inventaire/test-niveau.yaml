@@ -215,3 +215,30 @@ questions:
       - "Il faut changer de société"
     reponse: 1
     explication: "Le profil Utilisateur traite les opérations. Configuration, Réassort et Analyse sont réservés aux administrateurs."
+  - id: t27
+    enonce: "Un camion de vente doit porter son propre stock, sans que les livraisons du dépôt puissent le réserver. Où créez-vous son emplacement ?"
+    choix:
+      - "Sous ABJ/Stock, de type Interne"
+      - "Dans l'emplacement Customers"
+      - "De type Interne, sous un emplacement Virtuel Véhicules de l'entrepôt"
+      - "De type Transit, entre deux entrepôts"
+    reponse: 2
+    explication: "Une livraison réserve dans son emplacement d'origine et ses enfants. Hors de ABJ/Stock mais sous l'entrepôt, le camion reste valorisé et compté dans l'entrepôt sans être réservé."
+  - id: t28
+    enonce: "Le camion 2 vend avec une caisse Point de vente. Quel réglage fait sortir les produits du camion ?"
+    choix:
+      - "Le Type d'opération de la caisse, dont l'emplacement d'origine par défaut est le camion"
+      - "Une étiquette Camion 2 sur les produits"
+      - "Un ajustement d'inventaire après chaque vente"
+      - "Le champ Propriétaire sur le stock du camion"
+    reponse: 0
+    explication: "La caisse consomme les produits depuis l'emplacement d'origine par défaut de son type d'opération."
+  - id: t29
+    enonce: "Un réfrigérateur prêté à un client doit rester dans la valeur du stock sans pouvoir être vendu. Comment le poser ?"
+    choix:
+      - "Par une livraison vers l'emplacement Customers"
+      - "En mettant le client comme Propriétaire du stock"
+      - "Par un ajustement d'inventaire négatif"
+      - "Par un transfert interne vers un emplacement Interne dédié, hors de l'entrepôt, avec son numéro de série"
+    reponse: 3
+    explication: "Un emplacement Interne reste valorisé ; hors de l'entrepôt, il n'est ni réservé ni compté dans la quantité Disponible. Customers ou un Propriétaire tiers le sortiraient de la valeur."

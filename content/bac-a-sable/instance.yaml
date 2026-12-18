@@ -1,0 +1,12 @@
+# Instance libre (bac à sable) : un Odoo de démonstration pour s'entraîner sans consigne.
+# Lu par apps/api/app/labs/catalog.py (load_sandbox). La durée de vie vient du réglage sandbox_minutes de l'API.
+titre: Instance Odoo libre
+version: 19
+donnees_demo: true
+# Applications installées d'office ; l'apprenant est administrateur et peut en installer d'autres.
+odoo_modules: [crm, sale_management, purchase, stock, accountant, point_of_sale]
+applications: [CRM, Ventes, Achats, Inventaire, Comptabilité, Point de vente]
+description: |
+  Une instance Odoo 19 Enterprise rien que pour vous, remplie des données de démonstration d'Odoo : clients,
+  articles, devis, commandes, factures, caisses. Vous êtes administrateur : configurez, testez un paramétrage,
+  installez d'autres applications, cassez tout si vous voulez. Personne ne vous note et rien n'est conservé.

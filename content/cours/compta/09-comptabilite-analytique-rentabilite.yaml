@@ -1,0 +1,142 @@
+id: compta-09
+module: compta
+niveau: intermediaire
+ordre: 9
+titre: "Comptabilité analytique : rentabilité par équipement, par zone ou par commercial"
+duree_minutes: 25
+xp: 40
+lab: compta-deb-1
+contenu: |
+  ## Le besoin métier : savoir si un appareil, une zone ou un vendeur rapporte
+  Bureautique du Plateau SARL installe gratuitement des photocopieurs chez ses clients d'Abidjan. Elle facture chaque mois les copies et vend le toner. Le gérant se pose trois questions. Le copieur COP-014, placé dans une clinique de Cocody, couvre-t-il ses frais de maintenance ? La zone de Yopougon est-elle rentable une fois les tournées payées ? Quel commercial rapporte le plus ?
+
+  La comptabilité générale ne répond pas : le compte 706 additionne toutes les prestations, le compte 624 toutes les réparations. La **comptabilité analytique** ajoute un second classement aux mêmes pièces, sans toucher aux comptes SYSCOHADA. Chaque ligne de facture dit, en plus de son compte, à quel appareil, à quelle zone ou à quel commercial elle se rattache.
+
+  ## Le mécanisme : dimensions, comptes et répartition
+  Odoo s'appuie sur trois objets du module `analytic`.
+  - Une **dimension analytique** (`account.analytic.plan`) est un axe d'analyse : Équipements, Zones, Commerciaux. Une dimension peut avoir des sous-plans.
+  - Un **compte analytique** (`account.analytic.account`) est une valeur de cet axe : COP-014, Zone Yopougon, Vendeur Koffi. Sa fiche porte une **Référence**, un **Client**, son **Plan** (la dimension) et un bouton **Marge brute**.
+  - La **répartition analytique** est posée sur chaque ligne : un ou plusieurs comptes et un pourcentage. Une même ligne peut viser un compte par dimension, par exemple COP-014 et Zone Cocody à 100 % chacun.
+
+  Rien n'est écrit tant que la pièce est en brouillon. À la **confirmation**, Odoo crée les **écritures analytiques** (`account.analytic.line`) à partir des montants hors taxes. Une recette donne un montant positif, une charge un montant négatif. Le solde d'un compte analytique est donc directement sa marge. Une facture remise en brouillon perd ses écritures analytiques ; elle les retrouve à la nouvelle confirmation.
+
+  ## Configuration pas à pas : activer et structurer
+  1. **Comptabilité › Configuration › Paramètres**, bloc **Analytique** : cochez **Comptabilité analytique** puis enregistrez. Ce bloc n'apparaît qu'aux utilisateurs qui ont les fonctions comptables complètes de l'application Comptabilité (Enterprise) ; dans une base Facturation seule (Community), il n'est pas affiché par défaut.
+  2. **Comptabilité › Configuration › Comptabilité analytique › Dimensions analytiques** : créez une dimension par question du client. Réglez l'**Applicabilité par défaut** : *Facultatif*, *Obligatoire* ou *Non disponible*.
+  3. Dans l'onglet **Applicabilité** de la dimension, affinez par **Domaine** (*Facture*, *Facture fournisseur*, *Commande client*, *Bon de commande fournisseur*, *Divers*…), par **Préfixes des comptes financiers** ou par **Catégorie de produits**. Exemple : Équipements *Obligatoire* sur les factures fournisseurs des comptes 624.
+  4. **Comptes analytiques** : un compte par copieur (Référence = numéro de série, Client = client qui l'héberge), un par zone, un par commercial.
+  5. **Modèles de répartition analytique** : les règles de pré-remplissage (diapositive suivante).
+  6. Testez une facture client et une facture fournisseur, puis relisez les écritures analytiques.
+
+  ## La répartition sur les documents
+  Une fois le réglage actif, une colonne **Analytique** apparaît sur les lignes des factures clients et fournisseurs et des écritures diverses. Le même champ existe sur les lignes de commande client et de commande fournisseur : la répartition saisie sur la commande est reprise sur la facture. Il existe aussi sur les notes de frais si le module Notes de frais est installé.
+
+  La répartition peut partager une ligne. Une tournée de livraison de 80 000 FCFA qui dessert deux copieurs se répartit 50 % COP-014 et 50 % COP-022. Quand une dimension est *Obligatoire* pour le document, Odoo refuse la confirmation tant que la ligne n'atteint pas 100 % sur cette dimension, avec un message qui exige une répartition analytique à 100 %. Les commandes clients et fournisseurs sont contrôlées de la même façon à la confirmation.
+
+  ## Les modèles de répartition : pré-remplir sans y penser
+  Un modèle de répartition associe des **Conditions à satisfaire** à une **Distribution à appliquer**. Les conditions possibles sont : **Partenaire**, **Catégorie de partenaires** (les étiquettes du contact), **Préfixe des comptes**, **Produit**, **Catégorie de produits** et **Société**. Une condition vide accepte tout.
+  - Partenaire = la clinique → COP-014 à 100 % : chaque facture de copies se classe seule.
+  - Catégorie de partenaires = étiquette « Yopougon » → Zone Yopougon.
+  - Partenaire = chaque client du portefeuille de Koffi → Vendeur Koffi.
+
+  Odoo pré-remplit la ligne dès qu'on choisit le client, le produit ou le compte, et l'utilisateur peut corriger. Les modèles sont lus dans l'ordre de la liste : pour une même dimension, le premier modèle qui correspond l'emporte ; des modèles de dimensions différentes se cumulent. Le préfixe ne joue que sur les factures et écritures, car une ligne de commande n'a pas encore de compte comptable.
+
+  ## Une situation chiffrée : la marge du copieur COP-014
+  Sur le trimestre, voici ce qui a été affecté au compte COP-014.
+  - Trois factures de copies à 420 000 FCFA hors taxes : +1 260 000.
+  - Intervention du technicien (compte 624) : −150 000.
+  - Tambour de remplacement : −210 000.
+  - Moitié de la tournée de livraison de toner : −40 000.
+
+  Les coûts affectés font 400 000 FCFA ; le bouton **Marge brute** du compte affiche 1 260 000 − 400 000 = 860 000 FCFA. La TVA de 18 % n'intervient pas, car l'analytique travaille sur les montants hors taxes. Le copieur COP-022, avec 300 000 de recettes et 380 000 de coûts, affiche −80 000 : il faut le déplacer ou renégocier le contrat.
+
+  ## Lire les résultats : rapports et budgets
+  Les écritures analytiques se consultent dans **Comptabilité › Comptabilité › Transactions › Écritures analytiques**, en liste, graphique ou tableau croisé, regroupées par compte analytique. Ces objets et ces vues viennent du module `analytic`, qui est Community.
+
+  La version Enterprise ajoute :
+  - **Comptabilité › Analyse › Gestion › Rapport Analytique**, ouvert directement en tableau croisé ;
+  - dans le **Compte de résultat**, un bouton **Analytique** qui affiche une colonne par compte ou par dimension ;
+  - un filtre analytique dans la **Balance comptable** et le **Grand livre général** ;
+  - les **budgets**, activés par la case **Gestion du budget** du même bloc **Analytique**. Un budget (**Comptabilité › Comptabilité › Transactions › Budget analytique**) a un **Type de budget** (*Revenu*, *Dépense* ou *Les deux*), une période et des lignes par compte analytique avec le montant **Budgeté**. Une fois ouvert, il affiche le **Réalisé**, et en colonne optionnelle le **Théorique** ; le **Rapport de budget** se trouve dans **Analyse › Gestion**.
+
+  Pour le seul chiffre d'affaires par commercial, l'**Analyse des factures** regroupée par **Vendeur** suffit, sans analytique. L'analytique devient utile quand on veut aussi y rattacher des coûts.
+
+  ## Limites : ce qui demande un développement
+  Odoo ne classe que ce qu'on lui dit de classer : une écriture analytique naît d'une pièce comptable confirmée qui porte une répartition. Plusieurs besoins fréquents sortent donc du standard.
+  - Calculer un coût par appareil à partir d'autres données : relevé de compteur, toner consommé, kilomètres parcourus.
+  - Répartir automatiquement l'amortissement d'un parc ou une charge commune selon une clé (nombre de copies, chiffre d'affaires).
+  - Classer selon le **Vendeur** de la facture : ce n'est pas une condition des modèles ; on passe par le client ou par un développement.
+
+  Ces cas se règlent par un module sur mesure ou par une écriture de répartition mensuelle saisie par le comptable. Dites-le avant de signer, pas après.
+
+  ## Bonne pratique : partir des questions du client, pas du plan comptable
+  Créez une dimension par question réelle (« quel appareil ? », « quelle zone ? ») et rendez *Obligatoire* seulement ce qui est indispensable, sur les bons documents. Raison : trois dimensions bien tenues valent mieux que dix dimensions à moitié remplies, et une dimension obligatoire partout bloque des factures qui n'ont rien à voir avec elle.
+
+  ## Erreur à éviter : activer l'analytique sans règle ni contrôle
+  Symptôme : au bout de trois mois, la moitié des factures fournisseurs n'ont aucun compte analytique et le rapport montre des copieurs très rentables parce que leurs réparations n'y figurent pas. Cause : aucun modèle de répartition, aucune applicabilité obligatoire, aucune relecture. Correctif : modèles par client et par étiquette, applicabilité *Obligatoire* sur les factures fournisseurs des comptes de maintenance, et contrôle mensuel des écritures analytiques avant de présenter une marge.
+
+  ## Au client : comment lui expliquer la comptabilité analytique
+  « Vos comptes restent exactement les mêmes. Sur chaque facture, on ajoute une étiquette de classement : tel copieur, telle zone, tel commercial. Odoo additionne ensuite ce qui est entré et ce qui est sorti pour chaque étiquette, et vous voyez la marge de chaque appareil. Ce qui n'a pas été étiqueté n'apparaît pas : c'est pourquoi certaines étiquettes sont obligatoires. »
+
+  ## À retenir
+  - Dimension = axe d'analyse ; compte analytique = valeur de l'axe ; répartition = pourcentages sur chaque ligne.
+  - Les écritures analytiques naissent à la confirmation, sur les montants hors taxes : recettes positives, coûts négatifs, solde = marge.
+  - Les modèles de répartition pré-remplissent par partenaire, étiquette, préfixe de compte, produit ou catégorie.
+  - L'applicabilité *Obligatoire* bloque la confirmation tant qu'une ligne n'est pas répartie à 100 %.
+  - Rapport analytique en tableau croisé, colonnes analytiques du compte de résultat et budgets sont Enterprise.
+  - Un calcul automatique par appareil à partir de compteurs ou de clés de répartition demande un développement.
+questions:
+  - id: q1
+    enonce: "Le gérant veut connaître la marge de chaque photocopieur prêté à ses clients, sans modifier son plan comptable SYSCOHADA. Que proposez-vous ?"
+    choix:
+      - "Créer un compte 706 par photocopieur dans le plan comptable"
+      - "Créer une dimension analytique Équipements avec un compte analytique par photocopieur"
+      - "Créer un journal de ventes par photocopieur"
+      - "Ajouter une étiquette de contact par photocopieur et filtrer les factures"
+    reponse: 1
+    explication: "L'analytique ajoute un classement par appareil aux mêmes pièces ; multiplier les comptes ou les journaux alourdit la comptabilité générale sans donner les coûts."
+  - id: q2
+    enonce: "Un compte analytique a reçu 1 260 000 FCFA de factures de copies hors taxes et 400 000 FCFA de coûts. Que montre son bouton Marge brute ?"
+    choix:
+      - "1 260 000 FCFA"
+      - "1 486 800 FCFA, TVA comprise"
+      - "860 000 FCFA"
+      - "−400 000 FCFA"
+    reponse: 2
+    explication: "Les recettes sont positives, les coûts négatifs : le solde du compte analytique est la marge, calculée hors taxes."
+  - id: q3
+    enonce: "Les factures fournisseurs de maintenance arrivent souvent sans compte analytique. Quel réglage empêche de les confirmer ainsi ?"
+    choix:
+      - "Une applicabilité Obligatoire sur la dimension Équipements, domaine Facture fournisseur, préfixe 624"
+      - "Une date de verrouillage sur le journal des achats"
+      - "Un modèle de répartition sans aucune condition"
+      - "La suppression des factures non classées en fin de mois"
+    reponse: 0
+    explication: "Une dimension obligatoire sur ce domaine et ce préfixe bloque la confirmation tant que la ligne n'est pas répartie à 100 %."
+  - id: q4
+    enonce: "Chaque facture de copies destinée à la clinique doit aller sur COP-014 sans que la comptable y pense. Que configurez-vous ?"
+    choix:
+      - "Une action planifiée qui corrige les factures chaque nuit"
+      - "Un compte de revenus propre à la clinique"
+      - "Une note interne sur la fiche du client"
+      - "Un modèle de répartition analytique avec Partenaire = la clinique et COP-014 à 100 %"
+    reponse: 3
+    explication: "Le modèle pré-remplit la répartition dès que le client est choisi sur la ligne ; l'utilisateur peut encore la corriger."
+  - id: q5
+    enonce: "Le client veut un budget de maintenance par zone avec le réalisé en face. Que lui dites-vous ?"
+    choix:
+      - "C'est disponible dans toutes les versions, sans rien installer"
+      - "C'est la Gestion du budget, une fonction Enterprise fondée sur les comptes analytiques : budgeté, réalisé et théorique"
+      - "Il faut un tableur à côté d'Odoo"
+      - "Il faut créer un journal de budget"
+    reponse: 1
+    explication: "Le module de budgets est Enterprise ; ses lignes portent des comptes analytiques et lisent le réalisé dans les écritures analytiques."
+  - id: q6
+    enonce: "Le client demande que le coût de chaque copieur soit calculé automatiquement à partir de son compteur de copies et du toner consommé. Que répondez-vous ?"
+    choix:
+      - "C'est un modèle de répartition à créer"
+      - "Il suffit de rendre la dimension obligatoire"
+      - "C'est un développement : le standard ne classe que les pièces comptables qui portent une répartition"
+      - "Le Rapport Analytique le calcule tout seul"
+    reponse: 2
+    explication: "Les écritures analytiques naissent des pièces confirmées ; calculer un coût à partir de compteurs ou de consommations demande un module sur mesure ou une écriture de répartition."

@@ -27,7 +27,7 @@ from app.db import make_engine, make_sessionmaker
 from app.deps import CSRF_HEADER
 from app.entretiens import load_interviews
 from app.labs import service as lab_service
-from app.labs.catalog import load_adventure_labs, load_catalog
+from app.labs.catalog import SANDBOX_ID, load_adventure_labs, load_catalog, load_sandbox
 from app.labs.docker_backend import DockerLabBackend
 from app.labs.leader import LeaderLock
 from app.routers import (
@@ -36,6 +36,7 @@ from app.routers import (
     auth,
     avatar,
     aventure,
+    bac_a_sable,
     carriere,
     certificats,
     chat,
@@ -167,6 +168,9 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
         **load_catalog(settings.content_dir),
         **load_adventure_labs(settings.content_dir),
     }
+    sandbox = load_sandbox(settings.content_dir)
+    if sandbox is not None:  # même file, mêmes places et même nettoyage que les labs
+        app.state.lab_catalog[SANDBOX_ID] = sandbox
     app.state.courses = load_courses(settings.content_dir)
     app.state.interviews = load_interviews(settings.content_dir)
     app.state.fiches = carriere.load_fiches(settings.content_dir)
@@ -229,6 +233,7 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.include_router(admin.router)
     app.include_router(labs.router)
     app.include_router(labs_workspace.router)
+    app.include_router(bac_a_sable.router)
     app.include_router(onboarding.router)
     app.include_router(academie.router)
     app.include_router(entretiens.router)

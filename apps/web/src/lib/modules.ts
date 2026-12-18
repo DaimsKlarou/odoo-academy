@@ -1,4 +1,4 @@
-/** Les 13 modules fonctionnels, dans l'ordre du programme (docs/programme/modules-fonctionnels.md). */
+/** Les 14 modules fonctionnels, dans l'ordre du programme (docs/programme/modules-fonctionnels.md). */
 export const MODULES: { code: string; label: string }[] = [
   { code: "contacts", label: "Contacts" },
   { code: "crm", label: "CRM" },
@@ -13,6 +13,7 @@ export const MODULES: { code: string; label: string }[] = [
   { code: "recrutement", label: "Recrutement" },
   { code: "paie", label: "Paie" },
   { code: "siteweb", label: "Site Web" },
+  { code: "pos", label: "Point de vente" },
 ];
 
 export const NIVEAUX: Record<string, string> = {

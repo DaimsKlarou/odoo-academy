@@ -1,0 +1,146 @@
+id: api-rest-04
+module: api-rest
+niveau: avance
+ordre: 4
+titre: "Synchroniser une application mobile hors ligne avec Odoo"
+duree_minutes: 20
+xp: 30
+lab: api-rest-deb-1
+contenu: |
+  ## Le besoin : vendre sans réseau
+  Matériaux du Banco équipe douze commerciaux de tablettes pour prendre les commandes chez les quincailliers
+  de Yopougon et d'Abobo. Le réseau mobile coupe souvent dans les entrepôts. L'application doit donc
+  **enregistrer sur l'appareil**, puis **envoyer à Odoo** dès que le réseau revient, sans perdre ni doubler
+  une commande.
+
+  Trois difficultés : une requête peut aboutir alors que sa réponse se perd ; deux commerciaux peuvent vendre
+  le même stock hors ligne ; une tablette volée ne doit pas ouvrir toute la base.
+
+  ## Le modèle : la caisse d'Odoo
+  La caisse d'Odoo résout déjà ce problème :
+  - Chaque commande reçoit un `uuid` **généré sur l'appareil** dès sa création, puis est rangée dans la base
+    locale du navigateur (IndexedDB).
+  - Le serveur la reçoit par `pos.order.sync_from_ui(orders)` et cherche une commande de même `uuid` :
+    absente, il la crée ; en brouillon, il la met à jour ; déjà payée, il ignore l'envoi et renvoie l'existante.
+  - Une contrainte d'unicité sur `uuid` empêche deux enregistrements identiques, même si deux envois se croisent.
+  - En 19, la caisse envoie ses commandes **une par une** : une commande refusée ne bloque pas les autres.
+  - Une commande dont la session a été fermée entre-temps rejoint une session ouverte de la même caisse,
+    sinon le serveur la refuse.
+
+  ## La file locale et la clé d'idempotence
+  Dans l'application, chaque action (créer une commande, ajouter un paiement) devient une **opération**
+  rangée dans une file locale, avec :
+  - un identifiant unique (UUID) créé **une seule fois, au moment de l'action**, jamais au moment de l'envoi ;
+  - le type d'opération, les données, l'heure de l'appareil et un statut : en attente, envoyée, acceptée, refusée.
+
+  Côté Odoo, cet identifiant est stocké sur la commande créée, dans un champ protégé par une contrainte
+  d'unicité : `models.Constraint('unique(mobile_uuid)', ...)` en 19, `_sql_constraints` en 18. Renvoyer dix
+  fois la même opération produit une seule commande : le serveur répond « déjà traitée » avec la référence existante.
+
+  ## Envoi par lots et reprise après coupure
+  1. Au retour du réseau, l'application envoie les opérations en attente **dans l'ordre**, par lots de 50 par exemple.
+  2. Le serveur traite chaque opération dans son propre point de sauvegarde (`with self.env.cr.savepoint():`) :
+     une erreur annule cette opération, pas le lot entier.
+  3. Il répond avec un statut par identifiant : acceptée, déjà traitée, ou refusée avec un motif lisible.
+  4. L'application ne retire de sa file que les opérations confirmées ; si la coupure tombe pendant l'envoi,
+     elle renvoie tout le lot, sans risque grâce à la clé.
+
+  Gardez deux dates : l'heure de l'appareil dit quand la vente a eu lieu (la caisse conserve ainsi la date
+  d'une commande rattrapée après coupure), l'heure du serveur dit quand elle est arrivée. Une horloge de
+  tablette peut être fausse : refusez une date dans le futur ou antérieure à la dernière synchronisation.
+  Dans l'autre sens, l'appareil récupère prix et clients modifiés avec `search_read` et le domaine
+  `[('write_date', '>', derniere_synchro)]`.
+
+  ## Les conflits : le serveur arbitre
+  Il reste 40 sacs de ciment ; Awa en vend 25, Koffi 30, tous
+  deux sans réseau. À la synchronisation, 55 sacs sont demandés pour 40. Écrivez la règle avec le client
+  **avant** de coder, par exemple :
+  - **stock** : premier arrivé au serveur, premier servi ; si Awa synchronise d'abord, la commande de Koffi est
+    créée avec 15 sacs servis et 15 « à arbitrer », et Koffi est prévenu ;
+  - **prix** : le tarif passe de 5 200 à 5 500 FCFA le sac à 10 h ; une commande saisie avant 10 h garde
+    5 200 FCFA si elle arrive dans les 24 heures, sinon elle est recalculée ;
+  - **jamais de perte silencieuse** : une opération refusée revient sur l'appareil avec son motif.
+
+  ## Authentification : une clé par appareil
+  - En **Odoo 19**, l'application appelle l'API JSON-2 : `POST /json/2/<modèle>/<méthode>` avec l'en-tête
+    `Authorization: bearer <clé>`. Exposez une méthode publique dédiée de votre module (ex. `sync_batch`)
+    plutôt que d'écrire directement dans `sale.order` : les règles restent sur le serveur. Une méthode
+    préfixée par `_` n'est jamais appelable à distance.
+  - En **Odoo 18**, JSON-2 n'existe pas : on passe par `execute_kw` (XML-RPC ou JSON-RPC) avec une clé d'API,
+    ou par un contrôleur `auth='bearer'`. En 19, ces RPC hérités sont dépréciés, suppression annoncée en Odoo 22.
+  - Une clé par appareil, rattachée au commercial ou à un utilisateur technique aux droits minimaux. En 19,
+    une clé créée par un utilisateur non administrateur a obligatoirement une date d'expiration. Tablette
+    perdue : on révoque sa seule clé, les autres continuent.
+
+  ## Bonne pratique : un journal de synchronisation
+  Créez un modèle de journal : identifiant d'opération, appareil, utilisateur, date appareil, date serveur,
+  statut, motif, référence créée. Il sert à :
+  - répondre « déjà traitée » sans fouiller partout ;
+  - **rapprocher** : chaque soir, l'appareil envoie la liste de ses identifiants ; ceux que le serveur ne
+    connaît pas sont renvoyés, ceux qui ont été refusés sont traités ;
+  - expliquer au client, chiffres à l'appui, une journée de coupure.
+
+  ## Erreur à éviter : un identifiant créé à chaque envoi
+  Si l'application calcule un nouvel identifiant à chaque tentative, la clé d'idempotence ne protège rien :
+  la première requête a créé la commande, sa réponse s'est perdue, la seconde arrive avec un autre identifiant.
+  Symptôme : des commandes en double les jours de mauvais réseau, créées à quelques secondes d'écart.
+  Correctif : identifiant figé dans la file locale dès la saisie, contrainte d'unicité côté serveur.
+
+  ## Au client : la tablette garde tout, Odoo trie
+  « La tablette enregistre chaque commande, même sans réseau, et l'envoie dès que la connexion revient.
+  Chaque commande porte un numéro unique : si elle part deux fois, Odoo ne la crée qu'une fois. Quand deux
+  commerciaux ont vendu le même stock, Odoo applique la règle que nous avons fixée ensemble et prévient le
+  commercial. Tout est noté dans un journal consultable. »
+
+  ## À retenir
+  - Un identifiant unique par opération, créé à la saisie, plus une contrainte d'unicité : pas de doublon.
+  - File locale, envoi par lots, un point de sauvegarde par opération, retrait de la file après accusé de réception.
+  - Le serveur arbitre les conflits selon une règle écrite avec le client ; rien n'est perdu en silence.
+  - Odoo 19 : JSON-2 et une clé par appareil, aux droits minimaux, avec expiration ; XML-RPC et JSON-RPC sont dépréciés.
+  - Un journal de synchronisation pour rejouer, rapprocher et expliquer.
+questions:
+  - id: q1
+    enonce: "Les jours de mauvais réseau, des commandes apparaissent en double à quelques secondes d'écart, alors que l'application envoie bien une clé d'idempotence. Que vérifiez-vous en premier ?"
+    choix:
+      - "Le nombre de workers du serveur"
+      - "Le fuseau horaire de la tablette"
+      - "Que la clé est créée à la saisie et conservée, et non recalculée à chaque tentative"
+      - "Que les commandes sont confirmées automatiquement"
+    reponse: 2
+    explication: "Une clé recalculée à chaque envoi rend chaque tentative « nouvelle » ; elle doit être figée dans la file locale."
+  - id: q2
+    enonce: "Comment la caisse d'Odoo 19 évite-t-elle de créer deux fois une commande renvoyée après une coupure ?"
+    choix:
+      - "sync_from_ui cherche d'abord une commande de même uuid, généré sur l'appareil"
+      - "Elle compare le montant et l'heure des commandes"
+      - "Elle refuse toute commande saisie hors ligne"
+      - "Un traitement nocturne supprime les doublons"
+    reponse: 0
+    explication: "Absente, la commande est créée ; en brouillon, mise à jour ; déjà payée, l'envoi est ignoré. La contrainte d'unicité sur uuid protège le reste."
+  - id: q3
+    enonce: "Dans un lot de 50 opérations, une commande vise un client archivé et lève une erreur. Que doit faire le serveur ?"
+    choix:
+      - "Annuler tout le lot pour rester cohérent"
+      - "Créer la commande sans client"
+      - "Ignorer l'opération sans rien signaler"
+      - "Traiter chaque opération dans un point de sauvegarde et renvoyer pour celle-ci un refus motivé"
+    reponse: 3
+    explication: "Le point de sauvegarde n'annule que l'opération fautive ; l'appareil reçoit le motif et les 49 autres sont acceptées."
+  - id: q4
+    enonce: "Une tablette de commercial est volée. Quelle conception limite les dégâts ?"
+    choix:
+      - "Toutes les tablettes partagent la clé de l'administrateur, que l'on change"
+      - "Une clé d'API par appareil, aux droits minimaux, que l'on révoque seule"
+      - "Changer le mot de passe du serveur PostgreSQL"
+      - "Désactiver l'API JSON-2 pour tout le monde"
+    reponse: 1
+    explication: "Une clé par appareil se révoque sans arrêter les autres ; des droits minimaux bornent ce qu'un voleur pourrait faire."
+  - id: q5
+    enonce: "Hors ligne, deux commerciaux vendent 25 et 30 sacs alors qu'il en reste 40. Que prévoyez-vous ?"
+    choix:
+      - "La dernière commande arrivée écrase la première"
+      - "Les deux commandes sont refusées"
+      - "Une règle écrite avec le client : la première arrivée est servie, l'excédent de la seconde passe « à arbitrer » et le commercial est prévenu"
+      - "Chaque tablette fait foi pour son propre stock"
+    reponse: 2
+    explication: "Le serveur est la référence ; une règle connue d'avance évite les pertes silencieuses et les disputes."
