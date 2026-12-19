@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
+import { KairosLogo } from "@/components/kairos-logo";
 import { Rail } from "@/components/rail";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { UserMenu } from "@/components/user-menu";
@@ -24,18 +25,18 @@ const jetbrains = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Odoo Academy", template: "%s · Odoo Academy" },
+  title: { default: "Kairos Académie", template: "%s · Kairos Académie" },
   description:
     "Devenez expert Odoo : configuration de bout en bout, développement sur mesure, données, hébergement et pilotage de projet.",
-  applicationName: "Odoo Academy",
-  appleWebApp: { capable: true, title: "Academy", statusBarStyle: "default" },
+  applicationName: "Kairos Académie",
+  appleWebApp: { capable: true, title: "Kairos", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#020617" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f5f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#16131f" },
   ],
 };
 
@@ -63,15 +64,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 href="/"
                 className="flex items-center gap-2 font-semibold text-foreground"
               >
-                <span
-                  aria-hidden
-                  className="inline-flex h-8 w-8 items-end justify-center gap-0.5 rounded-xl bg-gradient-to-br from-[#714b67] to-[#017e84] p-1.5"
-                >
-                  <span className="h-1.5 w-1 rounded-sm bg-white" />
-                  <span className="h-2.5 w-1 rounded-sm bg-white" />
-                  <span className="h-3.5 w-1 rounded-sm bg-accent" />
+                <KairosLogo className="h-8 w-8" />
+                <span className="whitespace-nowrap">
+                  Kairos <span className="hidden font-normal text-muted sm:inline">Académie</span>
                 </span>
-                Odoo Academy
               </Link>
               <div className="flex items-center gap-4 text-sm">
                 <Link
@@ -92,8 +88,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <main className="min-w-0 flex-1 pb-16 md:pb-0">{children}</main>
           </div>
           <footer className="border-t border-border px-4 py-6 text-center text-xs text-muted">
-            Odoo Academy · plateforme de formation indépendante, non affiliée à
-            Odoo S.A.
+            Kairos Académie · plateforme de formation indépendante, non affiliée à
+            Odoo S.A. Odoo est une marque d&apos;Odoo S.A.
           </footer>
           <ServiceWorkerRegister />
         </SessionProvider>

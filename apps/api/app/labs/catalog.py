@@ -74,6 +74,7 @@ class LabDefinition:
     # "shell" : base modèle propre au lab ; "rpc" : base saine partagée + seed par API ; "aucun" : modules seuls
     seed_mode: str = "shell"
     demo: bool = False  # données de démonstration d'Odoo dans la base modèle (instance libre)
+    pre_script: Path | None = None  # exécuté dans odoo shell après la base, avant les applications
     base_script: Path | None = None  # profil partagé (mode rpc) : données saines communes, exécutées dans odoo shell
     aventure: "Adventure | None" = None
     # Espace de code : le lab demande d'écrire un module (éditeur, bouton « Appliquer »), voir labs/workspace.py.
@@ -94,6 +95,8 @@ class LabDefinition:
             digest.update(self.base_script.read_bytes())
         if self.demo:  # ajouté seulement ici : les bases modèles des labs existants gardent leur nom
             digest.update(b"demo")
+        if self.pre_script is not None:
+            digest.update(self.pre_script.read_bytes())
         return f"{self.template_prefix(version)}{digest.hexdigest()[:8]}"
 
     def template_prefix(self, version: str) -> str:
@@ -210,6 +213,7 @@ def load_sandbox(content_dir: Path) -> LabDefinition | None:
         kind=SANDBOX_ID,
         seed_mode="aucun",
         demo=bool(raw.get("donnees_demo", True)),
+        pre_script=path.parent / raw["preparation"] if raw.get("preparation") else None,
     )
 
 

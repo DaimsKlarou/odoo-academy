@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { KairosLogo } from "@/components/kairos-logo";
 import { QrCode } from "@/components/qr-code";
 import { RequireAuth } from "@/components/require-auth";
 import { ApiError, api } from "@/lib/api";
@@ -51,7 +52,10 @@ function CertificateView({ numero }: { numero: string }) {
       </div>
 
       <article className="rounded-lg border-4 border-double border-brand bg-white p-8 text-center text-neutral-900 sm:p-12">
-        <p className="font-condensed text-sm tracking-[0.3em] text-neutral-500 uppercase">Odoo Academy</p>
+        <div className="flex flex-col items-center gap-3">
+          <KairosLogo className="h-14 w-14 [--logo-deep:#3f2a3b]" />
+          <p className="font-condensed text-sm tracking-[0.3em] text-neutral-500 uppercase">Kairos Académie</p>
+        </div>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">Certificat de grade</h1>
         <p className="mt-8 text-neutral-600">décerné à</p>
         <p className="mt-2 text-3xl font-semibold">{certificate.nom}</p>

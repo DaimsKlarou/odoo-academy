@@ -95,7 +95,7 @@ def forgot_password(
             f"Pour choisir un nouveau mot de passe, ouvrez ce lien (valable {RESET_MINUTES} minutes) :\n{link}\n\n"
             "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
         )
-        background.add_task(send_mail, settings, user.email, "Odoo Academy : réinitialiser le mot de passe", text)
+        background.add_task(send_mail, settings, user.email, "Kairos Académie : réinitialiser le mot de passe", text)
     db.commit()
     # Réponse identique que le compte existe ou non (règle : ne pas révéler les comptes).
     return {"detail": FORGOT_MESSAGE}

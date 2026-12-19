@@ -1,0 +1,132 @@
+id: pos-08
+module: pos
+niveau: intermediaire
+ordre: 8
+titre: "Caissiers et droits, comptabilisation de la session et analyse des ventes"
+duree_minutes: 25
+xp: 40
+lab: pos-deb-1
+contenu: |
+  ## Le besoin : savoir qui encaisse, ce que la caisse a produit en comptabilité, et ce qu'elle rapporte
+  La Superette Marcory Centre a trois caisses et six caissières qui se relaient. Le gérant veut trois choses. D'abord, savoir quelle caissière a encaissé chaque ticket, sans créer six comptes Odoo. Ensuite, empêcher une caissière débutante de rembourser ou de changer un prix. Enfin, voir chaque soir ce que chaque caisse a vendu et la marge dégagée, et que la comptable retrouve ces ventes sans ressaisie.
+
+  Ce chapitre ferme le parcours du Point de vente. Il montre comment Odoo gère les caissiers et leurs droits, ce que la clôture d'une session écrit en comptabilité, et où lire les ventes.
+
+  ## Deux niveaux de droits : les utilisateurs Odoo
+  Tout commence par les droits de l'utilisateur Odoo, dans Paramètres › Utilisateurs, ligne *Point de vente* :
+  - **Utilisateur** : ouvre une caisse, encaisse, ferme sa session.
+  - **Administrateur** : en plus, configure les caisses, les modes de paiement et les articles, et voit toutes les sessions.
+
+  Un caissier n'a besoin que du droit *Utilisateur*. Le droit *Administrateur* est réservé au gérant ou au responsable des caisses. C'est la même règle que dans le lab de ce module : la caissière du kiosque est *Utilisateur*, jamais *Administrateur*.
+
+  ## Les caissiers sans compte Odoo : se connecter avec les employés
+  Créer un compte Odoo par caissière coûte une licence par personne et oblige chacune à retenir un mot de passe. Odoo propose une autre voie, dans les paramètres de la caisse : l'option **Se connecter avec Employés** (module *pos_hr*).
+  - Les caissières sont des **employés** (application Employés), pas des utilisateurs.
+  - Au début de son service, chacune choisit son nom sur l'écran de la caisse et tape son **code PIN**, ou scanne son **badge**.
+  - Chaque ticket enregistre l'employée qui l'a encaissé. Un bouton **cadenas** verrouille l'écran quand elle s'absente.
+  - La session reste ouverte au nom de l'utilisateur Odoo qui l'a ouverte, par exemple le gérant.
+
+  Exemple chiffré : 6 caissières sur 3 caisses. Avec des comptes Odoo, 6 utilisateurs ; avec les employés, un seul utilisateur pour ouvrir les sessions et 6 fiches employés avec un PIN.
+
+  ## Trois niveaux d'accès à la caisse
+  Avec *Se connecter avec Employés*, la caisse range ses employés dans trois listes :
+  - **Employés avec accès minimal** : encaissent, mais ne peuvent ni saisir une quantité négative ni rembourser. Le pavé de remboursement leur est caché.
+  - **Employés ayant un accès de base** : le rôle de caissier habituel.
+  - **Employés ayant un accès de manager** : en plus, ils modifient les paiements d'une commande, retournent au back-office depuis le menu et créent un article depuis la caisse.
+
+  Un employé lié à un utilisateur qui a le droit *Administrateur* du Point de vente est toujours manager à la caisse. La fermeture de la caisse est réservée aux managers et à la personne qui a ouvert la session.
+
+  Pour les prix, une option de la caisse s'ajoute : **Limiter les modifications de prix aux managers**. Une caissière qui tente de changer un prix voit alors un message de refus.
+
+  ## Ce que la clôture écrit en comptabilité
+  Pendant la journée, les tickets ne créent aucune écriture comptable. Tout se passe à la **fermeture de la session** :
+  - Odoo crée **une seule pièce comptable pour toute la session** dans le **Journal du point de vente** : le chiffre d'affaires par compte de vente et par taxe, et la contrepartie de chaque mode de paiement.
+  - Les paiements sont **regroupés par mode de paiement** : un total pour les espèces, un pour le Mobile Money, un pour la carte.
+  - Une commande **facturée** a sa propre facture, au nom du client, dans le journal des factures de la caisse. Elle n'est pas noyée dans la pièce de session.
+  - L'option **Identifier le client** d'un mode de paiement oblige à choisir un client et sépare l'écriture de paiement client par client. C'est utile pour un paiement à crédit ; la clôture est un peu plus lente.
+
+  Exemple chiffré : 412 tickets dans la journée pour 3 850 000 FCFA, dont 2 tickets facturés. La comptable voit une pièce de session et deux factures, pas 412 écritures.
+
+  ## Les écarts de caisse
+  À la fermeture, la caissière compte les espèces. Si le compté diffère de l'attendu, Odoo passe la différence sur les comptes de **perte** ou de **profit** du journal de caisse. Si ces comptes ne sont pas renseignés sur le journal, la clôture s'arrête avec un message d'erreur : c'est à configurer avant la première journée.
+
+  Exemple chiffré : attendu 186 500 FCFA, compté 185 000 FCFA. Odoo passe 1 500 FCFA en perte, et l'écart reste visible sur la session, avec la caissière qui l'a fermée.
+
+  ## Lire les ventes : le menu Analyse
+  Le menu **Analyse** du Point de vente propose deux outils :
+  - **Commandes** : l'analyse des ventes en tableau croisé ou en graphique. On regroupe par caisse, session, catégorie de produits, mode de paiement ou vendeur, et on affiche la quantité, le total, la remise totale et la **marge**.
+  - **Détails des ventes** : un rapport imprimable pour une période et une ou plusieurs caisses, avec les ventes par produit, les paiements et les taxes. C'est le rapport de fin de journée du gérant.
+
+  La marge n'est juste que si le **coût** des articles est juste. Un coût vide ou ancien donne une marge fausse. C'est un point à vérifier avec le client avant de lui promettre des chiffres de rentabilité par caisse.
+
+  ## Bonne pratique : préparer les droits avant l'ouverture
+  Avant le premier jour, faites avec le gérant la liste des caissières et de leur niveau : minimal pour une nouvelle, de base pour les autres, manager pour la responsable. Créez les fiches employés avec un PIN, activez *Se connecter avec Employés* et remplissez les trois listes. Vérifiez enfin les comptes de perte et de profit du journal de caisse.
+
+  ## Erreur à éviter : donner le droit Administrateur pour « débloquer » une caissière
+  Quand une caissière ne peut pas rembourser, la tentation est de lui donner le droit *Administrateur* du Point de vente. Elle peut alors modifier les caisses, les modes de paiement et les prix de tout le magasin. La bonne réponse est de la passer en accès de base ou de manager à la caisse, ou de faire valider le remboursement par la responsable.
+
+  ## Au client : « chaque ticket a un nom, chaque soir a une pièce »
+  « Chaque caissière se connecte avec son code. Chaque ticket porte son nom, et les gestes sensibles sont réservés à la responsable. À la fermeture, Odoo écrit une seule pièce comptable par caisse et par session, plus les factures demandées par les clients. Le soir, vous lisez les ventes et la marge par caisse dans le menu Analyse. »
+
+  ## À retenir
+  - Droit Odoo *Utilisateur* pour encaisser, *Administrateur* pour configurer : jamais *Administrateur* pour une caissière.
+  - *Se connecter avec Employés* : PIN ou badge, sans compte Odoo ; trois niveaux d'accès (minimal, de base, manager).
+  - *Limiter les modifications de prix aux managers* protège les prix.
+  - Une pièce comptable par session dans le Journal du point de vente ; une facture à part pour chaque commande facturée.
+  - Les écarts de caisse vont sur les comptes de perte et de profit du journal de caisse, à renseigner avant le premier jour.
+  - Menu Analyse : *Commandes* pour la marge par caisse, *Détails des ventes* pour le rapport du soir.
+questions:
+  - id: q1
+    enonce: "Le gérant ne veut pas créer un compte Odoo pour chacune de ses six caissières, mais veut savoir qui a encaissé chaque ticket. Que proposez-vous ?"
+    choix:
+      - "Un seul compte Odoo partagé par toutes les caissières"
+      - "Activer Se connecter avec Employés : chaque caissière est un employé avec un code PIN"
+      - "Créer six caisses, une par caissière"
+      - "Noter le nom de la caissière dans la note de chaque ticket"
+    reponse: 1
+    explication: "Avec Se connecter avec Employés, chaque caissière choisit son nom et tape son PIN ; chaque ticket enregistre l'employée qui l'a encaissé."
+  - id: q2
+    enonce: "Une caissière nouvellement embauchée ne doit pas pouvoir rembourser. Quel réglage choisissez-vous ?"
+    choix:
+      - "La mettre dans les employés avec accès minimal"
+      - "Lui retirer le droit Utilisateur du Point de vente"
+      - "Désactiver les remboursements pour toute la caisse"
+      - "Lui donner le droit Administrateur"
+    reponse: 0
+    explication: "L'accès minimal cache le pavé de remboursement et interdit les quantités négatives."
+  - id: q3
+    enonce: "Une caisse a fait 412 tickets dans la journée, dont 2 facturés à des clients. Que trouve la comptable après la fermeture de la session ?"
+    choix:
+      - "412 écritures, une par ticket"
+      - "Rien, il faut lancer un export"
+      - "Une pièce de session dans le Journal du point de vente et deux factures"
+      - "Deux factures seulement"
+    reponse: 2
+    explication: "La clôture crée une seule pièce pour la session ; chaque commande facturée garde sa propre facture."
+  - id: q4
+    enonce: "À la première fermeture, la caissière compte 1 500 FCFA de moins que prévu et la clôture s'arrête sur une erreur. Quelle est la cause la plus probable ?"
+    choix:
+      - "Les espèces ne peuvent jamais présenter d'écart"
+      - "La caissière n'a pas le droit Administrateur"
+      - "La session doit d'abord être facturée"
+      - "Le journal de caisse n'a pas de compte de perte renseigné"
+    reponse: 3
+    explication: "Odoo passe l'écart sur le compte de perte ou de profit du journal de caisse ; sans ce compte, la clôture s'arrête."
+  - id: q5
+    enonce: "Le gérant trouve la marge de la caisse 2 anormalement élevée dans Analyse › Commandes. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Le nombre de caissières de la caisse 2"
+      - "Le coût des articles vendus, souvent vide ou ancien"
+      - "Le mode de paiement par défaut"
+      - "Le PIN des caissières"
+    reponse: 1
+    explication: "La marge est le prix de vente moins le coût : un coût vide ou faux donne une marge fausse."
+  - id: q6
+    enonce: "Une caissière modifie les prix à la caisse pour faire plaisir à des clients. Que configurez-vous, sans lui retirer l'accès à la caisse ?"
+    choix:
+      - "Supprimer la liste de prix de la caisse"
+      - "Passer tous les articles en prix zéro"
+      - "Activer Limiter les modifications de prix aux managers"
+      - "Lui donner un accès de manager"
+    reponse: 2
+    explication: "Cette option de la caisse réserve le changement de prix aux managers ; les autres reçoivent un refus."

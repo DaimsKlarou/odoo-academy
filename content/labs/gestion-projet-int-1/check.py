@@ -45,11 +45,11 @@ def camions(ctx):
         return False, "Les deux camions doivent être rangés sous le même emplacement « Camions »."
     parent = ctx.odoo.search_read("stock.location", [("id", "=", c1["location_id"][0])], ["name", "usage"])[0]
     if parent["usage"] != "view":
-        return False, f"« {parent['name']} » regroupe les camions sans contenir de stock : il doit être de type Vue."
+        return False, f"« {parent['name']} » regroupe les camions sans contenir de stock : il doit être de type Virtuel."
     inside = ctx.odoo.search_count("stock.location", [("id", "=", parent["id"]), ("id", "child_of", _warehouse(ctx.odoo)["view_location_id"][0])])
     if not inside:
         return False, f"« {parent['name']} » doit se trouver dans le dépôt de Vridi."
-    return True, f"Camion 01 et Camion 02 rangés sous « {parent['name']} » (type Vue)."
+    return True, f"Camion 01 et Camion 02 rangés sous « {parent['name']} » (type Virtuel)."
 
 
 def chargement(ctx):
@@ -178,7 +178,7 @@ def garde_conservation(ctx):
 
 CHECKS = [
     ("reglages", "Emplacements et routes activés", reglages),
-    ("camions", "Camions rangés sous un emplacement de type Vue", camions),
+    ("camions", "Camions rangés sous un emplacement Virtuel", camions),
     ("chargement", "Type d'opération « Chargement camion »", chargement),
     ("charge-du-matin", "Chargement du Camion 01 validé", charge_du_matin),
     ("reassort", "Réassort automatique du Camion 01", reassort),

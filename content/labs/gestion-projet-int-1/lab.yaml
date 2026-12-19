@@ -19,7 +19,7 @@ ticket:
     ni ce qui manque. Nous voulons que chaque camion soit suivi dans Odoo comme un petit dépôt qui roule :
     - Activez ce qu'il faut pour gérer des emplacements et des routes en plusieurs étapes.
     - Créez dans le dépôt un emplacement « Camions » qui regroupe « Camion 01 » et « Camion 02 ». Les camions
-      contiennent du stock ; « Camions » ne sert qu'à les ranger.
+      contiennent du stock ; « Camions » ne sert qu'à les ranger (type d'emplacement Virtuel).
     - Créez un type d'opération « Chargement camion » : un transfert interne qui part du stock du dépôt.
     - Ce matin, le Camion 01 a chargé 40 yaourts nature 1 L : enregistrez et validez ce chargement.
     - Le Camion 01 ne doit jamais partir avec moins de 20 yaourts nature ; on le recharge jusqu'à 60, depuis le
@@ -34,7 +34,7 @@ ticket:
 
 objectifs:
   - Activer les emplacements de stockage et les routes en plusieurs étapes
-  - Ranger « Camion 01 » et « Camion 02 » (emplacements internes) sous un emplacement « Camions » de type Vue
+  - Ranger « Camion 01 » et « Camion 02 » (emplacements internes) sous un emplacement « Camions » de type Virtuel (ne contient pas de stock)
   - Créer le type d'opération « Chargement camion » (transfert interne depuis le stock du dépôt)
   - Valider le chargement de 40 yaourts nature 1 L dans le Camion 01
   - Réassort automatique du Camion 01 en yaourt nature (min 20, max 60) depuis le stock du dépôt

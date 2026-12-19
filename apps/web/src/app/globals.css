@@ -4,19 +4,21 @@
  * Charte « plan de travail du consultant » (cahier des charges, section Design).
  * Les noms historiques (brand, surface, muted, border, accent…) sont conservés et reliés à la nouvelle charte.
  */
-/* Charte OdooLab : surfaces ardoise, violet Odoo (#714B67), sarcelle et ambre. Sombre par défaut (système). */
+/* Charte Kairos Académie : prune, sarcelle et une touche d'ambre ; fonds et encres légèrement prune. Sombre par défaut (système). */
 :root {
-  --background: #f8fafc;
+  --background: #f7f5f9;
   --surface: #ffffff;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
+  --foreground: #1e1a2b;
+  --muted: #6b6478;
+  --border: #e4dfea;
   --brand: #714b67;
-  --brand-strong: #57374f;
+  --brand-strong: #3f2a3b;
   --accent: #b45309;
-  --teal: #017e84;
+  --teal: #01767c;
   --ok: #047857;
-  --bad: #dc2626;
+  --bad: #c62828;
+  /* Prune profond de l'emblème (kairos-logo.tsx) : plus clair en sombre pour rester visible sur la nuit */
+  --logo-deep: #3f2a3b;
   --term-bg: #020617;
   --term-text: #e2e8f0;
   --term-ok: #6ee7b7;
@@ -32,32 +34,34 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #020617;
-    --surface: #0f172a;
-    --foreground: #f1f5f9;
-    --muted: #94a3b8;
-    --border: #1e293b;
+    --background: #16131f;
+    --surface: #211c2d;
+    --foreground: #f3f0f7;
+    --muted: #a39bb0;
+    --border: #342d42;
     --brand: #c4a1ba;
     --brand-strong: #e3cbdc;
     --accent: #fbbf24;
-    --teal: #2dd4bf;
+    --teal: #4fc3be;
     --ok: #34d399;
     --bad: #f87171;
+    --logo-deep: #8e6a86;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #020617;
-  --surface: #0f172a;
-  --foreground: #f1f5f9;
-  --muted: #94a3b8;
-  --border: #1e293b;
+  --background: #16131f;
+  --surface: #211c2d;
+  --foreground: #f3f0f7;
+  --muted: #a39bb0;
+  --border: #342d42;
   --brand: #c4a1ba;
   --brand-strong: #e3cbdc;
   --accent: #fbbf24;
-  --teal: #2dd4bf;
+  --teal: #4fc3be;
   --ok: #34d399;
   --bad: #f87171;
+  --logo-deep: #8e6a86;
 }
 
 @theme inline {

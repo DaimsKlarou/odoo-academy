@@ -1,0 +1,157 @@
+module: pos
+niveau: debutant
+questions:
+  - id: t01
+    enonce: Une boutique ouvre un deuxième point de vente. Peut-il partager le mode de paiement Espèces de la première caisse ?
+    choix:
+      - Oui, un mode de paiement sert à toutes les caisses
+      - Non, un mode de paiement en espèces n'appartient qu'à une seule caisse
+      - Oui, à condition d'utiliser la même session
+      - Non, une seule caisse par société est possible
+    reponse: 1
+    explication: Odoo interdit qu'un mode de paiement en espèces serve à plusieurs caisses ; chaque caisse a son propre journal d'espèces.
+  - id: t02
+    enonce: Quel champ de l'article le rend vendable à la caisse ?
+    choix: [Peut être vendu, Disponible dans le PdV, Peut être acheté, Suivre l'inventaire]
+    reponse: 1
+    explication: Un article n'apparaît à la caisse que s'il est disponible dans le point de vente.
+  - id: t03
+    enonce: Quel droit Odoo donner à un caissier qui encaisse et ferme sa session ?
+    choix:
+      - Point de vente / Administrateur
+      - Point de vente / Utilisateur
+      - Administration / Paramètres
+      - Aucun droit, la caisse est publique
+    reponse: 1
+    explication: Le droit Utilisateur suffit pour encaisser ; Administrateur sert à configurer les caisses.
+  - id: t04
+    enonce: Le Mobile Money est saisi à la main par la caissière, sans terminal relié. Quel type de mode de paiement créer ?
+    choix:
+      - Espèces, avec un journal de caisse
+      - Banque, avec un journal de banque
+      - Compte client
+      - Carte cadeau
+    reponse: 1
+    explication: Un paiement électronique saisi à la main est un mode de paiement de type banque, sur un journal de banque.
+  - id: t05
+    enonce: À quel moment la caisse crée-t-elle les écritures comptables des ventes du jour ?
+    choix:
+      - À chaque ticket
+      - À la fermeture de la session
+      - Une fois par mois
+      - Jamais, il faut les saisir
+    reponse: 1
+    explication: La clôture de la session crée une pièce comptable pour toute la session.
+  - id: t06
+    enonce: Où va un écart entre les espèces comptées et les espèces attendues à la fermeture ?
+    choix:
+      - Il est ignoré
+      - Sur les comptes de perte ou de profit du journal de caisse
+      - Dans les ventes
+      - Sur le compte du client
+    reponse: 1
+    explication: L'écart est passé en perte ou en profit selon son signe ; ces comptes doivent être renseignés sur le journal.
+  - id: t07
+    enonce: Depuis quel emplacement la caisse fait-elle sortir le stock vendu ?
+    choix:
+      - Toujours le stock principal de la société
+      - L'emplacement source du type d'opération de la caisse
+      - L'emplacement du client
+      - Aucun, la caisse ne gère pas le stock
+    reponse: 1
+    explication: Chaque caisse a un type d'opération ; son emplacement source par défaut est celui d'où sortent les articles vendus.
+  - id: t08
+    enonce: Comment rembourser un article rendu par un client à la caisse ?
+    choix:
+      - Supprimer la vente d'origine
+      - Retrouver la commande dans la liste des commandes et la rembourser
+      - Créer un avoir en comptabilité
+      - Modifier le stock à la main
+    reponse: 1
+    explication: Le remboursement part de la commande d'origine ; il crée une ligne négative liée à la ligne remboursée.
+  - id: t09
+    enonce: Un client demande une facture à son nom pour un achat à la caisse. Que fait la caissière ?
+    choix:
+      - Elle choisit le client et demande la facture avant de valider le paiement
+      - Elle ne peut rien faire, la caisse ne facture pas
+      - Elle crée un devis dans Ventes
+      - Elle imprime deux tickets
+    reponse: 0
+    explication: Avec un client choisi et la facture demandée, la commande a sa propre facture, à part de la pièce de session.
+  - id: t10
+    enonce: Le réseau tombe pendant une vente. Que devient la commande payée ?
+    choix:
+      - Elle est perdue
+      - Elle est gardée sur l'appareil et envoyée au serveur au retour du réseau
+      - Elle est annulée
+      - Elle bloque la caisse jusqu'au retour du réseau
+    reponse: 1
+    explication: La caisse continue hors ligne ; les commandes en attente sont envoyées dès que la connexion revient.
+  - id: t11
+    enonce: Pourquoi une commande renvoyée deux fois après une coupure ne crée-t-elle pas de doublon ?
+    choix:
+      - La caissière la supprime
+      - Chaque commande a un identifiant unique (uuid) vérifié par le serveur
+      - Le serveur compare les montants
+      - Les doublons sont fusionnés le soir
+    reponse: 1
+    explication: Le serveur retrouve la commande par son uuid et ne la recrée pas si elle est déjà payée.
+  - id: t12
+    enonce: Où configurer une promotion de -10 % utilisable à la caisse ?
+    choix:
+      - Dans un programme de type Promotion, avec l'option Point de vente cochée
+      - Dans le prix de vente de l'article
+      - Dans les droits du caissier
+      - Dans le journal de caisse
+    reponse: 0
+    explication: Les programmes de fidélité et de promotion valent pour les ventes, pour la caisse ou les deux.
+  - id: t13
+    enonce: Le gérant veut savoir quelle caissière a encaissé chaque ticket sans créer un compte Odoo par caissière. Quelle option activer ?
+    choix:
+      - Se connecter avec Employés
+      - Plusieurs sessions par caisse
+      - Identifier le client
+      - Limiter les modifications de prix aux managers
+    reponse: 0
+    explication: Chaque caissière devient un employé avec un code PIN ou un badge.
+  - id: t14
+    enonce: Avec Se connecter avec Employés, quel niveau empêche une caissière de rembourser ?
+    choix: [Accès minimal, Accès de base, Accès de manager, Administrateur]
+    reponse: 0
+    explication: L'accès minimal cache le pavé de remboursement et interdit les quantités négatives.
+  - id: t15
+    enonce: Où lire la marge réalisée par chaque caisse ?
+    choix:
+      - Analyse › Commandes, regroupé par point de vente
+      - Dans le journal de caisse
+      - Sur la fiche de l'article
+      - Dans les paramètres de la caisse
+    reponse: 0
+    explication: L'analyse des commandes affiche quantités, totaux et marge, regroupés par caisse, session ou catégorie.
+  - id: t16
+    enonce: Que faut-il faire avant d'ouvrir une session sur une tablette qui partira sur un stand sans réseau ?
+    choix:
+      - Rien, la session peut s'ouvrir hors ligne
+      - Ouvrir la session tant que le réseau est disponible
+      - Désactiver le stock
+      - Fermer toutes les autres caisses
+    reponse: 1
+    explication: Le hors ligne permet de continuer une session déjà chargée, pas d'en ouvrir une.
+  - id: t17
+    enonce: À la clôture, comment les paiements d'une session sont-ils comptabilisés par défaut ?
+    choix:
+      - Un paiement par ticket
+      - Un total par mode de paiement
+      - Un seul total, tous modes confondus
+      - Ils ne sont pas comptabilisés
+    reponse: 1
+    explication: Les paiements sont regroupés par mode, sauf si l'option Identifier le client sépare l'écriture par client.
+  - id: t18
+    enonce: Un camion de livraison doit vendre depuis son propre stock avec une tablette. Que configurez-vous sur sa caisse ?
+    choix:
+      - Un type d'opération dont l'emplacement source est l'emplacement du camion
+      - Un nouvel entrepôt par vente
+      - Une liste de prix spéciale
+      - Rien, la caisse vend toujours depuis le dépôt
+    reponse: 0
+    explication: Le type d'opération de la caisse détermine l'emplacement d'où sortent les articles vendus.

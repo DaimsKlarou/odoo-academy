@@ -80,7 +80,7 @@ def test_profile_validation(client, make_user):
     assert client.put("/me/profile", json={**PROFILE, "version": "16"}, headers=headers).status_code == 422
     assert client.put("/me/profile", json={**PROFILE, "minutes_par_jour": 10}, headers=headers).status_code == 422
     assert (
-        client.put("/me/profile", json={**PROFILE, "modules_prioritaires": ["pos"]}, headers=headers).status_code == 422
+        client.put("/me/profile", json={**PROFILE, "modules_prioritaires": ["helpdesk"]}, headers=headers).status_code == 422
     )
     assert client.put("/me/profile", json={**PROFILE, "xp": 1000}, headers=headers).status_code == 422
     assert client.put("/me/profile", json=PROFILE).status_code == 403  # CSRF

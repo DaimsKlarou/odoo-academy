@@ -179,7 +179,7 @@ def run_start(
         session.phase = "pret"
         session.url = started.url
         session.secrets = crypto.encrypt(settings.secret_key, started.secrets)
-        if lab.kind == SANDBOX_ID:
+        if session.lab_id == SANDBOX_ID:
             # Instance libre : durée fixe à partir du moment où elle est prête, jamais prolongée ensuite.
             session.expires_at = utcnow() + timedelta(minutes=settings.sandbox_minutes)
         db.commit()

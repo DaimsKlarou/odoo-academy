@@ -97,6 +97,14 @@ Exercices courts, générés ou tirés d'une banque, à refaire autant qu'on veu
 **+15 XP** par exercice réussi sans correction, **plafonné à 300 XP par catégorie** : on s'entraîne, on ne
 « farme » pas d'XP.
 
+### Instance libre (bac à sable)
+
+Un Odoo 19 Enterprise rempli des données de démonstration, pour essayer un paramétrage sans consigne (comme un
+runbot). Ouvert à tout apprenant connecté, sans prérequis ; l'apprenant y est administrateur et peut installer
+d'autres applications. **Pas de note ni d'XP.** L'instance s'arrête **40 minutes après son démarrage**, sans
+prolongation, avec un avertissement 5 minutes avant ; rien n'est conservé et chaque lancement repart d'une base
+neuve. Elle occupe une place de lab et compte comme le lab en cours de l'apprenant.
+
 ## 7. Fiches (bibliothèque)
 
 Mémos consultables à tout moment, y compris pendant un lab : ORM et domaines, champs et décorateurs,

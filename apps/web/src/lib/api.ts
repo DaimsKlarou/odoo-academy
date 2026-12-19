@@ -194,6 +194,17 @@ export function labStateLabel(status: LabSession["status"]): string {
   }
 }
 
+/** Instance libre (bac à sable) : Odoo de démonstration, sans note ni XP, arrêté `minutes` après être prêt. */
+export type Sandbox = {
+  titre: string;
+  description: string;
+  odoo_version: string;
+  applications: string[];
+  minutes: number;
+  session: LabSession | null;
+  autre_lab: string | null; // un autre lab est ouvert : il faut l'arrêter avant
+};
+
 export type CheckResponse = {
   passed: boolean;
   results: CheckResult[];

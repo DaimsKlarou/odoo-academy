@@ -3,6 +3,8 @@
 titre: Instance Odoo libre
 version: 19
 donnees_demo: true
+# Avant les applications : la société de démonstration passe en Côte d'Ivoire (plan SYSCOHADA, FCFA).
+preparation: preparation.py
 # Applications installées d'office ; l'apprenant est administrateur et peut en installer d'autres.
 odoo_modules: [crm, sale_management, purchase, stock, accountant, point_of_sale]
 applications: [CRM, Ventes, Achats, Inventaire, Comptabilité, Point de vente]

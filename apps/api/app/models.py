@@ -282,6 +282,9 @@ class Note(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(120))
     body: Mapped[str] = mapped_column(Text, default="")
+    # Note prise pendant un cours : la leçon et la diapo (0 = titre), comme l'horodatage d'une vidéo.
+    lesson_id: Mapped[str | None] = mapped_column(String(64), index=True, default=None)
+    slide: Mapped[int | None] = mapped_column(Integer, default=None)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 

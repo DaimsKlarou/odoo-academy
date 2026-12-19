@@ -6,9 +6,10 @@
  */
 import Link from "next/link";
 import { useState } from "react";
+import { KairosLogo } from "@/components/kairos-logo";
 
 const POINTS = [
-  "13 modules Odoo de bout en bout, de la configuration au code",
+  "14 modules Odoo de bout en bout, de la configuration au code",
   "De vraies instances Odoo à dépanner, corrigées automatiquement",
   "Progression, classement et certificats vérifiables",
 ];
@@ -132,15 +133,10 @@ export function AuthShell({
         />
         <div className="relative">
           <Link href="/" className="flex items-center gap-3 text-xl font-extrabold">
-            <span
-              aria-hidden
-              className="inline-flex h-10 w-10 items-end justify-center gap-0.5 rounded-xl bg-gradient-to-br from-[#714b67] to-[#017e84] p-2"
-            >
-              <span className="h-2 w-1 rounded-sm bg-white" />
-              <span className="h-3.5 w-1 rounded-sm bg-white" />
-              <span className="h-5 w-1 rounded-sm bg-amber-300" />
+            <KairosLogo className="h-11 w-11 [--logo-deep:#8e6a86]" />
+            <span>
+              Kairos <span className="font-normal text-slate-300">Académie</span>
             </span>
-            Odoo Academy
           </Link>
           <p className="mt-16 font-mono text-xs tracking-[0.25em] text-[#c4a1ba]">CAMPUS · ABIDJAN</p>
           <h2 className="mt-4 text-5xl leading-[1.08] font-extrabold">
@@ -168,7 +164,7 @@ export function AuthShell({
             Visiter la ville sans compte →
           </Link>
         </div>
-        <p className="relative mt-10 text-sm text-slate-400">© Odoo Academy · Formation aux métiers d&apos;Odoo</p>
+        <p className="relative mt-10 text-sm text-slate-400">© Kairos Académie · Formation aux métiers des ERP</p>
       </section>
 
       <section className="flex items-center justify-center px-6 py-12">

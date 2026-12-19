@@ -208,6 +208,20 @@ class DockerLabBackend:
             build = f"{template}_build"
             self._psql(f'DROP DATABASE IF EXISTS "{build}" WITH (FORCE)')
             logger.info("Construction de la base modèle %s", template)
+            if lab.pre_script is not None:
+                # Avant les applications : base seule, puis script de préparation (ex. pays de la société de
+                # démonstration). Les modules propres à un pays s'installent selon le pays des sociétés.
+                self._run_odoo_once(
+                    version,
+                    f"-d {build} -i base {demo_flag(version, lab.demo)} --stop-after-init --log-level=warn",
+                    self._admin_env(),
+                )
+                self._run_odoo_once(
+                    version,
+                    f"shell -d {build} --no-http --log-level=warn < /lab/{lab.pre_script.name}",
+                    self._admin_env(),
+                    {str(lab.pre_script.parent): {"bind": "/lab", "mode": "ro"}},
+                )
             self._run_odoo_once(
                 version,
                 f"-d {build} -i {','.join(lab.odoo_modules)} {demo_flag(version, lab.demo)} --stop-after-init "

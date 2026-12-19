@@ -152,7 +152,7 @@ async def _lifespan(app: FastAPI):
 def create_app(settings: Settings | None = None, engine=None, lab_backend=None) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(
-        title="Odoo Academy API",
+        title="Kairos Académie API",
         version="0.1.0",
         lifespan=_lifespan,
         debug=False,  # jamais de trace renvoyée au client (règle 20)

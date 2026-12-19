@@ -36,6 +36,15 @@ d'apprenants lancent un lab en même temps, et jusqu'où la plateforme peut mont
   sa première observation (`labs_orphan_grace_minutes`). Les modèles `tpl_*` ne sont jamais touchés.
 - **Pas de redémarrage automatique** des conteneurs (`restart: no`) : après un redémarrage de Docker, l'API relance
   les labs qui ont une session ; un conteneur sans session ne revient jamais tout seul.
+- **Instance libre (bac à sable)** : un Odoo 19 de démonstration (`content/bac-a-sable/instance.yaml`, route
+  `/bac-a-sable`), ouvert à tout apprenant connecté. Il passe par la même file, les mêmes places (`labs_max_active`)
+  et le même gardien qu'un lab, et compte comme le lab en cours de l'apprenant. Sa fin est fixée **40 min après qu'il
+  est prêt** (`sandbox_minutes`) et n'est jamais repoussée : ni la reprise après une veille, ni un passage dans la file
+  ne la prolongent. Les règles d'inactivité (veille à 10 min, suppression à 30 min) s'appliquent aussi. Base modèle
+  `tpl_bac_a_sable_v19_*` : données de démonstration d'Odoo, société de démonstration placée en Côte d'Ivoire avant
+  l'installation des applications (`preparation.py`, l'image ne contient que les localisations enseignées) ; comptes
+  de démonstration (`demo`, `portal`) verrouillés par un mot de passe aléatoire. Mesuré le 18/12/2026 en local :
+  construction de la base modèle 2 min 12 s (une fois), puis instance prête en ~7 s.
 - **Gardien unique** : l'API tourne en 2 processus ; un verrou consultatif PostgreSQL (`pg_try_advisory_lock`) désigne
   celui qui nettoie, pour éviter les doubles suppressions.
 

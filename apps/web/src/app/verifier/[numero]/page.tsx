@@ -29,7 +29,7 @@ export default function VerifyPage() {
       )}
       {data && (
         <div className="panel mt-6 border-l-4 border-l-ok p-5">
-          <p className="font-medium text-ok">✓ Certificat authentique délivré par Odoo Academy</p>
+          <p className="font-medium text-ok">✓ Certificat authentique délivré par Kairos Académie</p>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted">Titulaire</dt>
             <dd className="font-medium">{data.nom}</dd>

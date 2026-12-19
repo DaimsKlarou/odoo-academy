@@ -1,10 +1,10 @@
 /*
- * Service worker d'Odoo Academy.
+ * Service worker de Kairos Académie.
  * Volontairement minimal : il n'affiche qu'une page « hors ligne » quand le réseau manque.
  * Il ne met JAMAIS en cache les pages de l'apprenant ni les réponses d'API : un appareil
  * partagé ne doit pas révéler la progression ou les données d'un autre apprenant.
  */
-const CACHE = "academy-shell-v1";
+const CACHE = "academy-shell-v2"; // v2 : nouvelles icônes Kairos Académie
 const OFFLINE_URL = "/hors-ligne";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
 

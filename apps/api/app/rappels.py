@@ -42,7 +42,7 @@ def send_daily_reminders(db: Session, settings: Settings, now: datetime) -> int:
             "Modifier l'heure du rappel ou le désactiver : Réglages."
         )
         try:
-            send_mail(settings, user.email, "Odoo Academy : votre objectif du jour", text)
+            send_mail(settings, user.email, "Kairos Académie : votre objectif du jour", text)
         except Exception:
             logger.exception("Rappel non envoyé à l'utilisateur %s", user.id)
             continue

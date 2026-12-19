@@ -53,6 +53,20 @@ def test_notes_are_private(client, make_user):
     assert client.delete(f"/notes/{note['id']}", headers=_h(csrf)).status_code == 404
 
 
+def test_notes_taken_in_a_lesson_keep_their_slide(client, make_user):
+    make_user()
+    csrf = login(client)
+    client.post("/notes", json={"title": "Libre", "body": "x"}, headers=_h(csrf))
+    for slide in (3, 1):
+        payload = {"title": "POS", "body": f"diapo {slide}", "lesson_id": "pos-01", "slide": slide}
+        assert client.post("/notes", json=payload, headers=_h(csrf)).status_code == 201
+    notes = client.get("/notes", params={"lecon": "pos-01"}).json()
+    assert [n["slide"] for n in notes] == [1, 3] and all(n["lesson_id"] == "pos-01" for n in notes)
+    assert len(client.get("/notes").json()) == 3
+    bad = {"title": "x", "lesson_id": "../etc", "slide": 1}
+    assert client.post("/notes", json=bad, headers=_h(csrf)).status_code == 422
+
+
 def test_showcase_medal_and_leaderboard_privacy(client, make_user, db, clock):
     user = make_user()
     make_user(email="autre@academy-demo.ci", pseudo="discret")  # sans participation : invisible
