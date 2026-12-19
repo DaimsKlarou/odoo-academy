@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AvatarPicker } from "@/components/avatar-picker";
 import { RequireAuth } from "@/components/require-auth";
@@ -15,6 +16,7 @@ function Settings() {
   const [next, setNext] = useState("");
   const [pwMessage, setPwMessage] = useState<string | null>(null);
   const [pseudo, setPseudo] = useState(user?.pseudo ?? "");
+  const [bio, setBio] = useState(user?.bio ?? "");
   const [resetPassword, setResetPassword] = useState("");
   const [resetMessage, setResetMessage] = useState<string | null>(null);
   if (!user) return null;
@@ -123,7 +125,18 @@ function Settings() {
       </section>
 
       <section className="panel mt-6 space-y-4 p-5">
-        <h2 className="font-semibold">Classement</h2>
+        <h2 className="font-semibold">Profil public et classement</h2>
+        <p className="text-sm text-muted">
+          Les autres membres voient votre pseudo, votre photo, votre grade, votre bio, vos publications et votre vitrine — jamais votre nom ni votre e-mail.
+          {user.pseudo && (
+            <>
+              {" "}
+              <Link href={`/membres/${encodeURIComponent(user.pseudo)}`} className="font-semibold text-brand">
+                Voir mon profil
+              </Link>
+            </>
+          )}
+        </p>
         <label className="block text-sm">
           Pseudo (visible des autres apprenants, jamais votre nom)
           <span className="mt-1 flex gap-2">
@@ -146,6 +159,31 @@ function Settings() {
             onChange={(e) => save({ leaderboard_opt_in: e.target.checked })}
           />
           Participer au classement
+        </label>
+        <label className="block text-sm">
+          Bio ({bio.length}/280)
+          <textarea
+            className="field min-h-20"
+            maxLength={280}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Consultante en reconversion, passionnée par les achats et la logistique."
+          />
+          <button type="button" className="btn-secondary mt-2" disabled={bio === (user.bio ?? "")} onClick={() => save({ bio })}>
+            Enregistrer la bio
+          </button>
+        </label>
+      </section>
+
+      <section className="panel mt-6 space-y-3 p-5">
+        <h2 className="font-semibold">Messagerie</h2>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={user.accepts_connections} onChange={(e) => save({ accepts_connections: e.target.checked })} />
+          Recevoir des demandes de connexion
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={user.message_email} onChange={(e) => save({ message_email: e.target.checked })} />
+          M&apos;envoyer un e-mail quand un message privé reste non lu 15 minutes (au plus un par conversation et par jour)
         </label>
       </section>
 

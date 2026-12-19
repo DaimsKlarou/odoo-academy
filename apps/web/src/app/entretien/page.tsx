@@ -15,6 +15,8 @@ type Overview = {
     contenu_disponible: boolean;
     recruteur: Recruteur | null;
     conditions: { label: string; ok: boolean }[];
+    versions: string[];
+    version_ok: boolean;
     conditions_ok: boolean;
     cooldown_until: string | null;
     en_cours: string | null;
@@ -441,6 +443,13 @@ function Interview() {
                 <li>Réussite : 70 de moyenne et au moins 50 à chaque épreuve. En cas d&apos;échec : 48 h d&apos;attente.</li>
                 <li>Réussi : nouveau grade, 500 XP et un certificat vérifiable.</li>
               </ul>
+              {!cible.version_ok && (
+                <p className="mt-4 rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm">
+                  Cet entretien se passe en Odoo {cible.versions.join(", ")} : son exercice pratique n&apos;existe pas
+                  en Odoo {overview.odoo_version}. Vous pouvez changer de version en refaisant le questionnaire
+                  d&apos;orientation.
+                </p>
+              )}
               <p className="mt-5 font-medium">Conditions d&apos;accès</p>
               <ul className="mt-2 space-y-1 text-sm">
                 {cible.conditions.map((c) => (

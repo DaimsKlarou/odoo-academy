@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 
 from app.academie import Question, _question
+from app.labs.catalog import ODOO_VERSIONS
 
 INTERVIEW_PASS = 70  # moyenne des 4 épreuves
 EPREUVE_MIN = 50  # minimum par épreuve
@@ -50,6 +51,8 @@ class Interview:
     situation_ticket: str
     situation: tuple[Question, ...]
     oral: tuple[OralQuestion, ...]
+    # Versions d'Odoo où l'entretien se passe : celles du lab de l'épreuve pratique (tests/test_entretiens.py).
+    versions: tuple[str, ...] = ODOO_VERSIONS
 
 
 def normalize(text: str) -> str:
@@ -86,6 +89,7 @@ def load_interviews(content_dir: Path) -> dict[int, Interview]:
                 )
                 for q in raw["oral"]["questions"]
             ),
+            versions=tuple(str(v) for v in raw.get("versions", ODOO_VERSIONS)),
         )
         if interview.grade in interviews:
             raise ValueError(f"{path} : entretien du grade {interview.grade} en double")

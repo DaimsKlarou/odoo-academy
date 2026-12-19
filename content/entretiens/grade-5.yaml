@@ -1,0 +1,82 @@
+# Entretien d'embauche du grade 5 « Expert technique » (docs/produit/mecaniques.md, section 2).
+# Étude de cas technique inspirée du TP1 : application terrain hors ligne, intégration sans doublon, Mobile Money,
+# performances. Entreprise, recruteur et clients sont fictifs. Les bonnes réponses ne quittent jamais le serveur.
+grade: 5
+modules_requis: [orm, postgresql, api-rest, controleurs, architecture]
+versions: [19]  # le lab api-rest-deb-1 n'existe qu'en Odoo 19
+recruteur:
+  initiales: YB
+  nom: M. Yao Brou
+  poste: Architecte technique principal
+  entreprise: Lagune Conseil ERP (cabinet fictif, Abidjan-Plateau)
+
+technique:
+  tirage: 10
+  questions:
+    - {id: x01, enonce: "Une application envoie deux fois la même vente après une coupure. Quel principe garantit une seule création ?", choix: [L'idempotence par une clé unique fournie par l'appelant, Un délai d'attente plus long, Un second serveur, Le cache du navigateur], reponse: 0}
+    - {id: x02, enonce: "Où placer la clé unique d'une vente reçue par l'API ?", choix: ["Un champ indexé avec contrainte d'unicité, vérifié avant création", Dans le libellé de la commande, Dans un fichier journal, Dans la note interne], reponse: 0}
+    - {id: x03, enonce: "Un rapport lit 200 000 lignes de vente pour un total par client. Le plus efficace est…", choix: [Une agrégation côté base (_read_group / read_group), Une boucle Python sur search(), Un export Excel puis un calcul à la main, Un champ calculé non stocké], reponse: 0}
+    - {id: x04, enonce: "Une recherche sur un champ non indexé de 3 millions de lignes est lente. Que vérifiez-vous d'abord ?", choix: [Le plan d'exécution (EXPLAIN ANALYZE) puis un index adapté, La couleur de la vue, La version de Python, Le nombre d'utilisateurs connectés], reponse: 0}
+    - {id: x05, enonce: "Dans un contrôleur HTTP public qui reçoit un webhook, que faut-il absolument faire ?", choix: [Vérifier une signature ou un secret partagé avant tout traitement, Utiliser sudo() sans contrôle, Accepter toutes les requêtes, Renvoyer l'erreur Python complète], reponse: 0}
+    - {id: x06, enonce: "Un traitement de nuit crée 50 000 écritures et bloque les utilisateurs. Que proposez-vous ?", choix: [Le découper en lots avec commit par lot dans une action planifiée, Le lancer à midi, Augmenter le nombre d'utilisateurs, Supprimer les index], reponse: 0}
+    - {id: x07, enonce: "Que permet l'API JSON-2 d'Odoo 19 par rapport à XML-RPC ?", choix: [Appeler les méthodes des modèles en JSON avec une clé d'API dans l'en-tête, Accéder directement à PostgreSQL, Modifier le code source à distance, Éviter tout contrôle des droits], reponse: 0}
+    - {id: x08, enonce: "Pourquoi éviter qu'une application externe écrive directement dans PostgreSQL ?", choix: ["Elle contourne l'ORM : droits, contraintes, calculs et traçabilité", Parce que c'est plus lent que l'API, Parce que PostgreSQL l'interdit, Aucune raison], reponse: 0}
+    - {id: x09, enonce: "Deux processus modifient la même ligne en même temps. Odoo réagit par…", choix: [Une erreur de sérialisation et une nouvelle tentative de la transaction, Une fusion automatique des valeurs, La perte silencieuse d'une écriture, Un redémarrage du serveur], reponse: 0}
+    - {id: x10, enonce: "Le prefetch de l'ORM sert à…", choix: [Lire les champs de tout un recordset en une requête plutôt qu'enregistrement par enregistrement, Précharger les images, Accélérer la connexion, Traduire les libellés], reponse: 0}
+    - {id: x11, enonce: "Un paiement Mobile Money arrive deux fois par le relevé de l'opérateur. Comment l'éviter ?", choix: ["Rapprocher sur la référence unique de l'opérateur, refusée si déjà enregistrée", Ignorer le relevé, Valider tous les paiements, Supprimer le journal], reponse: 0}
+    - {id: x12, enonce: "Quel ordre d'envoi imposez-vous à l'application terrain ?", choix: ["Commande, puis livraison, puis paiement", "Paiement, puis commande, puis livraison", "Livraison, puis paiement, puis commande", "Peu importe"], reponse: 0}
+    - {id: x13, enonce: "Comment surveiller qu'un camion n'envoie plus rien depuis 4 heures ?", choix: [Une action planifiée qui compare la dernière synchronisation et crée une alerte, Un appel téléphonique chaque heure, Un rapport annuel, Rien n'est possible], reponse: 0}
+    - {id: x14, enonce: "Que signifie un champ Many2one avec index=True ?", choix: [PostgreSQL crée un index sur la colonne pour accélérer recherches et jointures, Le champ devient obligatoire, Le champ est traduit, Le champ est chiffré], reponse: 0}
+    - {id: x15, enonce: "Une route d'API doit répondre vite même avec 2 000 points de vente. Que retournez-vous ?", choix: [Une liste paginée avec seulement les champs utiles, Tous les champs de tous les enregistrements, Un PDF, Le dump de la base], reponse: 0}
+    - {id: x16, enonce: "Une clé d'API d'un intégrateur a fuité. Que faites-vous ?", choix: ["La révoquer, en créer une nouvelle et vérifier les journaux d'accès", Changer le logo, Attendre, Supprimer l'utilisateur administrateur], reponse: 0}
+
+pratique:
+  lab: api-rest-deb-1
+  minutes: 30
+
+situation:
+  client: Glaces de la Lagune SA (distributeur national fictif)
+  interlocuteur: M. Hervé Kouamé, responsable exploitation ERP
+  ticket: |
+    Bonjour,
+    Notre application de livraison (développée par un éditeur) envoie à Odoo 19 les commandes, livraisons
+    et paiements de 60 camions. En zone sans réseau, les opérations attendent sur le téléphone puis partent
+    toutes d'un coup. Le mois dernier : 137 factures en double sur 9 800, 41 paiements Mobile Money introuvables,
+    et un traitement de nuit qui dure 3 h et bloque la comptabilité le matin.
+    L'éditeur demande quelle API utiliser, comment éviter les doublons et comment savoir qu'un camion
+    « s'est tu ». Nous voulons aussi un tableau de bord du soir qui calcule les écarts de stock et de caisse.
+    Que proposez-vous, et qu'est-ce que vous exigez de l'éditeur ?
+  questions:
+    - {id: s1, enonce: "Quelle API recommandez-vous à l'éditeur pour Odoo 19 ?", choix: ["L'API JSON-2 avec une clé d'API par application, liée à un utilisateur aux droits limités", Un accès direct à PostgreSQL, Un compte administrateur partagé, L'envoi de fichiers CSV par e-mail], reponse: 0}
+    - {id: s2, enonce: "Que doit envoyer l'application avec chaque opération ?", choix: ["Un identifiant unique généré sur le téléphone, réutilisé à chaque renvoi", Un nouvel identifiant à chaque envoi, Rien de particulier, Le mot de passe du livreur], reponse: 0}
+    - {id: s3, enonce: "137 doublons sur 9 800 factures du mois : quel taux, et quelle cible ?", choix: ["Environ 1,4 %, cible 0 doublon", "13,7 %, cible 5 %", "0,14 %, aucune cible", "1,4 %, cible 1 %"], reponse: 0, explication: "137 / 9 800 ≈ 1,4 %. Avec l'idempotence, la cible est zéro."}
+    - {id: s4, enonce: "Comment ramenez-vous le traitement de nuit sous 30 minutes ?", choix: ["Agrégations côté base, index sur les colonnes filtrées, traitement par lots avec commit", Un serveur plus gros sans rien changer, Le lancer le samedi seulement, Supprimer le traitement], reponse: 0}
+    - {id: s5, enonce: "Que faire des 41 paiements Mobile Money introuvables ?", choix: [Exiger la référence opérateur à chaque paiement et rapprocher chaque jour avec le relevé, Les ignorer, Les saisir en espèces, Les annuler], reponse: 0}
+    - {id: s6, enonce: "Comment détectez-vous un camion qui « s'est tu » ?", choix: [Date de dernière synchronisation par camion et alerte au-delà d'un seuil, Appeler chaque livreur, Attendre la fin du mois, Compter les factures], reponse: 0}
+    - {id: s7, enonce: "Quel test de réception imposez-vous à l'éditeur ?", choix: ["En zone sans réseau : 3 ventes, rebrancher, puis renvoi forcé : 3 ventes, 0 doublon", Une démonstration au bureau avec le Wi-Fi, Une attestation écrite, Aucun], reponse: 0}
+    - {id: s8, enonce: "Qu'est-ce qui relève d'Odoo, et qu'est-ce qui relève de l'éditeur ?", choix: ["Odoo : unicité, contrôles, alertes et tableau de bord ; éditeur : file d'attente hors ligne et identifiants uniques côté téléphone", "Tout relève d'Odoo", "Tout relève de l'éditeur", "Personne"], reponse: 0}
+
+oral:
+  questions:
+    - id: o1
+      enonce: "Expliquez l'idempotence à un directeur financier, puis à un développeur, avec l'exemple des factures en double."
+      # Chaque groupe de mots-clés vaut un point ; un seul mot du groupe suffit (sans accents ni majuscules).
+      mots_cles:
+        - [idempot, une seule fois, deux fois]
+        - [identifiant unique, cle unique, numero unique, uuid]
+        - [contrainte, unicite, refuse, deja vu]
+        - [doublon, double]
+    - id: o2
+      enonce: "Comment diagnostiquez-vous une requête lente dans Odoo, de la plainte de l'utilisateur jusqu'à la correction ?"
+      mots_cles:
+        - [journal, log, profil]
+        - [explain, plan]
+        - [index]
+        - [lot, read_group, agreg, requete]
+    - id: o3
+      enonce: "Quelles règles de sécurité imposez-vous à une intégration externe ?"
+      mots_cles:
+        - [api, jeton, token]
+        - [droits limites, utilisateur dedie, moindre privilege, droits]
+        - [revoq, rotation, journal, trace]
+        - [signature, secret, https]

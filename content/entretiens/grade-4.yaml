@@ -1,0 +1,85 @@
+# Entretien d'embauche du grade 4 « Consultant-développeur confirmé » (docs/produit/mecaniques.md, section 2).
+# Étude de cas complète inspirée du TP1 (distribution nationale de glaces) : stock par camion, réseau coupé,
+# contrôle du soir. Entreprise, recruteur et clients sont fictifs. Les bonnes réponses ne quittent jamais le serveur.
+grade: 4
+# gestion-projet : module du lab de l'épreuve pratique, qui ne s'ouvre qu'une fois ce cours terminé.
+modules_requis: [owl, api-rest, debogage, inventaire, pos, gestion-projet]
+versions: [19]  # le lab gestion-projet-int-1 n'existe qu'en Odoo 19
+recruteur:
+  initiales: SD
+  nom: M. Souleymane Diabaté
+  poste: Directeur technique
+  entreprise: Lagune Conseil ERP (cabinet fictif, Abidjan-Plateau)
+
+technique:
+  tirage: 10
+  questions:
+    - {id: c01, enonce: "Pour suivre le stock de 40 camions, chaque camion devient…", choix: [un emplacement interne sous un emplacement parent « Camions », un entrepôt complet, une société, une catégorie de produits], reponse: 0, explication: "Un entrepôt crée ses codes, routes et types d'opération : trop lourd pour des dizaines de camions."}
+    - {id: c02, enonce: "Quel réglage Inventaire faut-il activer avant de créer les emplacements des camions ?", choix: [Emplacements de stockage, Lots et numéros de série uniquement, Unités de mesure, Livraison par lots], reponse: 0}
+    - {id: c03, enonce: "Pourquoi le parent « Camions » doit-il être un emplacement de type Vue (virtuel) ?", choix: [Pour qu'il ne contienne pas de stock lui-même et que le dépôt ne puise pas dans les camions, Pour masquer les camions aux livreurs, Pour accélérer les inventaires, Pour créer des factures], reponse: 0}
+    - {id: c04, enonce: "Le réassort automatique du camion depuis le dépôt se configure avec…", choix: [une règle de réapprovisionnement min/max sur l'emplacement du camion, une liste de prix, un programme de fidélité, une action manuelle chaque matin], reponse: 0}
+    - {id: c05, enonce: "Pour qu'une caisse vende depuis le stock du camion, on règle…", choix: [le type d'opération de la caisse (POS) sur l'emplacement du camion, la devise de la caisse, la liste de prix du client, l'imprimante], reponse: 0}
+    - {id: c06, enonce: "Que fait le POS d'Odoo quand le réseau coupe ?", choix: ["Il continue à vendre et synchronise ensuite, chaque commande ayant un identifiant unique", Il bloque toutes les ventes, Il crée des factures en double, Il supprime le panier], reponse: 0}
+    - {id: c07, enonce: "Odoo n'a pas de connecteur Mobile Money local. Que proposez-vous pour l'encaissement ?", choix: ["Un moyen de paiement dédié avec la référence de l'opérateur, rapproché avec son relevé", Encaisser en espèces, Ne pas enregistrer ces paiements, Une facture d'acompte], reponse: 0}
+    - {id: c08, enonce: "Un composant OWL doit afficher le stock du camion sans recharger la page. Il utilise…", choix: [un service (orm ou rpc) et un état réactif (useState), un rechargement complet de la page, un iframe, un rapport PDF], reponse: 0}
+    - {id: c09, enonce: "Une application externe crée des ventes dans Odoo 19. L'API la plus récente est…", choix: [l'API JSON-2 avec une clé d'API, un export CSV quotidien, le protocole FTP, une connexion directe à PostgreSQL], reponse: 0, explication: "Odoo 19 ajoute l'API JSON-2 ; XML-RPC et JSON-RPC existent toujours."}
+    - {id: c10, enonce: "Un traceback apparaît à la validation d'une livraison. Par quoi commencez-vous ?", choix: [Lire le journal du serveur pour trouver la ligne et le module en cause, Réinstaller Odoo, Supprimer la livraison, Désactiver tous les modules], reponse: 0}
+    - {id: c11, enonce: "Une promotion « -10 % sur le yaourt » doit marcher en vente et en caisse. On utilise…", choix: [un programme de promotion (Fidélité) disponible en ventes et en point de vente, une remise manuelle sur chaque ligne, deux produits différents, une taxe négative], reponse: 0}
+    - {id: c12, enonce: "Le livreur rend 20 sacs en fin de tournée. Le mouvement correct est…", choix: [un transfert du camion vers le dépôt, un ajustement d'inventaire négatif, une nouvelle commande fournisseur, une facture d'avoir seule], reponse: 0}
+    - {id: c13, enonce: "Pour imposer qu'une commande réserve le stock du camion de la tournée, on règle…", choix: [l'emplacement source de la livraison (route ou type d'opération) sur le camion, la date de la commande, la langue du client, la devise], reponse: 0}
+    - {id: c14, enonce: "En mode développeur, comment savez-vous quel champ technique se cache derrière un libellé ?", choix: [En survolant le champ (infobulle technique), En lisant la documentation papier, En redémarrant le serveur, Impossible], reponse: 0}
+    - {id: c15, enonce: "Un webhook sert à…", choix: [prévenir automatiquement une autre application quand un événement a lieu, imprimer un rapport, sauvegarder la base, traduire l'interface], reponse: 0}
+    - {id: c16, enonce: "Pourquoi une session de caisse par tournée ?", choix: [Pour compter les espèces à la clôture et voir l'écart par livreur, Pour changer de prix chaque jour, Pour créer plus de factures, Par obligation légale], reponse: 0}
+
+pratique:
+  lab: gestion-projet-int-1
+  minutes: 30
+
+situation:
+  client: Glaces de la Lagune SA (distributeur national fictif)
+  interlocuteur: Mme Clarisse Ehui, directrice des opérations
+  ticket: |
+    Bonjour,
+    Nous livrons des glaces à 1 850 détaillants avec des camions frigorifiques, depuis un entrepôt central
+    et des dépôts régionaux. Le pilote dans la capitale et une ville de l'intérieur a montré quatre problèmes :
+    1. Le camion arrive, il n'y a plus de glaces : un autre livreur a servi un client hors tournée.
+    2. En province, quand le réseau coupe, nous avons des factures en double ou des paiements Mobile Money perdus.
+    3. Le soir, nous ne savons pas si tout ce qui est parti a été livré, rendu ou payé.
+    4. Impossible de savoir si une promotion rapporte vraiment.
+    Exemple d'hier pour le camion CAM-01 : chargé 120 cartons, livré 95, rendu 20.
+    Ventes du jour 850 000 FCFA ; espèces 500 000, Mobile Money 300 000, crédit accordé 30 000.
+    Pendant la promotion de mars, la marge de la zone Nord est passée de 4,0 M à 4,6 M FCFA (remise déduite),
+    pendant que la zone Sud, sans promotion, passait de 3,8 M à 4,1 M FCFA.
+    Quel plan nous proposez-vous ?
+  questions:
+    - {id: s1, enonce: "Hier, CAM-01 : chargé 120, livré 95, rendu 20. Quel est l'écart de stock ?", choix: ["5 cartons manquants", "0 : tout est justifié", "25 cartons manquants", "15 cartons en trop"], reponse: 0, explication: "Chargé − Livré − Rendu = 120 − 95 − 20 = 5."}
+    - {id: s2, enonce: "Ventes 850 000 ; espèces 500 000 + Mobile Money 300 000 + crédit 30 000. Quel est l'écart de caisse ?", choix: ["20 000 FCFA non justifiés", "0 FCFA", "50 000 FCFA", "330 000 FCFA"], reponse: 0, explication: "850 000 − (500 000 + 300 000 + 30 000) = 20 000."}
+    - {id: s3, enonce: "Comment empêchez-vous un autre livreur de vendre le stock prévu pour une tournée ?", choix: [Un emplacement par camion et des commandes qui réservent le stock de ce camion, Une consigne orale, Un seul camion pour tous, Supprimer les ventes hors tournée], reponse: 0}
+    - {id: s4, enonce: "Quel est le gain réel de la promotion de la zone Nord, comparée à la zone Sud sans promotion ?", choix: ["0,3 M FCFA (0,6 M de hausse au Nord moins 0,3 M de hausse naturelle au Sud)", "0,6 M FCFA", "4,6 M FCFA", "Aucun gain mesurable"], reponse: 0, explication: "On retire la hausse saisonnière, mesurée sur une zone témoin, pour ne pas confondre promotion et saison."}
+    - {id: s5, enonce: "Comment évitez-vous les factures en double quand le réseau coupe ?", choix: ["Numéro unique créé sur le téléphone, envoi dans l'ordre (commande, livraison, paiement), Odoo refuse un numéro déjà vu", Facturer uniquement au bureau, Supprimer les doublons à la main chaque semaine, Interdire les ventes sans réseau], reponse: 0}
+    - {id: s6, enonce: "La direction exige « 0 % d'écart » dès le premier mois. Votre réponse ?", choix: ["Tenable seulement pour ce qui passe par le flux contrôlé : seuil de tolérance, motifs d'écart codés et alerte chaque soir", Promettre 0 % sans condition, Refuser tout contrôle, Supprimer les écarts dans les rapports], reponse: 0}
+    - {id: s7, enonce: "Qu'est-ce qui est natif dans Odoo, et qu'est-ce qu'il faut développer ?", choix: ["Natif : stock par emplacement, POS hors ligne, promotions ; à développer : verrou QR + GPS + photo et contrôle du soir automatisé", "Tout est natif", "Rien n'est natif", "Natif : connecteur Mobile Money local"], reponse: 0}
+    - {id: s8, enonce: "Dans quel ordre déployez-vous sur 90 jours ?", choix: ["Verrouiller (stock camions, numéro unique, droits), puis prouver (visites, contrôle du soir), puis piloter (tableau de bord, ROI)", "Piloter d'abord, verrouiller ensuite", "Tout en même temps la première semaine", "Former les équipes au bout de 90 jours seulement"], reponse: 0}
+
+oral:
+  questions:
+    - id: o1
+      enonce: "Pourquoi un emplacement et pas un entrepôt par camion ? Répondez comme devant le comité de direction."
+      # Chaque groupe de mots-clés vaut un point ; un seul mot du groupe suffit (sans accents ni majuscules).
+      mots_cles:
+        - [emplacement]
+        - [entrepot, lourd, routes, operation, documents]
+        - [rapport, qui a quoi, suivi, stock du camion]
+    - id: o2
+      enonce: "Décrivez le contrôle du soir : quels trois comptes, et que se passe-t-il en cas d'écart ?"
+      mots_cles:
+        - [stock, charge, livre, rendu, retourne]
+        - [argent, caisse, especes, mobile money]
+        - [comptab, ecriture]
+        - [alerte, motif, responsable, tache]
+    - id: o3
+      enonce: "Un livreur peu à l'aise avec le téléphone refuse le nouvel outil. Comment l'accompagnez-vous ?"
+      mots_cles:
+        - [formation, former, 30 minutes, cas reels]
+        - [champion, referent, relais]
+        - [protege, litige, simple]

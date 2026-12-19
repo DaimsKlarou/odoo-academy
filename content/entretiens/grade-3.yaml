@@ -1,0 +1,78 @@
+# Entretien d'embauche du grade 3 « Développeur Odoo junior » (docs/produit/mecaniques.md, section 2).
+# Étude de cas inspirée du TP1 (distribution de glaces) : congélateurs suivis, visites prouvées, aucun doublon.
+# Entreprise, recruteur et clients sont fictifs. Les bonnes réponses ne quittent jamais le serveur.
+grade: 3
+modules_requis: [python, orm, securite, modules-sur-mesure]
+versions: [19]  # le lab modules-sur-mesure-int-1 n'existe qu'en Odoo 19
+recruteur:
+  initiales: AN
+  nom: Mme Adjoua N'Guessan
+  poste: Responsable du développement Odoo
+  entreprise: Lagune Conseil ERP (cabinet fictif, Abidjan-Plateau)
+
+technique:
+  tirage: 10
+  questions:
+    - {id: d01, enonce: "Pour interdire deux visites portant le même numéro unique, même si deux requêtes arrivent en même temps, on pose…", choix: [une contrainte d'unicité en base de données, une contrainte Python @api.constrains, un contrôle dans la vue formulaire, un champ obligatoire], reponse: 0, explication: "Seule la base garantit l'unicité face à deux transactions simultanées ; @api.constrains peut laisser passer une course."}
+    - {id: d02, enonce: "Quel fichier donne aux utilisateurs internes le droit de lire et créer des enregistrements d'un nouveau modèle ?", choix: [security/ir.model.access.csv, __manifest__.py seul, views/menus.xml, data/sequence.xml], reponse: 0}
+    - {id: d03, enonce: "Un commercial ne doit voir que ses propres visites. On écrit…", choix: ["une règle d'enregistrement (ir.rule) avec un domaine sur user_id = user.id", un filtre par défaut dans la vue liste, un champ invisible dans le formulaire, un menu différent par commercial], reponse: 0, explication: "Un filtre de vue se retire en un clic ; la règle d'enregistrement s'applique partout, API comprise."}
+    - {id: d04, enonce: "Que fait sudo() sur un recordset ?", choix: [Il ignore les droits d'accès et les règles d'enregistrement, Il chiffre les données, Il change la langue, Il accélère la requête SQL], reponse: 0, explication: "À réserver aux traitements système, jamais pour contourner un manque de droits de l'utilisateur."}
+    - {id: d05, enonce: "Un champ calculé doit pouvoir être filtré et regroupé dans les listes. Il lui faut…", choix: ["store=True et un @api.depends complet", un onchange, readonly=True, un widget particulier], reponse: 0}
+    - {id: d06, enonce: "Pour ajouter un onglet à la fiche contact sans copier sa vue, on…", choix: [hérite de la vue avec inherit_id et un xpath, duplique la vue et désactive l'ancienne, modifie le fichier XML du module contacts, ajoute un champ en base à la main], reponse: 0}
+    - {id: d07, enonce: "Chaque congélateur a un numéro de série. Quel modèle standard le représente le mieux ?", choix: ["stock.lot (lot / numéro de série)", res.partner, product.category, account.move], reponse: 0}
+    - {id: d08, enonce: "Pour relier une visite à un client, le champ adapté est…", choix: ["un Many2one vers res.partner", un Char avec le nom du client, un One2many vers res.partner, un Integer], reponse: 0}
+    - {id: d09, enonce: "Où déclare-t-on qu'un module dépend de stock et de contacts ?", choix: [Dans la clé depends du __manifest__.py, Dans le fichier __init__.py, Dans ir.model.access.csv, Dans la vue], reponse: 0}
+    - {id: d10, enonce: "Une méthode doit refuser de terminer une visite sans scan du QR code. Que lève-t-elle ?", choix: [UserError (ou ValidationError) avec un message clair, Une exception Python générique, Rien mais un log, Un warning JavaScript], reponse: 0}
+    - {id: d11, enonce: "Pourquoi éviter de faire search() dans une boucle sur 5 000 enregistrements ?", choix: [Une requête SQL par tour de boucle : c'est très lent, Cela supprime des données, Cela crée des doublons, Odoo l'interdit], reponse: 0, explication: "On lit d'abord tout ce qu'il faut en une requête (search, read_group, mapped), puis on boucle en mémoire."}
+    - {id: d12, enonce: "Une valeur par défaut qui dépend de l'utilisateur connecté s'écrit…", choix: ["default=lambda self: self.env.user", "default=user", "default='self.env.user'", un onchange sur create], reponse: 0}
+    - {id: d13, enonce: "Pour qu'un champ ne soit visible que par les responsables, on ajoute…", choix: ["groups= sur le champ ou dans la vue", invisible=1 pour tous, un commentaire XML, readonly=1], reponse: 0}
+    - {id: d14, enonce: "Après avoir ajouté un champ à un modèle Python, que faut-il pour qu'il existe en base ?", choix: [Mettre à jour le module (-u), Vider le cache du navigateur, Redémarrer PostgreSQL, Rien], reponse: 0}
+    - {id: d15, enonce: "Que signifie ondelete='restrict' sur un Many2one ?", choix: [On ne peut pas supprimer la cible tant qu'elle est référencée, La cible est supprimée en cascade, Le champ devient vide, Le champ devient obligatoire], reponse: 0}
+    - {id: d16, enonce: "Un test automatisé doit reproduire le parcours d'un commercial. On utilise…", choix: ["with_user(commercial) dans le test", "sudo() partout", le compte admin, un test manuel uniquement], reponse: 0, explication: "Tester en administrateur cache les erreurs de droits que rencontrera l'utilisateur réel."}
+
+pratique:
+  lab: modules-sur-mesure-int-1
+  minutes: 30
+
+situation:
+  client: Glaces de la Lagune SA (distributeur national fictif)
+  interlocuteur: M. Hervé Kouamé, responsable exploitation ERP
+  ticket: |
+    Bonjour,
+    Nous prêtons 2 400 congélateurs à nos détaillants. Chaque congélateur porte un QR code avec son numéro de série.
+    Lors d'une visite, le livreur doit prouver qu'il est devant le congélateur : scan du QR code, position GPS
+    et photo datée. Le mois dernier, 28 % des visites ont été validées sans scan.
+    Nos livreurs travaillent souvent sans réseau : quand il revient, l'application renvoie parfois deux fois
+    la même visite et nous obtenons des doublons.
+    Enfin, chaque commercial ne doit voir que les visites de ses propres clients, mais le superviseur voit tout.
+    Nous voulons un module « Visites congélateurs » propre, maintenable et testé. Comment le concevez-vous ?
+  questions:
+    - {id: s1, enonce: "Comment représentez-vous un congélateur prêté à un client ?", choix: ["Un article suivi par numéro de série (stock.lot), lié au client par un emplacement ou un champ", Une étiquette sur le client, Un champ texte dans la fiche client, Une nouvelle société], reponse: 0}
+    - {id: s2, enonce: "Comment éviter les doublons quand l'application renvoie la même visite ?", choix: ["Un identifiant unique créé par le téléphone, avec une contrainte d'unicité en base : déjà vu, ignoré", Supprimer les doublons chaque soir, Demander au livreur de ne pas renvoyer, Comparer les dates à la minute près], reponse: 0, explication: "C'est l'idempotence : envoyer deux fois le même ordre n'a d'effet qu'une seule fois."}
+    - {id: s3, enonce: "Où mettez-vous le verrou « pas de scan, pas de validation » ?", choix: ["Dans la méthode qui termine la visite (erreur si pas de scan), et dans l'application du livreur", Uniquement dans une consigne écrite, Dans un rapport mensuel, Dans la vue liste], reponse: 0}
+    - {id: s4, enonce: "Un livreur n'a pas pu scanner (QR abîmé). Que prévoit le module ?", choix: [Une exception avec motif obligatoire et accord du superviseur, Aucune exception possible, La validation automatique, La suppression de la visite], reponse: 0}
+    - {id: s5, enonce: "Comment le superviseur voit-il toutes les visites alors que les commerciaux ne voient que les leurs ?", choix: [Deux règles d'enregistrement liées à deux groupes de sécurité, Un sudo() dans la vue, Un compte administrateur partagé, Deux bases de données], reponse: 0}
+    - {id: s6, enonce: "Sur 1 000 visites du mois, 280 sont sans scan. Quel indicateur et quelle cible proposez-vous ?", choix: ["Taux de visites sans scan : 28 %, cible sous 2 % après le verrou", "Nombre de congélateurs : 2 400", Chiffre d'affaires par livreur, Nombre de photos prises], reponse: 0}
+    - {id: s7, enonce: "Comment prouvez-vous à la recette que les doublons ont disparu ?", choix: ["Couper le réseau, faire 3 visites, rebrancher : 3 visites, 0 doublon (et un test automatisé)", Demander aux livreurs s'ils voient des doublons, Regarder le code, Tester une seule visite au bureau], reponse: 0}
+
+oral:
+  questions:
+    - id: o1
+      enonce: "Expliquez la différence entre un droit d'accès, une règle d'enregistrement et sudo(), avec un exemple tiré des visites."
+      # Chaque groupe de mots-clés vaut un point ; un seul mot du groupe suffit (sans accents ni majuscules).
+      mots_cles:
+        - [ir.model.access, acces, csv, lecture, creation]
+        - [ir.rule, enregistrement, domaine, ses propres, user.id]
+        - [sudo, contourn, ignore, systeme]
+    - id: o2
+      enonce: "Pourquoi une contrainte d'unicité en base est-elle plus sûre qu'une vérification en Python contre les doublons ?"
+      mots_cles:
+        - [base de donnees, sql, postgres, unique]
+        - [simultan, en meme temps, concurren, transaction]
+        - [idempot, deux fois, doublon]
+    - id: o3
+      enonce: "Comment testez-vous votre module pour être sûr qu'un commercial, et pas seulement l'administrateur, peut l'utiliser ?"
+      mots_cles:
+        - [with_user, utilisateur reel, commercial, droits reels]
+        - [test, unitaire, automatis]
+        - [admin, sudo, administrateur]

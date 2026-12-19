@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { LeaderboardCard } from "@/components/leaderboard-card";
 import { Radar, type RadarAxis } from "@/components/radar";
 import { RequireAuth } from "@/components/require-auth";
+import { Showcase } from "@/components/showcase";
 import { api, ApiError, type Lab, type LabSession, type Parcours } from "@/lib/api";
 import { moduleLabel, NIVEAUX } from "@/lib/modules";
 import { useSession } from "@/lib/session";
@@ -22,6 +23,8 @@ type InterviewOverview = {
   cible: {
     title: string;
     contenu_disponible: boolean;
+    version_ok: boolean;
+    versions: string[];
     conditions_ok: boolean;
     cooldown_until: string | null;
     en_cours: string | null;
@@ -54,15 +57,34 @@ function Bar({ value, max, tone = "brand" }: { value: number; max: number; tone?
   );
 }
 
-function InterviewCard({ interview }: { interview: InterviewOverview }) {
+function InterviewCard({ interview, xpReady }: { interview: InterviewOverview; xpReady: boolean }) {
   const cible = interview.cible;
-  if (!cible || !cible.contenu_disponible) return null;
+  if (!cible) return null;
+  if (!cible.contenu_disponible) {
+    // Sans entretien rédigé, la carte reste visible : l'apprenant sait pourquoi son grade ne change pas.
+    return (
+      <Link href="/entretien" className="panel flex flex-wrap items-center justify-between gap-3 p-5">
+        <span>
+          <span className="label">Entretien d&apos;embauche</span>
+          <span className="mt-1 block text-lg font-bold">Devenir {cible.title}</span>
+          <span className="block text-sm text-muted">
+            {xpReady
+              ? "XP atteinte : l'entretien de ce grade arrive bientôt, vous pourrez le passer dès sa sortie."
+              : "Gagnez de l'XP : l'entretien de ce grade arrive bientôt."}
+          </span>
+        </span>
+        <span className="btn-secondary">Voir</span>
+      </Link>
+    );
+  }
   const ready = cible.conditions_ok && !cible.cooldown_until;
   const status = cible.en_cours
     ? "Entretien en cours : reprenez-le avant la fin du temps."
     : cible.cooldown_until
       ? `Prochaine tentative le ${new Date(cible.cooldown_until).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}.`
-      : ready
+      : !cible.version_ok
+        ? `Cet entretien se passe en Odoo ${cible.versions.join(", ")}.`
+        : ready
         ? "Vous remplissez les conditions : l'entretien est disponible."
         : "Validez les conditions d'accès pour passer l'entretien.";
   return (
@@ -90,20 +112,18 @@ function Dashboard() {
   const [current, setCurrent] = useState<LabSession | null>(null);
   const [noProfile, setNoProfile] = useState(false);
   const [interview, setInterview] = useState<InterviewOverview | null>(null);
-  const [certificates, setCertificates] = useState<{ numero: string; grade_titre: string }[]>([]);
   const [axes, setAxes] = useState<RadarAxis[]>([]);
   const [academie, setAcademie] = useState<Academie | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [prog, path, catalog, session, entretien, certs, radar, courses] = await Promise.allSettled([
+      const [prog, path, catalog, session, entretien, radar, courses] = await Promise.allSettled([
         api<Progression>("/me/progression"),
         api<Parcours>("/me/parcours"),
         api<Lab[]>("/labs"),
         api<LabSession>("/labs/sessions/current"),
         api<InterviewOverview>("/entretiens"),
-        api<{ numero: string; grade_titre: string }[]>("/certificats"),
         api<{ axes: RadarAxis[] }>("/academie/radar"),
         api<Academie>("/academie"),
       ]);
@@ -114,7 +134,6 @@ function Dashboard() {
       if (catalog.status === "fulfilled") setLabs(catalog.value);
       if (session.status === "fulfilled" && session.value.claimed) setCurrent(session.value);
       if (entretien.status === "fulfilled") setInterview(entretien.value);
-      if (certs.status === "fulfilled") setCertificates(certs.value);
       if (radar.status === "fulfilled") setAxes(radar.value.axes);
       if (courses.status === "fulfilled") setAcademie(courses.value);
     })();
@@ -174,6 +193,9 @@ function Dashboard() {
         <Link href="/ville" className="btn-secondary px-6 py-3 text-base">
           🏙️ La ville
         </Link>
+        <Link href="/entrainement" className="btn-secondary px-6 py-3 text-base">
+          ⚡ S&apos;entraîner
+        </Link>
       </div>
 
       {current && (
@@ -232,20 +254,9 @@ function Dashboard() {
             </section>
           </div>
 
-          {interview && <InterviewCard interview={interview} />}
-          {certificates.length > 0 && (
-            <p className="text-sm text-muted">
-              Certificats :{" "}
-              {certificates.map((c, i) => (
-                <span key={c.numero}>
-                  {i > 0 && " · "}
-                  <Link href={`/certificats/${c.numero}`} className="text-brand underline">
-                    {c.grade_titre}
-                  </Link>
-                </span>
-              ))}
-            </p>
-          )}
+          {interview && <InterviewCard interview={interview} xpReady={progression?.xp_to_next_grade === 0} />}
+          {/* Vitrine (médailles, trophées, certificats obtenus) : ancienne page /vitrine, désormais ici. */}
+          <Showcase />
 
           <section className="panel p-6">
             <h2 className="text-lg font-extrabold">Échelle des 7 grades</h2>

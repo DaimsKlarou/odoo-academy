@@ -36,6 +36,9 @@ class PreferencesIn(StrictModel):
     reduced_motion: bool | None = None
     pseudo: str | None = Field(default=None, min_length=3, max_length=24, pattern=r"^[A-Za-z0-9_.-]+$")
     leaderboard_opt_in: bool | None = None
+    bio: str | None = Field(default=None, max_length=280)
+    accepts_connections: bool | None = None
+    message_email: bool | None = None
 
     @field_validator("timezone")
     @classmethod
@@ -70,6 +73,9 @@ class UserOut(BaseModel):
     reminder_hour: int | None = None
     reduced_motion: bool = False
     avatar_version: int = 0  # 0 = pas de photo ; sinon à passer en paramètre de /me/avatar pour le cache
+    bio: str | None = None
+    accepts_connections: bool = True
+    message_email: bool = True
 
 
 class NotificationOut(BaseModel):

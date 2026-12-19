@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LabsTabs } from "@/components/labs-tabs";
 import { RequireAuth } from "@/components/require-auth";
 import { api, ApiError, labStateLabel, type Lab, type LabSession, type Profile } from "@/lib/api";
 import { moduleLabel, NIVEAUX, TRACKS } from "@/lib/modules";
@@ -30,6 +31,7 @@ function Catalogue() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
+      <LabsTabs className="mb-6" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold sm:text-3xl">Labs</h1>
         {version && (

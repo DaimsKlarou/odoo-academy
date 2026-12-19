@@ -69,14 +69,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   Kairos <span className="hidden font-normal text-muted sm:inline">Académie</span>
                 </span>
               </Link>
-              <div className="flex items-center gap-4 text-sm">
+              <div className="flex items-center gap-3 text-sm sm:gap-4">
+                {/* Sur mobile, la barre du bas porte déjà Parcours et Labs : on laisse la place aux icônes. */}
                 <Link
                   href="/parcours"
-                  className="text-muted hover:text-foreground"
+                  className="hidden text-muted hover:text-foreground sm:inline"
                 >
                   Parcours
                 </Link>
-                <Link href="/labs" className="text-muted hover:text-foreground">
+                <Link href="/labs" className="hidden text-muted hover:text-foreground sm:inline">
                   Labs
                 </Link>
                 <UserMenu />

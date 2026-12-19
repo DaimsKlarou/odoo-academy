@@ -97,6 +97,10 @@ export type User = {
   reduced_motion: boolean;
   /** 0 = pas de photo ; sinon change à chaque nouvelle photo (sert à renouveler l'image en cache). */
   avatar_version: number;
+  /** Profil public : bio visible des autres membres (jamais le nom ni l'e-mail). */
+  bio: string | null;
+  accepts_connections: boolean;
+  message_email: boolean;
 };
 
 /** Notification de la cloche. `defi` est réservé aux défis entre utilisateurs (à venir). */

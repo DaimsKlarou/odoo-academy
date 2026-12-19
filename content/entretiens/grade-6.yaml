@@ -1,0 +1,83 @@
+# Entretien d'embauche du grade 6 « Ingénieur DevOps Odoo » (docs/produit/mecaniques.md, section 2).
+# Étude de cas inspirée du TP1 : la plateforme qui porte 60 camions et 1 850 clients doit tenir, être sauvegardée,
+# surveillée et migrée sans perte. Entreprise, recruteur et clients sont fictifs.
+# Les bonnes réponses ne quittent jamais le serveur.
+grade: 6
+# debogage : module du lab de l'épreuve pratique, qui ne s'ouvre qu'une fois ce cours terminé.
+modules_requis: [devops, postgresql, securite, debogage]
+versions: [19]  # le lab debogage-deb-1 n'existe qu'en Odoo 19
+recruteur:
+  initiales: MO
+  nom: Mme Mariam Ouattara
+  poste: Responsable infrastructure et exploitation
+  entreprise: Lagune Conseil ERP (cabinet fictif, Abidjan-Plateau)
+
+technique:
+  tirage: 10
+  questions:
+    - {id: v01, enonce: "Une sauvegarde Odoo complète comprend…", choix: [la base PostgreSQL et le dossier filestore (pièces jointes), la base seule, le dossier du code seul, le fichier de configuration seul], reponse: 0, explication: "Sans le filestore, les pièces jointes et images sont perdues à la restauration."}
+    - {id: v02, enonce: "Une sauvegarde n'est fiable que si…", choix: [on a déjà réussi à la restaurer sur un autre serveur, elle est sur le même disque, elle a un nom clair, elle est faite à la main], reponse: 0}
+    - {id: v03, enonce: "En production, que vaut-il mieux faire de la liste des bases sur l'écran de connexion ?", choix: ["La masquer (list_db = False) et filtrer les bases (dbfilter)", La laisser visible, Y ajouter la base de test, Y afficher le mot de passe maître], reponse: 0}
+    - {id: v04, enonce: "Derrière un proxy inverse (nginx) en HTTPS, quel réglage Odoo active-t-on ?", choix: ["proxy_mode = True", "list_db = True", "workers = 0", "log_level = debug"], reponse: 0}
+    - {id: v05, enonce: "Avec workers > 0, la messagerie instantanée (websocket) passe par…", choix: ["le port gevent, que le proxy doit relayer pour /websocket", le port de PostgreSQL, le port SSH, aucun port], reponse: 0}
+    - {id: v06, enonce: "Un worker est tué parce qu'une requête dure trop longtemps. Quel paramètre est en cause ?", choix: ["limit_time_real", "db_maxconn", "addons_path", "data_dir"], reponse: 0}
+    - {id: v07, enonce: "Avant de copier la production vers une base de test, que faut-il faire de la copie ?", choix: ["La neutraliser (e-mails sortants, actions planifiées, paiements désactivés)", Rien, La renommer seulement, Supprimer les utilisateurs], reponse: 0, explication: "Sinon la copie envoie de vrais e-mails aux clients et lance de vrais traitements."}
+    - {id: v08, enonce: "Pour passer d'Odoo 18 à 19 avec des données, la démarche est…", choix: ["Migrer une copie, tester les modules spécifiques et les parcours métier, puis planifier la bascule", Installer la 19 et réimporter à la main, Changer le numéro de version dans le manifeste, Mettre à jour en production directement], reponse: 0}
+    - {id: v09, enonce: "Le nombre de connexions PostgreSQL est saturé. Que vérifiez-vous ?", choix: ["db_maxconn par worker multiplié par le nombre de workers, face à max_connections", La taille des images, Le nombre de menus, La langue], reponse: 0}
+    - {id: v10, enonce: "Où regardez-vous en premier quand Odoo renvoie une erreur 500 ?", choix: ["Le journal du serveur Odoo, au moment de l'erreur", Le cache du navigateur, La facture du fournisseur cloud, Le fichier __manifest__.py], reponse: 0}
+    - {id: v11, enonce: "Le mot de passe maître (admin_passwd) protège…", choix: ["la création, la copie et la suppression des bases depuis le gestionnaire", la connexion des utilisateurs, PostgreSQL, les e-mails], reponse: 0}
+    - {id: v12, enonce: "Une mise en production sans coupure longue suppose…", choix: [une procédure écrite, une sauvegarde juste avant et un retour arrière testé, de déployer le vendredi soir sans prévenir, d'éteindre la supervision], reponse: 0}
+    - {id: v13, enonce: "Pourquoi un pipeline d'intégration continue sur le dépôt des modules ?", choix: ["Lancer les tests et l'analyse à chaque changement, avant la production", Pour sauvegarder la base, Pour traduire les modules, Pour envoyer les factures], reponse: 0}
+    - {id: v14, enonce: "Quelle alerte de supervision est la plus utile pour une base qui grossit vite ?", choix: ["L'espace disque restant (base, filestore et sauvegardes)", La couleur du thème, Le nombre de menus, Le fuseau horaire], reponse: 0}
+    - {id: v15, enonce: "Un ancien prestataire a encore un accès administrateur. Que faites-vous ?", choix: ["Le désactiver, révoquer ses clés d'API et revoir les droits", Le laisser au cas où, Changer seulement son nom, Rien], reponse: 0}
+    - {id: v16, enonce: "Que dit l'objectif de point de reprise (RPO) de 1 heure ?", choix: [On accepte de perdre au plus 1 heure de données, Le serveur redémarre en 1 heure, La sauvegarde prend 1 heure, Les utilisateurs travaillent 1 heure], reponse: 0}
+
+pratique:
+  lab: debogage-deb-1
+  minutes: 30
+
+situation:
+  client: Glaces de la Lagune SA (distributeur national fictif)
+  interlocuteur: M. Hervé Kouamé, responsable exploitation ERP
+  ticket: |
+    Bonjour,
+    Notre Odoo 18 porte maintenant 60 camions, 1 850 clients et 120 utilisateurs. Depuis la saison chaude :
+    - à 7 h, au chargement des camions, Odoo répond en 15 secondes et renvoie parfois des erreurs 500 ;
+    - la base fait 48 Go et le filestore 210 Go ; le disque du serveur est plein à 91 % ;
+    - la seule sauvegarde est un pg_dump quotidien sur le même disque, jamais restauré ;
+    - un ancien prestataire a encore un compte administrateur ;
+    - la direction veut passer en Odoo 19 avant la prochaine saison, « sans perdre une journée de ventes ».
+    Que faites-vous, dans quel ordre ?
+  questions:
+    - {id: s1, enonce: "Quelle est votre toute première action ?", choix: [Mettre en place une sauvegarde complète (base + filestore) hors du serveur et tester sa restauration, Lancer la migration en 19, Acheter un serveur plus gros, Supprimer des pièces jointes], reponse: 0}
+    - {id: s2, enonce: "Le disque est plein à 91 % avec 258 Go de données. Les sauvegardes sur ce disque sont…", choix: [un risque : elles saturent le disque et disparaissent avec lui, une bonne pratique, sans effet, obligatoires], reponse: 0}
+    - {id: s3, enonce: "Pour les lenteurs de 7 h, que regardez-vous ?", choix: ["Journaux et temps de réponse, nombre de workers, limites mémoire et temps, connexions PostgreSQL, requêtes lentes", Seulement le navigateur des livreurs, La couleur de l'interface, Le nombre de clients], reponse: 0}
+    - {id: s4, enonce: "Que faites-vous du compte de l'ancien prestataire ?", choix: ["Le désactiver aujourd'hui, révoquer ses clés et revoir tous les comptes administrateurs", Attendre la migration, Changer son mot de passe et le garder, Rien], reponse: 0}
+    - {id: s5, enonce: "Comment migrez-vous en 19 « sans perdre une journée de ventes » ?", choix: ["Migration d'essai sur une copie neutralisée, recette métier, bascule planifiée hors saison avec retour arrière prêt", Migration directe un lundi matin, Réimport manuel des ventes, Deux bases en parallèle pendant six mois], reponse: 0}
+    - {id: s6, enonce: "La direction demande au plus 1 heure de ventes perdue en cas de panne. Votre réponse technique ?", choix: [Sauvegarde continue (archivage des journaux PostgreSQL) en plus de la sauvegarde quotidienne, Un pg_dump par jour suffit, Imprimer les ventes, Aucune solution], reponse: 0}
+    - {id: s7, enonce: "Quel indicateur suivez-vous chaque semaine pour prouver que la plateforme est sous contrôle ?", choix: ["Disponibilité, temps de réponse, espace disque, dernière restauration réussie", Le nombre de modules installés, Le nombre de couleurs, Le chiffre d'affaires], reponse: 0}
+
+oral:
+  questions:
+    - id: o1
+      enonce: "Décrivez votre stratégie de sauvegarde et de restauration pour cette plateforme."
+      # Chaque groupe de mots-clés vaut un point ; un seul mot du groupe suffit (sans accents ni majuscules).
+      mots_cles:
+        - [filestore, pieces jointes]
+        - [hors site, autre serveur, externe, distant, cloud]
+        - [restaur, test]
+        - [rpo, rto, frequence, quotidien, continue]
+    - id: o2
+      enonce: "Expliquez comment vous préparez la migration d'Odoo 18 vers 19."
+      mots_cles:
+        - [copie, test, essai]
+        - [neutralis]
+        - [modules specifiques, sur mesure, recette]
+        - [retour arriere, rollback, sauvegarde]
+    - id: o3
+      enonce: "Quels réglages de sécurité appliquez-vous à un Odoo exposé sur Internet ?"
+      mots_cles:
+        - [https, tls, certificat]
+        - [list_db, dbfilter, liste des bases]
+        - [mot de passe maitre, admin_passwd]
+        - [proxy, nginx, pare-feu, firewall]

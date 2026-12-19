@@ -39,16 +39,19 @@ from app.routers import (
     bac_a_sable,
     carriere,
     certificats,
-    chat,
     compte,
+    connexions,
     entretiens,
     health,
     labs,
     labs_workspace,
     me,
+    membres,
+    messagerie,
     notes,
     notifications,
     onboarding,
+    publications,
 )
 
 logger = logging.getLogger("academy")
@@ -125,14 +128,20 @@ def _send_reminders(app: FastAPI) -> None:
     try:
         with app.state.sessionmaker() as db:
             sent = rappels.send_daily_reminders(db, app.state.settings, datetime.now(UTC))
+            tasks = rappels.send_task_reminders(db, app.state.settings, datetime.now(UTC))
+            messages = rappels.send_message_emails(db, app.state.settings, datetime.now(UTC))
         if sent:
             logger.info("%d rappel(s) quotidien(s) envoyé(s)", sent)
+        if tasks:
+            logger.info("%d rappel(s) de tâche envoyé(s)", tasks)
+        if messages:
+            logger.info("%d e-mail(s) de messages non lus envoyé(s)", messages)
     except Exception:
         logger.exception("Envoi des rappels quotidiens impossible")
 
 
 async def _reminders_loop(app: FastAPI) -> None:
-    """Toutes les 5 minutes : rappels quotidiens dus (un par apprenant et par jour au plus)."""
+    """Toutes les 5 minutes : rappels quotidiens, échéances de tâches et e-mails des messages privés non lus."""
     while True:
         await run_in_threadpool(_send_reminders, app)
         await asyncio.sleep(REMINDER_PERIOD_SECONDS)
@@ -241,7 +250,12 @@ def create_app(settings: Settings | None = None, engine=None, lab_backend=None) 
     app.include_router(carriere.router)
     app.include_router(notes.router)
     app.include_router(compte.router)
-    app.include_router(chat.router)
+    app.include_router(membres.router)
+    app.include_router(connexions.router)
+    app.include_router(messagerie.router)
+    app.include_router(messagerie.media_router)
+    app.include_router(publications.router)
+    app.include_router(publications.comment_router)
     app.include_router(aventure.router)
     return app
 

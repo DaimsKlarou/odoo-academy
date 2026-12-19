@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useState } from "react";
 import { usePopover } from "@/components/use-popover";
 import { api, type AppNotification, type NotificationsState } from "@/lib/api";
+import { moduleLabel } from "@/lib/modules";
 
 /** Intervalle de relève : léger pour un public d'apprenants ; à remplacer par du temps réel au-delà (voir docs). */
 const POLL_MS = 30_000;
@@ -16,16 +17,34 @@ function field(payload: Record<string, unknown>, key: string): string {
 
 type View = { title: string; detail?: string; href?: string };
 
-/** Texte et lien de chaque type de notification. Le type `defi` est prêt pour les défis entre utilisateurs. */
+/** Texte et lien de chaque type de notification (« tache » : échéance du bloc-notes). Le type `defi` est prêt pour
+ * les défis entre utilisateurs. */
 function describe(item: AppNotification): View {
   const p = item.payload;
   switch (item.kind) {
     case "grade":
       return {
         title: `Nouveau grade : ${field(p, "titre")}`,
-        detail: "Un nouvel espace de discussion est ouvert.",
-        href: "/campus",
+        detail: "Le groupe de votre nouveau grade est ouvert dans la messagerie.",
+        href: "/messagerie",
       };
+    case "entretien_pret": {
+      const manquants = Array.isArray(p.modules_manquants)
+        ? p.modules_manquants.filter((m): m is string => typeof m === "string")
+        : [];
+      return {
+        title: `XP atteinte pour devenir ${field(p, "titre")}`,
+        detail:
+          p.disponible === false
+            ? "L'entretien de ce grade arrive bientôt : vous serez prêt."
+            : p.version_ok === false
+              ? `Cet entretien se passe en Odoo ${Array.isArray(p.versions) ? p.versions.join(", ") : "19"}.`
+              : manquants.length
+              ? `Validez encore : ${manquants.map(moduleLabel).join(", ")}. Ensuite, passez l'entretien.`
+              : "Passez l'entretien d'embauche pour obtenir ce grade.",
+        href: "/entretien",
+      };
+    }
     case "certificat": {
       const numero = field(p, "numero");
       return {
@@ -34,12 +53,64 @@ function describe(item: AppNotification): View {
         href: numero ? `/certificats/${encodeURIComponent(numero)}` : "/campus",
       };
     }
-    case "mention":
+    case "mention": {
+      const post = field(p, "publication_id");
+      const conv = p.conversation_id;
+      const where = field(p, "groupe") || field(p, "titre");
       return {
-        title: `${field(p, "auteur") || "Quelqu'un"} vous a mentionné`,
+        title: `${field(p, "auteur") || "Quelqu'un"} vous a mentionné${where ? ` · ${where}` : ""}`,
         detail: field(p, "extrait"),
-        href: "/discussion",
+        href: post ? `/fiches/p/${post}` : conv ? `/messagerie?c=${conv}` : "/messagerie",
       };
+    }
+    case "message": {
+      const n = typeof p.nombre === "number" ? p.nombre : 1;
+      return {
+        title: `${field(p, "auteur")} vous a écrit${n > 1 ? ` (${n} messages)` : ""}`,
+        detail: field(p, "extrait"),
+        href: `/messagerie?c=${p.conversation_id}`,
+      };
+    }
+    case "connexion_demande":
+      return {
+        title: `${field(p, "auteur")} souhaite se connecter avec vous`,
+        detail: field(p, "message") || undefined,
+        href: "/messagerie",
+      };
+    case "connexion_acceptee":
+      return {
+        title: `${field(p, "auteur")} a accepté votre demande`,
+        detail: "Vous pouvez maintenant échanger en privé.",
+        href: `/membres/${encodeURIComponent(field(p, "auteur"))}`,
+      };
+    case "groupe":
+      return { title: `Vous avez rejoint « ${field(p, "groupe")} »`, detail: field(p, "auteur") ? `Ajouté par ${field(p, "auteur")}` : undefined, href: `/messagerie?c=${p.conversation_id}` };
+    case "carte":
+      return {
+        title: `${{ offre: "Nouvelle offre", defi: "Nouveau défi" }[field(p, "type")] ?? "Nouveau challenge"} : ${field(p, "titre")}`,
+        detail: field(p, "groupe") || undefined,
+        href: `/messagerie?c=${p.conversation_id}`,
+      };
+    case "commentaire":
+      return { title: `${field(p, "auteur")} a commenté votre publication`, detail: field(p, "extrait") || field(p, "titre"), href: `/fiches/p/${field(p, "publication_id")}` };
+    case "reponse":
+      return { title: `${field(p, "auteur")} vous a répondu`, detail: field(p, "extrait"), href: `/fiches/p/${field(p, "publication_id")}` };
+    case "reaction": {
+      const n = typeof p.nombre === "number" ? p.nombre : 1;
+      return {
+        title: n > 1 ? `${field(p, "auteur")} et ${n - 1} autre${n > 2 ? "s" : ""} ont réagi` : `${field(p, "auteur")} a réagi à votre publication`,
+        detail: field(p, "titre"),
+        href: `/fiches/p/${field(p, "publication_id")}`,
+      };
+    }
+    case "tache": {
+      const noteId = field(p, "note_id");
+      return {
+        title: `Rappel : ${field(p, "texte") || "tâche à faire"}`,
+        detail: field(p, "page") || undefined,
+        href: noteId ? `/notes?page=${encodeURIComponent(noteId)}` : "/notes?vue=taches",
+      };
+    }
     case "defi":
       return { title: "Nouveau défi", detail: field(p, "titre") || undefined };
     default:
@@ -142,7 +213,7 @@ export function NotificationBell() {
           )}
           {items.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted">
-              Rien de nouveau. Vos grades, certificats et mentions apparaîtront ici.
+              Rien de nouveau. Vos grades, certificats, mentions et rappels de tâches apparaîtront ici.
             </p>
           ) : (
             <ul className="divide-y divide-border">

@@ -42,7 +42,9 @@ export function LeaderboardCard() {
             >
               {row.pseudo.slice(0, 1).toUpperCase()}
             </span>
-            <span className="flex-1 font-semibold">@{row.pseudo}</span>
+            <Link href={`/membres/${encodeURIComponent(row.pseudo)}`} className="flex-1 font-semibold hover:text-brand">
+              @{row.pseudo}
+            </Link>
             <span className="font-mono text-sm">{row.points} pts</span>
           </li>
         ))}

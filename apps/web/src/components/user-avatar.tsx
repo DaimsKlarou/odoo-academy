@@ -26,6 +26,37 @@ type Props = {
 };
 
 /**
+ * Avatar d'un autre membre (profil public) : sa photo par son pseudo, ou ses initiales.
+ * Décoratif : le pseudo est toujours écrit à côté.
+ */
+export function MemberAvatar({ member, size = 36, className = "" }: { member: { pseudo: string; avatar_version: number }; size?: number; className?: string }) {
+  const [failedVersion, setFailedVersion] = useState<number | null>(null);
+  const showPhoto = member.avatar_version > 0 && failedVersion !== member.avatar_version;
+  const box = { width: size, height: size };
+  if (showPhoto) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- photo servie avec le cookie de session : l'optimiseur de Next ne peut pas la lire
+      <img
+        src={`/backend/membres/${encodeURIComponent(member.pseudo)}/avatar?v=${member.avatar_version}`}
+        alt=""
+        {...box}
+        onError={() => setFailedVersion(member.avatar_version)}
+        className={`shrink-0 rounded-full object-cover ${className}`}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      style={{ ...box, backgroundColor: colorOf(member.pseudo), fontSize: Math.round(size * 0.4) }}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white select-none ${className}`}
+    >
+      {member.pseudo.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+/**
  * Photo de profil, ou initiales sur fond coloré tant qu'il n'y a pas de photo (ou si elle ne se charge pas).
  * Décoratif : le nom de la personne est toujours écrit à côté, donc l'image n'a pas de texte alternatif.
  */

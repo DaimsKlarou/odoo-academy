@@ -62,7 +62,9 @@ function Leaderboard() {
         {board.lignes.map((l) => (
           <li key={l.pseudo} className={`flex items-center gap-3 p-3 ${l.moi ? "bg-brand/10" : ""}`}>
             <span className="w-8 font-mono text-muted">{l.rang}</span>
-            <span className="flex-1 font-medium">{l.pseudo}</span>
+            <Link href={`/membres/${encodeURIComponent(l.pseudo)}`} className="flex-1 font-medium hover:text-brand">
+              {l.pseudo}
+            </Link>
             <span className="font-mono">{l.points} pts</span>
           </li>
         ))}

@@ -16,6 +16,7 @@ from sqlalchemy import (
     String,
     Text,
     TypeDecorator,
+    UniqueConstraint,
     Uuid,
     false,
     true,
@@ -86,6 +87,11 @@ class User(Base):
 
     # Photo de profil : 0 = aucune ; sinon un numéro qui change à chaque nouvelle photo (invalide le cache navigateur).
     avatar_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+    # Communauté : profil public (pseudo, avatar, grade, bio), demandes de connexion, e-mail des messages non lus.
+    bio: Mapped[str | None] = mapped_column(String(280), nullable=True)
+    accepts_connections: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    message_email: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
 
 
 class RefreshToken(Base):
@@ -274,7 +280,8 @@ class Certificate(Base):
 
 
 class Note(Base):
-    """Bloc-notes personnel (Markdown), exportable."""
+    """Page du bloc-notes. Contenu en blocs (éditeur façon Notion, `content`) ; `body` en est l'export Markdown
+    (recherche, export, notes de cours). Une ancienne note n'a que `body` : l'éditeur la convertit à l'ouverture."""
 
     __tablename__ = "notes"
 
@@ -282,6 +289,13 @@ class Note(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(120))
     body: Mapped[str] = mapped_column(Text, default="")
+    content: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
+    icon: Mapped[str | None] = mapped_column(String(16), nullable=True, default=None)
+    # Sous-page : trois niveaux au plus (contrôlé par l'API).
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("notes.id", ondelete="CASCADE"), index=True, nullable=True, default=None
+    )
+    pinned: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # Note prise pendant un cours : la leçon et la diapo (0 = titre), comme l'horodatage d'une vidéo.
     lesson_id: Mapped[str | None] = mapped_column(String(64), index=True, default=None)
     slide: Mapped[int | None] = mapped_column(Integer, default=None)
@@ -289,18 +303,25 @@ class Note(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
-class ChatMessage(Base):
-    """Discussion communautaire par grade, modérée (messages masqués par un mentor ou un admin)."""
+class NoteTask(Base):
+    """Case à cocher d'une note, recopiée à chaque enregistrement : vue « Mes tâches » et rappels d'échéance.
 
-    __tablename__ = "chat_messages"
-    __table_args__ = (Index("ix_chat_room_at", "room", "created_at"),)
+    `tid` est l'identifiant stable du bloc dans le contenu (attribut du taskItem) : cocher la tâche depuis la vue
+    « Mes tâches » coche aussi la case dans la note.
+    """
+
+    __tablename__ = "note_tasks"
+    __table_args__ = (Index("ix_note_task_user_open", "user_id", "done", "due_at"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    room: Mapped[int] = mapped_column(Integer)  # grade de l'espace de discussion
+    note_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("notes.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    body: Mapped[str] = mapped_column(String(1000))
-    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
-    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    tid: Mapped[str] = mapped_column(String(40))
+    text: Mapped[str] = mapped_column(String(500))
+    due_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    remind: Mapped[bool] = mapped_column(Boolean, default=True)
+    done: Mapped[bool] = mapped_column(Boolean, default=False)
+    notified_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
 class PasswordReset(Base):
@@ -358,3 +379,189 @@ class AdventureProgress(Base):
     best_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
     solved_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     xp_awarded: Mapped[int] = mapped_column(Integer, default=0)
+
+
+# --- Communauté : connexions, messagerie, publications (migration 0014) ---
+
+
+class Connection(Base):
+    """Demande de connexion entre deux membres : « attente », puis « acceptee » ou « refusee » (7 jours de répit)."""
+
+    __tablename__ = "connections"
+    __table_args__ = (
+        UniqueConstraint("requester_id", "addressee_id", name="uq_connection_pair"),
+        Index("ix_connection_addressee", "addressee_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    requester_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    addressee_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    status: Mapped[str] = mapped_column(String(12), default="attente")
+    message: Mapped[str | None] = mapped_column(String(280), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    responded_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class UserBlock(Base):
+    """Blocage : plus de demande, de message privé ni de profil visible entre les deux personnes."""
+
+    __tablename__ = "user_blocks"
+
+    blocker_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    blocked_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Media(Base):
+    """Image envoyée (message ou publication) : réencodée en WebP par le serveur, jamais servie telle quelle."""
+
+    __tablename__ = "media"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    usage: Mapped[str] = mapped_column(String(12))  # message | publication
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Conversation(Base):
+    """Conversation : « prive » (deux membres connectés), « groupe » (créé par l'équipe) ou « grade » (officiel)."""
+
+    __tablename__ = "conversations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(8))
+    title: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    description: Mapped[str | None] = mapped_column(String(280), nullable=True)
+    icon: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    category: Mapped[str | None] = mapped_column(String(12), nullable=True)  # challenge | offres | defis | libre
+    announce: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    grade_level: Mapped[int | None] = mapped_column(Integer, nullable=True, unique=True)
+    pair_key: Mapped[str | None] = mapped_column(String(80), nullable=True, unique=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    last_message_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class ConversationMember(Base):
+    """Membre d'une conversation : rôle, dernier message lu, fond choisi, suivi de l'e-mail des non-lus."""
+
+    __tablename__ = "conversation_members"
+
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    role: Mapped[str] = mapped_column(String(8), default="membre")  # admin | membre
+    joined_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    last_read_id: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    background: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    unread_since: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    emailed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class Message(Base):
+    """Message d'une conversation : texte, image, réponse citée ou carte (challenge, offre, défi)."""
+
+    __tablename__ = "messages"
+    __table_args__ = (Index("ix_message_conversation", "conversation_id", "id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    body: Mapped[str] = mapped_column(String(2000), default="")
+    media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media.id", ondelete="SET NULL"), nullable=True)
+    reply_to_id: Mapped[int | None] = mapped_column(ForeignKey("messages.id", ondelete="SET NULL"), nullable=True)
+    card: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    deleted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class MessageReaction(Base):
+    """Réaction (un emoji par personne et par message, comme WhatsApp)."""
+
+    __tablename__ = "message_reactions"
+
+    message_id: Mapped[int] = mapped_column(ForeignKey("messages.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    emoji: Mapped[str] = mapped_column(String(16))
+
+
+class CardParticipation(Base):
+    """« Je participe » / « Je postule » sur une carte de groupe."""
+
+    __tablename__ = "card_participations"
+
+    message_id: Mapped[int] = mapped_column(ForeignKey("messages.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Report(Base):
+    """Signalement d'un message, d'une publication, d'un commentaire ou d'un membre, traité par l'équipe."""
+
+    __tablename__ = "reports"
+    __table_args__ = (UniqueConstraint("reporter_id", "target_kind", "target_id", name="uq_report_once"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    reporter_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    target_kind: Mapped[str] = mapped_column(String(12))
+    target_id: Mapped[str] = mapped_column(String(40))
+    reason: Mapped[str] = mapped_column(String(280))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    handled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class Post(Base):
+    """Publication du blog communautaire : document de l'éditeur en blocs, brouillon ou publiée."""
+
+    __tablename__ = "posts"
+    __table_args__ = (Index("ix_post_published", "published", "published_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    author_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(140))
+    content: Mapped[dict] = mapped_column(JSON)
+    body: Mapped[str] = mapped_column(Text, default="")  # Markdown dérivé : recherche, extrait, export
+    module: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    kind: Mapped[str] = mapped_column(String(16), default="astuce")  # astuce | retour | question | opportunite
+    cover_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media.id", ondelete="SET NULL"), nullable=True)
+    published: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    published_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class PostComment(Base):
+    """Commentaire d'une publication ; une réponse pointe vers le commentaire d'origine (un seul niveau)."""
+
+    __tablename__ = "post_comments"
+    __table_args__ = (Index("ix_comment_post", "post_id", "id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    post_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("post_comments.id", ondelete="CASCADE"), nullable=True)
+    body: Mapped[str] = mapped_column(String(2000))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    deleted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class PostReaction(Base):
+    __tablename__ = "post_reactions"
+
+    post_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    emoji: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class PostBookmark(Base):
+    __tablename__ = "post_bookmarks"
+
+    post_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)

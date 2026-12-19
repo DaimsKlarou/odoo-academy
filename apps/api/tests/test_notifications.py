@@ -2,7 +2,9 @@
 
 from datetime import timedelta
 
-from app.models import Notification, Role
+from sqlalchemy import select
+
+from app.models import Conversation, Notification, Role
 from app.notifications import notify
 from tests.conftest import login
 from tests.test_entretiens import GOOD_ORAL, _h, _pass_all_but_oral, _start, _validate_contacts
@@ -12,8 +14,16 @@ def _notifications(client) -> dict:
     return client.get("/me/notifications").json()
 
 
+def grade_room(client, level: int) -> int:
+    """Identifiant du groupe officiel d'un grade (créés à la première ouverture de la messagerie)."""
+    client.get("/messagerie/conversations")
+    with client.app.state.sessionmaker() as session:
+        return session.scalar(select(Conversation.id).where(Conversation.grade_level == level))
+
+
 def _post(client, csrf, room: int, body: str):
-    return client.post(f"/chat/{room}", json={"body": body}, headers=_h(csrf))
+    conv = grade_room(client, room)
+    return client.post(f"/messagerie/conversations/{conv}/messages", json={"body": body}, headers=_h(csrf))
 
 
 def test_a_new_account_has_no_notification(client, make_user):
@@ -112,7 +122,9 @@ def test_mentions_only_reach_active_people_who_can_read_the_room(client, make_us
     bob = _notifications(client)
     assert bob["unread"] == 1
     assert bob["items"][0]["kind"] == "mention"
-    assert bob["items"][0]["payload"] == {"room": 1, "auteur": "awa_x", "extrait": text[:80]}
+    payload = bob["items"][0]["payload"]
+    assert payload["auteur"] == "awa_x" and payload["extrait"] == text[:80]
+    assert payload["groupe"] == "Espace Stagiaire Odoo" and payload["conversation_id"] == grade_room(client, 1)
     client.cookies.clear()
     login(client, "mentor@academy-demo.ci")
     assert _notifications(client)["unread"] == 1  # l'équipe pédagogique lit tous les espaces

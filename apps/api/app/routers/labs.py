@@ -18,6 +18,7 @@ from app.domain.parcours import LATEST_VERSION
 from app.labs import crypto, service
 from app.labs.catalog import SANDBOX_ID, LabDefinition
 from app.models import AdventureProgress, LabAttempt, LabSession, LabStatus, LearnerProfile, User
+from app.progression import notify_if_grade_ready
 
 router = APIRouter(prefix="/labs", tags=["labs"])
 
@@ -399,6 +400,10 @@ def check_lab(
     if not service.ensure_alive(db, backend, session):
         raise HTTPException(status.HTTP_409_CONFLICT, session.error or "Le lab s'est arrêté")
     passed, results, awarded = service.check_session(db, settings, backend, catalog[session.lab_id], session, user, now)
+    if awarded:
+        state = request.app.state
+        notify_if_grade_ready(db, user, session.odoo_version, state.interviews, state.courses, now)
+        db.commit()
     response = CheckResponse(passed=passed, results=[CheckOut(**r.as_dict()) for r in results], xp_awarded=awarded)
     lab = catalog[session.lab_id]
     if lab.kind == "aventure":

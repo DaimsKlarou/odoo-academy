@@ -215,3 +215,109 @@ def test_public_verification_is_rate_limited(client):
     for _ in range(30):
         assert client.get("/verifier/OA-19-2026-STG-00001").status_code == 404
     assert client.get("/verifier/OA-19-2026-STG-00001").status_code == 429
+
+
+# --- Grades suivants : contenu de chaque entretien et alerte « XP atteinte » -----------------------------------
+
+
+def test_every_interview_is_complete_and_its_practical_can_be_opened():
+    from app.labs.catalog import load_catalog
+
+    catalog = load_catalog(REPO_CONTENT)
+    modules = {lesson.module for lesson in COURSES.lessons.values()}
+    interviews = load_interviews(REPO_CONTENT)
+    assert sorted(interviews) == [1, 2, 3, 4, 5, 6, 7]  # un entretien par grade : personne ne reste bloqué
+    for grade, interview in interviews.items():
+        assert set(interview.modules_requis) <= modules, grade
+        lab = catalog[interview.pratique_lab]
+        # Le lab ne s'ouvre qu'une fois son module terminé : il doit faire partie des modules exigés.
+        assert lab.module in interview.modules_requis, (grade, lab.id)
+        # L'entretien n'est proposé que dans les versions où son lab existe.
+        assert set(interview.versions) <= set(lab.versions), (grade, lab.id, lab.versions)
+        assert len(interview.situation) >= 5 and len(interview.oral) >= 3, grade
+        # Une virgule non protégée dans le YAML couperait un choix en deux : toujours 4 choix.
+        assert all(len(q.choix) == 4 for q in interview.technique + interview.situation), grade
+        ids = [q.id for q in interview.technique + interview.situation] + [q.id for q in interview.oral]
+        assert len(ids) == len(set(ids)), grade
+
+
+def test_grade_2_interview_opens_after_sales_and_purchase(client, make_user, db, clock):
+    user = make_user(grade_level=1, xp=1500)
+    csrf = login(client)
+    cible = client.get("/entretiens").json()["cible"]
+    assert cible["level"] == 2 and cible["contenu_disponible"] is True and cible["conditions_ok"] is False
+    assert [c["ok"] for c in cible["conditions"]] == [True, False, False]  # XP, ventes, achats
+    assert client.post("/entretiens/2", headers=_h(csrf)).status_code == 403
+
+    for module in ("ventes", "achats"):
+        for lesson in COURSES.module_lessons(module):
+            db.add(
+                LessonProgress(
+                    user_id=user.id, lesson_id=lesson.id, odoo_version="19", best_score=100, validated_at=clock.now
+                )
+            )
+    db.commit()
+    assert client.get("/entretiens").json()["cible"]["conditions_ok"] is True
+    state = client.post("/entretiens/2", headers=_h(csrf)).json()
+    assert len(state["technique"]) == load_interviews(REPO_CONTENT)[2].technique_tirage
+
+
+def _answer_lesson(client, csrf, clock, lesson_id):
+    client.get(f"/academie/lecons/{lesson_id}")
+    clock.advance(seconds=120)
+    assert client.post(f"/academie/lecons/{lesson_id}/lue", headers=_h(csrf)).status_code == 200
+    right = {q.id: q.reponse for q in COURSES.lessons[lesson_id].questions}
+    return client.post(f"/academie/lecons/{lesson_id}/reponses", json={"answers": right}, headers=_h(csrf)).json()
+
+
+def test_reaching_the_next_grade_xp_is_announced_once(client, make_user, db, clock):
+    make_user(grade_level=1, xp=1480)
+    csrf = login(client)
+    assert _answer_lesson(client, csrf, clock, "contacts-01")["xp_awarded"] == 30  # 1 510 XP : seuil franchi
+    items = [n for n in client.get("/me/notifications").json()["items"] if n["kind"] == "entretien_pret"]
+    assert len(items) == 1
+    assert items[0]["payload"] == {
+        "grade": 2,
+        "titre": "Consultant fonctionnel junior",
+        "disponible": True,
+        "version_ok": True,
+        "versions": ["17", "18", "19"],
+        "modules_manquants": ["ventes", "achats"],
+    }
+    _answer_lesson(client, csrf, clock, "contacts-02")
+    kinds = [n["kind"] for n in client.get("/me/notifications").json()["items"]]
+    assert kinds.count("entretien_pret") == 1  # pas de rappel à chaque leçon
+
+
+def test_no_announcement_below_the_threshold(client, make_user, clock):
+    make_user(grade_level=1, xp=0)
+    csrf = login(client)
+    _answer_lesson(client, csrf, clock, "contacts-01")
+    assert all(n["kind"] != "entretien_pret" for n in client.get("/me/notifications").json()["items"])
+
+
+def test_odoo_19_only_interview_is_closed_to_an_odoo_18_learner(client, make_user, db, clock):
+    from app.models import LearnerProfile
+
+    user = make_user(grade_level=2, xp=4000)
+    db.add(
+        LearnerProfile(
+            user_id=user.id,
+            odoo_version="18",
+            version_choice="18",
+            objectif="emploi",
+            poste="developpeur",
+            niveaux={},
+            modules_prioritaires=[],
+            secteur="distribution",
+            created_at=clock.now,
+            updated_at=clock.now,
+        )
+    )
+    db.commit()
+    csrf = login(client)
+    cible = client.get("/entretiens").json()["cible"]
+    assert cible["level"] == 3 and cible["versions"] == ["19"]
+    assert cible["version_ok"] is False and cible["conditions_ok"] is False
+    refused = client.post("/entretiens/3", headers=_h(csrf))
+    assert refused.status_code == 409 and "Odoo 19" in refused.json()["detail"]

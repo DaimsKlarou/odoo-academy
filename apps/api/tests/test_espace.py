@@ -67,6 +67,83 @@ def test_notes_taken_in_a_lesson_keep_their_slide(client, make_user):
     assert client.post("/notes", json=bad, headers=_h(csrf)).status_code == 422
 
 
+def _doc(*blocks):
+    return {"type": "doc", "content": list(blocks)}
+
+
+def _task(text, checked=False, date=None, tid=None):
+    inline = [{"type": "text", "text": text}]
+    if date:
+        inline.append({"type": "dateChip", "attrs": {"date": date, "remind": True}})
+    attrs = {"checked": checked} | ({"tid": tid} if tid else {})
+    return {"type": "taskItem", "attrs": attrs, "content": [{"type": "paragraph", "content": inline}]}
+
+
+def test_block_notes_tasks_pages_and_safety(client, make_user, clock):
+    make_user()
+    csrf = login(client)
+    tomorrow = (clock.now + timedelta(days=1)).isoformat()
+    doc = _doc(
+        {"type": "heading", "attrs": {"level": 2}, "content": [{"type": "text", "text": "Révisions"}]},
+        {"type": "taskList", "content": [_task("Relire le cours achats", date=tomorrow), _task("Lab", checked=True)]},
+        {"type": "chartBlock", "attrs": {"kind": "bar", "title": "Scores", "rows": [{"label": "Achats", "value": 80}]}},
+    )
+    page = client.post("/notes", json={"title": "Plan", "icon": "📚", "content": doc}, headers=_h(csrf)).json()
+    assert "## Révisions" in page["body"] and "- [ ] Relire le cours achats" in page["body"]
+    tasks = client.get("/notes/taches").json()
+    assert [t["text"] for t in tasks] == ["Relire le cours achats"]
+    assert tasks[0]["due_at"] and tasks[0]["note_icon"] == "📚"
+
+    # Cocher depuis « Mes tâches » coche aussi la case dans la page.
+    assert client.post(f"/notes/taches/{tasks[0]['id']}", json={"done": True}, headers=_h(csrf)).status_code == 200
+    assert client.get("/notes/taches").json() == []
+    assert "- [x] Relire le cours achats" in client.get(f"/notes/{page['id']}").json()["body"]
+    listed = client.get("/notes?complet=true").json()
+    assert listed[0]["blocs"] is True and "## Révisions" in listed[0]["body"]
+
+    # Sous-pages : trois niveaux au plus, pas de boucle ; la suppression emporte les sous-pages.
+    child = client.post("/notes", json={"title": "Sous", "parent_id": page["id"]}, headers=_h(csrf)).json()
+    grand = client.post("/notes", json={"title": "Sous-sous", "parent_id": child["id"]}, headers=_h(csrf)).json()
+    too_deep = client.post("/notes", json={"title": "x", "parent_id": grand["id"]}, headers=_h(csrf))
+    assert too_deep.status_code == 409
+    loop = client.put(f"/notes/{page['id']}", json={"title": "Plan", "parent_id": grand["id"]}, headers=_h(csrf))
+    assert loop.status_code == 409
+    assert client.delete(f"/notes/{page['id']}", headers=_h(csrf)).status_code == 204
+    assert client.get("/notes").json() == []
+
+    # Liste blanche : bloc inconnu et lien javascript: refusés.
+    bad_link = _doc(
+        {
+            "type": "paragraph",
+            "content": [
+                {"type": "text", "text": "x", "marks": [{"type": "link", "attrs": {"href": "javascript:alert(1)"}}]}
+            ],
+        }
+    )
+    for bad in (_doc({"type": "iframe"}), bad_link):
+        assert client.post("/notes", json={"title": "x", "content": bad}, headers=_h(csrf)).status_code == 422
+
+
+def test_task_reminder_once_at_due_time(app, client, make_user, db, clock, monkeypatch):
+    from app.models import Notification
+    from app.rappels import send_task_reminders
+
+    sent = []
+    monkeypatch.setattr("app.rappels.send_mail", lambda settings, to, subject, text: sent.append(subject))
+    make_user()
+    csrf = login(client)
+    soon = (clock.now + timedelta(hours=2)).isoformat()
+    past = (clock.now - timedelta(hours=1)).isoformat()
+    doc = _doc({"type": "taskList", "content": [_task("Appeler le client", date=soon), _task("Ancienne", date=past)]})
+    client.post("/notes", json={"title": "Suivi", "content": doc}, headers=_h(csrf))
+    settings = app.state.settings
+    assert send_task_reminders(db, settings, clock.now) == 0  # pas encore l'heure ; l'échéance passée est ignorée
+    clock.advance(hours=2)
+    assert send_task_reminders(db, settings, clock.now) == 1 and sent == ["Kairos Académie : rappel de tâche"]
+    assert send_task_reminders(db, settings, clock.now) == 0  # une seule fois
+    assert db.query(Notification).filter_by(kind="tache").count() == 1
+
+
 def test_showcase_medal_and_leaderboard_privacy(client, make_user, db, clock):
     user = make_user()
     make_user(email="autre@academy-demo.ci", pseudo="discret")  # sans participation : invisible
@@ -128,23 +205,27 @@ def test_reset_link_expires(client, make_user, monkeypatch, clock):
     assert client.post("/auth/reinitialiser", json={"token": token, "new_password": NEW_PASSWORD}).status_code == 400
 
 
-def test_chat_rooms_rate_limit_and_moderation(client, make_user, db):
-    make_user()
-    make_user(email="mentor@academy-demo.ci", role=Role.MENTOR)
+def test_grade_groups_rate_limit_and_moderation(client, make_user, db):
+    from tests.test_notifications import grade_room
+
+    make_user(pseudo="awa_x")
+    make_user(email="mentor@academy-demo.ci", role=Role.MENTOR, pseudo="mentor1")
     csrf = login(client)
-    assert client.get("/chat/1").status_code == 403  # grade 1 pas encore obtenu
-    for i in range(10):
-        assert client.post("/chat/0", json={"body": f"message {i}"}, headers=_h(csrf)).status_code == 201
-    assert client.post("/chat/0", json={"body": "de trop"}, headers=_h(csrf)).status_code == 429
-    message_id = client.get("/chat/0").json()["messages"][0]["id"]
-    assert client.post(f"/chat/messages/{message_id}/masquer", headers=_h(csrf)).status_code == 403
+    room0, room1 = grade_room(client, 0), grade_room(client, 1)
+    assert client.get(f"/messagerie/conversations/{room1}").status_code == 403  # grade 1 pas encore obtenu
+    url = f"/messagerie/conversations/{room0}"
+    for i in range(20):
+        assert client.post(f"{url}/messages", json={"body": f"message {i}"}, headers=_h(csrf)).status_code == 201
+    assert client.post(f"{url}/messages", json={"body": "de trop"}, headers=_h(csrf)).status_code == 429
+    message_id = client.get(url).json()["messages"][0]["id"]
+    assert client.post(f"/messagerie/messages/{message_id}/masquer", headers=_h(csrf)).status_code == 403
 
     client.cookies.clear()
     csrf = login(client, "mentor@academy-demo.ci")
-    assert client.post(f"/chat/messages/{message_id}/masquer", headers=_h(csrf)).json()["masque"] is True
+    assert client.post(f"/messagerie/messages/{message_id}/masquer", headers=_h(csrf)).json()["masque"] is True
     client.cookies.clear()
     login(client)
-    assert all(m["id"] != message_id for m in client.get("/chat/0").json()["messages"])
+    assert all(m["id"] != message_id for m in client.get(url).json()["messages"])
 
 
 def test_tracking_is_staff_only(client, make_user):

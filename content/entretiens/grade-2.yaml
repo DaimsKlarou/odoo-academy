@@ -1,0 +1,75 @@
+# Entretien d'embauche du grade 2 « Consultant fonctionnel junior » (docs/produit/mecaniques.md, section 2).
+# Entreprise, recruteur et clients sont fictifs. Les bonnes réponses ne quittent jamais le serveur.
+grade: 2
+modules_requis: [ventes, achats]
+recruteur:
+  initiales: BK
+  nom: M. Bamba Koné
+  poste: Directeur des projets ERP
+  entreprise: Lagune Conseil ERP (cabinet fictif, Abidjan-Plateau)
+
+technique:
+  tirage: 10
+  questions:
+    - {id: f01, enonce: "Un devis confirmé devient…", choix: [un bon de commande client, une facture validée, une livraison terminée, un avoir], reponse: 0, explication: "La confirmation transforme le devis en commande client et crée la livraison si des produits stockables sont vendus."}
+    - {id: f02, enonce: "La politique de facturation « Quantités livrées » signifie que…", choix: [seules les quantités livrées peuvent être facturées, tout est facturé à la confirmation, la facture est créée par le transporteur, la livraison est facturée deux fois], reponse: 0}
+    - {id: f03, enonce: "Où définit-on un prix spécial pour les grossistes ?", choix: [Une liste de prix affectée au client, Le prix de revient du produit, Une étiquette sur le devis, La position fiscale], reponse: 0, explication: "Les listes de prix s'appliquent automatiquement aux devis du client."}
+    - {id: f04, enonce: "Quel type de produit fait bouger le stock ?", choix: [Un bien suivi en inventaire, Un service, Un produit combo, Une note de frais], reponse: 0}
+    - {id: f05, enonce: "Un fournisseur livre 150 sacs sur 200 commandés. Que faites-vous des 50 restants ?", choix: [Un reliquat (backorder), Annuler toute la commande, Une nouvelle commande, Une facture d'acompte], reponse: 0, explication: "Le reliquat garde les quantités attendues sur une nouvelle réception."}
+    - {id: f06, enonce: "Que compare le contrôle de facture fournisseur ?", choix: ["Quantités commandées, reçues et facturées", Le nom du vendeur et du client, Les couleurs des étiquettes, Les dates de connexion], reponse: 0}
+    - {id: f07, enonce: "Où renseigne-t-on le prix d'achat et le délai d'un fournisseur pour un produit ?", choix: ["Onglet Achats du produit, liste des fournisseurs", Dans le devis client, Dans la position fiscale, Dans les réglages de l'utilisateur], reponse: 0}
+    - {id: f08, enonce: "Une facture client validée contient une erreur de prix. Comment corriger ?", choix: [Émettre un avoir puis une nouvelle facture, Modifier le PDF, Supprimer la facture en base, Changer la date], reponse: 0, explication: "Une pièce comptable validée se corrige par un avoir, pas par une suppression."}
+    - {id: f09, enonce: "Quelle règle déclenche un achat quand le stock passe sous un seuil ?", choix: [Une règle de réapprovisionnement min/max, Une liste de prix, Une étiquette produit, Un modèle d'e-mail], reponse: 0}
+    - {id: f10, enonce: "La position fiscale d'un client export sert à…", choix: [remplacer les taxes de vente par celles de l'export, changer la devise de l'entreprise, bloquer ses livraisons, calculer sa remise], reponse: 0}
+    - {id: f11, enonce: "Un client renvoie 5 articles défectueux. Dans Odoo, on commence par…", choix: [un retour sur la livraison d'origine, une nouvelle commande client, un ajustement d'inventaire négatif, la suppression de la livraison], reponse: 0}
+    - {id: f12, enonce: "À quoi servent les conditions de paiement (ex. 30 jours fin de mois) ?", choix: [Calculer les échéances des factures, Fixer le prix des produits, Choisir l'entrepôt, Définir le transporteur], reponse: 0}
+    - {id: f13, enonce: "Dans quel ordre se déroule un cycle d'achat standard ?", choix: ["Demande de prix, bon de commande, réception, facture", "Facture, réception, demande de prix, bon de commande", "Réception, facture, bon de commande", "Bon de commande, facture, demande de prix"], reponse: 0}
+    - {id: f14, enonce: "Une demande de prix abandonnée doit rester en historique. Que faites-vous ?", choix: [L'annuler, La supprimer, La confirmer puis l'oublier, La dupliquer], reponse: 0}
+    - {id: f15, enonce: "Pour vendre un même produit en carton et à l'unité, on configure…", choix: [les unités de mesure (ou conditionnements), deux sociétés, deux entrepôts, une taxe différente], reponse: 0}
+    - {id: f16, enonce: "Un acompte de 30 % est demandé à la commande. Odoo propose…", choix: [une facture d'acompte depuis la commande, un avoir de 30 %, une remise de 30 %, une seconde commande], reponse: 0}
+
+pratique:
+  lab: ventes-deb-1  # 17, 18 et 19 (achats-deb-1 n existe qu en 19)
+  minutes: 30
+
+situation:
+  client: Distribution Bingerville SA (client fictif)
+  interlocuteur: Mme Aïcha Touré, directrice administrative et financière
+  ticket: |
+    Bonjour,
+    Nous vendons du matériel électrique à des revendeurs et à des particuliers.
+    Nos revendeurs ont droit à des prix inférieurs, et nous voulons les appliquer sans les saisir à la main.
+    Nous ne facturons qu'après livraison, mais aujourd'hui nos commerciaux facturent parfois avant.
+    Côté achats, nous tombons souvent en rupture sur les câbles : il faudrait commander à temps.
+    Enfin, un fournisseur nous a facturé plus que ce que nous avons reçu le mois dernier.
+    Comment Odoo peut-il nous aider ?
+  questions:
+    - {id: s1, enonce: "Comment appliquer automatiquement les prix revendeurs ?", choix: [Une liste de prix revendeurs affectée à ces clients, Une remise manuelle sur chaque devis, Un second produit à prix réduit, Une facture d'acompte], reponse: 0}
+    - {id: s2, enonce: "Comment empêcher de facturer avant la livraison ?", choix: [Politique de facturation sur quantités livrées, Supprimer le bouton Facturer, Une étiquette « Ne pas facturer », Facturer puis annuler], reponse: 0}
+    - {id: s3, enonce: "Comment éviter les ruptures sur les câbles ?", choix: [Règle de réapprovisionnement min/max avec le fournisseur par défaut, Commander 1 000 câbles chaque semaine, Désactiver le stock des câbles, Une note sur la fiche produit], reponse: 0}
+    - {id: s4, enonce: "Comment repérer une facture fournisseur supérieure aux quantités reçues ?", choix: [Politique de contrôle sur quantités reçues et rapprochement avec la commande, Comparer les PDF à la main chaque mois, Payer puis demander un avoir, Ignorer l'écart], reponse: 0}
+    - {id: s5, enonce: "La DAF veut suivre les commandes livrées mais pas encore facturées. Que lui montrez-vous ?", choix: [Le filtre « À facturer » des commandes clients, Le grand livre, La liste des contacts, Les journaux du serveur], reponse: 0}
+
+oral:
+  questions:
+    - id: o1
+      enonce: "Expliquez à un client le chemin complet d'une vente, du devis à l'encaissement, et ce que chaque étape déclenche dans Odoo."
+      # Chaque groupe de mots-clés vaut un point ; un seul mot du groupe suffit (sans accents ni majuscules).
+      mots_cles:
+        - [devis]
+        - [commande, confirm]
+        - [livraison, livr, bon de sortie]
+        - [factur]
+        - [paiement, encaisse, regle, reglement]
+    - id: o2
+      enonce: "Un fournisseur livre moins que prévu et facture la totalité. Comment l'avez-vous détecté et que faites-vous ?"
+      mots_cles:
+        - [reliquat, backorder, partiel, restant]
+        - [quantites recues, recu, reception]
+        - [avoir, contest, corrig, rapproch]
+    - id: o3
+      enonce: "Un client vous demande pourquoi son prix revendeur ne s'applique pas sur un devis. Comment enquêtez-vous ?"
+      mots_cles:
+        - [liste de prix, pricelist, tarif]
+        - [client, fiche, partenaire]
+        - [regle, date, quantite minimum, quantite min, validite]

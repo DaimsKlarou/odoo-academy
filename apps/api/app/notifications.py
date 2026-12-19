@@ -1,7 +1,10 @@
 """Centre de notifications (la cloche) : création par les autres modules, historique de 30 jours.
 
-Types actuels : « grade » (grade débloqué), « certificat » (certificat obtenu), « mention » (@pseudo dans la
-discussion). Le type « defi » est réservé aux défis entre utilisateurs : il suffira d'appeler `notify` avec ce type.
+Types actuels : « grade » (grade débloqué), « certificat » (certificat obtenu), « mention » (@pseudo dans un
+groupe ou un commentaire), « tache » (échéance du bloc-notes, app.rappels), « message » (message privé, une par
+conversation), « connexion_demande » et « connexion_acceptee », « groupe » (ajout à un groupe), « carte »
+(challenge, offre ou défi publié dans un groupe), « commentaire », « reponse » et « reaction » (publications),
+« entretien_pret » (XP du grade suivant atteinte, app.progression).
 """
 
 import uuid

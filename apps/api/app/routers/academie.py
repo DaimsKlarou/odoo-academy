@@ -23,6 +23,7 @@ from app.db import get_db
 from app.deps import get_current_user, get_now, require_csrf
 from app.domain import deblocage
 from app.models import LessonProgress, PlacementAttempt, User
+from app.progression import notify_if_grade_ready
 from app.routers.labs import user_version
 
 router = APIRouter(prefix="/academie", tags=["académie"])
@@ -303,6 +304,7 @@ def mark_read(
 def answer_lesson(
     lesson_id: str,
     body: AnswersIn,
+    request: Request,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     now: datetime = Depends(get_now),
@@ -336,6 +338,8 @@ def answer_lesson(
         awarded = row.xp_awarded = lesson.xp  # XP une seule fois par leçon et par version
         user.xp += awarded
     db.add(row)
+    if awarded:
+        notify_if_grade_ready(db, user, version, request.app.state.interviews, courses, now)
     db.commit()
     # Le lab n'apparaît qu'avec la dernière leçon validée : jamais de raccourci vers un lab en cours de route.
     return {

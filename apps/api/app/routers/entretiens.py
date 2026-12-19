@@ -27,8 +27,9 @@ from app.entretiens import (
     outcome,
     score_oral,
 )
-from app.models import Certificate, InterviewAttempt, LabAttempt, LabSession, LessonProgress, User
+from app.models import Certificate, InterviewAttempt, LabAttempt, LabSession, User
 from app.notifications import notify
+from app.progression import module_validated
 from app.routers.labs import user_version
 
 router = APIRouter(prefix="/entretiens", tags=["entretiens"])
@@ -51,23 +52,6 @@ def _courses(request: Request) -> Courses:
     return request.app.state.courses
 
 
-def _module_validated(db: Session, user: User, version: str, courses: Courses, module: str) -> bool:
-    lessons = courses.module_lessons(module)
-    if not lessons:
-        return False
-    validated = db.scalar(
-        select(func.count())
-        .select_from(LessonProgress)
-        .where(
-            LessonProgress.user_id == user.id,
-            LessonProgress.odoo_version == version,
-            LessonProgress.lesson_id.in_([les.id for les in lessons]),
-            LessonProgress.validated_at.is_not(None),
-        )
-    )
-    return validated == len(lessons)
-
-
 def _conditions(db: Session, user: User, version: str, courses: Courses, interview: Interview) -> list[dict]:
     target = grade_for_level(interview.grade)
     conditions = [
@@ -80,7 +64,7 @@ def _conditions(db: Session, user: User, version: str, courses: Courses, intervi
         conditions.append(
             {
                 "label": f"Niveau débutant du module {module} validé (leçons ou test de niveau)",
-                "ok": _module_validated(db, user, version, courses, module),
+                "ok": module_validated(db, user, version, courses, module),
             }
         )
     return conditions
@@ -307,7 +291,9 @@ def overview(
         "contenu_disponible": interview is not None,
         "recruteur": interview.recruteur if interview else None,
         "conditions": conditions,
-        "conditions_ok": interview is not None and all(c["ok"] for c in conditions),
+        "versions": list(interview.versions) if interview else [],
+        "version_ok": interview is not None and version in interview.versions,
+        "conditions_ok": interview is not None and version in interview.versions and all(c["ok"] for c in conditions),
         "cooldown_until": cooldown if cooldown and cooldown > now else None,
         "en_cours": ongoing.id if ongoing else None,
         "dernier": (
@@ -334,6 +320,11 @@ def start_interview(
     if interview is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "L'entretien de ce grade n'est pas encore disponible")
     version = user_version(db, user)
+    if version not in interview.versions:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"Cet entretien se passe en Odoo {', '.join(interview.versions)} : son lab n'existe pas en Odoo {version}.",
+        )
     last = _last(db, user, grade, version)
     if last and last.finished_at is None:
         if last.deadline > now:

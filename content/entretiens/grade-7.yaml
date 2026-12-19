@@ -1,0 +1,86 @@
+# Entretien d'embauche du grade 7 « Responsable SI / architecte Odoo » (docs/produit/mecaniques.md, section 2).
+# Étude de cas complète inspirée du TP2 (gouvernance du SI et performance commerciale B2B) : un outil contourné,
+# des fuites de marge, puis un plan de croissance chiffré. Entreprise, recruteur et clients sont fictifs.
+# Les bonnes réponses ne quittent jamais le serveur.
+grade: 7
+modules_requis: [gestion-projet, compta, crm]
+versions: [19]  # le lab gestion-projet-int-2 n'existe qu'en Odoo 19
+recruteur:
+  initiales: FK
+  nom: Mme Fatou Konaté
+  poste: Directrice générale adjointe
+  entreprise: Lagune Conseil ERP (cabinet fictif, Abidjan-Plateau)
+
+technique:
+  tirage: 10
+  questions:
+    - {id: r01, enonce: "Des commerciaux créent une seconde fiche client pour passer outre le blocage d'encours. La réponse structurelle est…", choix: ["Un client = une fiche ; points de vente en adresses rattachées ; création de contacts réservée ; fusion des doublons", Un rappel par e-mail, Supprimer la limite de crédit, Une fiche par point de vente], reponse: 0}
+    - {id: r02, enonce: "La limite de crédit native d'Odoo sur une commande client…", choix: ["avertit à la confirmation ; un blocage strict demande une règle automatique ou une approbation", bloque toujours la commande, n'existe pas, supprime la commande], reponse: 0}
+    - {id: r03, enonce: "19 % des factures portent une remise manuelle non validée. Le premier verrou est…", choix: [Retirer le droit de remise sur les lignes aux profils concernés et passer par listes de prix et promotions, Une note de service, Supprimer les remises des rapports, Augmenter les prix], reponse: 0}
+    - {id: r04, enonce: "Une remise au-delà de 10 % doit être approuvée avant confirmation. Dans Odoo 19 on utilise…", choix: [Une règle d'approbation (Studio) ou une règle automatique sur la confirmation, Un champ texte « approuvé », Un export Excel, Rien n'est possible], reponse: 0}
+    - {id: r05, enonce: "Pour étiqueter chaque mois les clients « Dormant » (90 jours sans commande), on…", choix: [crée une action planifiée ou une règle automatique basée sur le temps, le fait à la main, attend la fin d'année, supprime ces clients], reponse: 0}
+    - {id: r06, enonce: "Que mesure la segmentation RFM ?", choix: ["Récence du dernier achat, fréquence des commandes, montant acheté", "Remise, facture, marge", "Retour, fidélité, marge", Rien de commercial], reponse: 0}
+    - {id: r07, enonce: "Pour fusionner 142 fiches clients en double sans perdre de commande, on…", choix: [Utilise l'outil de fusion de contacts après avoir choisi la fiche de destination, Supprime les doublons, Archive au hasard, Renomme les doublons], reponse: 0}
+    - {id: r08, enonce: "Un projet ERP dérape. Quel est le rôle du comité de pilotage mensuel ?", choix: [Arbitrer priorités et écarts sur la base d'indicateurs suivis, Remplacer les tests, Saisir les commandes, Choisir les couleurs], reponse: 0}
+    - {id: r09, enonce: "Pourquoi « fermer les fuites avant de faire croître » ?", choix: [La croissance mesurée sur des données fausses ou contournées donne de mauvaises décisions, Parce que la croissance est interdite, Pour ralentir le projet, Par habitude], reponse: 0}
+    - {id: r10, enonce: "La marge d'un produit en comptabilité analytique se suit grâce…", choix: [aux plans et comptes analytiques imputés sur les ventes et les coûts, au nom du produit, à la couleur de la facture, au nombre de commandes], reponse: 0}
+    - {id: r11, enonce: "Un pack « 3 bacs + 1 offert » à proposer à la commande se configure avec…", choix: [Un programme de promotion « achetez X et obtenez Y » limité à une liste de prix ou un segment, Une remise manuelle, Un avoir, Un nouveau client], reponse: 0}
+    - {id: r12, enonce: "Quel indicateur prouve que le verrou anti-doublon fonctionne ?", choix: [Le nombre de nouveaux doublons créés par semaine qui tend vers 0, Le nombre total de clients, Le chiffre d'affaires, Le nombre d'utilisateurs], reponse: 0}
+    - {id: r13, enonce: "Qui doit pouvoir créer un client dans ce contexte ?", choix: [Un rôle restreint (administration des ventes ou référentiel) avec contrôle des doublons, Tout le monde, Personne, Les clients eux-mêmes], reponse: 0}
+    - {id: r14, enonce: "Dans le CRM, l'alerte « 21 jours sans commande » doit produire…", choix: [Une activité planifiée pour le commercial et si besoin un coupon de relance, Un e-mail à toute l'entreprise, La fermeture du compte client, Rien], reponse: 0}
+    - {id: r15, enonce: "Que présentez-vous à une direction pour décider ?", choix: ["Peu d'indicateurs fiables, leurs cibles, le gain chiffré et l'ordre des chantiers", Toutes les données brutes, Le code source, La liste des modules installés], reponse: 0}
+    - {id: r16, enonce: "Natif, à configurer ou à développer : le calcul RFM prêt à l'emploi est…", choix: ["à configurer ou développer (rapport, action planifiée, étiquettes)", natif et automatique, impossible, fourni par la comptabilité], reponse: 0}
+
+pratique:
+  lab: gestion-projet-int-2
+  minutes: 30
+
+situation:
+  client: Frais Ivoire Distribution SA (client fictif)
+  interlocuteur: M. Jean-Marc Assi, directeur général
+  ticket: |
+    Bonjour,
+    Le mois dernier, notre audit a montré que l'outil est contourné :
+    - 142 doublons clients créés pour passer outre le blocage d'encours ;
+    - 28 % des visites validées sans scan du QR code du congélateur ;
+    - 19 % des factures avec une remise manuelle non validée, soit environ 3,4 M FCFA de marge perdue par mois ;
+    - 47 écarts de retours par mois, environ 1,8 M FCFA de valeur de stock.
+    Nous avons 1 850 points de vente actifs et 950 M FCFA de chiffre d'affaires au semestre.
+    Côté commerce : 1 050 kiosques, dont 34 % inactifs ; les bacs et le vrac font 20 % du chiffre d'affaires
+    mais 29 % de la marge.
+    Je veux un plan : reprendre la main sur Odoo, puis faire grandir le B2B. Par quoi commencez-vous, et combien
+    cela peut-il rapporter ?
+  questions:
+    - {id: s1, enonce: "Combien de marge par semestre les remises libres font-elles perdre ?", choix: ["Environ 20 M FCFA (3,4 M × 6)", "3,4 M FCFA", "950 M FCFA", "1,8 M FCFA"], reponse: 0}
+    - {id: s2, enonce: "Combien de kiosques sont inactifs ?", choix: ["Environ 357 (34 % de 1 050)", "34", "1 050", "629"], reponse: 0}
+    - {id: s3, enonce: "Par quoi commencez-vous, et pourquoi ?", choix: ["Fermer les fuites (droits, remises, doublons, scan) : elles rapportent plus vite et fiabilisent les données", Le plan de croissance d'abord, Changer d'ERP, Recruter plus de commerciaux], reponse: 0}
+    - {id: s4, enonce: "Que dit le chiffre « bacs et vrac : 20 % du chiffre d'affaires, 29 % de la marge » ?", choix: ["Ces produits ont une marge supérieure à la moyenne : les pousser améliore la marge globale", Ils sont moins rentables, Il faut les arrêter, Rien d'utile], reponse: 0}
+    - {id: s5, enonce: "Les écarts de retours valent 1,8 M FCFA par mois. Que précisez-vous à la direction ?", choix: ["C'est une valeur de stock, pas forcément une perte de marge : à confirmer avant d'annoncer le gain", C'est un bénéfice, C'est la marge exacte perdue, Ce chiffre n'a aucun intérêt], reponse: 0}
+    - {id: s6, enonce: "Comment éviter que les équipes contournent autrement les verrous ?", choix: ["Un indicateur suivi chaque semaine par verrou, des audits terrain et une exception validée par un responsable", Des sanctions sans mesure, Aucun suivi, Retirer tous les droits à tout le monde], reponse: 0}
+    - {id: s7, enonce: "Quelle gouvernance proposez-vous ?", choix: ["Revue hebdomadaire de 30 min des anomalies, comité mensuel (droits, fusions, écarts, primes)", Une réunion par an, Aucune, Un e-mail par trimestre], reponse: 0}
+    - {id: s8, enonce: "Quelle feuille de route sur 6 mois ?", choix: ["Mois 1 : verrouiller ; dès le mois 1 : gouvernance ; puis segmentation RFM et audit du parc ; puis mix produit ; puis lutte contre l'attrition", "Tout le premier mois", "Croissance d'abord, verrous au mois 6", "Attendre une nouvelle version d'Odoo"], reponse: 0}
+
+oral:
+  questions:
+    - id: o1
+      enonce: "Le directeur général vous demande : « Pourquoi bloquer plutôt que sensibiliser ? » Répondez-lui."
+      # Chaque groupe de mots-clés vaut un point ; un seul mot du groupe suffit (sans accents ni majuscules).
+      mots_cles:
+        - [142, doublon, consigne, contourn]
+        - [verrou, bloqu, droit]
+        - [marge, cout, protege]
+        - [exception, valid, responsable]
+    - id: o2
+      enonce: "Expliquez votre segmentation RFM et ce que chaque segment déclenche dans Odoo."
+      mots_cles:
+        - [recence, dernier achat]
+        - [frequence]
+        - [montant]
+        - [etiquette, action planifiee, liste de prix, promotion, coupon, activite]
+    - id: o3
+      enonce: "Comment chiffrez-vous et suivez-vous le gain de votre plan ?"
+      mots_cles:
+        - [remise, 20 m, "3,4"]
+        - [indicateur, kpi, tableau de bord, suivi]
+        - [cible, objectif]
+        - [donnees reelles, affiner, confirmer, verifier]

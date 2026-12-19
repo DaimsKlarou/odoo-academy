@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { LabLoader } from "@/components/lab-loader";
+import { LabsTabs } from "@/components/labs-tabs";
 import { RequireAuth } from "@/components/require-auth";
 import { api, ApiError, type LabSession, type Sandbox } from "@/lib/api";
 
@@ -160,6 +161,7 @@ function SandboxPage() {
           </>
         ) : (
           <div className="mx-auto w-full max-w-2xl px-4 py-10">
+            <LabsTabs className="mb-6" />
             <p className="label">Bac à sable · Odoo {info.odoo_version}</p>
             <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{info.titre}</h1>
             <p className="mt-3 text-muted">{info.description}</p>
@@ -222,6 +224,8 @@ function SandboxPage() {
       </section>
 
       <aside className="w-full shrink-0 overflow-y-auto border-border bg-surface p-5 lg:w-[340px] lg:border-l">
+        {/* Instance ouverte : l'iframe prend toute la place, les onglets passent dans le panneau. */}
+        {working && <LabsTabs className="mb-4" />}
         <p className="label">Instance libre</p>
         {session && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
