@@ -246,8 +246,8 @@ class WorkspaceFakeBackend(FakeBackend):
         self.apply_outcome = ApplyOutcome(True, 1.2, "Modifications appliquées", [])
         self.http_client = FakeHttp()
 
-    def start(self, lab, name, version, on_phase=None):
-        started = super().start(lab, name, version, on_phase)
+    def start(self, lab, name, version, on_phase=None, lang="fr_FR"):
+        started = super().start(lab, name, version, on_phase, lang)
         starter = workspace.load_starter(lab.workspace.starter_dir, lab.workspace.modules) if lab.workspace else {}
         self.files[name] = dict(starter)
         return started

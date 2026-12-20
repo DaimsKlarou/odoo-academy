@@ -39,6 +39,7 @@ class PreferencesIn(StrictModel):
     bio: str | None = Field(default=None, max_length=280)
     accepts_connections: bool | None = None
     message_email: bool | None = None
+    lab_lang: Literal["fr_FR", "en_US"] | None = None
 
     @field_validator("timezone")
     @classmethod
@@ -76,6 +77,7 @@ class UserOut(BaseModel):
     bio: str | None = None
     accepts_connections: bool = True
     message_email: bool = True
+    lab_lang: str = "fr_FR"
 
 
 class NotificationOut(BaseModel):

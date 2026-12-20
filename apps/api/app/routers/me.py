@@ -62,7 +62,7 @@ def update_preferences(
         user.daily_goal_minutes = body.daily_goal_minutes
     if body.timezone is not None:
         user.timezone = body.timezone
-    for field in ("theme", "reduced_motion", "leaderboard_opt_in", "accepts_connections", "message_email"):
+    for field in ("theme", "reduced_motion", "leaderboard_opt_in", "accepts_connections", "message_email", "lab_lang"):
         if getattr(body, field) is not None:
             setattr(user, field, getattr(body, field))
     if body.bio is not None:

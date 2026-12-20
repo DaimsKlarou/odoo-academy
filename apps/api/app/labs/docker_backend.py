@@ -38,6 +38,11 @@ API_KEY_ROUNDS = 6_000
 API_KEY_SIZE = 20
 API_KEY_INDEX_SIZE = 8
 LOGIN_PATTERN = re.compile(r"^[a-z0-9._@-]+$")
+# Langues de l'interface Odoo proposées aux apprenants (réglage « Langue d'Odoo dans les labs »). Les traductions
+# françaises sont chargées dans chaque base modèle ; l'anglais est la langue native d'Odoo.
+LAB_LANGS = ("fr_FR", "en_US")
+DEFAULT_LAB_LANG = "fr_FR"
+TEMPLATE_LANGS = ("fr_FR",)
 
 
 def _ab64(raw: bytes) -> str:
@@ -224,8 +229,10 @@ class DockerLabBackend:
                 )
             self._run_odoo_once(
                 version,
-                f"-d {build} -i {','.join(lab.odoo_modules)} {demo_flag(version, lab.demo)} --stop-after-init "
-                "--log-level=warn",
+                f"-d {build} -i {','.join(lab.odoo_modules)} {demo_flag(version, lab.demo)} "
+                # Traductions chargées une fois dans la base modèle : chaque instance démarre ensuite dans la langue
+                # choisie par l'apprenant (l'anglais est toujours présent).
+                f"--load-language={','.join(TEMPLATE_LANGS)} --stop-after-init --log-level=warn",
                 self._admin_env(),
             )
             if lab.seed_mode == "rpc" and lab.base_script is not None:
@@ -265,8 +272,15 @@ class DockerLabBackend:
 
     # --- Cycle de vie d'une session ------------------------------------------------------------------------
 
-    def start(self, lab: LabDefinition, name: str, version: str, on_phase=None) -> StartedLab:
-        """Démarre une session. `on_phase(phase)` signale l'étape en cours (affichée à l'apprenant)."""
+    def start(
+        self, lab: LabDefinition, name: str, version: str, on_phase=None, lang: str = DEFAULT_LAB_LANG
+    ) -> StartedLab:
+        """Démarre une session. `on_phase(phase)` signale l'étape en cours (affichée à l'apprenant).
+
+        `lang` : langue de l'interface Odoo de l'apprenant (code Odoo, parmi LAB_LANGS).
+        """
+        if lang not in LAB_LANGS:
+            raise LabError(f"Langue de lab inconnue : {lang!r}")
         self._check_name(name)
         self._harden_cluster()
         timings: dict[str, float] = {}
@@ -293,7 +307,7 @@ class DockerLabBackend:
 
         phase("personnalisation")
         consultant_password = secrets.token_urlsafe(12)
-        api_keys = self._personalize(lab, name, version, consultant_password)
+        api_keys = self._personalize(lab, name, version, consultant_password, lang)
 
         phase("demarrage")
         lab_env = {"USER": name, "PASSWORD": role_password}
@@ -342,7 +356,11 @@ class DockerLabBackend:
         return StartedLab(
             url=self.settings.labs_public_url_template.format(name=name.replace("_", "-")),
             host=host,
-            secrets={"consultant": {"login": "consultant", "password": consultant_password}, "api_keys": api_keys},
+            secrets={
+                "consultant": {"login": "consultant", "password": consultant_password},
+                "api_keys": api_keys,
+                "lang": lang,  # le correcteur lit Odoo dans la langue où l'apprenant travaille
+            },
         )
 
     def _seed_by_rpc(self, lab: LabDefinition, name: str, version: str, admin_key: str) -> None:
@@ -352,13 +370,16 @@ class DockerLabBackend:
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        client = self.client(name, admin_key, version)
+        # Anglais, comme avant la traduction des labs : les scénarios cherchent des enregistrements standard par nom.
+        client = self.client(name, admin_key, version, lang="en_US")
         try:
             module.seed(client)
         finally:
             client.close()
 
-    def _personalize(self, lab: LabDefinition, name: str, version: str, consultant_password: str) -> dict[str, str]:
+    def _personalize(
+        self, lab: LabDefinition, name: str, version: str, consultant_password: str, lang: str = DEFAULT_LAB_LANG
+    ) -> dict[str, str]:
         """Rend la session unique (mot de passe du consultant, clés API du correcteur) par SQL direct.
 
         Évite de démarrer un Odoo complet pour quelques écritures (10 à 15 s gagnées). Les hachages suivent le
@@ -371,7 +392,14 @@ class DockerLabBackend:
         # aucune donnée de l'apprenant n'entre dans ces requêtes.
         statements = [
             f"UPDATE res_users SET login = 'consultant', "  # noqa: S608
-            f"password = '{odoo_hash(consultant_password, PASSWORD_ROUNDS)}' WHERE id = {int(admin_id)}"
+            f"password = '{odoo_hash(consultant_password, PASSWORD_ROUNDS)}' WHERE id = {int(admin_id)}",
+            # Langue de l'apprenant (validée par start parmi LAB_LANGS). La langue d'un utilisateur est celle de son
+            # partenaire (res_users.lang est un champ lié à res_partner.lang).
+            f"UPDATE res_partner SET lang = '{lang}' "  # noqa: S608
+            f"WHERE id = (SELECT partner_id FROM res_users WHERE id = {int(admin_id)})",
+            # Une base créée avec le français désactive l'anglais : sans les deux langues actives, Odoo ignorerait le
+            # choix « English » (repli sur la seule langue installée) et l'apprenant ne pourrait pas en changer.
+            "UPDATE res_lang SET active = true WHERE code IN ({})".format(", ".join(f"'{c}'" for c in LAB_LANGS)),  # noqa: S608
         ]
         # Pas de visites guidées dans les labs : l'onboarding interactif d'Odoo (19) lit la page parente de son cadre,
         # ce que le navigateur interdit (SecurityError répétée). Le champ n'existe pas en Odoo 17 : on le teste.
@@ -692,10 +720,12 @@ class DockerLabBackend:
             follow_redirects=False,
         )
 
-    def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant"):
-        """Accès du correcteur au lab : JSON-2 en Odoo 19, JSON-RPC en 17 et 18 (même interface)."""
+    def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant", lang: str | None = None):
+        """Accès du correcteur au lab : JSON-2 en Odoo 19, JSON-RPC en 17 et 18 (même interface).
+
+        `lang` : langue imposée à chaque appel (contexte Odoo) ; sinon, celle de l'utilisateur de la clé.
+        """
+        host = host_for(name, self.settings.labs_domain)
         if version == "19":
-            return OdooClient(self.settings.labs_proxy_url, host_for(name, self.settings.labs_domain), api_key)
-        return JsonRpcClient(
-            self.settings.labs_proxy_url, host_for(name, self.settings.labs_domain), name, login, api_key
-        )
+            return OdooClient(self.settings.labs_proxy_url, host, api_key, lang=lang)
+        return JsonRpcClient(self.settings.labs_proxy_url, host, name, login, api_key, lang=lang)

@@ -24,7 +24,7 @@ from app.models import Base, LabSession, LabStatus, Role, User
 class _SimBackend:
     """Moteur factice : tout réussit tout de suite (la durée de démarrage est simulée par la boucle)."""
 
-    def start(self, lab, name, version, on_phase=None):
+    def start(self, lab, name, version, on_phase=None, lang="fr_FR"):
         return SimpleNamespace(url=f"http://{name}.labs.test", host=name, secrets={"consultant": {}, "api_keys": {}})
 
     def stop(self, name):

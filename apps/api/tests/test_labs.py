@@ -107,6 +107,8 @@ class FakeBackend:
         self.hibernated: list[str] = []
         self.checked_alive: list[str] = []
         self.versions_started: list[str] = []
+        self.langs_started: list[str] = []
+        self.client_langs: list[str | None] = []
         self.containers: set[str] = set()  # conteneurs de labs présents sur la « machine » (orphelins compris)
         self.resources: set[str] = set()  # bases et rôles de labs présents
 
@@ -129,8 +131,9 @@ class FakeBackend:
     def host_memory_mb(self):
         return self.state.host_memory_mb
 
-    def start(self, lab, name, version, on_phase=None):
+    def start(self, lab, name, version, on_phase=None, lang="fr_FR"):
         self.versions_started.append(version)
+        self.langs_started.append(lang)
         for phase in ("copie", "personnalisation", "demarrage"):
             if on_phase:
                 on_phase(phase)
@@ -140,7 +143,11 @@ class FakeBackend:
         return StartedLab(
             url=f"http://{name}.labs.localhost:8090",
             host=f"{name}.labs.localhost",
-            secrets={"consultant": {"login": "consultant", "password": "mdp-du-lab"}, "api_keys": {"__admin__": "k"}},
+            secrets={
+                "consultant": {"login": "consultant", "password": "mdp-du-lab"},
+                "api_keys": {"__admin__": "k"},
+                "lang": lang,
+            },
         )
 
     def stop(self, name):
@@ -151,7 +158,8 @@ class FakeBackend:
     def logs(self, name, lines=200):
         return [f"INFO {name} odoo.service.server: HTTP service running"]
 
-    def client(self, name, api_key, version="19", login="consultant"):
+    def client(self, name, api_key, version="19", login="consultant", lang=None):
+        self.client_langs.append(lang)
         return FakeClient(solved=self.state.solved, crash=self.state.crash)
 
 
@@ -589,6 +597,36 @@ def test_without_profile_the_latest_version_is_used(labs_client, make_user, back
     assert backend.versions_started == ["19"]
 
 
+# --- Langue d'Odoo dans les labs -----------------------------------------------------------------------------
+
+
+def test_labs_start_in_french_by_default(labs_client, make_user, backend):
+    make_user()
+    csrf = login(labs_client)
+    assert labs_client.get("/me").json()["lab_lang"] == "fr_FR"
+    _start(labs_client, csrf)
+    assert backend.langs_started == ["fr_FR"]
+
+
+def test_labs_follow_the_learner_language_and_grade_in_it(labs_client, make_user, backend):
+    make_user()
+    csrf = login(labs_client)
+    saved = labs_client.patch("/me/preferences", json={"lab_lang": "en_US"}, headers={"X-CSRF-Token": csrf})
+    assert saved.status_code == 200 and saved.json()["lab_lang"] == "en_US"
+    session_id = _start(labs_client, csrf).json()["id"]
+    assert backend.langs_started == ["en_US"]
+    _check(labs_client, csrf, session_id)
+    assert backend.client_langs and set(backend.client_langs) == {"en_US"}
+
+
+def test_unknown_lab_language_is_refused(labs_client, make_user):
+    make_user()
+    csrf = login(labs_client)
+    refused = labs_client.patch("/me/preferences", json={"lab_lang": "de_DE"}, headers={"X-CSRF-Token": csrf})
+    assert refused.status_code == 422
+    assert labs_client.get("/me").json()["lab_lang"] == "fr_FR"
+
+
 def test_xp_is_earned_once_per_version(labs_client, make_user, backend, db):
     user = make_user()
     csrf = login(labs_client)
@@ -995,3 +1033,13 @@ def test_every_module_has_a_beginner_lab_linked_from_its_lessons():
             assert lesson.lab in catalog, f"{lesson.id} : lab inconnu {lesson.lab}"
             assert catalog[lesson.lab].module == lesson.module, f"{lesson.id} : lab d'un autre cours"
     assert all(lab.versions for lab in catalog.values() if lab.seed_mode == "rpc")
+
+
+def test_lab_language_context_keeps_the_caller_choice():
+    from app.labs.odoo_client import with_lang
+
+    asked = {"domain": [], "context": {"active_test": False}}
+    assert with_lang(asked, "fr_FR")["context"] == {"lang": "fr_FR", "active_test": False}
+    assert asked["context"] == {"active_test": False}  # le dictionnaire du correcteur n'est jamais modifié
+    assert with_lang({"context": {"lang": "en_US"}}, "fr_FR")["context"] == {"lang": "en_US"}
+    assert with_lang({"domain": []}, None) == {"domain": []}

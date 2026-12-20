@@ -101,6 +101,7 @@ export type User = {
   bio: string | null;
   accepts_connections: boolean;
   message_email: boolean;
+  lab_lang: "fr_FR" | "en_US";
 };
 
 /** Notification de la cloche. `defi` est réservé aux défis entre utilisateurs (à venir). */

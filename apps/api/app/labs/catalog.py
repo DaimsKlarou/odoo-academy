@@ -97,6 +97,7 @@ class LabDefinition:
             digest.update(b"demo")
         if self.pre_script is not None:
             digest.update(self.pre_script.read_bytes())
+        digest.update(b"lang:fr_FR")  # bases modèles avec les traductions françaises (langue des labs)
         return f"{self.template_prefix(version)}{digest.hexdigest()[:8]}"
 
     def template_prefix(self, version: str) -> str:

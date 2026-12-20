@@ -92,6 +92,8 @@ class User(Base):
     bio: Mapped[str | None] = mapped_column(String(280), nullable=True)
     accepts_connections: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     message_email: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    # Langue de l'interface Odoo dans les labs (code de langue Odoo). Français par défaut ; l'apprenant peut la changer.
+    lab_lang: Mapped[str] = mapped_column(String(5), default="fr_FR", server_default="fr_FR")
 
 
 class RefreshToken(Base):

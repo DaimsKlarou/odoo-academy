@@ -36,14 +36,16 @@ def utcnow() -> datetime:
 
 
 class LabBackend(Protocol):
-    def start(self, lab: LabDefinition, name: str, version: str, on_phase=None): ...
+    def start(self, lab: LabDefinition, name: str, version: str, on_phase=None, lang: str = "fr_FR"): ...
     def stop(self, name: str) -> None: ...
     def ensure_running(self, name: str) -> bool: ...
     def hibernate(self, name: str) -> None: ...
     def has_http_activity(self, name: str, since: float) -> bool: ...
     def list_lab_containers(self) -> set[str]: ...
     def list_lab_resources(self) -> set[str]: ...
-    def client(self, name: str, api_key: str, version: str = "19", login: str = "consultant") -> OdooClient: ...
+    def client(
+        self, name: str, api_key: str, version: str = "19", login: str = "consultant", lang: str | None = None
+    ) -> OdooClient: ...
     # Espace de code (labs dont lab.yaml a un bloc `workspace:`).
     def workspace_list(self, name: str) -> list[WorkspaceFile]: ...
     def workspace_read(self, name: str, path: str) -> bytes | None: ...
@@ -165,8 +167,10 @@ def run_start(
                 progress.execute(update(LabSession).where(LabSession.id == session_id_value).values(phase=phase))
                 progress.commit()
 
+        owner = db.get(User, session.user_id)
+        lang = owner.lab_lang if owner is not None else "fr_FR"  # réglage « Langue d'Odoo dans les labs »
         try:
-            started = backend.start(lab, session.name, session.odoo_version, on_phase=on_phase)
+            started = backend.start(lab, session.name, session.odoo_version, on_phase=on_phase, lang=lang)
         except Exception:
             logger.exception("Échec du démarrage du lab %s (%s)", lab.id, session.name)
             session.status = LabStatus.FAILED
@@ -211,11 +215,17 @@ def check_session(
     now: datetime,
 ) -> tuple[bool, list[CheckResult], int]:
     """Lance la correction. L'XP n'est attribuée qu'une fois par lab et par apprenant (règle 10)."""
-    keys = crypto.decrypt(settings.secret_key, session.secrets).get("api_keys", {})
+    session_secrets = crypto.decrypt(settings.secret_key, session.secrets)
+    keys = session_secrets.get("api_keys", {})
     version = session.odoo_version
-    admin = backend.client(session.name, keys["__admin__"], version)
+    # Langue de démarrage de l'instance : le correcteur lit ce que l'apprenant a saisi dans cette langue. Les sessions
+    # ouvertes avant la traduction des labs n'en ont pas : lecture dans la langue de chaque utilisateur, comme avant.
+    lang = session_secrets.get("lang")
+    admin = backend.client(session.name, keys["__admin__"], version, lang=lang)
     users = {
-        login: backend.client(session.name, key, version, login) for login, key in keys.items() if login != "__admin__"
+        login: backend.client(session.name, key, version, login, lang=lang)
+        for login, key in keys.items()
+        if login != "__admin__"
     }
     files = WorkspaceFiles(backend, session.name) if lab.workspace is not None else None
     http = backend.http(session.name) if lab.workspace is not None else None

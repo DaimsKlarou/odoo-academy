@@ -124,6 +124,24 @@ function Settings() {
         </label>
       </section>
 
+      <section className="panel mt-6 space-y-2 p-5">
+        <label className="block text-sm">
+          Langue d&apos;Odoo dans les labs
+          <select
+            className="field"
+            value={user.lab_lang}
+            onChange={(e) => save({ lab_lang: e.target.value as User["lab_lang"] })}
+          >
+            <option value="fr_FR">Français</option>
+            <option value="en_US">English</option>
+          </select>
+        </label>
+        <p className="text-xs text-muted">
+          S&apos;applique aux prochaines instances (labs, Aventure, bac à sable). Dans une instance déjà ouverte, changez
+          la langue depuis vos préférences Odoo.
+        </p>
+      </section>
+
       <section className="panel mt-6 space-y-4 p-5">
         <h2 className="font-semibold">Profil public et classement</h2>
         <p className="text-sm text-muted">

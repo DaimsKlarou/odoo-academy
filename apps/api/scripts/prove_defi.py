@@ -32,7 +32,7 @@ def _show(title: str, results) -> None:
         print(f"  {'OK ' if r.passed else 'KO '} {r.code:<12} {r.label} — {r.detail}")
 
 
-def prove(code: str, version: str) -> bool:
+def prove(code: str, version: str, lang: str = "fr_FR") -> bool:
     settings = Settings()
     labs = {**load_catalog(settings.content_dir), **load_adventure_labs(settings.content_dir)}
     if code not in labs:
@@ -46,14 +46,15 @@ def prove(code: str, version: str) -> bool:
     backend = DockerLabBackend(settings)
     name = f"lab_{secrets.token_hex(5)}"
     started_at = time.monotonic()
-    started = backend.start(lab, name, version, on_phase=lambda p: print(f"  … {p}"))
+    started = backend.start(lab, name, version, on_phase=lambda p: print(f"  … {p}"), lang=lang)
     print(f"Lab prêt en {time.monotonic() - started_at:.0f} s : {started.url}")
     ok = False
     try:
         keys = started.secrets["api_keys"]
-        admin = backend.client(name, keys["__admin__"], version)
+        # Comme le service : le correcteur (et solve.py, qui joue l'apprenant) travaille dans la langue du lab.
+        admin = backend.client(name, keys["__admin__"], version, lang=lang)
         # Comme le service : un client par utilisateur déclaré (api_key_users), pour corriger avec ses droits réels.
-        users = {u: backend.client(name, key, version, u) for u, key in keys.items() if u != "__admin__"}
+        users = {u: backend.client(name, key, version, u, lang=lang) for u, key in keys.items() if u != "__admin__"}
         ctx = GradingContext(admin, users)
 
         before = run_checks(lab, ctx, version)
@@ -99,6 +100,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("code", nargs="+")
     parser.add_argument("--version", default="19")
+    parser.add_argument("--lang", default="fr_FR", choices=["fr_FR", "en_US"], help="langue Odoo de l'apprenant")
     args = parser.parse_args()
-    results = [prove(code, args.version) for code in args.code]
+    results = [prove(code, args.version, args.lang) for code in args.code]
     sys.exit(0 if all(results) else 1)

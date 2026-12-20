@@ -30,7 +30,14 @@ export const metadata: Metadata = {
     "Devenez expert Odoo : configuration de bout en bout, développement sur mesure, données, hébergement et pilotage de projet.",
   applicationName: "Kairos Académie",
   appleWebApp: { capable: true, title: "Kairos", statusBarStyle: "default" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  // Déclarer `icons` remplace l'icône automatique de app/icon.png : l'icône d'onglet doit donc être listée ici aussi.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32 48x48" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {

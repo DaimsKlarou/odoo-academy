@@ -118,7 +118,7 @@ def _prove_workspace(backend: DockerLabBackend, lab, name: str, version: str, so
     return True
 
 
-def prove(code: str, version: str, keep_logs: bool) -> bool:
+def prove(code: str, version: str, keep_logs: bool, lang: str = "fr_FR") -> bool:
     settings = Settings()
     labs = load_catalog(settings.content_dir)
     if code not in labs:
@@ -136,15 +136,18 @@ def prove(code: str, version: str, keep_logs: bool) -> bool:
     backend = DockerLabBackend(settings)
     name = f"lab_{secrets.token_hex(5)}"
     started_at = time.monotonic()
-    started = backend.start(lab, name, version, on_phase=lambda p: print(f"  … {p}"))
+    started = backend.start(lab, name, version, on_phase=lambda p: print(f"  … {p}"), lang=lang)
     print(f"Lab prêt en {time.monotonic() - started_at:.0f} s : {started.url}")
     ok = False
     clients = []
     try:
         keys = started.secrets["api_keys"]
-        admin = backend.client(name, keys["__admin__"], version)
+        # Comme le service : le correcteur (et solve.py, qui joue l'apprenant) travaille dans la langue du lab.
+        admin = backend.client(name, keys["__admin__"], version, lang=lang)
         users = {
-            login: backend.client(name, key, version, login) for login, key in keys.items() if login != "__admin__"
+            login: backend.client(name, key, version, login, lang=lang)
+            for login, key in keys.items()
+            if login != "__admin__"
         }
         clients = [admin, *users.values()]
         files = WorkspaceFiles(backend, name) if lab.workspace else None
@@ -192,7 +195,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("code", nargs="+")
     parser.add_argument("--version", default="19")
+    parser.add_argument("--lang", default="fr_FR", choices=["fr_FR", "en_US"], help="langue Odoo de l'apprenant")
     parser.add_argument("--logs", action="store_true", help="affiche la fin du journal Odoo en cas d'échec avant")
     args = parser.parse_args()
-    results = [prove(code, args.version, args.logs) for code in args.code]
+    results = [prove(code, args.version, args.logs, args.lang) for code in args.code]
     sys.exit(0 if all(results) else 1)

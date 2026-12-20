@@ -9,6 +9,13 @@ from typing import Any
 import httpx
 
 
+def with_lang(kwargs: dict[str, Any], lang: str | None) -> dict[str, Any]:
+    """Ajoute la langue au contexte de l'appel, sans écraser une langue choisie par l'appelant ni son dictionnaire."""
+    if lang is None:
+        return kwargs
+    return {**kwargs, "context": {"lang": lang, **(kwargs.get("context") or {})}}
+
+
 class OdooError(Exception):
     def __init__(self, status: int, message: str) -> None:
         super().__init__(f"{status} {message}")
@@ -17,7 +24,8 @@ class OdooError(Exception):
 
 
 class OdooClient:
-    def __init__(self, base_url: str, host: str, api_key: str, timeout: float = 30.0) -> None:
+    def __init__(self, base_url: str, host: str, api_key: str, timeout: float = 30.0, lang: str | None = None) -> None:
+        self._lang = lang  # langue imposée à chaque appel ; sinon celle de l'utilisateur de la clé
         # Le proxy aiguille vers le bon lab d'après l'en-tête Host.
         self._http = httpx.Client(
             base_url=base_url,
@@ -26,7 +34,7 @@ class OdooClient:
         )
 
     def call(self, model: str, method: str, ids: list[int] | None = None, **kwargs: Any) -> Any:
-        body = {**kwargs}
+        body = with_lang(kwargs, self._lang)
         if ids:
             body["ids"] = ids
         response = self._http.post(f"/json/2/{model}/{method}", json=body)
@@ -55,7 +63,17 @@ class JsonRpcClient:
     La clé API sert de mot de passe (execute_kw), comme le permet Odoo depuis la version 14.
     """
 
-    def __init__(self, base_url: str, host: str, database: str, login: str, api_key: str, timeout: float = 30.0):
+    def __init__(
+        self,
+        base_url: str,
+        host: str,
+        database: str,
+        login: str,
+        api_key: str,
+        timeout: float = 30.0,
+        lang: str | None = None,
+    ):
+        self._lang = lang
         self._http = httpx.Client(base_url=base_url, headers={"Host": host}, timeout=timeout)
         self._database = database
         self._api_key = api_key
@@ -75,6 +93,7 @@ class JsonRpcClient:
         return body.get("result")
 
     def call(self, model: str, method: str, ids: list[int] | None = None, **kwargs: Any) -> Any:
+        kwargs = with_lang(kwargs, self._lang)
         args = [ids] if ids else []
         if method == "create" and "vals_list" in kwargs:
             # En JSON-RPC (17, 18), Odoo attend les valeurs de create en argument positionnel.
