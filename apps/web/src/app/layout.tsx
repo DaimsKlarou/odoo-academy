@@ -32,9 +32,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Kairos", statusBarStyle: "default" },
   // Déclarer `icons` remplace l'icône automatique de app/icon.png : l'icône d'onglet doit donc être listée ici aussi.
   icons: {
+    // Onglet : l'emblème seul, sans fond (SVG qui s'éclaircit en mode sombre ; .ico de repli). Les icônes
+    // d'application (écran d'accueil, iPhone) gardent leur carré de fond.
     icon: [
+      { url: "/icons/favicon.svg", type: "image/svg+xml" },
       { url: "/favicon.ico", sizes: "32x32 48x48" },
-      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
     ],
     apple: "/icons/apple-touch-icon.png",
   },

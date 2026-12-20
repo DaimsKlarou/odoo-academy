@@ -51,8 +51,7 @@ def _summary(note: Note, with_body: bool = False) -> dict:
         "slide": note.slide,
         "updated_at": note.updated_at,
         "extrait": " ".join(note.body.split())[:160],
-        # Page en blocs : le panneau de notes du cours l'affiche mais renvoie vers le bloc-notes pour la modifier.
-        "blocs": note.content is not None,
+        "blocs": note.content is not None,  # page en blocs (sinon note Markdown, convertie par l'éditeur)
     }
     if with_body:
         data["body"] = note.body
@@ -127,9 +126,11 @@ def list_notes(
     db: Session = Depends(get_db),
 ) -> list[dict]:
     query = select(Note).where(Note.user_id == user.id)
-    if lecon is not None:  # notes d'un cours, dans l'ordre des diapos (texte complet pour le lecteur)
+    if lecon is not None:
+        # Notes d'un cours, dans l'ordre des diapos : texte et contenu en blocs, que le panneau du lecteur affiche et
+        # modifie avec l'éditeur du bloc-notes.
         rows = db.scalars(query.where(Note.lesson_id == lecon).order_by(Note.slide, Note.created_at))
-        return [_summary(n, with_body=True) for n in rows]
+        return [{**_summary(n, with_body=True), "content": n.content} for n in rows]
     if q:
         pattern = f"%{q.lower()}%"
         query = query.where(or_(func.lower(Note.title).like(pattern), func.lower(Note.body).like(pattern)))

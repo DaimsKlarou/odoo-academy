@@ -67,6 +67,35 @@ def test_notes_taken_in_a_lesson_keep_their_slide(client, make_user):
     assert client.post("/notes", json=bad, headers=_h(csrf)).status_code == 422
 
 
+def test_lesson_panel_gets_rich_notes_with_their_tasks(client, make_user):
+    make_user()
+    csrf = login(client)
+    doc = {
+        "type": "doc",
+        "content": [
+            {"type": "heading", "attrs": {"level": 2}, "content": [{"type": "text", "text": "Plafond"}]},
+            {"type": "paragraph", "content": [{"type": "text", "text": "Bloquant", "marks": [{"type": "bold"}]}]},
+            {
+                "type": "taskList",
+                "content": [
+                    {
+                        "type": "taskItem",
+                        "attrs": {"checked": False},
+                        "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Tester en vendeur"}]}],
+                    }
+                ],
+            },
+        ],
+    }
+    payload = {"title": "Ventes", "content": doc, "lesson_id": "ventes-03", "slide": 3}
+    created = client.post("/notes", json=payload, headers=_h(csrf))
+    assert created.status_code == 201
+    [note] = client.get("/notes", params={"lecon": "ventes-03"}).json()
+    assert note["blocs"] and note["content"]["content"][0]["type"] == "heading" and note["slide"] == 3
+    assert "**Bloquant**" in note["body"]  # export Markdown tenu à jour
+    assert [t["text"] for t in client.get("/notes/taches").json()] == ["Tester en vendeur"]
+
+
 def _doc(*blocks):
     return {"type": "doc", "content": list(blocks)}
 

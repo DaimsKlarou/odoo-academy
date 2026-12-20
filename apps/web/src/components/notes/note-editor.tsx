@@ -133,9 +133,21 @@ type Props = {
   onImage?: () => Promise<{ src: string; alt: string } | null>;
   ariaLabel?: string;
   placeholder?: string;
+  /** Zone courte (notes du lecteur de cours) au lieu d'une page entière. */
+  compact?: boolean;
 };
 
-export function NoteEditor({ initial, onChange, autoFocus = false, readOnly = false, onImage, ariaLabel = "Contenu de la page", placeholder }: Props) {
+export function NoteEditor({
+  initial,
+  onChange,
+  autoFocus = false,
+  readOnly = false,
+  onImage,
+  ariaLabel = "Contenu de la page",
+  placeholder,
+  compact = false,
+}: Props) {
+  const height = compact ? "min-h-24 pb-2" : "min-h-[45vh] pb-32";
   const [slash, setSlash] = useState<Slash | null>(null);
   const [active, setActive] = useState(0);
   const dismissed = useRef<number | null>(null);
@@ -229,7 +241,7 @@ export function NoteEditor({ initial, onChange, autoFocus = false, readOnly = fa
     editorProps: {
       attributes: readOnly
         ? { class: "note-doc", "aria-label": ariaLabel }
-        : { class: "note-doc min-h-[45vh] pb-32", "aria-label": ariaLabel, spellcheck: "true" },
+        : { class: `note-doc ${height}`, "aria-label": ariaLabel, spellcheck: "true" },
       handleKeyDown: (_view, event) => keyHandler.current(event),
     },
     onUpdate: ({ editor: ed }) => {
@@ -288,7 +300,7 @@ export function NoteEditor({ initial, onChange, autoFocus = false, readOnly = fa
     };
   }, [slash, items, active, pick]);
 
-  if (!editor) return <div className={readOnly ? "min-h-24" : "min-h-[45vh]"} aria-busy="true" />;
+  if (!editor) return <div className={readOnly ? "min-h-24" : height} aria-busy="true" />;
   if (readOnly) return <EditorContent editor={editor} />;
   return (
     <div className="relative">

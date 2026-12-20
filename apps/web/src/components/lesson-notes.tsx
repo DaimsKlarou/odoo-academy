@@ -3,13 +3,18 @@
 /**
  * Espace sous le lecteur de cours : « Mes notes » (notes liées à la leçon et à la diapo, comme l'horodatage
  * d'une vidéo ; un clic ramène à la diapo) et « Présentation » (plan du cours, raccourcis).
+ *
+ * Les notes s'écrivent avec l'éditeur du bloc-notes (gras, titres, cases à cocher, menu « / ») : ce sont les mêmes
+ * pages, et leurs cases à cocher rejoignent la vue « Tâches ». Une ancienne note Markdown est convertie à l'affichage.
  */
 import { ClockIcon, PencilSquareIcon, SparklesIcon, TrashIcon } from "@heroicons/react/24/outline";
+import type { JSONContent } from "@tiptap/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { LessonContent } from "@/components/lesson-content";
+import { type KeyboardEvent, useEffect, useState } from "react";
 import { type Slide, slideLabel } from "@/components/lesson-slides";
+import { NoteEditor } from "@/components/notes/note-editor";
 import { ApiError, api } from "@/lib/api";
+import { markdownToDoc } from "@/lib/notes-markdown";
 
 export type LessonNote = {
   id: string;
@@ -18,8 +23,8 @@ export type LessonNote = {
   lesson_id: string | null;
   slide: number | null;
   updated_at: string;
-  /** Page en blocs (modifiée dans le bloc-notes) : on l'affiche ici, on la modifie là-bas pour ne rien perdre. */
-  blocs?: boolean;
+  /** Contenu en blocs (null : ancienne note Markdown, convertie à l'affichage). */
+  content?: JSONContent | null;
 };
 
 type Props = {
@@ -35,15 +40,47 @@ type Props = {
   version: number;
 };
 
+const EMPTY: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
+/** Blocs qui comptent même sans texte (une note faite d'un seul graphique ou d'un séparateur n'est pas vide). */
+const SOLID = new Set(["horizontalRule", "chartBlock", "flowBlock", "dateChip", "image", "table"]);
+const PLACEHOLDER = "Ce que vous voulez retenir de cette diapositive… (« / » pour un titre, une case à cocher, une liste)";
+
 function bySlide(a: LessonNote, b: LessonNote): number {
   return (a.slide ?? 0) - (b.slide ?? 0) || a.updated_at.localeCompare(b.updated_at);
 }
 
+function docOf(note: LessonNote): JSONContent {
+  return note.content ?? (markdownToDoc(note.body) as JSONContent);
+}
+
+function hasContent(node: JSONContent | null | undefined): boolean {
+  if (!node) return false;
+  if (node.type === "text") return Boolean(node.text?.trim());
+  if (node.type && SOLID.has(node.type)) return true;
+  return (node.content ?? []).some(hasContent);
+}
+
+/** Ctrl (ou Cmd) + Entrée enregistre, comme avant. */
+function onSaveKey(save: () => void) {
+  return (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      save();
+    }
+  };
+}
+
+// Les longues lignes se replient au lieu d'élargir la page. Pas de défilement sur les zones de saisie : la barre
+// d'insertion de l'éditeur (collante) se placerait alors dans la zone, par-dessus le texte.
+const WRAP = "min-w-0 [overflow-wrap:anywhere]";
+const NOTE_BOX = `${WRAP} overflow-x-auto`; // affichage seul : un tableau défile dans sa note
+
 export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides, index, onJump, version }: Props) {
   const [tab, setTab] = useState<"notes" | "plan">("notes");
   const [notes, setNotes] = useState<LessonNote[]>([]);
-  const [draft, setDraft] = useState("");
-  const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  const [draft, setDraft] = useState<JSONContent>(EMPTY);
+  const [composer, setComposer] = useState(0); // change après l'enregistrement : éditeur vidé
+  const [editing, setEditing] = useState<{ id: string; doc: JSONContent } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -52,17 +89,17 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
   }, [lessonId, version]);
 
   async function add() {
-    const body = draft.trim();
-    if (!body || busy) return;
+    if (!hasContent(draft) || busy) return;
     setBusy(true);
     setMessage(null);
     try {
       const note = await api<LessonNote>("/notes", {
         method: "POST",
-        body: { title: lessonTitle.slice(0, 120), body, lesson_id: lessonId, slide: index },
+        body: { title: lessonTitle.slice(0, 120), content: draft, lesson_id: lessonId, slide: index },
       });
       setNotes((all) => [...all, note].sort(bySlide));
-      setDraft("");
+      setDraft(EMPTY);
+      setComposer((n) => n + 1);
     } catch (e) {
       setMessage(e instanceof ApiError ? e.message : "Enregistrement impossible.");
     }
@@ -70,11 +107,11 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
   }
 
   async function saveEdit(note: LessonNote) {
-    if (!editing || !editing.body.trim()) return;
+    if (!editing || !hasContent(editing.doc)) return;
     try {
       const saved = await api<LessonNote>(`/notes/${note.id}`, {
         method: "PUT",
-        body: { title: note.title, body: editing.body.trim() },
+        body: { title: note.title, content: editing.doc },
       });
       setNotes((all) => all.map((n) => (n.id === saved.id ? saved : n)));
       setEditing(null);
@@ -99,7 +136,7 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
     }`;
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-3 pt-6 pb-10 sm:px-4" aria-label="Notes et présentation du cours">
+    <section className="mx-auto w-full min-w-0 max-w-6xl px-3 pt-6 pb-10 sm:px-4" aria-label="Notes et présentation du cours">
       <div className="flex gap-6 border-b border-border" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "notes"} className={tabClass(tab === "notes")} onClick={() => setTab("notes")}>
           Mes notes{notes.length > 0 && <span className="ml-1.5 rounded-full bg-brand/15 px-2 text-xs text-brand">{notes.length}</span>}
@@ -110,33 +147,25 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
       </div>
 
       {tab === "notes" ? (
-        <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <label htmlFor="note-draft" className="flex items-center gap-2 text-sm font-semibold">
-              <PencilSquareIcon aria-hidden className="h-5 w-5 text-brand" />
-              Note sur <span className="truncate text-brand">{slideLabel(slides, index)}</span>
-            </label>
-            <textarea
-              id="note-draft"
-              className="field mt-2 min-h-32 text-base"
-              placeholder="Ce que vous voulez retenir de cette diapositive…"
-              maxLength={20000}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void add();
-              }}
-            />
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <button type="button" className="btn-primary" disabled={!draft.trim() || busy} onClick={add}>
-                Enregistrer la note
-              </button>
-              <span className="text-xs text-muted">Ctrl + Entrée · ou surlignez un passage de la diapo</span>
-            </div>
-            {message && <p className="mt-2 text-sm text-bad">{message}</p>}
+        <div className="mt-5 min-w-0">
+          {/* Rédaction : toute la largeur ; les notes déjà prises s'affichent en dessous. */}
+          <p className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+            <PencilSquareIcon aria-hidden className="h-5 w-5 shrink-0 text-brand" />
+            <span className="shrink-0">Note sur</span>
+            <span className="min-w-0 truncate text-brand">{slideLabel(slides, index)}</span>
+          </p>
+          <div className={`mt-2 rounded-2xl border border-border bg-surface px-4 py-3 ${WRAP}`} onKeyDown={onSaveKey(() => void add())}>
+            <NoteEditor key={composer} initial={EMPTY} onChange={setDraft} ariaLabel="Nouvelle note" placeholder={PLACEHOLDER} compact />
           </div>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button type="button" className="btn-primary" disabled={!hasContent(draft) || busy} onClick={add}>
+              Enregistrer la note
+            </button>
+            <span className="text-xs text-muted">Ctrl + Entrée · sélectionnez du texte pour le mettre en forme · ou surlignez un passage de la diapo</span>
+          </div>
+          {message && <p className="mt-2 text-sm text-bad">{message}</p>}
 
-          <div>
+          <div className="mt-8">
             {notes.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">
                 Aucune note pour ce cours. Vos notes s&apos;affichent ici, rangées par diapositive.
@@ -144,8 +173,8 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
             ) : (
               <ol className="space-y-3">
                 {notes.map((note) => (
-                  <li key={note.id} className="panel p-4">
-                    <div className="flex items-center gap-2">
+                  <li key={note.id} className="panel min-w-0 p-4">
+                    <div className="flex min-w-0 items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onJump(note.slide ?? 0)}
@@ -155,29 +184,18 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
                         {slideLabel(slides, note.slide ?? 0)}
                       </button>
                       <span className="flex-1" />
-                      {note.blocs ? (
-                        <Link
-                          href={`/notes?page=${note.id}`}
-                          aria-label="Modifier dans le bloc-notes"
-                          title="Modifier dans le bloc-notes"
-                          className="rounded-lg p-1 text-muted hover:bg-brand/10 hover:text-brand"
-                        >
-                          <PencilSquareIcon className="h-4 w-4" />
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          aria-label="Modifier la note"
-                          className="rounded-lg p-1 text-muted hover:bg-brand/10 hover:text-brand"
-                          onClick={() => setEditing({ id: note.id, body: note.body })}
-                        >
-                          <PencilSquareIcon className="h-4 w-4" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        aria-label="Modifier la note"
+                        className="shrink-0 rounded-lg p-1 text-muted hover:bg-brand/10 hover:text-brand"
+                        onClick={() => setEditing({ id: note.id, doc: docOf(note) })}
+                      >
+                        <PencilSquareIcon className="h-4 w-4" />
+                      </button>
                       <button
                         type="button"
                         aria-label="Supprimer la note"
-                        className="rounded-lg p-1 text-muted hover:bg-bad/10 hover:text-bad"
+                        className="shrink-0 rounded-lg p-1 text-muted hover:bg-bad/10 hover:text-bad"
                         onClick={() => remove(note)}
                       >
                         <TrashIcon className="h-4 w-4" />
@@ -185,15 +203,26 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
                     </div>
                     {editing?.id === note.id ? (
                       <div className="mt-2">
-                        <textarea
-                          className="field min-h-24 text-sm"
-                          aria-label="Texte de la note"
-                          maxLength={20000}
-                          value={editing.body}
-                          onChange={(e) => setEditing({ id: note.id, body: e.target.value })}
-                        />
+                        <div
+                          className={`rounded-xl border border-border bg-background px-3 py-2 ${WRAP}`}
+                          onKeyDown={onSaveKey(() => void saveEdit(note))}
+                        >
+                          <NoteEditor
+                            key={`edit-${note.id}`}
+                            initial={editing.doc}
+                            onChange={(doc) => setEditing({ id: note.id, doc })}
+                            autoFocus
+                            compact
+                            ariaLabel="Texte de la note"
+                          />
+                        </div>
                         <div className="mt-2 flex gap-2">
-                          <button type="button" className="btn-primary px-3 py-1.5 text-sm" onClick={() => saveEdit(note)}>
+                          <button
+                            type="button"
+                            className="btn-primary px-3 py-1.5 text-sm"
+                            disabled={!hasContent(editing.doc)}
+                            onClick={() => saveEdit(note)}
+                          >
                             Enregistrer
                           </button>
                           <button type="button" className="btn-secondary px-3 py-1.5 text-sm" onClick={() => setEditing(null)}>
@@ -202,8 +231,9 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
                         </div>
                       </div>
                     ) : (
-                      <div className="mt-2 text-sm leading-relaxed">
-                        <LessonContent source={note.body} />
+                      // Le paragraphe vide que l'éditeur garde toujours en fin de document ne laisse pas de blanc.
+                      <div className={`mt-2 text-sm leading-relaxed ${NOTE_BOX} [&_.ProseMirror>p:last-child:has(>br:only-child)]:hidden`}>
+                        <NoteEditor key={`${note.id}-${note.updated_at}`} initial={docOf(note)} readOnly ariaLabel="Note" />
                       </div>
                     )}
                   </li>
@@ -216,7 +246,7 @@ export function LessonNotes({ lessonId, lessonTitle, module, minutes, xp, slides
           </div>
         </div>
       ) : (
-        <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div>
             <h2 className="text-xl font-bold">{lessonTitle}</h2>
             <p className="mt-1 text-muted">{module}</p>
