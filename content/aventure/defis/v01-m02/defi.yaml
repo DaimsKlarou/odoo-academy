@@ -1,0 +1,44 @@
+id: v01-m02
+ville: 1
+titre: Le grossiste qui vend sans compter
+niveau: intermediaire
+profil: grossiste
+versions: [19]
+points: 100
+temps_reference_minutes: 45
+detail: 1          # 1 = symptômes et modules indiqués
+problemes: 3
+# Comptes dont le correcteur emprunte les droits réels (vérification avec un vrai commercial, pas en administrateur).
+api_key_users: [k.traore, a.yao, m.kone]
+ticket:
+  client: Dépôt Forum SARL
+  commune: Adjamé
+  interlocuteur: M. Ibrahim Sanogo, directeur général
+  priorite: P2
+  message: |
+    Bonjour,
+    Nous sommes grossistes au Forum d'Adjamé et nous avons trois soucis dans Odoo (Ventes, Achats, Inventaire) :
+    1. Demi-Gros Abobo a déjà dépassé son plafond de crédit de 3 000 000 F, et pourtant Koffi vient encore de lui
+       confirmer une commande. Un commercial ne doit plus pouvoir confirmer une commande au-delà du plafond ;
+       seul Moussa Koné, notre responsable commercial, peut l'approuver.
+    2. Le riz parfumé est toujours valorisé à 12 000 F le sac, alors que nos deux derniers achats auprès de la
+       Rizerie du Sud se sont faits à 14 000 F et 15 000 F. Nous voulons un coût moyen pondéré (AVCO) juste.
+    3. Koffi et Aya voient et modifient les commandes de leurs portefeuilles respectifs. Chaque commercial ne doit
+       voir que ses propres commandes ; Moussa doit continuer à tout voir.
+    Merci de corriger sans supprimer nos commandes ni nos réceptions.
+indices:
+  - "Comptes de test : k.traore et a.yao (commerciaux), m.kone (responsable). Vérifiez leurs groupes dans Paramètres > Utilisateurs : un commercial a-t-il « Tous les documents » ?"
+  - "Le mode de coût se règle sur la catégorie d'articles (Inventaire > Configuration > Catégories). En Odoo 19, passer en Coût moyen (AVCO) recalcule le coût à partir des réceptions."
+  - "Activez d'abord le plafond de crédit des ventes (Comptabilité > Paramètres) : sans lui, Odoo ne compte pas les commandes à facturer dans l'encours du client."
+  - "Odoo n'affiche qu'un avertissement de plafond de crédit. Pour bloquer, créez une automatisation (Paramètres > Technique > Automatisations) sur les commandes qui passent à l'état « Bon de commande », avec une action Python qui lève UserError si l'encours (credit + credit_to_invoice) dépasse credit_limit et que l'utilisateur n'est pas responsable commercial."
+explication: |
+  Trois causes indépendantes. (1) Les commerciaux Koffi et Aya avaient reçu le groupe « Tous les documents » des
+  Ventes : la règle d'accès « commandes personnelles » ne s'appliquait plus. Correction : les remettre sur « Ses
+  propres documents uniquement » (ou une règle d'accès équivalente), Moussa restant administrateur des ventes.
+  (2) La catégorie « Alimentaire sec » était en coût standard : le coût du riz restait à 12 000 F malgré les
+  achats. En coût moyen pondéré, Odoo 19 recalcule le coût sur les réceptions : (100 × 14 000 + 300 × 15 000) / 400
+  = 14 750 F le sac. (3) Le plafond de crédit des ventes n'était pas activé sur la société : l'encours ignorait les
+  commandes à facturer. Et même activé, Odoo ne fait qu'avertir. Une automatisation sur la
+  confirmation des commandes (état « draft/sent » → « sale ») lève une erreur si l'encours du client (créances +
+  commandes à facturer) dépasse son plafond et que l'utilisateur n'appartient pas au groupe Responsable des ventes :
+  la confirmation est annulée pour le commercial, possible pour le responsable.

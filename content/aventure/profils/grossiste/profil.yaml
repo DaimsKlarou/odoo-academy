@@ -1,0 +1,3 @@
+# Profil « grossiste » : base saine du Dépôt Forum (Adjamé), étude de cas de l'étape 1 de l'Aventure.
+# base_automation : le blocage du plafond de crédit se règle sans code Python, par une automatisation.
+odoo_modules: [l10n_ci, sale_management, purchase, stock, account, base_automation]

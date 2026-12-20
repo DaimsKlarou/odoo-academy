@@ -276,6 +276,9 @@ def _load_adventure_lab(path: Path) -> LabDefinition:
 def load_adventure_labs(content_dir: Path) -> dict[str, LabDefinition]:
     labs = {}
     for path in sorted((content_dir / "aventure" / "defis").glob("*/defi.yaml")):
+        # `actif: false` : défi conservé (déjà prouvé) mais retiré de l'Aventure, remplacé par une étude de cas.
+        if yaml.safe_load(path.read_text(encoding="utf-8")).get("actif", True) is False:
+            continue
         lab = _load_adventure_lab(path)
         labs[lab.id] = lab
     return labs

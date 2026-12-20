@@ -1,12 +1,164 @@
-# Mode Aventure : l'ascension de 10 villes de montagne (10 défis par ville). Une ville se débloque quand l'aventurier a totalisé `seuil` points d'aventure (somme des meilleurs scores).
-villes:
-  - {id: 1, nom: "Val-des-Brumes", altitude: "350 m", seuil: 0, ambiance: "Premiers diagnostics multi-modules"}
-  - {id: 2, nom: "Combe-aux-Caisses", altitude: "720 m", seuil: 60, ambiance: "Flux Vente, retours, avoirs et stock"}
-  - {id: 3, nom: "Porte-des-Entrepôts", altitude: "1 150 m", seuil: 130, ambiance: "Emplacements, opérations et réceptions"}
-  - {id: 4, nom: "Bourg-des-Comptoirs", altitude: "1 620 m", seuil: 200, ambiance: "Point de vente, codes-barres et caisse"}
-  - {id: 5, nom: "Clairière-des-Registres", altitude: "2 100 m", seuil: 280, ambiance: "Comptabilité, journaux et rapprochements"}
-  - {id: 6, nom: "Vallée-des-Équipes", altitude: "2 580 m", seuil: 360, ambiance: "Employés, contrats, présences et congés"}
-  - {id: 7, nom: "Bastion-des-Soldes", altitude: "3 060 m", seuil: 450, ambiance: "Paie, lots, prêts et ajustements"}
-  - {id: 8, nom: "Rempart-des-Sceaux", altitude: "3 540 m", seuil: 550, ambiance: "Droits d'accès, règles et ORM"}
-  - {id: 9, nom: "Col-des-Automates", altitude: "4 020 m", seuil: 650, ambiance: "Vues XML, assistants, automatisations et tests"}
-  - {id: 10, nom: "Pic-d'Odoo-Céleste", altitude: "4 580 m", seuil: 760, ambiance: "Architectures transverses et crises critiques"}
+# Mode Aventure : l'ascension d'Abidjan en 10 études de cas, de la plus simple (vente en gros à Adjamé) à la plus
+# complète (usine multi-ateliers à Yopougon). Une étape = une entreprise fictive dans un quartier réel.
+# Défis : ceux dont la clé `ville` vaut le numéro de l'étape (defis/*/defi.yaml). `defi_etude` désigne le défi qui
+# porte l'étude de cas complète ; tant qu'il n'est pas prêt (absent ou `actif: false`), l'étape garde un défi
+# d'entraînement plus court et la fenêtre de l'incident l'annonce.
+# Déblocage : une étape s'ouvre quand le correcteur automatique a validé tous les défis de l'étape précédente
+# (app/aventure.py). `altitude` (mètres, croissante) ne sert qu'à l'ordre de l'ascension.
+# Toutes les entreprises sont fictives ; aucun nom de client réel ne doit apparaître ici.
+etapes:
+  - id: 1
+    entreprise: "Dépôt Forum"
+    quartier: "Adjamé"
+    coordonnees: [-4.0244, 5.3536]
+    altitude: 10
+    theme: "Vente en gros : plafonds de crédit, coût moyen pondéré et portefeuilles commerciaux"
+    defi_etude: v01-m02
+    contexte: >-
+      Grossiste multi-dépôts qui alimente les demi-grossistes d'Abidjan et de l'intérieur : tarifs par carton et par
+      palette, crédits clients plafonnés, remises de fin d'année.
+    problematiques:
+      - "Des commandes sont confirmées pour des clients déjà en retard de paiement, au-delà de leur plafond d'encours."
+      - "Le coût moyen des produits (AVCO) ne reflète pas les prix d'achat réels des dernières réceptions."
+      - "Chaque commercial voit et modifie les commandes du portefeuille de ses collègues."
+    attendu: >-
+      Plafond de crédit appliqué et bloquant pour les commerciaux, valorisation au coût moyen pondéré juste,
+      portefeuilles commerciaux isolés par les droits d'accès.
+    livrable: "Correcteur automatique (XML-RPC, avec les droits réels d'un commercial) et note d'architecture tarifaire."
+  - id: 2
+    entreprise: "Polyclinique Sud"
+    quartier: "Marcory Zone 4"
+    coordonnees: [-3.9874, 5.2918]
+    altitude: 25
+    theme: "Clinique : lots périssables FEFO, part patient et part assurance, journaux sans données nominatives"
+    contexte: >-
+      Clinique pluridisciplinaire : consultations, pharmacie interne, médicaments périssables et tiers payant
+      (assurances et mutuelles).
+    problematiques:
+      - "Des médicaments proches de la péremption sont délivrés faute de sortie FEFO (premier expiré, premier sorti)."
+      - "Chaque acte doit être réparti entre la part patient (comptoir) et la part assurance (bordereau mensuel)."
+      - "Les journaux du serveur exposent des données nominatives de patients lors des erreurs."
+    attendu: "Lots avec dates d'expiration et stratégie FEFO, scission automatique de la facturation, journaux filtrés."
+    livrable: "Scénario de délivrance (lot le plus proche de l'expiration), deux écritures de tiers et contrôle des journaux."
+  - id: 3
+    entreprise: "Cabinet Ébrié"
+    quartier: "Cocody Deux-Plateaux"
+    coordonnees: [-3.9942, 5.3665]
+    altitude: 45
+    theme: "Cabinet juridique : dossiers confidentiels, honoraires et débours, instance durcie"
+    contexte: >-
+      Cabinet d'avocats et de conseil fiscal : dossiers confidentiels, provisions sur honoraires, débours
+      refacturables et délais de procédure stricts.
+    problematiques:
+      - "Tout collaborateur accède aux pièces jointes et aux courriels de dossiers qu'il ne traite pas."
+      - "Les débours avancés pour les clients ne sont pas distingués des honoraires soumis à la TVA de 18 %."
+      - "Les sauvegardes et les pièces jointes ne sont ni chiffrées ni isolées par équipe."
+    attendu: >-
+      Module hérité séparant honoraires et débours sur la facture, groupes et règles d'accès par dossier,
+      configuration durcie (HTTPS, gestionnaire de bases fermé, port 8069 non exposé).
+    livrable: "Matrice de contrôle d'accès testée avec 3 profils et fichier de configuration durcie."
+  - id: 4
+    entreprise: "Atelier Métal Sud"
+    quartier: "Koumassi Zone Industrielle"
+    coordonnees: [-3.9562, 5.2965]
+    altitude: 70
+    theme: "Maintenance et SAV : délais contractuels, pièces des techniciens, imports en erreur"
+    contexte: >-
+      Prestataire de maintenance industrielle et de SAV (groupes électrogènes, chambres froides, parc machines)
+      sous contrats de niveau de service.
+    problematiques:
+      - "Les pannes critiques dépassent leurs délais contractuels sans escalade ni historique par numéro de série."
+      - "Les pièces consommées dans les véhicules des techniciens ne sont pas rattachées au coût de l'intervention."
+      - "Les imports massifs de tickets échouent en bloc sur une ligne invalide (transaction SQL interrompue)."
+    attendu: "Demandes de maintenance reliées au stock des techniciens et aux numéros de série, calcul du délai, import robuste."
+    livrable: "Import d'un fichier contenant des lignes invalides sans blocage global, délai vérifié, tableau MTTR/MTBF."
+  - id: 5
+    entreprise: "Agro-Transfo Est"
+    quartier: "Bingerville"
+    coordonnees: [-3.8854, 5.3558]
+    altitude: 100
+    theme: "Agro-alimentaire : sous-produits, quarantaine qualité et traçabilité d'un lot rappelé"
+    contexte: >-
+      Transformation de cacao, de mangue et de manioc : produits finis, sous-produits valorisables et écarts de
+      rendement liés à l'humidité.
+    problematiques:
+      - "Une matière première donne un produit principal et des sous-produits dont les coûts doivent être répartis."
+      - "Des lots non conformes au contrôle qualité partent en expédition faute de quarantaine bloquante."
+      - "En cas d'alerte sanitaire, remonter du lot client jusqu'aux fournisseurs prend bien plus de 5 minutes."
+    attendu: "Nomenclatures à sous-produits, contrôles qualité avec mise en quarantaine, rapport de traçabilité complet."
+    livrable: "Expédition bloquée sur un lot en quarantaine et arbre de traçabilité exact d'un lot rappelé."
+  - id: 6
+    entreprise: "Fret Aéro-Port"
+    quartier: "Port-Bouët"
+    coordonnees: [-3.9325, 5.2614]
+    altitude: 135
+    theme: "Logistique sous douane : coûts au débarquement, transit fantôme, déploiement reproductible"
+    contexte: >-
+      Transit et entreposage sous douane : conteneurs groupés, frais d'approche et plusieurs entrepôts.
+    problematiques:
+      - "Fret, assurance, transit et manutention ne sont pas intégrés à la valeur des stocks reçus."
+      - "Les erreurs de colisage et les transferts entre entrepôts laissent du stock fantôme en transit."
+      - "Le déploiement Docker perd les pièces jointes au redémarrage et ne joint pas PostgreSQL."
+    attendu: "Coûts au débarquement répartis au poids et à la valeur, routes entre quais et zones, docker-compose reproductible."
+    livrable: "Valorisation vérifiée après coûts au débarquement et fichier docker-compose (volumes, réseau, healthcheck)."
+  - id: 7
+    entreprise: "Trans-Canal Vridi"
+    quartier: "Vridi"
+    coordonnees: [-4.0015, 5.2569]
+    altitude: 175
+    theme: "Transport : carburant, documents des véhicules, rapports de marge trop lents"
+    contexte: >-
+      Transport de conteneurs et d'hydrocarbures entre le port, Abidjan et les corridors régionaux.
+    problematiques:
+      - "La consommation réelle de carburant s'écarte fortement de la consommation théorique par véhicule."
+      - "Une visite technique ou une assurance expirée n'empêche pas d'affecter un camion à un trajet."
+      - "Les rapports de marge par trajet dépassent le délai du serveur et saturent sa mémoire."
+    attendu: "Flotte et analytique par véhicule et par trajet, contrôle des documents avant départ, requêtes et réglages optimisés."
+    livrable: "Affectation refusée sur un véhicule en défaut, écart de carburant exact, export analytique sans dépassement."
+  - id: 8
+    entreprise: "Groupe Tour Alpha"
+    quartier: "Le Plateau"
+    coordonnees: [-4.0213, 5.3236]
+    altitude: 220
+    theme: "BTP : budgets de chantier, situations de travaux avec retenue de garantie, temps réel derrière Nginx"
+    contexte: >-
+      Entreprise générale de construction : chantiers simultanés, sous-traitants, retenues de garantie et
+      situations de travaux mensuelles.
+    problematiques:
+      - "Les achats de matériaux dépassent les budgets des lots sans alerte préalable."
+      - "La facturation à l'avancement avec retenue de garantie est faite hors de l'ERP."
+      - "Le temps réel d'Odoo (port 8072) échoue derrière le proxy Nginx."
+    attendu: "Budgets analytiques par chantier et lot, situations de travaux avec retenue sur compte dédié, routage Nginx corrigé."
+    livrable: "Situations à 40 % puis 100 % avec retenue conforme, alerte budgétaire et configuration Nginx du /websocket."
+  - id: 9
+    entreprise: "Réseau Froid Lagune"
+    quartier: "Treichville"
+    coordonnees: [-4.0126, 5.3016]
+    altitude: 270
+    theme: "Distribution frigorifique : stock embarqué, synchronisation hors ligne, équipements et réconciliation"
+    contexte: >-
+      Réseau de distribution urbaine et nationale en camions frigorifiques, relié à une application client B2B et à
+      une application livreur.
+    problematiques:
+      - "Des ventes hors tournée vident le stock du camion avant d'arriver chez les clients qui avaient commandé."
+      - "Hors réseau, la resynchronisation crée des factures en double et perd des encaissements Mobile Money."
+      - "Des congélateurs sont validés sans scan authentique ni réconciliation fiable en fin de tournée."
+    attendu: >-
+      Emplacements entrepôt, dépôt et camion, point d'entrée API idempotent, preuve de passage géolocalisée et
+      réconciliation quotidienne à écart nul.
+    livrable: "Rejeu de requêtes dupliquées (un seul mouvement, une seule facture) et 5 indicateurs de pilotage."
+  - id: 10
+    entreprise: "Usine Banco Industrie"
+    quartier: "Yopougon Zone Industrielle"
+    coordonnees: [-4.0764, 5.3652]
+    altitude: 330
+    theme: "Industrie : module MRP bloqué, sous-traitance, tests automatisés et exploitation"
+    contexte: >-
+      Usine multi-ateliers : fabrication interne à plusieurs niveaux, sous-traitance, maintenance préventive des
+      lignes et consolidation pour la direction.
+    problematiques:
+      - "Un module de fabrication sur mesure a une dépendance circulaire dans son manifeste et bloque Odoo."
+      - "La sous-traitance ne réconcilie ni la matière fournie, ni les rebuts, ni le coût de la prestation."
+      - "La mise en production exige des tests automatisés, des sauvegardes et une restauration éprouvée."
+    attendu: "Module corrigé, fabrication multi-niveaux et sous-traitance, suite de tests Odoo, plan de sauvegarde et restauration."
+    livrable: "Tests Odoo au vert et dossier d'exploitation (sauvegarde de la base et des pièces jointes, restauration)."

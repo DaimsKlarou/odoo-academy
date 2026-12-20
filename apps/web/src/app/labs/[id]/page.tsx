@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { LabLoader } from "@/components/lab-loader";
 import { LabTerminal } from "@/components/lab-terminal";
 import { LabWorkspace } from "@/components/lab-workspace";
@@ -92,6 +92,9 @@ function LabDetail({ id }: { id: string }) {
   const [tab, setTab] = useState<"odoo" | "code">("code");
   const [frameKey, setFrameKey] = useState(0); // change après « Appliquer » : le cadre Odoo se recharge
   const [applying, setApplying] = useState(false);
+  // Lien « Résoudre dans son instance » de la carte de l'Aventure (?demarrer=1) : démarrage direct, une seule fois.
+  const autoStart = useRef<"attente" | "demande" | "fait">("attente");
+  const [sessionChecked, setSessionChecked] = useState(false);
 
   useEffect(() => {
     lastSession.current = session;
@@ -132,6 +135,7 @@ function LabDetail({ id }: { id: string }) {
         // Le préchargement est un bonus : en cas d'échec, le bouton « Démarrer » fonctionne normalement.
       }
       if (!cancelled) await loadSession();
+      if (!cancelled) setSessionChecked(true);
     })();
     return () => {
       cancelled = true;
@@ -212,6 +216,34 @@ function LabDetail({ id }: { id: string }) {
       setBusy(null);
     }
   }
+
+  const startFromLink = useEffectEvent(() => run("start"));
+
+  // ?demarrer=1 : une fois l'état connu, on démarre l'instance sauf si ce lab est déjà ouvert ou qu'un autre lab
+  // est en cours (la page l'explique alors). Le paramètre est retiré : un rafraîchissement ne relance rien.
+  useEffect(() => {
+    if (autoStart.current === "attente") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("demarrer") !== "1") {
+        autoStart.current = "fait";
+        return;
+      }
+      autoStart.current = "demande";
+      params.delete("demarrer");
+      const query = params.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+    }
+    if (autoStart.current !== "demande" || !sessionChecked || !lab) return;
+    if (session?.claimed) {
+      autoStart.current = "fait";
+      return;
+    }
+    const timer = setTimeout(() => {
+      autoStart.current = "fait";
+      startFromLink();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [sessionChecked, lab, session]);
 
   if (locked) {
     return (
@@ -407,7 +439,7 @@ function LabDetail({ id }: { id: string }) {
                 {adv ? "← La montagne" : "← Tous les labs"}
               </Link>
               <p className="label mt-4">
-                {adv ? `Aventure · ville ${adv.ville}` : `${moduleLabel(lab.module)} · ${NIVEAUX[lab.niveau] ?? lab.niveau}`}
+                {adv ? `Aventure · étape ${adv.ville}` : `${moduleLabel(lab.module)} · ${NIVEAUX[lab.niveau] ?? lab.niveau}`}
               </p>
               <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{lab.titre}</h1>
               <p className="mt-3 text-muted">
@@ -420,6 +452,14 @@ function LabDetail({ id }: { id: string }) {
 
         {/* Panneau de mission */}
         <aside className="w-full shrink-0 overflow-y-auto border-border bg-surface p-5 lg:w-[384px] lg:border-l">
+          {/* Comme dans le bac à sable : les identifiants Odoo d'abord, sans avoir à faire défiler la mission. */}
+          {working?.consultant && (
+            <div className="mb-6 space-y-2">
+              <p className="label">Accès administrateur</p>
+              <CopyField label="Identifiant" value={working.consultant.login} />
+              <CopyField label="Mot de passe" value={working.consultant.password} />
+            </div>
+          )}
           <p className="label">Mission{mine ? ` · Odoo ${mine.odoo_version}` : ""}</p>
           <h2 className="mt-1 text-lg font-semibold">{lab.titre}</h2>
           {adv ? (
@@ -483,11 +523,8 @@ function LabDetail({ id }: { id: string }) {
           )}
 
           {working?.consultant && (
-            <div className="mt-6 space-y-2">
-              <p className="label">Accès consultant</p>
-              <CopyField label="Identifiant" value={working.consultant.login} />
-              <CopyField label="Mot de passe" value={working.consultant.password} />
-              <div className="flex flex-wrap gap-2 pt-2">
+            <div className="mt-6">
+              <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-primary" disabled={busy !== null} onClick={() => run("check")}>
                   {busy === "check" ? "Vérification…" : adv ? "Valider mes corrections" : "Vérifier mon travail"}
                 </button>

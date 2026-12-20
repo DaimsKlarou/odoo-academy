@@ -87,6 +87,11 @@ Légende des composants : `WEB` = PWA Next.js · `API` = FastAPI · `LAB` = cont
 - `Content-Security-Policy` (stricte, nonces), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`.
 - `frame-ancestors` : la PWA peut intégrer **uniquement** les sous-domaines de labs ; les labs n'acceptent que la PWA comme parent.
+- Exception documentée (carte 3D de l'Aventure) : `connect-src` et `img-src` autorisent les tuiles publiques, gratuites
+  et sans clé de `https://tiles.openfreemap.org` (fond de carte) et du seul dossier
+  `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/` (relief). Aucune donnée de l'apprenant n'y est envoyée,
+  mais ces services voient son adresse IP. Le worker MapLibre est servi par la PWA (`worker-src 'self'`, pas de blob).
+  Liste unique : `MAP_TILE_ORIGINS` dans `apps/web/src/proxy.ts`.
 - **Vérif.** : test E2E qui lit les en-têtes de chaque type de réponse.
 
 ### 15. Cookies sécurisés — `API`

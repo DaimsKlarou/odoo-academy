@@ -114,12 +114,13 @@ class CheckResponse(BaseModel):
 
 
 def _check_adventure_unlocked(request: Request, db: Session, user: User, lab: LabDefinition, version: str) -> None:
-    """Un défi d'aventure n'est ouvert qu'une fois sa ville débloquée par les points déjà gagnés."""
+    """Un défi d'aventure n'est ouvert qu'une fois l'étape précédente validée par son correcteur automatique."""
     if lab.kind != "aventure":
         return
-    towns = request.app.state.towns
-    if not adventure.is_unlocked(towns, lab.aventure.ville, adventure.total_points(db, user, version)):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Cette ville n'est pas encore débloquée")
+    state = request.app.state
+    solved = adventure.solved_towns(db, user, version, state.lab_catalog)
+    if not adventure.is_unlocked(state.towns, lab.aventure.ville, solved):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, adventure.LOCKED_MESSAGE)
 
 
 def _catalog(request: Request) -> dict[str, LabDefinition]:

@@ -1,4 +1,4 @@
-"""Mode Aventure : la montagne (villes et défis) et les indices payants.
+"""Mode Aventure : l'ascension d'Abidjan (étapes et défis) et les indices payants.
 
 Les défis eux-mêmes sont des labs (démarrage, vérification et score : app/routers/labs.py, app/labs/service.py).
 """
@@ -42,20 +42,29 @@ def overview(
     rows = _rows(db, user, version)
     points = sum(r.best_score for r in rows.values())
     defis = _defis(request, version)
+    solved = adventure.solved_towns(db, user, version, request.app.state.lab_catalog)
     return {
         "points": points,
         "odoo_version": version,
-        "villes": [
+        "etapes": [
             {
                 "id": t.id,
-                "nom": t.nom,
+                "entreprise": t.entreprise,
+                "quartier": t.quartier,
+                "theme": t.theme,
+                "coordonnees": list(t.coordonnees),
                 "altitude": t.altitude,
-                "ambiance": t.ambiance,
-                "seuil": t.seuil,
-                "debloquee": points >= t.seuil,
+                "contexte": t.contexte,
+                "problematiques": list(t.problematiques),
+                "attendu": t.attendu,
+                "livrable": t.livrable,
+                # L'étude de cas complète est-elle jouable ? Sinon l'étape propose un défi d'entraînement plus court.
+                "etude_prete": any(d.id == t.defi_etude for d in defis),
+                "statut": adventure.town_status(towns, t.id, solved),
                 "defis": [
                     {
                         "code": d.id,
+                        "etude": d.id == t.defi_etude,
                         "titre": d.titre,
                         "niveau": d.niveau,
                         "detail": d.aventure.detail,
@@ -109,9 +118,9 @@ def take_hint(
     lab = request.app.state.lab_catalog.get(code)
     if lab is None or lab.kind != "aventure" or version not in lab.versions:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Défi introuvable")
-    points = adventure.total_points(db, user, version)
-    if not adventure.is_unlocked(request.app.state.towns, lab.aventure.ville, points):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Cette ville n'est pas encore débloquée")
+    solved = adventure.solved_towns(db, user, version, request.app.state.lab_catalog)
+    if not adventure.is_unlocked(request.app.state.towns, lab.aventure.ville, solved):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, adventure.LOCKED_MESSAGE)
     row = db.get(AdventureProgress, (user.id, code, version))
     if row is None:
         row = AdventureProgress(user_id=user.id, code=code, odoo_version=version, hints_used=0)

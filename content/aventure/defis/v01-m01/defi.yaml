@@ -1,4 +1,6 @@
 id: v01-m01
+# Retiré de l'Aventure : remplacé à l'étape 1 par l'étude de cas du Dépôt Forum (v01-m02). Défi conservé, déjà prouvé.
+actif: false
 ville: 1
 titre: La facture est plus élevée que prévu
 niveau: intermediaire

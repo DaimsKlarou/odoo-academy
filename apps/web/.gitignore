@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Copié depuis node_modules par scripts/copy-maplibre-worker.mjs
+/public/maplibre-gl-csp-worker.js

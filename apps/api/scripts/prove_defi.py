@@ -50,8 +50,11 @@ def prove(code: str, version: str) -> bool:
     print(f"Lab prêt en {time.monotonic() - started_at:.0f} s : {started.url}")
     ok = False
     try:
-        admin = backend.client(name, started.secrets["api_keys"]["__admin__"], version)
-        ctx = GradingContext(admin, {})
+        keys = started.secrets["api_keys"]
+        admin = backend.client(name, keys["__admin__"], version)
+        # Comme le service : un client par utilisateur déclaré (api_key_users), pour corriger avec ses droits réels.
+        users = {u: backend.client(name, key, version, u) for u, key in keys.items() if u != "__admin__"}
+        ctx = GradingContext(admin, users)
 
         before = run_checks(lab, ctx, version)
         _show("AVANT correction (les problèmes doivent échouer)", before)
