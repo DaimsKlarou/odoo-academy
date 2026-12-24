@@ -1,0 +1,171 @@
+id: pilotage-02
+module: pilotage
+niveau: avance
+cible: RSI
+ordre: 2
+titre: "Cahier des charges et critères d'acceptation"
+duree_minutes: 35
+xp: 50
+lab: pilotage-ava-1
+contenu: |
+  ## Le besoin : « ce n'est pas ce que j'avais demandé »
+  L'Institut Cap Savoir forme 600 adultes par an. Il a demandé à un prestataire « un suivi des paiements des
+  stagiaires ». Le prestataire livre une liste des paiements reçus. La directrice voulait voir **qui n'a pas
+  payé**, à quelle date et avec quel accord d'échelonnement.
+
+  Les deux ont raison. La phrase d'origine permettait les deux lectures. La correction coûtera 850 000 FCFA,
+  et personne ne veut payer.
+
+  La note de cadrage dit pourquoi et combien. Le cahier des charges dit **quoi, précisément**, et comment on
+  saura que c'est réussi. C'est aussi lui qui sert de juge quand un désaccord arrive.
+  ## Le mécanisme : de la demande à la preuve
+  Chaque exigence suit la même chaîne :
+  - **Un numéro** : PAI-03. On en parle sans ambiguïté.
+  - **Un besoin** : qui veut quoi, pour quelle raison.
+  - **Une règle** : ce qui doit se passer, avec les cas particuliers.
+  - **Une priorité** : indispensable, important, plus tard.
+  - **Un critère d'acceptation** : le test qui prouvera que c'est fait.
+  Si vous ne savez pas écrire le critère, c'est que le besoin n'est pas encore compris. Retournez voir
+  l'utilisateur : c'est le signal le plus utile de tout l'exercice.
+  ## Décrire un besoin, pas une solution
+  Une demande arrive souvent déguisée en solution : « Il nous faut un bouton rouge sur la fiche. » Posez trois
+  questions : que voulez-vous savoir ou faire ? à quel moment ? que se passe-t-il si vous ne l'avez pas ?
+
+  Le bouton rouge devient : « Avant de remettre une attestation, l'accueil doit savoir si le stagiaire a tout
+  payé, car trois attestations ont été remises à tort en 2026. »
+
+  Le prestataire peut alors proposer mieux et moins cher : un filtre, une activité, un contrôle à
+  l'impression. En imposant le bouton, vous auriez payé votre propre idée.
+  ## Écrire un critère d'acceptation, cas limites compris
+  La forme la plus sûre tient en trois temps : **étant donné** une situation, **quand** quelqu'un agit,
+  **alors** voici le résultat observable. Extrait du cahier de l'institut :
+
+  « PAI-03. Étant donné un stagiaire qui a payé 150 000 FCFA sur 240 000, dont l'échéance du 15 est dépassée,
+  quand la responsable de scolarité ouvre la liste des retards, alors elle voit son nom, 90 000 FCFA dus et le
+  nombre de jours de retard. »
+
+  Regardez ce que la phrase contient : un utilisateur réel, des montants, une date, un écran, un résultat.
+  Deux personnes qui font le test arrivent à la même conclusion.
+
+  Évitez les mots qui ne se mesurent pas : rapide, simple, ergonomique, complet. « Rapide » devient « la liste
+  s'affiche en moins de 5 secondes avec 600 stagiaires ».
+
+  Un critère qui ne décrit que le cas normal laisse passer les ennuis. Pour chaque exigence, cherchez au moins
+  un cas limite :
+  - le stagiaire abandonne et demande un remboursement ;
+  - il paie en une fois deux formations ;
+  - une entreprise paie pour dix salariés ;
+  - la personne qui consulte n'a pas le droit de voir les montants.
+  Le dernier cas est le plus oublié. Écrivez avec **quel compte** le test est fait. Un essai réussi en
+  administrateur ne prouve rien pour l'accueil.
+  ## Exemple chiffré : prioriser sans se mentir
+  L'institut a 24 exigences. Le prestataire les estime à 41 jours. Le budget couvre 30 jours, à 180 000 FCFA
+  la journée, soit 5 400 000 FCFA.
+  - Indispensables : 11 exigences, 19 jours.
+  - Importantes : 8 exigences, 14 jours.
+  - Plus tard : 5 exigences, 8 jours.
+  Contrôle : 19 + 14 + 8 = 41 jours. Les indispensables coûtent 19 × 180 000 = 3 420 000 FCFA. Il reste 11
+  jours, soit 1 980 000 FCFA, pour des importantes qui en demandent 14. Il faut en repousser au moins 3 jours.
+
+  Au premier tour, la directrice avait classé 21 exigences sur 24 comme indispensables. La bonne question
+  n'est pas « est-ce important ? » mais « si cela manque le premier jour, pouvez-vous ouvrir ? ». Si la
+  réponse est oui, ce n'est pas indispensable.
+  ## Ce que le cahier doit aussi contenir
+  Au-delà des fonctions, prévoyez une page pour :
+  - **les données à reprendre** : lesquelles, depuis quand, qui les nettoie ;
+  - **les droits** : qui voit, qui saisit, qui valide ;
+  - **les volumes** : 600 stagiaires, 1 800 paiements par an, 9 utilisateurs ;
+  - **les échanges** avec d'autres logiciels ;
+  - **la recette** : qui teste, combien de temps, ce qui bloque la livraison ;
+  - **les documents attendus** et la formation.
+  Restez entre dix et vingt pages. Un cahier de cent pages n'est lu par personne, et surtout pas par celui qui
+  signe.
+  ## Suivre les exigences dans Odoo
+  1. Créez une **tâche par exigence** dans le projet, avec son numéro au début du titre.
+  2. Placez le besoin, la règle et le critère dans la description.
+  3. Utilisez les **étiquettes** pour la priorité.
+  4. Rattachez la tâche à un **jalon** : lot 1, lot 2.
+  5. Pendant la recette, passez la tâche à l'état *Approuvé* ou *Changements demandés*, avec un commentaire.
+  Le comité voit alors combien d'exigences sont acceptées, sans demander un rapport. Le document signé reste
+  la référence : gelez-en une version à la signature.
+  ## Quand le besoin change en route
+  Il changera. Le danger n'est pas le changement, c'est le changement invisible. Une demande nouvelle suit un
+  petit circuit : elle est écrite, chiffrée en jours et en date, puis acceptée ou refusée par une personne
+  désignée.
+
+  Exemple de réponse : « Votre demande d'envoi par WhatsApp est notée sous PAI-12. Elle coûte 3 jours, soit
+  540 000 FCFA, et décale le lot 1 d'une semaine. Souhaitez-vous la prendre à la place de PAI-08, ou la placer
+  dans le lot 2 ? »
+  ## À vous de jouer
+  Réécrivez cette exigence : « Le système doit bien gérer les absences. »
+
+  Une correction possible : « ABS-01. Étant donné un stagiaire absent à trois séances du même mois, quand le
+  formateur valide la troisième absence, alors la responsable de scolarité reçoit une activité à traiter sous
+  deux jours. Test avec le compte d'un formateur. »
+
+  Votre version peut différer. Vérifiez-la avec quatre questions : qui agit ? quelle situation de départ ?
+  quel résultat visible ? un inconnu pourrait-il faire le test sans vous appeler ?
+  ## Bonne pratique : faire écrire les critères par les utilisateurs
+  Réunissez deux utilisatrices une heure, avec de vrais dossiers. Elles racontent, vous écrivez au format «
+  étant donné, quand, alors ». Elles trouveront les cas limites que ni vous ni le prestataire ne connaissez,
+  et elles sauront faire la recette.
+  ## Erreur à éviter : « conforme à l'existant »
+  Cette formule semble gagner du temps. Symptôme : à la recette, chacun a sa mémoire de l'ancien logiciel, et
+  le prestataire découvre des règles jamais dites. Correctif : décrivez chaque règle à garder. Si personne ne
+  sait l'expliquer, demandez-vous si elle sert encore.
+  ## Au client : comment lui expliquer
+  « Pour chaque demande, nous allons écrire le test avant le travail. Le jour de la livraison, vous ferez ce
+  test vous-même. S'il passe, vous payez. S'il échoue, on corrige. Personne n'aura à deviner. »
+  ## À retenir
+  - Une exigence a un numéro, un besoin, une règle, une priorité et un critère.
+  - Un critère décrit une situation, une action et un résultat observable.
+  - On décrit le besoin ; la solution vient ensuite.
+  - Le test se fait avec le compte du vrai utilisateur, cas limites compris.
+  - Indispensable veut dire : sans cela, on ne peut pas ouvrir.
+  - Tout changement est écrit, chiffré et décidé.
+questions:
+  - id: q1
+    enonce: "Quel critère d'acceptation permet de trancher un désaccord ?"
+    choix:
+      - "« La liste des retards doit être claire et complète »"
+      - "« La directrice doit être satisfaite de la liste »"
+      - "« Le développeur confirme que la liste fonctionne »"
+      - "« Avec 150 000 payés sur 240 000 et l'échéance passée, la liste affiche 90 000 FCFA dus »"
+    reponse: 3
+    explication: "La situation et le résultat sont observables : deux personnes obtiennent la même réponse."
+  - id: q2
+    enonce: "Un chef de service exige « un bouton rouge sur la fiche ». Que faites-vous d'abord ?"
+    choix:
+      - "Vous demandez ce qu'il veut savoir ou éviter, et à quel moment"
+      - "Vous ajoutez le bouton au cahier des charges"
+      - "Vous refusez la demande"
+      - "Vous demandez le prix du bouton"
+    reponse: 0
+    explication: "Le bouton est une solution. Le besoin caché derrière peut avoir une réponse plus simple."
+  - id: q3
+    enonce: "Le budget couvre 30 jours. Les indispensables font 19 jours et les importantes 14. Que faites-vous ?"
+    choix:
+      - "Vous demandez au prestataire de travailler plus vite"
+      - "Vous classez tout comme indispensable"
+      - "Vous repoussez au moins 3 jours d'exigences importantes"
+      - "Vous supprimez la recette"
+    reponse: 2
+    explication: "19 + 14 = 33 jours pour 30 disponibles. On retire des exigences, jamais les tests."
+  - id: q4
+    enonce: "La recette a été faite avec le compte administrateur et tout passe. Que manque-t-il ?"
+    choix:
+      - "Rien, l'administrateur voit tout"
+      - "Les mêmes tests avec les comptes des vrais utilisateurs"
+      - "Une capture d'écran en couleur"
+      - "L'accord du développeur"
+    reponse: 1
+    explication: "L'administrateur contourne les limites de droits. L'accueil ou le formateur peut être bloqué dès le premier jour."
+  - id: q5
+    enonce: "Une nouvelle demande arrive au milieu du projet. Quelle réponse est la plus saine ?"
+    choix:
+      - "« D'accord, on l'ajoute, c'est petit »"
+      - "« Impossible, le cahier est signé »"
+      - "« Elle coûte 3 jours et décale le lot : on la prend à la place d'une autre, ou plus tard ? »"
+      - "« On verra après la mise en production »"
+    reponse: 2
+    explication: "Le changement est normal s'il est visible : écrit, chiffré, puis décidé par la bonne personne."

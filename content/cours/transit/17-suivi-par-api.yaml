@@ -1,0 +1,178 @@
+id: transit-17
+module: transit
+niveau: avance
+cible: Exp
+ordre: 17
+titre: "Suivre des conteneurs par API : événements, corrections, coupures"
+duree_minutes: 35
+xp: 50
+lab: transit-int-3
+contenu: |
+  ## Le besoin : quarante conteneurs, quarante recherches par matin
+  Chez Transit Horizon Sud, une agente ouvre chaque matin le site de quatre compagnies. Elle copie les dates
+  dans Odoo. Il lui faut deux heures, et une date recopiée de travers a déjà coûté trois jours de surestaries.
+
+  Un fournisseur propose une interface qui donne les mouvements des conteneurs. Le directeur demande : « Vous
+  branchez, et c'est fini ? »
+
+  Brancher est la partie facile. Le difficile est de décider quoi croire quand les messages arrivent en
+  double, en désordre ou se contredisent.
+  ## Le mécanisme : des événements, pas des dates
+  Un fournisseur n'envoie pas « la date d'arrivée ». Il envoie des **événements**. Chacun porte :
+  - une référence, propre au fournisseur ;
+  - un numéro de conteneur et un code (déchargement, sortie du port, retour du vide) ;
+  - une qualité : **prévu** ou **réel** ;
+  - la date où le fait se produit, et la date où le message a été **émis**.
+  Gardez cette distinction dans Odoo. Un modèle `transit.evenement` reçoit tout, sans rien effacer. Les dates
+  du conteneur en sont déduites. Le jour où un client conteste, vous montrez ce qui a été annoncé, et quand.
+
+  Des normes de suivi existent, notamment celles de l'association DCSA. Demandez au fournisseur ce qu'il suit
+  et lisez sa documentation. Dans ce chapitre, le fournisseur est un faux serveur que nous avons écrit.
+  ## Aller chercher ou recevoir
+  Deux façons de brancher :
+  - **interroger** : Odoo appelle le fournisseur toutes les trente minutes. Rien à ouvrir chez vous, les
+    coupures se rattrapent seules ;
+  - **recevoir** : le fournisseur appelle Odoo dès qu'un fait se produit. C'est plus rapide, mais il faut une
+    adresse publique et une vérification de l'expéditeur.
+  Commencez par interroger. Un conteneur reste des jours au port : trente minutes de retard ne changent aucune
+  décision.
+
+  Si vous recevez, vérifiez la signature du message avant de le lire. On la recalcule avec un secret partagé,
+  `hmac.new(secret, corps, hashlib.sha256).hexdigest()`, puis on compare avec `hmac.compare_digest`. Un seul
+  espace ajouté au corps du message change la signature : on la calcule donc sur le texte reçu, avant toute
+  conversion.
+  ## Exemple chiffré : le nombre d'appels
+  Quarante conteneurs, un appel par conteneur toutes les 30 minutes : 40 × 48 = **1 920 appels par jour**.
+  Beaucoup de contrats fixent une limite.
+
+  Si le fournisseur sait répondre « donne-moi ce qui a changé depuis tel point », un appel suffit : 48 par
+  jour, plus quelques pages supplémentaires les jours chargés.
+
+  Ce point de reprise s'appelle un curseur. Enregistrez-le seulement **après** avoir enregistré les événements
+  de la page. Dans l'ordre inverse, une panne au milieu fait perdre une page, sans aucun message.
+
+  Si seul l'appel par conteneur existe, interrogez moins souvent ceux qui sont encore loin.
+  ## Un appel qui sait échouer
+  Quatre protections. Notre faux serveur a servi à essayer les codes 429 et 401 :
+  1. Un délai maximum : `requests.get(url, headers=…, timeout=(5, 20))`. Sans lui, un serveur muet bloque un
+     processus d'Odoo.
+  2. Le code 429, « trop d'appels » : on attend la durée indiquée par `Retry-After`, plafonnée, puis on
+     réessaie trois fois au plus.
+  3. `reponse.raise_for_status()` : un code 401 doit s'arrêter avec une erreur claire, pas produire une liste
+     vide.
+  4. Le jeton dans un en-tête, jamais dans l'adresse, qui finit dans les journaux.
+  Le jeton se range dans les paramètres techniques, lisibles par le seul administrateur. Il ne s'écrit ni dans
+  le code, ni dans un message d'erreur.
+
+  L'appel part d'une action planifiée, jamais d'un bouton que l'agente attend, et jamais au milieu d'une
+  validation de facture.
+  ## Recevoir deux fois sans compter deux fois
+  Une page peut revenir en entier après une coupure. Dans le module « Fabrication 2 », le chapitre « Remonter
+  les temps des machines » décrit le sas de réception. Le principe est le même ici : une contrainte d'unicité
+  sur le fournisseur et la référence, puis on ne crée que les références inconnues.
+
+  Notre faux serveur a envoyé quatre événements, dont un en double. Premier relevé : 3 créés. Second relevé
+  complet : 0 créé. Le traitement peut donc être relancé sans crainte.
+  ## Convertir les heures avant de comparer
+  Un message annonce une sortie à `2027-03-20T09:00:00+01:00`. Odoo enregistre l'heure universelle, sans
+  fuseau :
+  - `datetime.fromisoformat(texte).astimezone(timezone.utc).replace(tzinfo=None)`
+  Le résultat est 8 h, et non 9 h. Pour un événement proche de minuit, une heure de différence change le
+  **jour**, et donc un jour de franchise. Demandez au fournisseur si ses heures sont locales au port ou
+  universelles. S'il n'indique aucun fuseau, faites-le écrire dans le contrat.
+  ## Recalculer à partir de tous les événements
+  Le piège principal : appliquer chaque message dès qu'il arrive. Le dernier arrivé gagne, même s'il est
+  ancien.
+
+  Notre règle, à valider avec les agents :
+  1. On prend tous les événements du même conteneur, du même code et du même fournisseur.
+  2. S'il existe un événement réel, on ignore les prévisions.
+  3. Parmi ceux qui restent, on garde le dernier **émis** : `(reels or memes).sorted(lambda e: (e.emis_le,
+     e.id))[-1]`
+  4. On écrit la date obtenue sur le conteneur.
+  Le résultat ne dépend plus de l'ordre d'arrivée. On peut tout retraiter après une correction du programme et
+  retrouver les mêmes dates.
+
+  Une date de déchargement prévue ne remplit jamais la date réelle. Sinon, le calcul des surestaries démarre
+  sur une promesse.
+  ## Les cas que le programme ne doit pas deviner
+  - **Conteneur inconnu**, ou présent dans deux dossiers ouverts : l'événement passe en erreur, avec « 0
+    dossier ouvert pour… ». Un même conteneur revient au port des mois plus tard : cherchez seulement parmi
+    les dossiers non clos.
+  - **Code inconnu** : en erreur aussi. Le fournisseur a peut-être ajouté un code.
+  - **Date saisie à la main** par l'agente, d'après un document du port : décidez qui gagne. Une solution
+    simple est de garder les deux et d'afficher l'écart.
+  - **Conteneur facturé** : une correction tardive se signale, elle ne change pas un montant déjà envoyé.
+  Chaque événement est traité dans son propre point de reprise. Une erreur n'arrête pas les autres.
+  ## À vous de jouer
+  Pour le même déchargement, Odoo reçoit dans cet ordre : A, prévu le 5 mars, émis le 20 février ; B, réel le
+  3 mars à 7 h, émis le 4 mars ; C, réel le 2 mars à 20 h, émis le 3 mars. Quelle date le conteneur porte-t-il
+  à la fin ? Que donnerait un programme qui applique le dernier arrivé ? Quel effet sur la franchise ?
+
+  La correction : A est écarté, car il existe des événements réels. Parmi B et C, le dernier émis est B : le
+  **3 mars à 7 h**. Le programme naïf garderait C, le 2 mars. La franchise commencerait un jour trop tôt, et
+  l'on annoncerait au client une mauvaise date limite.
+  ## Bonne pratique : surveiller le silence
+  Alertez si aucun événement n'est arrivé depuis 24 heures alors que des conteneurs sont en route. La raison :
+  un jeton expiré ou une adresse changée ne se voit pas toujours. Les écrans affichent d'anciennes dates, qui
+  ont l'air justes. Montrez aussi l'heure du dernier relevé sur le dossier.
+  ## Erreur à éviter : donner tous les droits au compte de l'interface
+  Par facilité, l'interface utilise le compte administrateur. Symptôme : une erreur de programme modifie des
+  factures, et l'historique accuse l'administrateur. Correctif : un compte dédié, qui crée des événements et
+  rien d'autre. Dans notre module, un agent ordinaire peut lire les événements, pas en fabriquer.
+  ## Au client : comment lui expliquer
+  « Odoo interroge le fournisseur toutes les trente minutes et garde chaque message. Une prévision ne remplace
+  jamais un fait. Si deux messages se contredisent, le plus récemment émis gagne, et vous pouvez voir les
+  deux. Ce qu'Odoo ne comprend pas, il vous le montre. »
+  ## À retenir
+  - On enregistre des événements ; les dates du conteneur en sont déduites.
+  - Une référence unique par fournisseur rend chaque relevé répétable.
+  - Prévu et réel ne se mélangent pas ; la date d'émission départage.
+  - Délai maximum, reprise sur 429 et arrêt net sur 401.
+  - Le silence d'un fournisseur mérite une alerte autant qu'une erreur.
+questions:
+  - id: q1
+    enonce: "Un événement réel émis le 3 mars arrive après un autre, réel aussi, émis le 4 mars. Lequel fixe la date ?"
+    choix:
+      - "Le dernier arrivé"
+      - "Le premier arrivé"
+      - "La moyenne des deux"
+      - "Celui émis le 4 mars"
+    reponse: 3
+    explication: "L'ordre d'arrivée ne prouve rien. La date d'émission dit quel message corrige l'autre."
+  - id: q2
+    enonce: "Le fournisseur répond 401 depuis hier et le programme enregistre une liste vide. Quelle est l'erreur de conception ?"
+    choix:
+      - "L'échec n'est pas signalé"
+      - "Le relevé est trop lent"
+      - "Le conteneur est mal numéroté"
+      - "La page est trop grande"
+    reponse: 0
+    explication: "Un refus d'accès doit s'arrêter avec une erreur visible. Une liste vide fait croire qu'il n'y a rien de nouveau."
+  - id: q3
+    enonce: "Quand faut-il enregistrer le curseur du fournisseur ?"
+    choix:
+      - "Avant l'appel"
+      - "Une fois par semaine"
+      - "Après avoir enregistré les événements de la page"
+      - "Jamais"
+    reponse: 2
+    explication: "Si une panne survient avant, la page sera relue sans dommage, car les références sont uniques."
+  - id: q4
+    enonce: "Un message annonce une sortie le 21 mars à 0 h 30, au fuseau +01:00. Quel jour Odoo enregistre-t-il en heure universelle ?"
+    choix:
+      - "Le 21 mars à 1 h 30"
+      - "Le 20 mars à 23 h 30"
+      - "Le 21 mars à 0 h 30"
+      - "Le 22 mars"
+    reponse: 1
+    explication: "On retire une heure. Le jour change, et un jour peut compter dans la franchise."
+  - id: q5
+    enonce: "Soixante conteneurs sont interrogés un par un toutes les heures. Combien d'appels par jour ?"
+    choix:
+      - "60"
+      - "24"
+      - "2 880"
+      - "1 440"
+    reponse: 3
+    explication: "60 × 24 = 1 440. Un relevé des seuls changements demanderait 24 appels, plus les pages supplémentaires."

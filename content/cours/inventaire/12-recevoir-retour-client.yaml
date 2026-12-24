@@ -1,0 +1,157 @@
+id: inventaire-12
+module: inventaire
+niveau: debutant
+cible: Stg
+ordre: 12
+titre: "Recevoir un retour et le diriger au bon endroit"
+duree_minutes: 20
+xp: 30
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : un retour n'est pas une livraison à l'envers
+  L'Électroménager du Zoo vend du petit électroménager. Un client rapporte six ventilateurs sur les vingt
+  livrés. Deux n'ont jamais été ouverts, trois ne démarrent pas, un a la grille cassée. Le magasinier les pose
+  au fond du dépôt et valide « comme d'habitude ». Le lendemain, un vendeur livre l'un des ventilateurs en
+  panne à un autre client.
+
+  Un retour pose deux questions. **Combien** est revenu ? Et surtout, **dans quel état**, donc **où** le
+  ranger ? Votre rôle est de répondre aux deux avant que la marchandise ne redevienne disponible à la vente.
+
+  ## Les endroits possibles
+  - **Le stock normal** : l'article est neuf, complet, vendable.
+  - **Un emplacement de tri**, par exemple « Retours à trier » : l'état n'est pas encore connu.
+  - **Le rebut** : l'article est définitivement perdu.
+  - **Le fournisseur** : l'article est défectueux et le fournisseur le reprend. C'est un autre transfert,
+    décidé avec les achats.
+  Le tri est l'étape que l'on oublie le plus. Tant que personne n'a contrôlé l'article, il n'est ni bon, ni
+  mauvais : il est **à trier**. Si votre entreprise n'a pas cet emplacement, demandez au responsable du dépôt
+  ; ce n'est pas à vous de le créer.
+
+  ## Partir du bon de livraison
+  Un retour se crée depuis la livraison d'origine, jamais comme une réception ordinaire. Odoo sait ainsi quel
+  client, quelle commande et quel produit sont concernés.
+  1. Demandez au client son bon de livraison, ou retrouvez la commande à son nom.
+  2. Ouvrez le transfert validé et cliquez sur **Retour**.
+  3. La fenêtre liste les produits, avec des quantités **à zéro**. Saisissez ce qui revient réellement.
+  4. Cliquez sur **Retour**. Odoo crée un nouveau transfert, qui rappelle la livraison d'origine.
+  Le bouton **Tout renvoyer** reprend toute la livraison. Il n'est utile que si tout revient vraiment.
+  **Retour pour échanger** prépare en plus une nouvelle livraison du même produit : il sert quand le client
+  veut un remplacement, et pas un remboursement.
+
+  ## Choisir la destination
+  Le transfert de retour propose une destination, en général le stock normal. C'est ici que tout se joue.
+
+  Avant de valider, lisez l'**Emplacement de destination** et remplacez-le si besoin par l'emplacement de tri.
+  Vérifiez que les lignes ont bien suivi. Puis comptez, et seulement ensuite, cliquez sur **Valider**.
+
+  Le retour est une réception : tant qu'il n'est pas validé, rien n'est entré. Ne le validez pas sur la
+  promesse d'un client qui « passera demain ».
+
+  ## Exemple chiffré : six ventilateurs
+  Le dépôt avait 100 ventilateurs. 20 ont été livrés : il en reste 80. Le client en rend 6, et vous les
+  recevez dans « Retours à trier ».
+  - La commande du client affiche maintenant 20 − 6 = **14** livrés.
+  - La quantité en stock du produit remonte à 80 + 6 = **86**.
+  - Mais une commande de 90 ventilateurs n'en réserve que **80**. Les six à trier sont dans l'entrepôt, sans
+    être pris par les livraisons, qui partent du stock normal.
+  C'est le résultat de notre essai sur Odoo 19, avec un emplacement de tri placé à côté du stock, et non
+  dedans. Il explique une question fréquente des vendeurs : « Odoo affiche 86, pourquoi ne puis-je en livrer
+  que 80 ? » Réponse : ouvrez le détail par emplacement, six sont à trier.
+
+  ## Trier, puis ranger
+  Le tri se termine par un geste enregistré pour **chaque** article.
+  - Les 2 ventilateurs jamais ouverts : un transfert interne vers le stock normal.
+  - Le ventilateur à la grille cassée : au rebut, si le responsable confirme qu'il est perdu.
+  - Les 3 qui ne démarrent pas : ils restent au tri, avec une note, en attendant la décision des achats.
+  Compte final : 80 + 2 = 82 vendables, 3 à trier, 1 au rebut. Le total des six est retrouvé : 2 + 3 + 1 = 6.
+  Faites toujours cette addition.
+
+  ## Transmettre l'information
+  Le retour physique ne rembourse personne. L'avoir est établi par la facturation, à partir de votre retour.
+  Écrivez donc dans une **note**, sous le transfert : l'état constaté, la raison donnée par le client, le nom
+  de la personne qui a apporté la marchandise. Ajoutez une photo pour un article cassé.
+
+  Prévenez ensuite le vendeur. S'il ne sait pas que les articles sont revenus, il continuera de réclamer le
+  paiement de la facture entière.
+
+  ## À vous de jouer
+  Une cliente a reçu quatre fers à repasser. Elle en rapporte deux : l'un est neuf dans sa boîte, l'autre a le
+  fil brûlé. Elle veut remplacer le second et se faire rembourser le premier. Comment procédez-vous ?
+
+  La correction : ouvrez la livraison d'origine. Faites un premier retour de 1, avec **Retour**, pour le fer à
+  rembourser. Faites un second retour de 1, avec **Retour pour échanger**, pour le fer brûlé : Odoo prépare
+  aussi une livraison de remplacement. Dirigez les deux vers le tri, contrôlez, puis renvoyez le neuf en stock
+  normal. Notez l'état du fil, avec une photo. Prévenez le vendeur : un avoir pour un seul fer, pas pour deux.
+
+  ## Bonne pratique : une zone physique qui ressemble à Odoo
+  L'emplacement « Retours à trier » doit exister pour de vrai : une étagère, un panneau, un ruban au sol. Si
+  les articles à trier sont mélangés au stock, la séparation dans Odoo ne protège personne. Videz la zone
+  chaque semaine, car un article oublié là pendant six mois est un article perdu.
+
+  ## Erreur à éviter : faire confiance à la quantité annoncée
+  Dans notre essai, Odoo a accepté un retour de 60 pièces sur une livraison de 20. Il ne vous arrêtera pas.
+  Une faute de frappe crée donc quarante articles qui n'existent pas. Comptez devant le client, saisissez,
+  puis relisez la ligne avant de valider. Si le nombre dépasse ce qui a été livré, arrêtez-vous : le client a
+  peut-être apporté des articles d'une autre commande, et il faut alors faire un second retour, depuis l'autre
+  livraison.
+
+  N'enregistrez pas non plus un retour avec une correction d'inventaire. Le chiffre du stock serait bon, mais
+  la commande afficherait toujours vingt articles livrés.
+
+  ## Au client : comment lui expliquer
+  « Un article rendu ne retourne pas en rayon tant que personne ne l'a regardé. Odoo le garde à part, vous dit
+  d'où il vient, et ajuste la commande. Vos vendeurs ne livreront plus un appareil en panne par accident. »
+
+  ## À retenir
+  - Un retour part toujours de la livraison d'origine, avec le bouton **Retour**.
+  - Les quantités sont à zéro au départ : on saisit ce que l'on a compté.
+  - On vérifie l'**Emplacement de destination** avant de valider : stock, tri, ou autre.
+  - Un article à trier peut compter dans la quantité en stock sans être réservé pour une livraison.
+  - Odoo n'empêche pas un retour supérieur à la livraison : le contrôle est humain.
+  - Le retour ne rembourse pas ; il faut prévenir le vendeur et la facturation.
+questions:
+  - id: q1
+    enonce: "Un client rapporte un appareil qu'il dit « presque neuf ». Personne ne l'a encore contrôlé. Où le recevez-vous ?"
+    choix:
+      - "Dans le stock normal"
+      - "Dans l'emplacement de tri"
+      - "Au rebut"
+      - "Nulle part, il faut attendre le remboursement"
+    reponse: 1
+    explication: "Tant que l'état n'est pas connu, l'article ne doit pas être proposé à la vente."
+  - id: q2
+    enonce: "Le client veut le même produit, en remplacement de celui qu'il rend. Quel bouton choisissez-vous dans la fenêtre de retour ?"
+    choix:
+      - "Tout renvoyer"
+      - "Ignorer"
+      - "Retour"
+      - "Retour pour échanger"
+    reponse: 3
+    explication: "Ce bouton crée le retour et prépare aussi la livraison du remplacement."
+  - id: q3
+    enonce: "Il y a 50 articles en stock normal et 4 au tri. Un vendeur s'étonne de ne pouvoir en réserver que 50. Que lui dites-vous ?"
+    choix:
+      - "Quatre articles sont dans l'entrepôt, mais pas encore contrôlés, donc pas réservés"
+      - "Odoo s'est trompé de quatre"
+      - "Il faut valider sa commande deux fois"
+      - "Les quatre articles appartiennent au fournisseur"
+    reponse: 0
+    explication: "La quantité totale comprend le tri, alors que les livraisons partent du stock normal."
+  - id: q4
+    enonce: "12 articles ont été livrés et le client en rend 3. Que doit afficher la commande après validation du retour ?"
+    choix:
+      - "12 livrés"
+      - "15 livrés"
+      - "9 livrés"
+      - "3 livrés"
+    reponse: 2
+    explication: "Le retour créé depuis la livraison diminue la quantité livrée : 12 − 3 = 9."
+  - id: q5
+    enonce: "Un collègue corrige le stock par un ajustement d'inventaire au lieu de créer un retour. Quel est le problème ?"
+    choix:
+      - "Le stock restera faux"
+      - "La commande affichera toujours la quantité livrée au départ"
+      - "L'article changera de prix"
+      - "Aucun, c'est plus rapide"
+    reponse: 1
+    explication: "L'ajustement ne connaît ni le client ni la commande ; l'avoir n'aura alors aucune base."

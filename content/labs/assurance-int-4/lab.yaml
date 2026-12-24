@@ -1,0 +1,42 @@
+id: assurance-int-4
+module: assurance
+niveau: intermediaire
+cible: Dev
+titre: Développer un calcul d'indemnité paramétré
+xp: 600
+odoo_modules: [contacts]
+versions: [19]
+api_key_users: [awa.sinistres]
+
+# Espace de code : l'apprenant complète le module calcul_indemnite (squelette dans starter/).
+workspace:
+  modules: [calcul_indemnite]
+  starter: starter
+  ouvrir: calcul_indemnite/models/sinistre.py
+
+ticket:
+  client: Rônier Assurances
+  commune: Plateau
+  interlocuteur: Mme Édith Kacou, responsable des indemnisations
+  priorite: P2
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Mes gestionnaires calculent les indemnités à la main, et deux personnes trouvent deux montants. Votre collègue a préparé le module « calcul_indemnite » (onglet « Code ») : les fiches, les écrans et les boutons sont là, les calculs sont vides. Voici nos règles. Ce sont celles de nos produits, rien d'autre.
+    Pour un sinistre, le bouton « Calculer » suit toujours cet ordre :
+    1. la date : le contrat couvre du jour d'effet au jour d'échéance, les deux compris. S'il est résilié, il couvre jusqu'à la veille de la résiliation. Hors de ces dates, toutes les étapes valent 0, l'indemnité aussi, et le motif est rempli ;
+    2. la règle proportionnelle, si la garantie la prévoit : quand la valeur assurée est inférieure à la valeur réelle du bien, le dommage est multiplié par valeur assurée / valeur réelle. Une valeur réelle laissée à 0 veut dire « non expertisée » : pas de réduction ;
+    3. le taux de prise en charge de la garantie ;
+    4. la franchise, déduite sans jamais descendre sous 0 ;
+    5. le plafond, pour toute la durée du contrat : on retire du plafond les indemnités déjà validées du même contrat pour la même garantie. Un plafond à 0 veut dire « sans plafond » ;
+    6. l'arrondi au franc, une seule fois, à la fin (0,50 monte à 1).
+    Exemple : dommage 8 000 000, bien assuré 30 000 000 pour une valeur réelle de 40 000 000, taux 90 %, franchise 250 000, plafond 5 000 000. On trouve 6 000 000, puis 5 400 000, puis 5 150 000, et une indemnité de 5 000 000 FCFA.
+    Une indemnité validée a été annoncée au client : un nouveau clic sur « Calculer » ne la change plus, même si nous modifions la garantie ensuite.
+    Pour un contrat, il faut aussi le prorata. La prime acquise est la prime annuelle multipliée par les jours couverts, divisée par les jours du contrat (jour d'effet et jour d'échéance compris), arrondie au franc. Ce qui a été payé en plus est à rembourser, jamais un montant négatif. Exemple : prime de 365 000 FCFA payée pour 2027, résiliation au 11 avril : 100 jours couverts, 100 000 acquis, 265 000 à rembourser. Ces montants doivent suivre dès qu'une date ou un paiement change.
+    Les taux, franchises et plafonds se règlent sur la fiche de la garantie : ne les écrivez pas dans le code et ne changez pas nos réglages. Awa, notre gestionnaire, doit pouvoir calculer avec ses propres droits. Le correcteur crée ses garanties et ses dossiers, dont le nom commence par « CTRL ».
+
+objectifs:
+  - Calculer une indemnité étape par étape, dans l'ordre du ticket
+  - Tenir compte du plafond déjà consommé et des dates de couverture
+  - Garder intacte une indemnité validée
+  - Calculer la prime acquise et le remboursement après une résiliation

@@ -1,6 +1,7 @@
 id: securite-02
 module: securite
 niveau: intermediaire
+cible: Dev
 ordre: 2
 titre: sudo, injection SQL et XSS dans QWeb
 duree_minutes: 18

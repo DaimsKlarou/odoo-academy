@@ -1,6 +1,7 @@
 id: pos-07
 module: pos
 niveau: intermediaire
+cible: Jr
 ordre: 7
 titre: "Caisse mobile et fonctionnement hors ligne"
 duree_minutes: 25

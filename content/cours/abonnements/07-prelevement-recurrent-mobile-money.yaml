@@ -1,0 +1,190 @@
+id: abonnements-07
+module: abonnements
+niveau: intermediaire
+cible: Dev
+ordre: 7
+titre: "Développer un prélèvement récurrent par mobile money"
+duree_minutes: 35
+xp: 50
+lab: abonnements-deb-1
+contenu: |
+  ## Le besoin : débiter sans rappeler le client
+  Kiosques Solaires d'Adiopo loue des panneaux solaires, 9 000 FCFA par mois. Huit cents familles, presque
+  toutes sans carte bancaire. Elles paient par mobile money, et oublient. Le directeur demande : « Le premier
+  du mois, je veux que l'argent vienne tout seul. »
+
+  Dans Odoo, ce n'est pas une option à cocher. Les méthodes de type mobile money livrées avec Odoo 19 ne
+  permettent **pas** d'enregistrer le moyen de paiement. Sans enregistrement, aucun débit récurrent. Il faut
+  donc développer un module, ou choisir une solution plus simple.
+
+  Tout repose sur l'application Abonnements, une fonction **Enterprise**. Les noms techniques de cette leçon
+  viennent d'Odoo 19 et d'un module d'essai, avec un opérateur **simulé**.
+  ## La question à poser avant le devis
+  Demandez à l'opérateur, par écrit, s'il propose un **accord de débit récurrent** : le client accepte une
+  fois, puis chaque débit part sans lui. Deux réponses, deux projets :
+  1. **Oui** : le module enregistre la référence de l'accord dans un jeton, et la tâche quotidienne s'en sert.
+  2. **Non** : le client doit valider chaque demande sur son téléphone. Le module envoie la demande ; le
+     paiement reste en attente jusqu'à sa réponse.
+  Demandez aussi l'environnement de test, le format des notifications, les délais, les plafonds et les frais.
+  Cette leçon n'affirme rien sur un opérateur réel. Les règles sur le prélèvement et les données personnelles
+  sont à valider avec le juriste.
+  ## Le mécanisme : ce qu'Odoo fait déjà
+  La tâche quotidienne prend les contrats dont la date est arrivée, par lots de 30. Pour un contrat avec
+  jeton, elle prépare la facture, crée une `payment.transaction` et appelle `_charge_with_token`. Cette
+  méthode appelle à son tour `_send_payment_request` : c'est **votre** point d'entrée.
+
+  La suite dépend de l'état de la transaction :
+  - `done` : la facture est validée, le paiement créé, la date avance ;
+  - `pending` : la facture reste en brouillon, et aucun nouveau débit ne part ;
+  - `error` : la facture préparée est supprimée, ou annulée si le refus arrive après une attente ; la tâche
+    réessaiera au passage suivant.
+  Vous n'écrivez donc ni facture, ni relance, ni fermeture. Vous traduisez seulement les réponses de
+  l'opérateur en trois états.
+  ## Pas à pas : le fournisseur
+  1. Créez un module, par exemple `payment_momo_essai`, qui dépend de `payment`.
+  2. Ajoutez une valeur au champ `code` de `payment.provider`, avec `selection_add` et
+     `ondelete={"momo_essai": "set default"}`.
+  3. Ajoutez le secret : `momo_secret = fields.Char(required_if_provider="momo_essai",
+     groups="base.group_system", copy=False)`.
+  4. Surchargez `_compute_feature_support_fields` et mettez `support_tokenization` à `True` pour votre code.
+  5. Surchargez `_get_supported_currencies` pour ne garder que `XOF`.
+  6. En données, créez une `payment.method` avec un **code unique** et `support_tokenization` à vrai, puis le
+     `payment.provider`.
+  7. Ajoutez un `post_init_hook` qui appelle `setup_provider(env, "momo_essai")`, importé de
+     `odoo.addons.payment`. Il crée le mode de paiement côté comptabilité.
+  Nos deux premiers essais ont échoué. D'abord, un code de méthode déjà livré par Odoo : deux méthodes
+  répondaient au même nom. Ensuite, l'étape 7 oubliée : le débit réussissait, mais Odoo refusait de créer le
+  paiement, avec le message « Veuillez définir un mode de paiement sur votre paiement ».
+
+  Une fois installé, le fournisseur se règle dans *Ventes › Configuration › Paiements en ligne › Fournisseurs
+  de paiement*.
+  ## Pas à pas : la transaction
+  1. `_send_payment_request` : si `provider_code` n'est pas le vôtre, appelez `super()`. Sinon, envoyez la
+     demande avec `reference`, `amount`, la devise et `token_id.provider_ref`, puis passez la réponse à
+     `_process`.
+  2. `_extract_reference` : rend la référence Odoo contenue dans les données reçues.
+  3. `_extract_amount_data` : rend un dictionnaire avec `amount` et `currency_code`. Odoo compare avec la
+     transaction et refuse tout écart.
+  4. `_apply_updates` : appelle `_set_done()`, `_set_pending()` ou `_set_error(message)` selon le statut.
+  5. `_extract_token_values` : à l'inscription, rend `provider_ref`, la référence de l'accord, et
+     `payment_details`, quelques chiffres pour l'affichage.
+  Écrivez l'appel réseau dans **une seule** méthode du fournisseur. En test, vous la remplacez, et rien ne
+  sort de la machine.
+  ## La notification : ne croire personne
+  L'opérateur prévient Odoo par une adresse publique. N'importe qui peut donc l'appeler. Quatre règles :
+  - Route `type="http"`, `auth="public"`, `methods=["POST"]`, `csrf=False`.
+  - Vérifiez la **signature** sur le corps brut, avec `hmac.compare_digest`. Signature absente ou fausse :
+    `Forbidden`.
+  - Cherchez la transaction avec `sudo()._search_by_reference(...)`, puis appelez `_process`. N'écrivez jamais
+    l'état directement.
+  - Acceptez les doublons. Un opérateur peut envoyer deux fois le même message.
+  Dans notre essai, un second « réussi » n'a rien changé : une seule facture, un seul paiement. Un « refusé »
+  arrivé après le succès a été ignoré aussi. C'est `_process` et les états autorisés qui vous protègent, à
+  condition de passer par eux.
+  ## Le piège du silence : ni oui, ni non
+  Vous envoyez la demande, et le réseau coupe avant la réponse. Le client a-t-il été débité ? Vous n'en savez
+  rien.
+
+  Si vous déclarez une **erreur**, Odoo supprime la facture et redemande demain, avec une **nouvelle**
+  référence. L'opérateur ne peut pas voir le doublon, et le client paie deux fois. Déclarez donc `pending` dès
+  qu'il y a un doute.
+
+  Mais un `pending` éternel bloque aussi : le contrat n'est plus facturé, et personne ne le voit. Ajoutez une
+  tâche planifiée qui interroge l'opérateur sur les transactions en attente depuis plus d'une heure, puis
+  tranche avec `_process`. Au-delà d'un délai choisi avec le client, prévenez un humain.
+  ## Exemple chiffré : la charge du premier du mois
+  Huit cents contrats, tous facturés le 1er. Lots de 30 : 800 ÷ 30 = 26,7, donc **27 passages**. Supposons 3
+  secondes par demande : 800 x 3 = 2 400 secondes, soit **40 minutes** d'appels réseau.
+
+  Montant demandé : 9 000 hors taxes + 1 620 de TVA = 10 620 FCFA par famille, soit 10 620 x 800 = **8 496 000
+  FCFA** en une matinée. Si 12 % des demandes échouent, 96 familles seront rappelées dès le lendemain par la
+  même tâche.
+
+  Deux décisions en découlent : un délai réseau court, 10 secondes par exemple, et des dates de facturation
+  réparties dans le mois.
+  ## Cas particuliers
+  - **Plafond** : `maximum_amount` sur le fournisseur écarte les montants trop élevés au moment du paiement en
+    ligne.
+  - **Client qui retire son accord** : archivez le jeton. Odoo le retire des contrats, qui repassent en
+    paiement manuel.
+  - **Remboursement** : non géré tant que `support_refund` reste à `none`. Écrivez-le dans la documentation.
+  - **Copie de la base** : une copie de production avec le vrai secret débiterait de vrais clients. Désactivez
+    le fournisseur dès la restauration.
+  - **Journaux techniques** : n'y écrivez ni secret, ni numéro de téléphone complet.
+  ## À vous de jouer
+  Un collègue écrit dans `_send_payment_request` : « si le délai est dépassé, lever une `ValidationError` ».
+  Son test passe : la transaction est en erreur, et la facture disparaît. Que se passe-t-il chez le client
+  quand l'opérateur a bien reçu la demande ? Quel test aurait montré le défaut ?
+
+  La correction. `_charge_with_token` transforme une `ValidationError` en état `error`. Le 1er, l'opérateur
+  débite 10 620 FCFA. Odoo croit à un échec, supprime la facture et recommence le 2, avec une autre référence.
+  Le client a payé **21 240 FCFA** pour un mois, et une seule facture existe. La bonne réponse :
+  `_set_pending()`, puis la vérification.
+
+  Le test utile simule trois temps : délai dépassé, passage de la tâche le lendemain, puis notification de
+  succès. Il vérifie **un** appel à l'opérateur, **une** facture validée et **un** paiement.
+  ## Bonne pratique : proposer d'abord la version simple
+  Avant ce module, proposez le lien de paiement dans la facture, avec une relance par message. La raison :
+  cette version peut suffire, coûte quelques jours et ne demande aucun accord de débit. Mesurez le taux de
+  paiement pendant deux mois, puis décidez.
+  ## Erreur à éviter : enregistrer le paiement à la main dans le contrôleur
+  Symptôme : le code crée lui-même un `account.payment` à la réception du message. Au premier doublon, la
+  facture a deux paiements ; et la date du contrat n'avance pas, car le contrat ne sait rien. Correctif :
+  appelez `_process` et laissez le traitement d'Odoo valider la facture, créer le paiement et avancer la date.
+  ## Au client : comment lui expliquer
+  « Odoo sait lancer un débit chaque mois, mais pas encore avec votre opérateur. Il nous faut d'abord sa
+  réponse écrite : accepte-t-il un accord permanent du client ? Si oui, nous développons la liaison. Si non,
+  vos clients valideront chaque mois sur leur téléphone. Dans les deux cas, commençons par un essai avec vingt
+  familles. »
+  ## À retenir
+  - Le débit récurrent par mobile money n'est pas natif : les méthodes livrées ne s'enregistrent pas.
+  - Tout dépend d'un accord de débit proposé, par écrit, par l'opérateur.
+  - Votre code traduit des réponses en `done`, `pending` ou `error` ; Odoo fait le reste.
+  - Un doute se déclare en attente, jamais en erreur.
+  - Notification signée, traitée par `_process`, sans effet au deuxième envoi.
+questions:
+  - id: q1
+    enonce: "La demande de débit part, puis le réseau coupe avant la réponse. Quel état donnez-vous à la transaction ?"
+    choix:
+      - "`error`, pour réessayer demain"
+      - "`done`, car la demande est partie"
+      - "`pending`, puis une vérification auprès de l'opérateur"
+      - "`cancel`"
+    reponse: 2
+    explication: "En erreur, Odoo redemanderait le lendemain avec une nouvelle référence, au risque d'un double débit."
+  - id: q2
+    enonce: "Quelle méthode surchargez-vous pour envoyer le débit demandé par la tâche quotidienne ?"
+    choix:
+      - "`_send_payment_request`"
+      - "`_create_invoices`"
+      - "`action_post`"
+      - "`_cron_subscription_expiration`"
+    reponse: 0
+    explication: "`_charge_with_token` l'appelle pour chaque contrat avec jeton. La facturation, elle, reste à Odoo."
+  - id: q3
+    enonce: "Une notification annonce 100 FCFA pour une transaction de 10 620 FCFA. Que se passe-t-il si votre `_extract_amount_data` est juste ?"
+    choix:
+      - "La facture est validée avec un reste à payer"
+      - "Le montant de la transaction est corrigé"
+      - "La notification est ignorée sans trace"
+      - "Odoo refuse le paiement et met la transaction en erreur"
+    reponse: 3
+    explication: "`_process` compare le montant et la devise avant d'appliquer le statut."
+  - id: q4
+    enonce: "L'opérateur envoie deux fois le même message de succès. Que doit faire votre code ?"
+    choix:
+      - "Créer un deuxième paiement et prévenir le comptable"
+      - "Repasser par `_process`, qui ne change rien la seconde fois"
+      - "Refuser le premier message"
+      - "Remettre la transaction en brouillon"
+    reponse: 1
+    explication: "Une transaction déjà réussie reste telle quelle. Le danger vient du code qui crée lui-même le paiement."
+  - id: q5
+    enonce: "Pourquoi une transaction en attente depuis un mois est-elle un problème ?"
+    choix:
+      - "Elle débite le client chaque jour"
+      - "Elle ferme le contrat le soir même"
+      - "Elle bloque la facturation du contrat, sans alerte"
+      - "Elle efface le jeton"
+    reponse: 2
+    explication: "Odoo ne lance pas de second débit tant que le premier n'est pas tranché. Il faut une tâche de vérification."

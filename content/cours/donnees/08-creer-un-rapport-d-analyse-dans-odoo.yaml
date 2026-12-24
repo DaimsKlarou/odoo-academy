@@ -1,0 +1,182 @@
+id: donnees-08
+module: donnees
+niveau: intermediaire
+cible: Dev
+ordre: 8
+titre: "Créer un rapport d'analyse dans Odoo : modèle en lecture seule sur une vue SQL"
+duree_minutes: 35
+xp: 50
+lab: donnees-int-1
+contenu: |
+  ## Le besoin : la bonne définition, dans l'écran de tous
+  Le fichier mensuel de Cycles et Motos du Bandama est juste. Mais le directeur veut cliquer sur un chiffre et
+  voir les factures. L'analyse standard des factures ne connaît pas sa règle : écarter les factures reprises
+  deux fois lors du changement de logiciel.
+
+  Vous allez créer un **rapport d'analyse** : un modèle sans saisie, avec tableau croisé, graphique, filtres
+  et favoris. La règle est écrite une fois, au même endroit pour tout le monde.
+
+  Avant de développer, vérifiez toujours qu'un favori sur un rapport existant ne suffit pas. Un développement
+  se maintient pendant des années.
+  ## Le mécanisme : un modèle sans table
+  Un modèle ordinaire possède une table que l'on remplit. Un modèle de rapport déclare `_auto = False` : Odoo
+  ne crée aucune table. Les lignes viennent d'une requête `SELECT`, exécutée à chaque ouverture.
+
+  Deux façons de fournir cette requête existent dans Odoo 19 :
+  - une propriété `_table_query`, comme dans l'analyse des factures (`account.invoice.report`). La requête est
+    insérée dans chaque lecture, et **rien n'est créé dans la base** ;
+  - une méthode `init()`, qui crée une vraie vue PostgreSQL à l'installation. Le rapport d'activité du CRM
+    suit ce modèle.
+  La première est plus souple : elle peut dépendre de l'utilisateur ou de la société. La seconde laisse une
+  vue visible par un outil extérieur.
+  ## Pourquoi le SQL est permis ici
+  La règle du parcours reste entière : **on corrige dans Odoo, jamais en SQL**. Un `UPDATE` contourne les
+  droits, les contrôles, les calculs et l'historique.
+
+  Un rapport ne fait que **lire**. Il ne change aucune donnée, donc il ne contourne aucun contrôle d'écriture.
+  Le SQL y est utile pour deux raisons : joindre plusieurs tables en une seule lecture, et utiliser des
+  fonctions que l'ORM n'offre pas, comme numéroter des lignes par groupe.
+
+  Il reste un devoir. La requête lit directement les tables : elle ignore les droits et les règles de société
+  des factures. C'est à vous de les remettre sur le rapport. Nous y revenons plus loin.
+  ## Étape 1 : déclarer le modèle
+  1. `class AnalyseVente(models.Model):`
+  2. `_name = "analyse.vente"`, `_auto = False`, `_order = "date_facture desc"`
+  3. `date_facture = fields.Date("Date de facture", readonly=True)`
+  4. `client_id = fields.Many2one("res.partner", "Client", readonly=True)`
+  5. `montant_net = fields.Monetary("Net HT", readonly=True)`, avec son `currency_id`
+  Chaque champ correspond à une colonne de la requête, de même nom. Ajoutez une colonne `id` : l'identifiant
+  de la ligne de facture convient.
+
+  Cet `id` doit être **unique**. Si une jointure multiplie les lignes, deux lignes portent le même numéro.
+  Odoo les confond dans la liste, alors que les totaux du tableau croisé les additionnent deux fois.
+  ## Étape 2 : écrire la requête
+  1. `SELECT line.id, move.invoice_date AS date_facture, move.partner_id AS client_id, …`
+  2. `-line.balance AS montant_net`
+  3. `FROM account_move_line line JOIN account_move move ON move.id = line.move_id`
+  4. `LEFT JOIN product_product product ON product.id = line.product_id`
+  5. `WHERE move.state = 'posted' AND line.display_type = 'product'`
+  6. `AND move.move_type IN ('out_invoice', 'out_refund')`
+  Le `LEFT JOIN` garde les lignes sans article, comme le transport. Un `JOIN` simple les ferait disparaître
+  sans bruit.
+
+  Les quantités demandent deux conversions : le signe de l'avoir, et l'unité. On multiplie par `factor` de
+  l'unité vendue, puis on divise par `factor` de l'unité de l'article.
+
+  Enveloppez la requête dans `SQL(...)`, de `odoo.tools`. Une valeur variable passe en paramètre, avec `%s`.
+  On ne la colle jamais dans le texte.
+  ## Numéroter pour écarter les doublons
+  La fonction de fenêtre `row_number()` numérote les factures d'un même groupe :
+  1. `row_number() OVER (`
+  2. `PARTITION BY move.commercial_partner_id, move.ref, move.invoice_date, move.amount_total`
+  3. `ORDER BY move.id) AS rang`
+  On garde `rang = 1`. Trois précautions :
+  - filtrez les états **avant** de numéroter : sinon un vieux brouillon prend le rang 1 et la vraie facture
+    disparaît ;
+  - traitez à part les références vides : `PARTITION BY` les met toutes dans le même groupe ;
+  - calculez le rang sur les **factures**, dans une sous-requête `WITH`, et non sur les lignes.
+  ## Exemple chiffré : une jointure de trop
+  Une facture de 600 000 FCFA a deux lignes, 400 000 et 200 000. Un développeur ajoute une jointure vers les
+  règlements, pour afficher la date de paiement. Le client a payé en trois fois.
+
+  Chaque ligne apparaît maintenant trois fois : 3 × 400 000 + 3 × 200 000 = **1 800 000 FCFA**. Le rapport
+  triple la vente, mais seulement pour les clients qui paient en plusieurs fois. Le total du mois paraît donc
+  seulement « un peu élevé ».
+
+  Le bon réflexe : comparer le nombre de lignes du rapport avec celui des lignes de factures, deux au lieu de
+  six. Si une information existe plusieurs fois, on la regroupe d'abord dans une sous-requête.
+  ## Étape 3 : droits et règle de société
+  Sans ligne dans `ir.model.access.csv`, personne n'ouvre le rapport, sauf le compte technique. Donnez la
+  **lecture seule** au bon groupe : `1,0,0,0`.
+
+  Ajoutez ensuite une règle d'enregistrement sur votre modèle, avec le domaine `[('company_id', 'in',
+  company_ids)]`. L'analyse standard des factures a la sienne. Sans elle, le gérant de Bouaké lit les ventes
+  de San-Pédro.
+
+  Pensez aussi aux vendeurs. S'ils ne voient que leurs clients dans Ventes, un rapport sans règle leur montre
+  tout le reste. Demandez au client ce qu'il veut, puis testez avec un compte de vendeur.
+  ## Étape 4 : les vues, et l'enregistrement en attente
+  Créez un tableau croisé, une liste, une recherche, puis une action et un menu. Dans la recherche, un filtre
+  avec `date="date_facture"` offre les périodes d'un clic.
+
+  Un pourcentage ne s'additionne pas. Pour un taux de remise, affichez les deux montants et calculez le taux
+  sur leurs totaux.
+
+  Déclarez enfin `_depends`, qui liste les champs lus par la requête, modèle par modèle. Odoo garde parfois
+  des modifications en mémoire. Grâce à `_depends`, il les écrit dans la base **avant** d'exécuter votre
+  `SELECT`. Sans cela, un rapport lu dans le même traitement qu'une écriture affiche l'ancien chiffre.
+
+  Attention aussi aux champs calculés non stockés : ils n'ont pas de colonne, donc le SQL ne les voit pas.
+  ## À vous de jouer
+  Votre rapport affiche 12 300 000 FCFA pour novembre. La comptabilité donne 12 480 000. Il n'y a ni avoir, ni
+  devise, ni doublon. Huit factures portent un transport de 22 500 FCFA. Que corrigez-vous ?
+
+  La correction : 8 × 22 500 = 180 000, exactement l'écart. Les lignes de transport n'ont pas d'article, et la
+  jointure vers les articles est un `JOIN` simple. Passez-la en `LEFT JOIN`, puis affichez ces lignes sous une
+  famille vide. Le total doit retomber à 12 480 000.
+  ## Bonne pratique : un test de rapprochement
+  Écrivez un test qui crée une facture, un avoir et un brouillon, puis compare la somme du rapport avec
+  `amount_untaxed_signed` des pièces comptabilisées. La raison : une requête survit mal aux montées de
+  version, car une colonne change de nom ou de sens. Le test le dit avant le client.
+  ## Erreur à éviter : copier les données dans une table
+  Certains développeurs remplissent une vraie table chaque nuit pour « aller plus vite ». Symptôme : le
+  rapport du matin ne correspond pas à la facture corrigée à 9 h, et la confiance disparaît. Correctif : une
+  requête directe, avec un index si elle est lente. On ne copie que pour **historiser** une photo datée, et on
+  l'affiche comme telle.
+  ## Au client : comment lui expliquer
+  « Ce rapport ne contient rien à lui. Il relit vos factures à chaque ouverture, avec votre définition des
+  ventes. Si une facture est corrigée, le rapport suit tout de suite. Et chacun ne voit que les sociétés
+  auxquelles il a droit. »
+  ## À retenir
+  - `_auto = False` et une requête : un modèle qui lit, sans table ni saisie.
+  - Le SQL est permis parce qu'il lit ; il n'écrit jamais.
+  - Un `id` unique, sinon une jointure multiplie les montants.
+  - Droits de lecture et règle de société sont à remettre soi-même.
+  - Filtrer les états avant de numéroter les doublons.
+  - `_depends` évite de lire un chiffre en retard.
+questions:
+  - id: q1
+    enonce: "Pourquoi une requête SQL est-elle acceptable dans un modèle de rapport ?"
+    choix:
+      - "Parce que le SQL respecte les droits d'Odoo"
+      - "Parce qu'elle lit seulement : aucun contrôle d'écriture n'est contourné"
+      - "Parce que l'administrateur l'a validée"
+      - "Parce que les rapports ont leur propre base"
+    reponse: 1
+    explication: "La règle interdit de corriger en SQL. Lire est permis, à condition de remettre les droits de lecture et la règle de société sur le rapport."
+  - id: q2
+    enonce: "Le total d'un rapport est trop élevé, mais seulement pour les clients qui paient en plusieurs fois. Que soupçonnez-vous ?"
+    choix:
+      - "Un arrondi de devise"
+      - "Un avoir oublié"
+      - "Une règle de société absente"
+      - "Une jointure vers les règlements qui répète chaque ligne de facture"
+    reponse: 3
+    explication: "Trois règlements répètent chaque ligne trois fois. On regroupe les règlements dans une sous-requête avant de joindre."
+  - id: q3
+    enonce: "Un collègue filtre `rang = 1`, puis l'état comptabilisé. Une vraie facture manque. Pourquoi ?"
+    choix:
+      - "Un ancien brouillon identique a pris le rang 1, puis il a été éliminé"
+      - "La facture est en euros"
+      - "`row_number()` commence à zéro"
+      - "La facture n'a pas de client"
+    reponse: 0
+    explication: "Le filtre d'état doit passer avant la numérotation. Sinon un brouillon plus ancien écarte la facture comptabilisée."
+  - id: q4
+    enonce: "Le gérant d'une filiale voit les ventes de tout le groupe dans votre rapport. Les factures, elles, sont bien cloisonnées. Que manque-t-il ?"
+    choix:
+      - "Une colonne `id`"
+      - "Un filtre par défaut dans la vue"
+      - "Une règle d'enregistrement par société sur le modèle du rapport"
+      - "Un index sur la société"
+    reponse: 2
+    explication: "La requête lit les tables sans appliquer les règles des factures. Un filtre par défaut se retire d'un clic, une règle non."
+  - id: q5
+    enonce: "À quoi sert `_depends` sur un modèle de rapport ?"
+    choix:
+      - "À installer les modules nécessaires"
+      - "À écrire dans la base les modifications en attente avant de lire"
+      - "À recalculer le rapport chaque nuit"
+      - "À donner les droits de lecture"
+    reponse: 1
+    explication: "Odoo garde des écritures en mémoire. `_depends` indique lesquelles doivent être envoyées à la base avant la requête."

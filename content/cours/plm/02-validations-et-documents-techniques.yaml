@@ -1,0 +1,180 @@
+id: plm-02
+module: plm
+niveau: intermediaire
+cible: Conf
+ordre: 2
+titre: "Validations et documents techniques : un circuit qui bloque vraiment"
+duree_minutes: 30
+xp: 45
+lab: plm-deb-1
+contenu: |
+  ## Le besoin : une signature qui arrive avant, pas après
+  Luminaires de Niangon assemble des lampadaires solaires. La règle interne est connue : le responsable
+  qualité signe toute modification. Pourtant, un nouveau boîtier est parti en production sans sa signature. Il
+  l'a découverte à traiter le lendemain, dans ses activités.
+
+  Le circuit existait dans Odoo. Il demandait la validation au mauvais moment. Second souci le même jour :
+  l'atelier avait deux plans sur sa tablette, l'ancien et le nouveau, avec le même nom.
+
+  Ces deux pannes viennent de la configuration. Vous allez apprendre à les éviter. Tout ce chapitre concerne
+  l'application **GCVP**, en Enterprise.
+
+  ## Le mécanisme : l'étape demande, l'étape bloque
+  Les validations se règlent sur les **étapes**, dans *GCVP › Configuration › Étapes OMT*. Chaque ligne de la
+  section **Validations** contient un **Rôle**, des **Utilisateurs** et un **Type de validation** :
+  - *Est nécessaire pour l'approbation* : bloque ;
+  - *Approuve, mais la validation est facultative* : ne bloque pas ;
+  - *Commentaires seulement* : recueille un avis.
+  Quand un ordre de modification **arrive** sur l'étape, Odoo crée les demandes et une activité pour les
+  personnes désignées. Tant qu'une validation nécessaire manque, l'ordre ne peut pas **quitter** l'étape.
+
+  Retenez ces deux verbes : elle est demandée à l'arrivée, elle bloque au départ.
+
+  ## Le piège de la dernière étape
+  Au départ, l'étape **Validé** autorise l'application, et **Effectif** est l'étape finale. Cliquer sur
+  **Appliquer les modifications** met d'abord la nouvelle version en vigueur et range l'ordre dans Effectif.
+
+  Si la validation est posée sur Effectif, elle est demandée quand tout est déjà appliqué. Elle ne protège
+  rien. C'est exactement ce qui est arrivé chez le fabricant de lampadaires.
+
+  La règle : la validation nécessaire se place sur une étape **avant** l'étape finale, là où l'ordre doit
+  encore avancer. *En cours* ou *Validé* conviennent toutes les deux.
+
+  ## Pas à pas : construire un circuit sûr
+  1. Ouvrez *Étapes OMT* et repérez l'étape où **Autoriser l'application de changements** est cochée.
+  2. Sur l'étape *En cours*, ajoutez une ligne : rôle « Qualité », deux utilisateurs, type *Est nécessaire
+     pour l'approbation*.
+  3. Vérifiez qu'aucune étape finale ne porte une validation nécessaire.
+  4. Créez un OMT d'essai sur un article sans importance et commencez la révision.
+  5. Essayez de le faire passer à Validé **sans** approuver. Odoo doit refuser.
+  6. Connectez-vous comme responsable qualité, cliquez sur **Approuver**, puis terminez.
+  L'étape 5 est la plus importante. Un circuit qu'on n'a pas vu refuser n'est pas un circuit testé.
+
+  ## Approuver, rejeter, revenir
+  **Approuver** et **Rejeter** apparaissent pour les personnes désignées. L'onglet **Validations** garde le
+  nom, la date et la décision.
+
+  Un rejet bloque l'ordre sur son étape. On corrige la révision, puis la même personne peut approuver. Les
+  deux décisions restent dans l'historique : c'est précieux lors d'un audit.
+
+  Une limite à connaître : si quelqu'un modifie la révision **après** l'approbation, Odoo n'annule pas la
+  signature. La règle est donc humaine : on signe une révision terminée, et tout changement ultérieur repasse
+  par l'approbateur.
+
+  ## Les documents : lesquels suivent la modification
+  Un plan ou une photo s'attache à la fiche article. Le champ **Visible dans**, côté fabrication, dit où il
+  apparaît.
+
+  Quand vous commencez la révision d'une nomenclature, Odoo copie dans l'OMT les documents du produit réglés
+  sur *Nomenclatures*. Un document masqué n'est pas copié. Vous travaillez sur ces copies par le bouton
+  **Documents**, sans toucher à ceux de l'atelier.
+
+  À l'application :
+  - un document **ajouté** rejoint la fiche article ;
+  - un document **supprimé** de l'OMT quitte la fiche, et sa copie archivée reste dans l'OMT ;
+  - un document **remplacé** est ajouté, mais **l'ancien reste aussi**.
+  Ce dernier point crée les doublons sur la tablette. La méthode sûre :
+  1. Dans les documents de l'OMT, ajoutez le nouveau plan avec sa version dans le nom : `plan-boitier-v2.pdf`.
+  2. Supprimez l'ancien, `plan-boitier-v1.pdf`, dans l'OMT, et non sur l'article.
+  3. Appliquez, puis ouvrez la fiche article : un seul plan doit rester.
+  L'ancien n'est pas perdu. Il reste attaché à l'OMT, avec la date et la raison du changement.
+
+  ## Exemple chiffré : combien d'approbateurs ?
+  Dix modifications par mois. Chaque signature obligatoire prend en moyenne un jour et demi d'attente. Si les
+  signatures se suivent, sur trois étapes différentes :
+  - trois signatures : 3 × 1,5 = **4,5 jours** par modification ;
+  - une seule signature : **1,5 jour**.
+  Sur dix modifications, l'écart est de 30 jours d'attente cumulés. Si une modification utile économise 15 000
+  FCFA par jour, attendre 3 jours de plus coûte 45 000 FCFA à chaque fois, soit 450 000 par mois.
+
+  Gardez une signature nécessaire, celle qui engage. Passez les autres en *Commentaires seulement*. Un avis
+  donné n'est pas un avis imposé.
+
+  ## Cas particuliers
+  - **Un approbateur absent** : si une seule personne est désignée, tout s'arrête. Mettez toujours un
+    remplaçant.
+  - **Approbateur sans GCVP** : l'écran ne propose que des utilisateurs de l'application. Il faut donc leur
+    donner ce droit.
+  - **Deux circuits** : une étiquette ne demande pas le même contrôle qu'un circuit électrique. Créez deux
+    **Types OMT**, avec leurs étapes.
+  - **Le demandeur approuve sa propre demande** : Odoo ne l'empêche pas s'il est désigné. Choisissez les
+    personnes en conséquence.
+
+  ## À vous de jouer
+  Un client a mis « Direction » en validation nécessaire sur Effectif, et « Qualité » en validation
+  facultative sur En cours. Il affirme : « Rien ne passe sans deux signatures. » Combien de signatures sont
+  réellement exigées avant l'application, et que changez-vous ?
+
+  La correction : **zéro**. La qualité est facultative, donc l'ordre avance sans elle. La direction est
+  demandée après l'application. On passe la qualité en validation nécessaire sur En cours. Si la direction
+  doit vraiment bloquer, on la place sur Validé, en nécessaire. Puis on refait l'essai du refus devant le
+  client.
+
+  ## Bonne pratique : le test du refus, à chaque changement
+  Après toute retouche du circuit, essayez d'appliquer une modification sans signature. La raison : une étape
+  déplacée ou une case cochée suffit à ouvrir un passage, et aucun message ne vous prévient. Le test prend
+  deux minutes.
+
+  ## Erreur à éviter : croire que la validation protège la nomenclature
+  Symptôme : une nomenclature change et aucun OMT n'existe. La validation contrôle le **circuit**, pas la
+  fiche. Un administrateur de Fabrication peut toujours modifier la version active. Correctif : limitez ce
+  droit et contrôlez chaque mois l'historique des articles sensibles.
+
+  ## Au client : comment lui expliquer
+  « La signature doit être une porte, pas un tampon posé une fois la pièce sortie. Nous mettons la porte avant
+  l'atelier, avec deux personnes qui ont la clé. Et sur la tablette, il ne restera qu'un plan : le bon.
+  L'ancien sera rangé dans le dossier de la modification. »
+
+  ## À retenir
+  - Une validation est demandée à l'arrivée sur l'étape et bloque le départ.
+  - Sur l'étape finale, elle arrive après l'application : elle ne protège rien.
+  - Seul le type *Est nécessaire pour l'approbation* bloque.
+  - Une modification faite après la signature ne l'annule pas.
+  - Pour remplacer un plan : ajouter le nouveau et supprimer l'ancien dans l'OMT.
+  - Un circuit se teste en essayant de le contourner.
+questions:
+  - id: q1
+    enonce: "Une validation nécessaire est posée sur l'étape Effectif. Quel est son effet ?"
+    choix:
+      - "Elle bloque l'application"
+      - "Elle est demandée après l'application et ne bloque rien"
+      - "Elle annule la version 2"
+      - "Elle remplace la signature de la qualité"
+    reponse: 1
+    explication: "Appliquer met la version en vigueur et range l'ordre dans l'étape finale. La demande arrive trop tard."
+  - id: q2
+    enonce: "Quel type de validation empêche un ordre de quitter son étape ?"
+    choix:
+      - "Est nécessaire pour l'approbation"
+      - "Approuve, mais la validation est facultative"
+      - "Commentaires seulement"
+      - "Les trois"
+    reponse: 0
+    explication: "Les deux autres recueillent un avis. L'ordre avance même sans réponse."
+  - id: q3
+    enonce: "La qualité a approuvé hier. Ce matin, un technicien change une quantité dans la révision. Que fait Odoo ?"
+    choix:
+      - "Il annule l'approbation"
+      - "Il refuse la modification"
+      - "Il crée une version 3"
+      - "Il garde l'approbation : c'est à l'équipe de refaire valider"
+    reponse: 3
+    explication: "La signature n'est pas liée au contenu. La règle « on signe une révision terminée » doit être écrite et suivie."
+  - id: q4
+    enonce: "Vous remplacez le plan dans l'OMT sans supprimer l'ancien. Que voit l'atelier après l'application ?"
+    choix:
+      - "Le nouveau plan seulement"
+      - "L'ancien plan seulement"
+      - "Les deux plans"
+      - "Aucun plan"
+    reponse: 2
+    explication: "Le nouveau est ajouté, l'ancien reste sur l'article. Il faut le supprimer dans l'OMT."
+  - id: q5
+    enonce: "Comment prouver à un client que son circuit de validation fonctionne ?"
+    choix:
+      - "En lui montrant la configuration"
+      - "En essayant d'avancer sans signature et en obtenant un refus"
+      - "En approuvant un ordre d'essai"
+      - "En comptant les approbateurs"
+    reponse: 1
+    explication: "Un circuit mal placé laisse passer sans rien dire. Seul l'essai du refus le révèle."

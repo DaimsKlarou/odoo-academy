@@ -1,0 +1,32 @@
+id: abonnements-deb-1
+module: abonnements
+niveau: debutant
+cible: Jr
+titre: Les abonnés d'un fournisseur d'accès internet
+xp: 450
+odoo_modules: [l10n_ci, sale_subscription, accountant]
+versions: [19]
+
+ticket:
+  client: Rônier Fibre SARL
+  commune: Cocody
+  interlocuteur: Mme Edwige Tanoh, responsable des abonnés
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Nous vendons l'accès internet par abonnement. La facturation automatique est arrêtée pendant votre passage : rien ne partira tout seul, vous facturez à la main. Tous nos prix sont hors taxes. Voici les dossiers en attente :
+    - Nous lançons une formule au trimestre. Créez un plan « Trimestriel » : une facture tous les 3 mois, avec une résiliation automatique après 30 jours. Pour ce plan, la « Fibre 100 Mb/s » coûte 115 000 FCFA.
+    - Le Cabinet Dentaire Alizé est notre premier client au trimestre : une Fibre 100 Mb/s à partir du 1er décembre 2026. Enregistrez son abonnement et comptabilisez sa première facture.
+    - Le Groupe Scolaire Les Flamboyants a payé cinq ans d'avance, jusqu'au 31 décembre 2030. Nous lui avons ajouté une « Adresse IP fixe » le 1er décembre 2026 (300 000 FCFA pour cinq ans). Facturez-lui seulement la période qui reste. L'adresse doit ensuite figurer sur son contrat, au prix normal.
+    - Le Restaurant Le Bélier Doré n'a payé ni septembre ni octobre. La ligne est coupée : mettez fin à son abonnement, avec le bon motif. Il nous doit toujours ces deux factures.
+    - La Boutique Perle Rose a déménagé dans une ville que nous ne couvrons pas. Le service s'est arrêté le 30 novembre. Mettez fin à son abonnement avec un nouveau motif, « Déménagement hors zone » : la direction veut compter ces départs. La facture de décembre est partie par erreur : annulez-la dans les règles.
+    - Le Studio Photo Horizon a été résilié par erreur le mois dernier. Il est à jour et il est toujours connecté. Remettez son abonnement en service, sans en créer un second.
+
+objectifs:
+  - Créer le plan Trimestriel et le prix de la Fibre 100 pour ce plan
+  - Enregistrer et facturer l'abonnement du Cabinet Dentaire Alizé
+  - Facturer l'adresse IP du groupe scolaire pour la seule période restante
+  - Résilier l'abonnement impayé avec le bon motif, sans toucher aux factures dues
+  - Résilier la Boutique Perle Rose avec un nouveau motif et annuler la facture de décembre
+  - Remettre en service l'abonnement du Studio Photo Horizon

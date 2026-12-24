@@ -3,7 +3,7 @@
 # Une application ajoutée ici ne doit être ni déjà couverte par le programme (clé « couvertes »), ni présente deux fois : tests/test_academie.py le contrôle.
 titre: "Les autres applications Odoo"
 introduction: |
-  La formation approfondit 14 applications. Odoo en propose une soixantaine : voici en quelques lignes les 47 autres, pour que vous sachiez qu'elles existent, à quoi elles servent et comment les vérifier vite. Un consultant n'a pas à tout maîtriser, mais il doit savoir répondre « oui, Odoo le fait, voici comment » ou « non, pas nativement », sans inventer.
+  La formation approfondit 24 applications. Odoo en propose une soixantaine : voici en quelques lignes les 37 autres, pour que vous sachiez qu'elles existent, à quoi elles servent et comment les vérifier vite. Un consultant n'a pas à tout maîtriser, mais il doit savoir répondre « oui, Odoo le fait, voici comment » ou « non, pas nativement », sans inventer.
 
 couvertes:
   - Contacts
@@ -20,6 +20,16 @@ couvertes:
   - Paie
   - Site Web
   - Point de Vente
+  - Atelier
+  - Qualité
+  - Maintenance
+  - Planification
+  - GCVP
+  - Tableaux de bord
+  - Nettoyage de données
+  - Abonnements
+  - Code-barres
+  - Parc automobile
 transverses:
   - nom: Apps
     resume: "Le catalogue pour installer ou désinstaller une application. Installer une application crée ses menus, ses droits et parfois des données : on ne le fait pas à la légère en production."
@@ -102,15 +112,9 @@ familles:
         doc: applications/hr/frontdesk.html
 
   - id: commerce
-    titre: "Ventes récurrentes et commerce de détail"
+    titre: "Location et commerce de détail"
     resume: "Des modèles de vente qui prolongent le module Ventes."
     applications:
-      - nom: Abonnements
-        technique: sale_subscription
-        edition: Enterprise
-        resume: "Ventes récurrentes : plans d'abonnement, facturation automatique à chaque période, renouvellement et suivi du revenu récurrent."
-        lien: "Prolonge le module Ventes."
-        doc: applications/sales/subscriptions.html
       - nom: Location
         technique: sale_renting
         edition: Enterprise
@@ -139,12 +143,6 @@ familles:
         resume: "Saisie du temps passé sur les tâches et les projets, avec une vue en grille (Enterprise) pour saisir une semaine d'un coup."
         lien: "Le temps passé peut être refacturé via Ventes."
         doc: applications/services/timesheets.html
-      - nom: Planification
-        technique: planning
-        edition: Enterprise
-        resume: "Planning des équipes : créneaux, rôles, vue Gantt et publication des horaires aux employés."
-        lien: "S'appuie sur Employés."
-        doc: applications/services/planning.html
       - nom: Services sur site
         technique: industry_fsm
         edition: Enterprise
@@ -225,41 +223,12 @@ familles:
     titre: "Production et logistique avancées"
     resume: "Les compléments des modules Inventaire et Fabrication pour les sites industriels et les entrepôts."
     applications:
-      - nom: Atelier
-        technique: mrp_workorder
-        edition: Enterprise
-        resume: "Interface tactile pour les opérateurs : ordres de travail, instructions, contrôles qualité et temps passé, directement au poste."
-        lien: "Prolonge Fabrication."
-        doc: applications/inventory_and_mrp/manufacturing/shop_floor/shop_floor_overview.html
-      - nom: Qualité
-        technique: quality_control
-        edition: Enterprise
-        resume: "Points de contrôle sur les réceptions, la fabrication et les livraisons, et alertes qualité quand un contrôle échoue."
-        lien: "Prolonge Inventaire et Fabrication."
-        doc: applications/inventory_and_mrp/quality.html
-      - nom: Code-barres
-        technique: stock_barcode
-        edition: Enterprise
-        resume: "Traiter réceptions, livraisons et inventaires avec un lecteur de codes-barres ou le téléphone, sans passer par le clavier."
-        lien: "Prolonge Inventaire."
-        doc: applications/inventory_and_mrp/barcode.html
-      - nom: Maintenance
-        technique: maintenance
-        edition: Community
-        resume: "Parc d'équipements, demandes de maintenance corrective et préventive, calendrier et équipes d'intervention."
-        doc: applications/inventory_and_mrp/maintenance.html
       - nom: Réparations
         technique: repair
         edition: Community
         resume: "Ordres de réparation : pièces utilisées, garantie, facturation au client."
         lien: "Mouvemente le stock (Inventaire) et peut facturer (Ventes)."
         doc: applications/inventory_and_mrp/repairs.html
-      - nom: GCVP
-        technique: mrp_plm
-        edition: Enterprise
-        resume: "Gestion du cycle de vie des produits : versions des nomenclatures, ordres de modification technique et circuit d'approbation avant mise en production."
-        lien: "Prolonge Fabrication."
-        doc: applications/inventory_and_mrp/plm.html
       - nom: IoT
         technique: iot
         edition: Enterprise
@@ -282,12 +251,6 @@ familles:
         resume: "Cooptation : les employés recommandent des candidats et gagnent des points ou des récompenses si la personne est embauchée."
         lien: "Prolonge Recrutement."
         doc: applications/hr/referrals.html
-      - nom: Parc automobile
-        technique: fleet
-        edition: Community
-        resume: "Véhicules de l'entreprise : conducteurs, contrats (leasing, assurance), échéances et coûts."
-        lien: "Le conducteur est un employé."
-        doc: applications/hr/fleet.html
       - nom: Lunch
         technique: lunch
         edition: Community
@@ -304,12 +267,6 @@ familles:
         resume: "Notes de frais : l'employé saisit ou photographie ses justificatifs, le manager valide, la compta rembourse ou refacture au client."
         lien: "Génère des écritures dans Comptabilité."
         doc: applications/finance/expenses.html
-      - nom: Tableaux de bord
-        technique: spreadsheet_dashboard
-        edition: Community
-        resume: "Tableaux de bord prêts à l'emploi par application (ventes, achats, stock…), construits sur des feuilles de calcul."
-        lien: "Alimentés par les données des modules du programme."
-        doc: applications/productivity/dashboards.html
       - nom: Capitaux propres
         technique: equity
         edition: Enterprise
@@ -329,12 +286,6 @@ familles:
         edition: Enterprise
         resume: "Agents et outils d'intelligence artificielle intégrés à Odoo. Avant de l'activer chez un client, vérifier quelles données sont envoyées au service d'IA."
         doc: applications/productivity/ai.html
-      - nom: Nettoyage de données
-        technique: data_cleaning
-        edition: Enterprise
-        resume: "Règles pour reformater des champs texte en masse et pour détecter puis fusionner les doublons."
-        lien: "Prolonge la qualité des données vue dans Contacts."
-        doc: applications/productivity/data_cleaning.html
       - nom: Bases de données
         technique: databases
         edition: Enterprise

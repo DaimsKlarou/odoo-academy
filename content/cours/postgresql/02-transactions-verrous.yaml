@@ -1,6 +1,7 @@
 id: postgresql-02
 module: postgresql
 niveau: debutant
+cible: Exp
 ordre: 2
 titre: "Transactions, MVCC et verrous"
 duree_minutes: 16

@@ -1,0 +1,163 @@
+id: logistique-06
+module: logistique
+niveau: intermediaire
+cible: Conf
+ordre: 6
+titre: "Préparer par lot et par vague : moins de pas, moins d'erreurs"
+duree_minutes: 30
+xp: 45
+lab: logistique-int-1
+contenu: |
+  ## Le besoin : douze kilomètres par jour dans un dépôt
+  Le Grossiste des Quatre Marchés, à Adjamé, prépare 24 commandes chaque matin. Les magasiniers prennent un
+  bon, traversent les trois allées, reviennent, prennent le bon suivant. À midi, un préparateur a surtout
+  marché.
+
+  Le directeur veut embaucher. Avant d'accepter, regardez le trajet. Si vingt commandes passent devant la même
+  étagère, on peut les prélever en une fois. Odoo propose pour cela deux regroupements : le **transfert par
+  lot** et le **transfert par vague**. Votre rôle est de choisir le bon, puis de le régler.
+
+  Attention au vocabulaire. Dans ces écrans, « lot » veut dire **groupe de transferts**. Cela n'a aucun
+  rapport avec le numéro de lot d'un article. Dites « lot de préparation » devant l'équipe, vous éviterez une
+  heure de confusion.
+  ## Le mécanisme : grouper des bons, ou grouper des lignes
+  - **Le lot** rassemble des transferts **entiers**, du même type d'opération. Le préparateur prend tout, puis
+    on trie par client sur la table d'emballage.
+  - **La vague** rassemble des **lignes** de transferts. Le préparateur ne prend que les articles d'une allée,
+    d'une catégorie ou d'un produit. Une commande peut donc être répartie entre plusieurs vagues.
+  - **Le regroupement par cluster** est un lot où l'on prépare chaque commande dans son propre colis pendant
+    le trajet. Le tri est fait en marchant ; il convient aux petits articles.
+  Conséquence importante de la vague : quand elle ne prend qu'une partie d'un bon, Odoo **coupe le bon en
+  deux**. Le client aura deux bons de livraison pour une seule commande. Ce n'est pas une erreur, mais il faut
+  prévenir l'emballage et le chauffeur.
+  ## Choisir : une question de trajet
+  - Beaucoup de petites commandes, un dépôt compact : le **lot**.
+  - Un grand dépôt, des zones éloignées, un préparateur par zone : la **vague par emplacement**.
+  - Une promotion, un seul article dans toutes les commandes : la **vague par produit**.
+  - Peu de commandes très lourdes, une palette par client : **ni l'un ni l'autre**. Un bon, un préparateur.
+  Le regroupement supprime des pas et ajoute du tri. Si le tri coûte plus que la marche, on a perdu.
+  ## Exemple chiffré : le calcul à faire avant de régler
+  24 commandes, 72 lignes. Une traversée du dépôt prend 6 minutes, une ligne prend 1 minute de prélèvement.
+  - **Un par un** : 24 × 6 + 72 × 1 = 144 + 72 = 216 minutes.
+  - **Par lots de 8** : 3 tournées de 10 minutes, 72 minutes de prélèvement, puis 1,5 minute de tri par
+    commande. Soit 30 + 72 + 36 = 138 minutes.
+  - **Par vague d'allée** : 3 allées de 3 minutes, 72 minutes, puis 2,5 minutes de regroupement par commande.
+    Soit 9 + 72 + 60 = 141 minutes.
+  Le lot fait gagner 216 - 138 = 78 minutes, soit 36 %. La vague marche moins, mais elle trie davantage. Elle
+  ne devient meilleure que si le dépôt est plus grand, ou si trois personnes travaillent en même temps, une
+  par allée. Mesurez chez le client avec un chronomètre : ces durées changent tout.
+  ## Créer un lot à la main
+  1. Cochez **Transferts par lot, vague et cluster** dans **Inventaire › Configuration › Paramètres**.
+  2. Ouvrez **Inventaire › Opérations › Transferts › Livraisons** et cochez les bons prêts.
+  3. **Actions › Ajouter au lot** : choisissez *un nouveau transfert par lot*, un **Responsable**, une
+     **Description** comme « Matin, zone Nord ».
+  4. Laissez la case **Brouillon** vide pour lancer le lot tout de suite. Son statut devient **En cours**.
+  5. Imprimez-le ou retrouvez-le dans **Inventaire › Opérations › Postes › Transferts par lot** (« Postes »
+     est la traduction du mot anglais *Jobs*) : l'onglet **Opérations** montre toutes les lignes.
+  6. Saisissez les quantités prises, puis **Valider** une seule fois pour tous les bons.
+  Le responsable du lot devient aussi le responsable de chaque bon. Un utilisateur de l'inventaire peut faire
+  tout cela ; aucun droit d'administrateur n'est nécessaire.
+  ## Créer une vague à la main
+  1. Cochez les bons concernés, puis **Actions › Ajouter à une vague**.
+  2. Choisissez *un nouveau transfert par vague* et son responsable, puis confirmez.
+  3. Odoo affiche les lignes des bons. Ne cochez que celles de l'allée voulue, puis cliquez sur **Ajouter à
+     une vague**.
+  4. Recommencez pour l'allée suivante avec un autre responsable.
+  Contrôle : ouvrez chaque vague et lisez la colonne des emplacements. Une seule allée doit apparaître.
+  Vérifiez ensuite qu'aucune ligne n'est restée seule sur son bon d'origine.
+  ## Laisser Odoo grouper tout seul
+  Le réglage se fait par type d'opération : **Inventaire › Configuration › Gestion de l'entrepôt › Types
+  d'opérations**, puis *Livraisons*, section **Transferts par lot et par vague**. C'est un réglage
+  d'administrateur.
+  - **Lots automatiques** active le mécanisme. Odoo exige alors au moins un critère de regroupement.
+  - **Regroupement par lot** : contact, pays de destination, emplacement d'origine ou de destination.
+  - **Regroupement par vague** : produit, catégorie, ou emplacement, avec la liste des allées à considérer.
+  - **Nombre maximum de lignes** et **de transferts** : la capacité d'un chariot. Zéro veut dire sans limite.
+  - **Confirmation automatique** : le lot est lancé dès sa création. Décochez-la si un chef d'équipe relit
+    avant.
+  Un bon n'entre dans un lot automatique que s'il est **prêt**, donc réservé. Une commande en rupture reste en
+  dehors, et c'est voulu. À la main, en revanche, rien ne vous empêche de l'ajouter : lisez le statut avant de
+  cocher.
+  ## Cas particuliers à prévoir
+  - **Rien n'a été pris pour un client** : à la validation, son bon sort du lot et reste à faire. Les autres
+    sont validés.
+  - **Quantité partielle** : Odoo propose un reliquat, comme sur un bon seul.
+  - **Livraison urgente** : retirez-la du lot, ou traitez-la avant. Un lot automatique ne connaît pas
+    l'urgence.
+  - **Livraison en deux étapes** : réglez le regroupement sur le type d'opération **Prélever**. C'est là que
+    l'on marche, pas au quai.
+  - **Deux dépôts** : un lot appartient à un seul type d'opération, donc à un seul entrepôt.
+  ## À vous de jouer
+  Une pharmacie en gros prépare 60 commandes par jour, de 4 petites boîtes chacune, dans un local de 200 m².
+  Le directeur a entendu parler des vagues et veut « une vague par étagère ». Que lui conseillez-vous ?
+
+  La correction : la vague n'est pas adaptée. Le local se traverse en une minute, et chaque commande serait
+  coupée entre plusieurs étagères : il faudrait tout regrouper ensuite. Proposez des lots de 10 commandes avec
+  un bac par client, c'est-à-dire un regroupement par cluster. Le tri est fait pendant la marche. Mesurez une
+  matinée avant, une matinée après, et comparez aussi le nombre d'erreurs.
+  ## Bonne pratique : commencer à la main
+  Pendant deux semaines, le chef d'équipe crée les lots lui-même. Notez les critères qu'il utilise vraiment :
+  la zone, le chauffeur, l'heure de départ. Réglez ensuite l'automatique avec ces critères. La raison : un
+  regroupement automatique mal choisi se répète cinquante fois par jour, et l'équipe finit par le contourner.
+  ## Erreur à éviter : la vague que personne ne rassemble
+  La vague de l'allée A est finie à 9 h, celle de l'allée B à 11 h. Le chauffeur part à 10 h avec la moitié
+  des commandes. Symptôme : des clients appellent pour des articles « livrés » qu'ils n'ont pas. Correctif :
+  une zone de regroupement au sol, un responsable de cette zone, et aucun départ tant que tous les bons d'une
+  même commande ne sont pas réunis.
+  ## Au client : comment lui expliquer
+  « Aujourd'hui, vos équipes traversent le dépôt une fois par commande. Demain, elles le traverseront une fois
+  pour huit commandes. Le travail de rangement augmente un peu, la marche diminue beaucoup. Nous mesurerons
+  les deux avant de décider d'embaucher. »
+  ## À retenir
+  - Le lot groupe des bons entiers ; la vague groupe des lignes et peut couper un bon en deux.
+  - Le bon choix se calcule : pas gagnés contre minutes de tri.
+  - Un utilisateur de l'inventaire crée lots et vagues ; les règles automatiques sont réglées par
+    l'administrateur.
+  - Seuls les transferts prêts entrent dans un lot automatique.
+  - Une vague exige une zone et un responsable pour rassembler les commandes.
+questions:
+  - id: q1
+    enonce: "Une commande contient des articles de l'allée A et de l'allée B. Vous mettez les lignes de l'allée A dans une vague. Que devient le bon ?"
+    choix:
+      - "Il est annulé et recréé"
+      - "Il est coupé en deux : un bon dans la vague, un bon pour le reste"
+      - "Il entre tout entier dans la vague"
+      - "Les lignes de l'allée B sont supprimées"
+    reponse: 1
+    explication: "La vague groupe des lignes. Odoo sépare le bon pour ne prendre que la partie choisie."
+  - id: q2
+    enonce: "24 commandes demandent 216 minutes une par une et 138 minutes par lots de 8. Quel est le gain ?"
+    choix:
+      - "78 %"
+      - "64 %"
+      - "36 %"
+      - "57 %"
+    reponse: 2
+    explication: "216 - 138 = 78 minutes gagnées, et 78 ÷ 216 = 36 %."
+  - id: q3
+    enonce: "Vous cochez « Lots automatiques » sans rien d'autre. Que se passe-t-il ?"
+    choix:
+      - "Odoo refuse : il faut au moins un critère de regroupement"
+      - "Tous les bons vont dans un seul lot"
+      - "Un lot est créé par jour"
+      - "Un lot est créé par vendeur"
+    reponse: 0
+    explication: "Sans critère, Odoo ne saurait pas quels bons réunir. L'enregistrement est bloqué par un message."
+  - id: q4
+    enonce: "Un lot de 8 bons est validé, mais rien n'a été prélevé pour un client. Que devient son bon ?"
+    choix:
+      - "Il est livré à zéro"
+      - "Il est annulé"
+      - "Il bloque les 7 autres"
+      - "Il sort du lot et reste à préparer"
+    reponse: 3
+    explication: "Odoo retire du lot les bons sans quantité, valide les autres et laisse le bon oublié à traiter."
+  - id: q5
+    enonce: "L'entrepôt livre en deux étapes : prélever, puis livrer. Où réglez-vous le regroupement pour réduire la marche ?"
+    choix:
+      - "Sur le type d'opération Livraisons"
+      - "Sur le type d'opération de prélèvement"
+      - "Sur le type d'opération Réceptions"
+      - "Sur la fiche de chaque client"
+    reponse: 1
+    explication: "La marche a lieu entre les rayons et la zone de sortie. C'est cette opération qu'il faut regrouper."

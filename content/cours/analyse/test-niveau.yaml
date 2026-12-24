@@ -1,0 +1,184 @@
+module: analyse
+niveau: avance
+cible: RSI
+questions:
+  - id: v03
+    cible: RSI
+    enonce: "Un indicateur global est conforme, mais une des trois boutiques est très mauvaise. Que montrez-vous au dirigeant ?"
+    choix:
+      - "Seulement le global, puisqu'il est conforme"
+      - "Le détail des quarante derniers jours de chaque boutique"
+      - "Rien avant la fin de l'année"
+      - "Le global, avec la meilleure et la moins bonne valeur"
+    reponse: 3
+    explication: "Une moyenne peut cacher un écart important. Montrer les extrêmes suffit à alerter sans noyer le lecteur."
+  - id: v03b
+    cible: RSI
+    enonce: "Quel contenu convient à un responsable de dépôt plutôt qu'à la direction générale ?"
+    choix:
+      - "Le détail des ruptures par article, mis à jour chaque semaine"
+      - "La marge brute de l'entreprise comparée à l'objectif annuel"
+      - "Le total des créances anciennes"
+      - "La phrase de synthèse du mois"
+    reponse: 0
+    explication: "Le responsable agit sur le détail de son service. La direction pilote avec quelques totaux et des seuils."
+  - id: v03c
+    cible: RSI
+    enonce: "Les ventes de juin atteignent 38 200 000 FCFA pour un objectif de 40 000 000. Quel taux affichez-vous ?"
+    choix:
+      - "104,7 %"
+      - "91,8 %"
+      - "95,5 %"
+      - "4,5 %"
+    reponse: 2
+    explication: "38,2 ÷ 40 = 0,955. Le taux d'atteinte rapporte le réalisé à l'objectif, et non l'inverse."
+  - id: v04
+    cible: RSI
+    enonce: "Dans quel ordre un dirigeant doit-il rencontrer les informations d'un rapport ?"
+    choix:
+      - "Méthode, tableaux, résumé, question"
+      - "Annexes, constats, causes, question"
+      - "Résumé, question, données et limites, constats, causes, conséquences, recommandations"
+      - "Recommandations, annexes, méthode, constats"
+    reponse: 2
+    explication: "Le résumé permet de décider vite. La suite permet de vérifier, étage par étage."
+  - id: v04b
+    cible: RSI
+    enonce: "Un remède coûte 1 040 000 FCFA et peut éviter jusqu'à 1 800 000 FCFA de pénalités. Quelle phrase est exacte ?"
+    choix:
+      - "Le gain possible est au plus de 760 000 FCFA, hors effets non chiffrés"
+      - "Le gain est de 1 800 000 FCFA"
+      - "Le gain garanti est de 760 000 FCFA"
+      - "Le remède coûte plus qu'il ne rapporte"
+    reponse: 0
+    explication: "1 800 000 − 1 040 000 = 760 000. Ce maximum suppose que toutes les pénalités disparaissent."
+  - id: v04c
+    cible: RSI
+    enonce: "Pourquoi écrire les chiffres en clair dans un rapport qui contient déjà une vue Odoo insérée ?"
+    choix:
+      - "Parce qu'une vue ne peut pas s'afficher dans un article"
+      - "Parce qu'Odoo l'exige"
+      - "Pour allonger le texte"
+      - "Parce que la vue change avec les données, alors que le rapport garde les valeurs de la date d'arrêté"
+    reponse: 3
+    explication: "Une vue vivante sert à explorer. Le rapport, lui, doit rester la preuve de ce qui a été constaté ce jour-là."
+  - id: v01
+    cible: RSI
+    enonce: "Un directeur a déjà décidé de fermer une boutique et vous demande une étude sur sa rentabilité. Quelle question lui posez-vous d'abord ?"
+    choix:
+      - "Quelle couleur préférez-vous pour les graphiques ?"
+      - "Combien d'années d'historique voulez-vous ?"
+      - "Qui est responsable de cette perte ?"
+      - "Le résultat de l'étude peut-il encore changer votre décision ?"
+    reponse: 3
+    explication: "Si la décision ne dépend plus de la réponse, l'analyse est inutile. Mieux vaut étudier la suite."
+  - id: v01b
+    cible: RSI
+    enonce: "Quel élément manque à la question « Le montant commandé hors taxes de nos trois boutiques a-t-il baissé au 2e trimestre ? »"
+    choix:
+      - "La mesure"
+      - "La comparaison : baissé par rapport à quelle période, et à partir de quel écart agir"
+      - "Le périmètre"
+      - "Le nom du logiciel"
+    reponse: 1
+    explication: "Mesure et périmètre sont là. Sans base de comparaison ni seuil, on ne sait pas si l'écart mérite une action."
+  - id: v01c
+    cible: RSI
+    enonce: "Le montant total d'une activité est stable d'un trimestre à l'autre. Faut-il encore le décomposer ?"
+    choix:
+      - "Oui, car deux évolutions contraires peuvent se compenser"
+      - "Non, un total stable prouve que rien n'a changé"
+      - "Non, on ne décompose que les baisses"
+      - "Oui, mais seulement si le comptable le demande"
+    reponse: 0
+    explication: "Moins de commandes et un montant moyen plus élevé peuvent donner le même total et cacher un vrai problème."
+  - id: v02
+    cible: RSI
+    enonce: "Sur 200 réclamations, un motif en compte 90, un autre 50, deux autres 30 chacun. Quelle part représentent les deux premiers motifs ?"
+    choix:
+      - "45 %"
+      - "50 %"
+      - "70 %"
+      - "85 %"
+    reponse: 2
+    explication: "90 + 50 = 140, et 140 ÷ 200 = 70 %. Traiter ces deux motifs touche plus des deux tiers des réclamations."
+  - id: v02b
+    cible: RSI
+    enonce: "L'analyse de la production affiche un coût moyen par unité pour deux ordres : 100 unités à 900 FCFA et 900 unités à 500 FCFA. Quel est le vrai coût moyen ?"
+    choix:
+      - "700 FCFA"
+      - "900 FCFA"
+      - "500 FCFA"
+      - "540 FCFA"
+    reponse: 3
+    explication: "(100 × 900 + 900 × 500) ÷ 1 000 = 540 FCFA. La moyenne simple des ordres donnerait 700 FCFA et tromperait."
+  - id: v02c
+    cible: RSI
+    enonce: "Les ventes ont baissé juste après un changement de logiciel. Peut-on dire que le logiciel est la cause ?"
+    choix:
+      - "Pas encore : il faut comparer avec un groupe non concerné par le changement"
+      - "Oui, puisque la baisse vient après"
+      - "Oui, si le directeur le pense aussi"
+      - "Non, un logiciel n'a jamais d'effet sur les ventes"
+    reponse: 0
+    explication: "Une succession dans le temps n'est pas une preuve. Une boutique restée sur l'ancien logiciel servirait de témoin."
+  - id: v05
+    cible: RSI
+    enonce: "Que doit-on éviter d'écrire dans un compte rendu de réunion ?"
+    choix:
+      - "Les décisions prises"
+      - "Les points ouverts et leur date"
+      - "Le récit nominatif de qui a contredit qui"
+      - "Les responsables des actions"
+    reponse: 2
+    explication: "Le récit ravive les conflits et n'aide pas à agir. Une réserve utile s'écrit sans nom."
+  - id: v05b
+    cible: RSI
+    enonce: "À qui s'adresse d'abord une note de synthèse ?"
+    choix:
+      - "À une personne qui n'a pas suivi le dossier et doit comprendre vite"
+      - "Aux seuls participants de la réunion"
+      - "À l'équipe technique, pour refaire les calculs"
+      - "À l'éditeur du logiciel"
+    reponse: 0
+    explication: "Elle doit se comprendre seule, en une page. Les détails de calcul vont en annexe."
+  - id: v05c
+    cible: RSI
+    enonce: "Un associé pose une question dont vous ignorez la réponse chiffrée. Que dites-vous ?"
+    choix:
+      - "Un ordre de grandeur improvisé"
+      - "Que la question n'est pas pertinente"
+      - "Vous passez au graphique suivant"
+      - "Je ne l'ai pas mesuré, je vous réponds jeudi"
+    reponse: 3
+    explication: "Un chiffre improvisé sera répété, puis contredit. Une date de réponse garde la confiance."
+  - id: v06
+    cible: RSI
+    enonce: "L'assistant peut-il montrer à un vendeur des enregistrements que ses droits lui interdisent ?"
+    choix:
+      - "Oui, l'assistant voit toujours toute la base"
+      - "Non, les recherches sont faites avec les droits de l'utilisateur, à condition que ces droits soient bien réglés"
+      - "Oui, mais seulement le week-end"
+      - "Non, car l'assistant ne lit aucune donnée"
+    reponse: 1
+    explication: "L'outil de recherche s'exécute avec les droits de celui qui pose la question. Des droits trop larges restent donc un problème."
+  - id: v06b
+    cible: RSI
+    enonce: "Une facture est payée, mais le paiement n'a pas été rapproché. Quel est l'effet sur l'analyse ?"
+    choix:
+      - "Aucun, Odoo le devine"
+      - "Le chiffre d'affaires est doublé"
+      - "La facture disparaît de la liste"
+      - "La facture reste ouverte et les créances sont surestimées"
+    reponse: 3
+    explication: "Tant que le paiement n'est pas relié, le montant dû ne baisse pas. L'assistant lira la même erreur."
+  - id: v06c
+    cible: RSI
+    enonce: "Quelle tâche peut-on confier à l'assistant avec le moins de risque ?"
+    choix:
+      - "Reformuler un paragraphe que l'auteur relira en entier"
+      - "Calculer le total à remettre à la banque"
+      - "Décider quel salarié avertir"
+      - "Donner le taux d'une cotisation sociale"
+    reponse: 0
+    explication: "L'auteur contrôle facilement le résultat. Les autres tâches touchent un chiffre engageant, une personne ou une règle à valider."

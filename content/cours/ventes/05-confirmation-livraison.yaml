@@ -1,6 +1,7 @@
 id: ventes-05
 module: ventes
 niveau: debutant
+cible: Stg
 ordre: 5
 titre: Confirmation de la commande et livraison
 duree_minutes: 25
@@ -12,9 +13,9 @@ contenu: |
   Dans l'entrepôt, le magasinier ne voit que 200 m² en stock. S'il livre 200 m² sans rien noter, personne ne
   sait que 100 m² restent dus, le client attend et la facture est établie sur la mauvaise quantité.
 
-  La confirmation d'une commande est le moment où le vendeur s'engage et où l'entreprise doit agir. Le
-  consultant doit configurer ce passage de relais : la date promise, la façon de livrer (tout d'un coup ou
-  au fur et à mesure), le suivi des quantités réellement livrées et la gestion du reste à livrer.
+  La confirmation d'une commande est le moment où le vendeur s'engage et où l'entreprise doit agir. À
+  l'assistance, vous devez savoir lire ce passage de relais : la date promise, la façon de livrer (tout d'un
+  coup ou au fur et à mesure), les quantités réellement livrées et le reste à livrer.
 
   ## Ce que fait la confirmation
   Au clic sur **Confirmer**, le devis passe à **Commande client** et le module **Inventaire** reçoit un
@@ -28,7 +29,7 @@ contenu: |
   Dès que le magasinier valide le bon, la **quantité livrée** de chaque ligne se met à jour. Elle alimente
   le **statut de livraison** : **Non livré** (rien n'est parti), **A commencé**, **Partiellement livré** et
   **Entièrement livré**. Ce statut a un rôle direct sur la facturation si le produit se facture sur les
-  quantités livrées (leçon 6).
+  quantités livrées (leçon « La facturation client »).
 
   ## Dates et délais : la date promise
   Trois réglages composent la date prévue de livraison :
@@ -66,17 +67,16 @@ contenu: |
   s'affiche sur les lignes de produits suivis en stock, en rouge quand la quantité ne sera pas disponible à
   la date prévue.
 
-  ## Configuration pas à pas : préparer la livraison
-  1. *Inventaire › Configuration › Paramètres* : choisissez la **Politique d'expédition** par défaut et
-     cochez **Délai de sécurité** (1 jour, par exemple), puis enregistrez.
-  2. Fiche produit, onglet **Inventaire** : renseignez le **Délai de livraison au client** (3 jours pour le
-     carrelage).
-  3. Fiche utilisateur du vendeur (préférences) : choisissez l'**Entrepôt par défaut**, si plusieurs
-     entrepôts existent.
-  4. Créez un devis de test de 300 m² avec 200 m² en stock : lisez la **Date prévue** et l'icône de
-     prévision de stock.
-  5. Confirmez, ouvrez **Livraison**, validez 200 m² et choisissez **Créer un reliquat**.
+  ## Pas à pas : confirmer, livrer et contrôler
+  1. Sur le devis, lisez l'icône de prévision de stock de chaque ligne et la **Date prévue** (onglet **Autres
+     informations**) avant de promettre quoi que ce soit.
+  2. Si le client impose une date, saisissez-la dans **Date de livraison**. S'il veut tout recevoir d'un
+     coup, choisissez **Quand tous les articles sont prêts** : après la confirmation, il sera trop tard.
+  3. Cliquez sur **Confirmer**, puis ouvrez le bouton **Livraison**.
+  4. Le magasinier saisit la quantité préparée, 200 m² sur 300, et clique sur **Valider**.
+  5. Dans l'assistant, il choisit **Créer un reliquat**.
   6. Revenez sur la commande : vérifiez le statut **Partiellement livré** et la **Quantité livrée** de 200.
+     Un second bon attend les 100 m² restants.
 
   ## Exemple chiffré : une commande livrée en deux fois
   La commande du promoteur : 300 m² de carrelage à 8 500 FCFA, soit 2 550 000 FCFA hors taxes, avec une
@@ -95,7 +95,7 @@ contenu: |
   ## Cas particuliers
   - **Augmenter la quantité d'une commande confirmée** : Odoo lance un nouveau besoin pour la différence.
   - **Diminuer sous la quantité déjà livrée** : Odoo refuse et demande de créer un retour dans l'Inventaire
-    (leçon 7).
+    (leçon « Annulations, retours et avoirs »).
   - **Changer l'adresse de livraison** pendant qu'une livraison est ouverte : Odoo affiche un avertissement
     sur les bons concernés.
   - **Commande sans stock** : la confirmation reste possible ; le bon attend la marchandise, signalé par la

@@ -1,0 +1,354 @@
+module: logistique
+niveau: debutant
+cible: Jr
+questions:
+  - id: v11
+    cible: Dev
+    enonce: "Quelle méthode écrit-on pour donner le prix d'un fournisseur de livraison nommé « zone » ?"
+    choix:
+      - "`get_price_zone`"
+      - "`compute_zone`"
+      - "`zone_rate_shipment`"
+      - "`_zone_price_rule`"
+    reponse: 2
+    explication: "Odoo construit le nom à partir de la valeur du champ, suivie de `_rate_shipment`."
+  - id: v11b
+    cible: Dev
+    enonce: "À la création d'un lot avec la gestion des expéditions, selon quel critère Odoo range-t-il les livraisons ?"
+    choix:
+      - "Le code postal du client"
+      - "Le poids du colis"
+      - "Le montant de la commande"
+      - "La distance sur une carte"
+    reponse: 0
+    explication: "La méthode native trie par code postal. Sans code postal renseigné, l'ordre obtenu n'est pas utile."
+  - id: v12
+    cible: Exp
+    enonce: "Pourquoi appeler `env.invalidate_all()` avant une mesure ?"
+    choix:
+      - "Pour annuler la transaction"
+      - "Pour que la mesure ne profite pas du cache d'un essai précédent"
+      - "Pour supprimer les index"
+      - "Pour fermer la connexion"
+    reponse: 1
+    explication: "Le cache garde les valeurs déjà lues. Une seconde mesure semblerait plus rapide sans raison."
+  - id: v12b
+    cible: Exp
+    enonce: "Quelle méthode donne en une requête la somme des quantités par article ?"
+    choix:
+      - "`search_count`"
+      - "`browse`"
+      - "`mapped`"
+      - "`_read_group`"
+    reponse: 3
+    explication: "Elle confie le regroupement à la base de données, au lieu de boucler en Python."
+  - id: v06
+    cible: Conf
+    enonce: "Dans l'écran « Transferts par lot », que désigne le mot « lot » ?"
+    choix:
+      - "Le numéro de série d'un article"
+      - "Une date de péremption"
+      - "Un groupe de transferts traités ensemble"
+      - "Une palette du fournisseur"
+    reponse: 2
+    explication: "Le mot est le même en français, mais ces lots n'ont aucun lien avec la traçabilité des articles."
+  - id: v06b
+    cible: Conf
+    enonce: "Quel transfert peut entrer dans un lot automatique ?"
+    choix:
+      - "Un transfert prêt, dont les quantités sont réservées"
+      - "Un transfert en brouillon"
+      - "Un transfert en attente de marchandise"
+      - "Un transfert terminé"
+    reponse: 0
+    explication: "Le regroupement automatique ne prend que ce qui peut être préparé tout de suite."
+  - id: v08
+    cible: Conf
+    enonce: "Dans Odoo, sur quel objet s'appuie une tournée de livraison ?"
+    choix:
+      - "Une commande de vente"
+      - "Un projet"
+      - "Un transfert par lot, avec un véhicule"
+      - "Une facture"
+    reponse: 2
+    explication: "Le lot réunit les livraisons ; le module de transport lui ajoute véhicule, conducteur et capacité."
+  - id: v08b
+    cible: Conf
+    enonce: "D'où vient la capacité affichée sur une tournée ?"
+    choix:
+      - "De la fiche du conducteur"
+      - "De la catégorie du véhicule"
+      - "De la commande du client"
+      - "Du transporteur du site web"
+    reponse: 1
+    explication: "Poids max et volume max sont saisis sur la catégorie, partagée par les véhicules identiques."
+  - id: v08c
+    cible: Conf
+    enonce: "Une tournée de 12 arrêts coûte 37 400 FCFA. Deux clients sont absents. Que coûte chaque livraison réussie ?"
+    choix:
+      - "3 117 FCFA"
+      - "2 671 FCFA"
+      - "4 675 FCFA"
+      - "3 740 FCFA"
+    reponse: 3
+    explication: "37 400 ÷ 10 = 3 740 FCFA : le trajet est payé, même quand la porte est fermée."
+  - id: v10
+    cible: Conf
+    enonce: "Deux articles voisins présentent des écarts de -60 et +60. Quelle est la première piste ?"
+    choix:
+      - "Un vol suivi d'une restitution"
+      - "Un échange de références à la livraison ou au rangement"
+      - "Une erreur de calcul d'Odoo"
+      - "Une réservation"
+    reponse: 1
+    explication: "Deux écarts égaux et opposés indiquent qu'un article a été enregistré à la place de l'autre."
+  - id: v10b
+    cible: Conf
+    enonce: "Quel geste convient à un ajustement d'inventaire appliqué par erreur ?"
+    choix:
+      - "Le supprimer de la base"
+      - "Refaire une livraison"
+      - "Utiliser « Annuler l'ajustement de l'inventaire » sur sa ligne d'historique"
+      - "Archiver l'article"
+    reponse: 2
+    explication: "Odoo crée le mouvement inverse et garde la trace des deux."
+  - id: v10c
+    cible: Conf
+    enonce: "Dans l'historique, quelle date porte un mouvement de livraison ?"
+    choix:
+      - "La date de la commande"
+      - "La date du départ du camion"
+      - "La date du dernier inventaire"
+      - "La date de validation du bon"
+    reponse: 3
+    explication: "Un bon validé en retard apparaît en retard : c'est une source classique de fausse piste."
+  - id: v07
+    cible: Conf
+    enonce: "Qu'est-ce qu'Odoo 19 fournit pour le cross-docking, sans réglage de route ?"
+    choix:
+      - "Une route prête à cocher sur l'article"
+      - "Un type d'opération et les emplacements Entrée et Sortie"
+      - "Une règle d'achat vers la Sortie"
+      - "Rien du tout"
+    reponse: 1
+    explication: "La route n'est plus créée avec l'entrepôt : le consultant la construit et l'essaie."
+  - id: v07b
+    cible: Conf
+    enonce: "Quel article convient le mieux au cross-docking ?"
+    choix:
+      - "Un article vendu chaque jour, stocké dans trois dépôts"
+      - "Un article dont le fournisseur livre avec une semaine d'incertitude"
+      - "Un article sans fournisseur"
+      - "Un article de promotion, déjà vendu avant l'arrivée du camion"
+    reponse: 3
+    explication: "Sans stock, la vente doit précéder l'arrivée et le fournisseur doit être ponctuel."
+  - id: v07c
+    cible: Conf
+    enonce: "Quel contrôle prouve qu'un article n'est jamais passé par le stock ?"
+    choix:
+      - "L'historique de ses mouvements, sans emplacement Stock"
+      - "Le montant de la facture"
+      - "La date de la commande"
+      - "Le nombre de colis"
+    reponse: 0
+    explication: "L'historique montre chaque trajet, d'un emplacement à l'autre."
+  - id: v01
+    cible: Stg
+    enonce: "Pourquoi compter une réception avant de lire la quantité attendue dans Odoo ?"
+    choix:
+      - "Parce qu'Odoo cache cette quantité"
+      - "Parce que celui qui connaît le résultat attendu a tendance à le retrouver"
+      - "Parce que le comptage est interdit après la validation"
+      - "Parce que la quantité attendue est toujours fausse"
+    reponse: 1
+    explication: "Odoo remplit la colonne avec la quantité demandée : ce n'est pas un comptage, c'est une attente."
+  - id: v01b
+    cible: Stg
+    enonce: "Que se passe-t-il quand vous cliquez sur « Annuler la réservation » d'une livraison ?"
+    choix:
+      - "La commande client est annulée"
+      - "La livraison est supprimée"
+      - "Le stock est corrigé"
+      - "La livraison reste ouverte, mais ses articles redeviennent disponibles pour d'autres"
+    reponse: 3
+    explication: "La réservation met seulement de côté. L'annuler libère les articles, sans toucher à la commande."
+  - id: v01c
+    cible: Stg
+    enonce: "Après une livraison partielle, vous avez choisi « Aucun reliquat » par erreur. Quelle est la conséquence ?"
+    choix:
+      - "Odoo livre le reste tout seul le lendemain"
+      - "Le reste à livrer n'apparaît plus dans aucun transfert à faire"
+      - "Le client est remboursé"
+      - "La quantité restante quitte le stock"
+    reponse: 1
+    explication: "Sans reliquat, plus aucun document ne rappelle le reste. Il faut créer une nouvelle livraison, avec le vendeur."
+  - id: v02
+    cible: Jr
+    enonce: "Un dépôt expédie parfois des articles qui ne figurent pas sur la commande. Quel réglage de l'onglet App Code-barres corrigez-vous sur les livraisons ?"
+    choix:
+      - "Autoriser des produits supplémentaires, à décocher"
+      - "Couleur de la carte"
+      - "Afficher les lots réservés"
+      - "Autoriser la validation complète, à cocher"
+    reponse: 0
+    explication: "Coché au départ, ce réglage laisse ajouter un article non demandé. On le garde plutôt pour les réceptions."
+  - id: v02b
+    cible: Jr
+    enonce: "Que produit l'application Code-barres quand un préparateur valide une livraison ?"
+    choix:
+      - "Un document à part, à recopier dans Inventaire"
+      - "Un transfert ordinaire validé, avec les mêmes effets sur le stock et la commande"
+      - "Une facture"
+      - "Un ajustement d'inventaire"
+    reponse: 1
+    explication: "L'application est une autre façon de remplir le même transfert."
+  - id: v02c
+    cible: Jr
+    enonce: "Pourquoi nettoyer les codes avant d'acheter les terminaux ?"
+    choix:
+      - "Parce que les terminaux effacent les codes"
+      - "Parce qu'Odoo limite le nombre de terminaux"
+      - "Parce qu'un code ne peut plus changer ensuite"
+      - "Parce que des codes absents ou faux font abandonner le scan dès les premiers jours"
+    reponse: 3
+    explication: "Le lecteur ne fait que comparer. Si la fiche est fausse ou vide, il ne sert à rien."
+  - id: v03
+    cible: Jr
+    enonce: "Dans Odoo 19, comment représente-t-on une palette chargée de quatre cartons ?"
+    choix:
+      - "Par un article nommé « Palette »"
+      - "Par un colis qui contient les quatre autres colis"
+      - "Par un emplacement temporaire"
+      - "Par un conditionnement de quatre unités"
+    reponse: 1
+    explication: "Un colis peut en contenir d'autres. La palette devient le conteneur des quatre cartons."
+  - id: v03b
+    cible: Jr
+    enonce: "L'imprimante de bureau sort une page de texte incompréhensible à la place de l'étiquette du colis. Que s'est-il passé ?"
+    choix:
+      - "Le colis est vide"
+      - "Le type de colis n'a pas de préfixe"
+      - "Le code-barres est en double"
+      - "Le modèle ZPL a été choisi, alors qu'il est fait pour les imprimantes d'étiquettes thermiques"
+    reponse: 3
+    explication: "Pour une imprimante de bureau, on choisit le modèle PDF."
+  - id: v03c
+    cible: Jr
+    enonce: "Une palette reçue d'un fournisseur est ouverte, et ses articles sont rangés un par un. Quel geste faites-vous dans Odoo ?"
+    choix:
+      - "Défaire le colis"
+      - "Supprimer le colis"
+      - "Mettre le colis au rebut"
+      - "Changer le type du colis"
+    reponse: 0
+    explication: "Les articles restent en stock, sans numéro de colis. Le colis vide ne trompe plus personne."
+  - id: v04
+    cible: Jr
+    enonce: "Dans quel ordre Odoo applique-t-il les règles de prix d'un mode de livraison ?"
+    choix:
+      - "Du prix le plus bas au prix le plus haut"
+      - "Il additionne toutes les règles valables"
+      - "Au hasard, selon le client"
+      - "De haut en bas, en s'arrêtant à la première qui convient"
+    reponse: 3
+    explication: "Une règle large placée en tête masque toutes les suivantes. On met donc les tranches les plus petites en premier."
+  - id: v04b
+    cible: Jr
+    enonce: "À quoi sert le produit de livraison d'un mode de livraison ?"
+    choix:
+      - "À porter la ligne de port sur le devis et la facture, avec son compte et sa taxe"
+      - "À compter les cartons en stock"
+      - "À imprimer l'étiquette du transporteur"
+      - "À calculer le poids du colis"
+    reponse: 0
+    explication: "C'est un service. Le comptable valide son compte et sa taxe, comme pour tout article vendu."
+  - id: v04c
+    cible: Jr
+    enonce: "Le transporteur a une page web de suivi. Que saisissez-vous dans le Lien de suivi du mode de livraison ?"
+    choix:
+      - "Le numéro du premier envoi"
+      - "L'adresse de la page, avec le mot réservé à la place du numéro"
+      - "Le numéro de téléphone du transporteur"
+      - "L'adresse de votre propre site"
+    reponse: 1
+    explication: "Odoo remplace le mot réservé par la référence de suivi de chaque bon de livraison."
+  - id: v05
+    cible: Jr
+    enonce: "Comment déclare-t-on un camion de 10 tonnes dans le Parc automobile d'Odoo 19 ?"
+    choix:
+      - "En créant un type « Camion » dans la liste"
+      - "Comme un vélo, à cause de la charge"
+      - "En type « Voiture », avec une catégorie de modèle « Camion 10 t »"
+      - "Comme un article de stock"
+    reponse: 2
+    explication: "Le type ne propose que Voiture et Vélo. La catégorie sert à distinguer les fourgons et les camions."
+  - id: v05b
+    cible: Jr
+    enonce: "Un service d'entretien est saisi à la main dans la flotte, avec un coût. Quel est l'effet en comptabilité ?"
+    choix:
+      - "Aucun : le coût sert seulement à l'analyse de la flotte"
+      - "Une facture fournisseur est créée"
+      - "Un paiement est préparé"
+      - "La TVA est déduite"
+    reponse: 0
+    explication: "Le lien va de la facture vers la flotte, pas dans l'autre sens."
+  - id: v05c
+    cible: Jr
+    enonce: "Quel réglage décide du moment où l'alerte de fin de contrat apparaît ?"
+    choix:
+      - "La fréquence du coût récurrent"
+      - "L'état du véhicule"
+      - "La date d'immatriculation"
+      - "Le délai d'alerte, dans les paramètres du Parc automobile"
+    reponse: 3
+    explication: "Il vaut 30 jours au départ. On l'allonge si le renouvellement demande plusieurs devis."
+  - id: v09
+    cible: Conf
+    enonce: "Quelle est la première action quand un fournisseur rappelle un lot ?"
+    choix:
+      - "Établir les avoirs des clients"
+      - "Empêcher le lot de partir, en le déplaçant hors du Stock"
+      - "Détruire les boîtes en rayon"
+      - "Imprimer la liste des ventes de l'année"
+    reponse: 1
+    explication: "Chaque départ de plus agrandit le rappel. L'analyse vient juste après."
+  - id: v09b
+    cible: Conf
+    enonce: "Un distributeur active le suivi par lots en mars. Que sait-il d'un lot livré en janvier ?"
+    choix:
+      - "Tout, Odoo reconstitue les lots"
+      - "Seulement le nom des clients de ce lot"
+      - "La quantité exacte par client"
+      - "Rien de fiable : ces livraisons n'ont pas de lot"
+    reponse: 3
+    explication: "La trace commence avec le suivi. Les mouvements antérieurs ne portent aucun numéro."
+  - id: v09c
+    cible: Conf
+    enonce: "Pourquoi ne pas détruire tout de suite les boîtes rappelées ?"
+    choix:
+      - "Le fournisseur doit d'abord donner son accord écrit, sinon l'avoir peut être refusé"
+      - "Odoo interdit les rebuts sur un lot"
+      - "Les boîtes doivent être vendues avec une remise"
+      - "Le stock deviendrait négatif"
+    reponse: 0
+    explication: "La marchandise est la preuve de la réclamation. On la garde isolée jusqu'à la décision."
+  - id: v13
+    cible: RSI
+    enonce: "Pourquoi garder dans le taux de service les commandes dues et toujours pas livrées ?"
+    choix:
+      - "Pour augmenter le nombre de colis"
+      - "Parce qu'Odoo l'impose"
+      - "Pour calculer le stock"
+      - "Parce que ce sont les échecs les plus graves"
+    reponse: 3
+    explication: "Ne compter que les commandes livrées ferait disparaître les pires retards."
+  - id: v13b
+    cible: RSI
+    enonce: "La précision par ligne est de 99 % et une commande compte 10 lignes. Quelle part des commandes est sans erreur, environ ?"
+    choix:
+      - "99 %"
+      - "90 %"
+      - "50 %"
+      - "100 %"
+    reponse: 1
+    explication: "0,99 multiplié dix fois par lui-même donne environ 0,904. L'erreur par ligne se cumule sur la commande."

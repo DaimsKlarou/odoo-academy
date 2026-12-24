@@ -1,0 +1,173 @@
+id: transit-18
+module: transit
+niveau: avance
+cible: RSI
+ordre: 18
+titre: "Piloter le transit : séjour, franchise dépassée, coût par EVP, écart estimé et réel"
+duree_minutes: 35
+xp: 50
+lab: transit-int-1
+contenu: |
+  ## Le besoin : apprendre le problème avant la facture
+  Transit Balancier suit une quarantaine de conteneurs par mois. Le directeur découvre les frais
+  d'immobilisation quand la compagnie envoie sa facture, six semaines plus tard. Il est trop tard pour agir,
+  et trop tard pour prévenir le client.
+
+  Il demande « un tableau de bord avec tout ». Votre rôle de responsable du système d'information est de
+  réduire cette demande. Quatre indicateurs suffisent, si chacun conduit à une décision.
+
+  Odoo n'a pas d'application de transit. Ces chiffres viendront du dossier sur mesure de l'entreprise. Leur
+  qualité dépendra donc de quelques dates, que quelqu'un doit saisir le jour même.
+  ## Quatre indicateurs et la décision de chacun
+  - **Le délai de séjour** : jours entre le déchargement et la sortie du port. Il fait agir sur les étapes
+    lentes.
+  - **La part hors franchise** : conteneurs qui ont dépassé leurs jours sans frais, divisés par les conteneurs
+    traités. Elle fait agir sur les priorités.
+  - **Le coût par EVP** : dépenses du dossier divisées par le nombre d'équivalents vingt pieds. Il fait
+    comparer et négocier.
+  - **L'écart entre estimé et réel** : il fait corriger les devis.
+  Le mot « franchise » a le sens du chapitre « Répondre au client : où est mon conteneur ? » : les jours sans
+  frais, au port pour les surestaries, puis hors du port pour la détention. Ici, nous suivons celle du port.
+
+  Un conteneur de 20 pieds vaut 1 EVP, un 40 pieds en vaut 2. Le chapitre sur les conteneurs et leurs volumes
+  explique cette unité.
+  ## Le délai de séjour se découpe
+  Un séjour moyen de 12 jours ne dit pas quoi faire. Découpez-le entre des dates que vous connaissez :
+  1. Du déchargement au dossier de pièces complet : 4 jours.
+  2. Du dossier complet au bon à enlever : 5 jours.
+  3. Du bon à enlever à la sortie : 3 jours.
+  Total : 12 jours. Si la franchise est de 7 jours, il faut en gagner 5. La première étape dépend de vous et
+  du client : des pièces réclamées avant l'arrivée du navire peuvent la ramener près de zéro. La troisième
+  dépend du camion, qui peut être réservé plus tôt. La deuxième dépend surtout de l'administration.
+
+  Sans ce découpage, la réunion cherche un coupable. Avec lui, elle cherche une étape.
+  ## Les conteneurs encore au port comptent aussi
+  Beaucoup de tableaux ne calculent le séjour que sur les conteneurs sortis. C'est commode, car les deux dates
+  existent. C'est aussi trompeur : le conteneur bloqué depuis 40 jours n'y figure pas.
+
+  Tenez donc deux listes :
+  - les conteneurs **sortis** dans le mois, avec leur séjour définitif ;
+  - les conteneurs **présents**, avec leur séjour à ce jour et la date du dernier jour sans frais.
+  La première sert à juger le mois. La seconde sert à travailler ce matin. Triez-la par date limite, la plus
+  proche en haut : c'est l'écran le plus utile du service.
+  ## La part hors franchise
+  En mai, 40 conteneurs sont sortis du port, dont 8 après leur dernier jour sans frais. La part hors franchise
+  est de 8 / 40 = **20 %**.
+
+  Ce pourcentage cache la gravité : un jour de trop et vingt jours de trop comptent pareil. Ajoutez le montant
+  payé, et classez-le par cause : pièces manquantes, client absent, camion, contrôle, erreur interne.
+
+  Précisez aussi qui paie. Un dépassement causé par un client qui a envoyé sa facture en retard n'a pas le
+  même sens qu'un oubli du service. Les frais refacturés restent dans l'indicateur, car ils abîment quand même
+  la relation. La règle de refacturation se lit dans le contrat, à faire valider par un juriste.
+  ## Exemple chiffré : le coût par EVP
+  Les 40 conteneurs de mai se composent de vingt 20 pieds et de vingt 40 pieds. Cela fait 20 × 1 + 20 × 2 = 60
+  EVP. Les dépenses des dossiers s'élèvent à 96 000 000 FCFA. Les montants sont fictifs.
+  - Coût par conteneur : 96 000 000 / 40 = 2 400 000 FCFA.
+  - Coût par EVP : 96 000 000 / 60 = **1 600 000 FCFA**.
+  Le mois suivant, il y a davantage de 40 pieds. Le coût par conteneur monte, même si rien ne s'est dégradé.
+  Le coût par EVP résiste mieux à ce changement.
+
+  Il a ses limites. Certains frais ne doublent pas entre un 20 et un 40 pieds. Comparez donc des trajets et
+  des types semblables : un même port de chargement, un même type, un même mois. Et fixez la liste des frais
+  inclus. Les droits et taxes dépendent de la marchandise, pas du conteneur : suivez-les à part.
+  ## Estimé et réel : l'écart qui se cache
+  Les devis de mai totalisaient 90 000 000 FCFA. Le réel est de 96 000 000. L'écart est de 6 000 000, soit 6 /
+  90 = **6,7 %** au-dessus.
+
+  Prenez maintenant deux dossiers. Le premier coûte 3 000 000 de plus que prévu, le second 3 000 000 de moins.
+  L'écart total est nul, et les deux devis étaient faux. Affichez donc aussi la somme des écarts **sans leur
+  signe** : ici, 6 000 000 FCFA.
+
+  Calculez l'écart par nature de frais : fret, manutention, honoraires, immobilisation. Une nature toujours
+  sous-estimée se corrige dans le modèle de devis. Un accident isolé, non.
+
+  Attendez enfin que le dossier soit complet. Un dossier sans la facture du transporteur paraît rentable. Ne
+  publiez que les dossiers clos, et affichez à côté le nombre de dossiers en attente de factures.
+  ## Les données à garantir avant l'écran
+  Tout repose sur peu de saisies. Pour chacune, un responsable et un délai :
+  - date de déchargement, date de sortie, date de retour du vide : le jour même ;
+  - date de réception de chaque pièce exigée : le jour même ;
+  - estimation par nature : avant l'accord du client ;
+  - montant réel : à l'arrivée de chaque facture.
+  Mesurez aussi la qualité : part des conteneurs sortis sans date de sortie, part des dossiers clos sans une
+  facture attendue. Au-dessus d'un seuil fixé ensemble, l'indicateur s'affiche avec un avertissement. Le
+  chapitre sur le suivi des conteneurs par API montre comment recevoir une partie de ces dates.
+  ## La revue du lundi et celle du mois
+  Chaque lundi, quinze minutes, une seule question : quels conteneurs dépassent leur franchise cette semaine ?
+  Chaque ligne reçoit une action et un nom.
+
+  Chaque mois, une heure : les quatre indicateurs, les trois premières causes de dépassement, l'écart par
+  nature. On décide d'une amélioration, pas de cinq. Le mois suivant commence par son résultat.
+  ## À vous de jouer
+  En juin, 30 conteneurs sont sortis : dix 20 pieds et vingt 40 pieds. Six ont dépassé leur franchise.
+  Dépenses : 85 000 000 FCFA, pour 80 000 000 estimés. Quatre autres conteneurs sont encore au port, dont
+  trois déjà hors franchise. Calculez les indicateurs. Que dites-vous au directeur, qui se réjouit des 20 % ?
+
+  La correction : 6 / 30 = 20 % hors franchise parmi les sortis. EVP : 10 + 40 = 50, donc 85 000 000 / 50 =
+  **1 700 000 FCFA** par EVP. Écart : 5 000 000 / 80 000 000 = 6,25 %. Mais trois des quatre conteneurs
+  présents dépassent déjà : ils entreront dans le chiffre du mois suivant et coûtent chaque jour. La priorité
+  de ce matin, ce sont ces trois-là.
+  ## Bonne pratique : alerter avant la limite
+  Placez l'alerte trois jours avant le dernier jour sans frais, pas le jour même. La raison : il faut du temps
+  pour obtenir une pièce ou un camion. Une alerte qui arrive à la date limite ne fait que constater.
+  ## Erreur à éviter : comparer des périmètres différents
+  Un service inclut les droits de douane dans le coût par EVP, l'autre non. Symptôme : un trajet paraît deux
+  fois plus cher, et l'on change de prestataire pour rien. Correctif : une fiche par indicateur, avec la liste
+  des frais inclus et exclus, datée et signée.
+  ## Au client : comment lui expliquer
+  « Aujourd'hui, vous découvrez les frais à la réception de la facture. Demain, chaque lundi, vous saurez
+  quels conteneurs vont dépasser leur délai et ce qui les retient. Et chaque mois, vous verrez si vos devis
+  disent vrai. »
+  ## À retenir
+  - Un délai de séjour se découpe en étapes, chacune avec un responsable.
+  - Les conteneurs encore au port ont leur propre liste, triée par date limite.
+  - Le coût par EVP compare mieux que le coût par conteneur, à périmètre égal.
+  - L'écart se lit avec et sans signe, par nature, sur des dossiers clos.
+  - L'alerte part avant la limite, sinon elle ne sert à rien.
+questions:
+  - id: q1
+    enonce: "Le séjour moyen baisse de 12 à 8 jours, mais dix conteneurs sont bloqués au port depuis un mois. D'où vient l'illusion ?"
+    choix:
+      - "Les 40 pieds comptent double"
+      - "Seuls les conteneurs sortis entrent dans la moyenne"
+      - "La franchise a augmenté"
+      - "Le coût par EVP est faux"
+    reponse: 1
+    explication: "Un conteneur bloqué n'a pas de date de sortie. Il disparaît du calcul au lieu de l'alourdir."
+  - id: q2
+    enonce: "Un mois compte dix 20 pieds et quinze 40 pieds, pour 60 000 000 FCFA. Quel est le coût par EVP ?"
+    choix:
+      - "2 400 000 FCFA"
+      - "4 000 000 FCFA"
+      - "2 000 000 FCFA"
+      - "1 500 000 FCFA"
+    reponse: 3
+    explication: "10 × 1 + 15 × 2 = 40 EVP, et 60 000 000 / 40 = 1 500 000 FCFA."
+  - id: q3
+    enonce: "Deux dossiers ont des écarts de +4 000 000 et -4 000 000 FCFA. Que montrez-vous ?"
+    choix:
+      - "Zéro, car les devis sont justes en moyenne"
+      - "Seulement le dossier trop cher"
+      - "L'écart net et la somme des écarts sans signe, 8 000 000"
+      - "Rien, les écarts s'annulent"
+    reponse: 2
+    explication: "Le total nul cache deux devis faux. La somme sans signe mesure la qualité des estimations."
+  - id: q4
+    enonce: "Quel écran sert le plus à l'équipe le lundi matin ?"
+    choix:
+      - "Les conteneurs présents, triés par dernier jour sans frais"
+      - "Le coût par EVP de l'année"
+      - "La liste des dossiers clos"
+      - "Le séjour moyen du trimestre"
+    reponse: 0
+    explication: "On peut encore agir sur un conteneur présent. Les autres écrans servent à juger le passé."
+  - id: q5
+    enonce: "Le séjour de 12 jours se compose de 4 jours de pièces, 5 de dédouanement et 3 d'enlèvement. Quelle première action proposez-vous ?"
+    choix:
+      - "Demander au port d'aller plus vite"
+      - "Augmenter la franchise dans Odoo"
+      - "Changer de compagnie maritime"
+      - "Réclamer les pièces avant l'arrivée du navire"
+    reponse: 3
+    explication: "Cette étape dépend de l'entreprise et de son client, et elle peut être faite pendant la traversée."

@@ -1,0 +1,168 @@
+id: kpi-02
+module: kpi
+niveau: avance
+cible: RSI
+ordre: 2
+titre: "Écouter les besoins de chaque responsable : direction, finance, commerce, stock, achats, production, RH"
+duree_minutes: 35
+xp: 50
+lab: kpi-ava-1
+contenu: |
+  ## Le besoin : sept responsables, sept vérités
+  Conserverie du Comoé transforme des légumes et les livre à des supérettes. Sept responsables se retrouvent
+  le lundi : direction, finance, commerce, stock, achats, production, ressources humaines. Chacun apporte son
+  fichier. On annonce trois « délais de livraison » différents et personne n'a tort.
+
+  La direction vous confie la suite : une page commune, et une vue par métier. Vous pourriez demander à chacun
+  la liste de ses souhaits. Vous obtiendriez une longue liste, et sept déceptions.
+
+  Le bon travail consiste à écouter des **décisions**, pas des souhaits de rapports.
+  ## Le mécanisme : derrière un rapport, une décision
+  Quand quelqu'un demande « la liste des ventes par jour et par vendeur », il décrit une solution. Le besoin
+  est derrière. Remontez-le en trois questions :
+  - Qu'est-ce que vous décidez avec ce document ?
+  - À quel moment, et avec qui ?
+  - Que se passe-t-il si vous ne l'avez pas ?
+  Souvent, la réponse change la demande. La responsable commerciale voulait ses ventes par jour. En réalité,
+  elle décide chaque lundi **quels clients rappeler**. Il lui faut la liste des clients qui n'ont pas commandé
+  depuis six semaines, pas un tableau de trente colonnes.
+  ## Conduire l'entretien en 45 minutes
+  1. **Cinq minutes** : rappelez les orientations de la direction et le but de l'entretien.
+  2. **Dix minutes** : « Racontez-moi la dernière décision difficile de votre service. »
+  3. **Dix minutes** : « Quel chiffre regardez-vous en premier le matin ? D'où vient-il ? »
+  4. **Dix minutes** : ouvrez ce chiffre ensemble dans Odoo ou dans son fichier, et notez la définition.
+  5. **Cinq minutes** : « Si vous n'en gardiez que deux ? »
+  6. **Cinq minutes** : reformulez à voix haute et annoncez la suite.
+  Allez voir la personne à son poste. Le cahier posé à côté de l'écran en dit souvent plus que l'entretien.
+  ## Sept métiers : ce qui se cache derrière leurs demandes
+  - **Direction** : « Où dois-je intervenir ce mois-ci ? » Elle veut peu de chiffres, des seuils et une phrase
+    d'explication. Exemple : la marge comparée à l'objectif.
+  - **Finance** : « Aurons-nous de quoi payer dans trente jours ? » Elle veut des montants exacts et une date
+    d'arrêté. Exemple : les créances échues.
+  - **Commerce** : « Qui appeler, et quelle affaire sauver ? » Il veut du frais et du détail. Exemple : le
+    taux de transformation, avec la liste des devis qui dorment.
+  - **Stock** : « Que va-t-il manquer, et qu'est-ce qui dort ? » Exemple : les ruptures et la couverture.
+  - **Achats** : « Quel fournisseur me met en danger ? » Exemple : les réceptions à l'heure et complètes.
+  - **Production** : « Tiendrai-je le programme de la semaine ? » Exemple : les ordres terminés à la date
+    prévue.
+  - **RH** : « Avons-nous assez de monde, et restent-ils ? » Exemple : l'absentéisme par service, jamais par
+    personne nommée.
+  Pour les indicateurs d'usine, de qualité et de maintenance, appuyez-vous sur les chapitres de ces modules :
+  les définitions y sont déjà discutées.
+
+  Remarquez les différences de rythme. La finance accepte d'attendre la clôture pour un chiffre exact. Le
+  commerce préfère un chiffre presque juste ce matin.
+  ## Exemple chiffré : un mot, trois délais
+  La commande d'une supérette suit ce chemin : reçue le 3 novembre, confirmée le 5, préparée le 10, livrée le
+  12.
+  - Le **commerce** compte de la réception à la livraison : 12 − 3 = **9 jours**. C'est ce que vit le client.
+  - La **production** compte de la confirmation à la fin de préparation : 10 − 5 = **5 jours**.
+  - Le **stock** compte de la préparation à la livraison : 12 − 10 = **2 jours**.
+  Les trois sont justes. Gardez-les, mais donnez-leur trois noms : délai client, délai de préparation, délai
+  d'expédition. Seul le premier monte sur la page de la direction, car la stratégie parle du client.
+
+  Notez au passage le trou : du 3 au 5, deux jours sans responsable. Un entretien bien mené trouve ce que le
+  tableau ne montrait pas.
+  ## Trier les demandes : de 31 à 8
+  Les entretiens de Conserverie du Comoé donnent 31 demandes : direction 4, finance 6, commerce 7, stock 4,
+  achats 3, production 4, RH 3. Le tri se fait en public, avec une raison écrite :
+  - 9 demandes disent la même chose avec un autre nom ;
+  - 8 ne déclenchent aucune décision ;
+  - 5 n'ont pas de donnée fiable aujourd'hui ;
+  - 1 ne sert aucune orientation cette année.
+  31 − 9 − 8 − 5 − 1 = **8 indicateurs communs**. Les 5 sans donnée ne sont pas rejetées : elles deviennent
+  des chantiers de saisie, avec un responsable et une date.
+  ## Quand deux responsables s'opposent
+  Le commerce veut du stock partout. La finance veut réduire l'argent immobilisé. Aucun tableau de bord ne
+  règle ce désaccord : c'est une décision de direction. Votre travail est de la rendre possible. Écrivez une
+  ligne d'arbitrage :
+
+  « **Désaccord** : niveau de stock des conserves de tomate. **Commerce** : 3 ruptures en octobre, 2 clients
+  perdus. **Finance** : 60 jours de couverture, 14 000 000 FCFA immobilisés. **Question à trancher** : quel
+  taux de rupture acceptons-nous sur les dix articles les plus vendus ? **Décideur** : directrice générale, le
+  15 décembre. »
+
+  Les deux indicateurs restent ensemble sur la page. Suivis séparément, chacun pousserait l'entreprise dans un
+  sens.
+  ## Rendre compte de l'écoute
+  Renvoyez à chaque responsable une fiche d'une demi-page dans les deux jours. Elle contient : ses deux
+  décisions principales, ses deux indicateurs, la définition retenue, ce qui n'a pas été retenu et pourquoi.
+  Demandez une réponse claire : « d'accord » ou « à corriger ».
+
+  Dans Odoo Enterprise, l'application *Connaissances* convient bien : un article par responsable, sous un
+  article commun. Tout le monde voit la même version. En Community, une description de projet ou un document
+  partagé rend le même service.
+  ## À vous de jouer
+  Le responsable des ressources humaines demande « le classement des salariés les plus absents ». Que
+  répondez-vous ?
+
+  La correction : cherchez la décision. Il doit prévoir des remplaçants dans les services où l'absence
+  désorganise le travail. Le besoin réel est donc un taux **par service et par mois**, avec un seuil. Un
+  classement nominatif expose des données personnelles, parfois liées à la santé, sans aider cette décision.
+  Vous proposez le taux par service. Tout suivi individuel est à valider avec un juriste et réservé aux
+  personnes habilitées.
+  ## Bonne pratique : faire valider les mots avant les écrans
+  Faites signer un petit lexique avant de construire quoi que ce soit : délai client, client actif, commande
+  livrée, rupture. La raison : changer un mot dans un lexique prend une minute. Changer une définition dans un
+  tableau de bord déjà présenté coûte la confiance de la salle.
+  ## Erreur à éviter : envoyer un questionnaire
+  On envoie un formulaire : « Quels indicateurs souhaitez-vous ? » Symptôme : vous recevez des copies de vieux
+  rapports, et les responsables les plus discrets ne répondent pas. Six mois plus tard, ils ressortent leur
+  fichier personnel. Correctif : un entretien court avec chacun, à son poste, à partir d'une décision récente.
+  ## Au client : comment lui expliquer
+  « Je ne vous demande pas quel rapport vous voulez, mais ce que vous décidez. Vos sept responsables m'ont
+  fait 31 demandes. Huit sont communes à tous, les autres restent dans chaque service ou attendent que la
+  donnée existe. Et le mot "délai" a maintenant trois noms, pour que nous parlions enfin de la même chose. »
+  ## À retenir
+  - Une demande de rapport cache une décision : cherchez-la.
+  - Un entretien à partir d'un cas récent vaut mieux qu'un questionnaire.
+  - Un même mot peut avoir trois définitions justes : donnez trois noms.
+  - Une demande sans donnée devient un chantier de saisie, pas un indicateur.
+  - Un désaccord de fond remonte à la direction, avec les chiffres des deux côtés.
+  - Pas de classement nominatif des salariés.
+questions:
+  - id: q1
+    enonce: "La responsable commerciale demande les ventes par jour et par vendeur sur un an. Quelle est votre première question ?"
+    choix:
+      - "« En tableau ou en graphique ? »"
+      - "« Avec ou sans les taxes ? »"
+      - "« Que décidez-vous avec ce document ? »"
+      - "« Pour quand le voulez-vous ? »"
+    reponse: 2
+    explication: "La forme et la taxe viennent ensuite. La décision peut transformer complètement la demande."
+  - id: q2
+    enonce: "Une commande est reçue le 3, confirmée le 5, préparée le 10 et livrée le 12. Quel est le délai vécu par le client ?"
+    choix:
+      - "9 jours"
+      - "7 jours"
+      - "5 jours"
+      - "2 jours"
+    reponse: 0
+    explication: "Le client attend de sa commande à sa livraison : 12 − 3 = 9 jours. Les deux jours avant la confirmation comptent aussi."
+  - id: q3
+    enonce: "Cinq demandes portent sur des données que personne ne saisit. Que deviennent-elles ?"
+    choix:
+      - "Elles sont supprimées sans explication"
+      - "Elles entrent sur la page avec la valeur zéro"
+      - "Elles sont estimées chaque mois"
+      - "Elles deviennent des chantiers de saisie, avec un responsable et une date"
+    reponse: 3
+    explication: "Une valeur inventée trompe. Un chantier daté prépare un vrai indicateur."
+  - id: q4
+    enonce: "Le commerce veut plus de stock, la finance en veut moins. Quel est votre rôle ?"
+    choix:
+      - "Choisir le camp qui a raison"
+      - "Présenter les deux chiffres et la question à trancher au bon décideur"
+      - "Retirer les deux indicateurs pour éviter le conflit"
+      - "Faire la moyenne des deux objectifs"
+    reponse: 1
+    explication: "C'est un arbitrage de direction. Le responsable du système d'information le prépare, il ne le prend pas."
+  - id: q5
+    enonce: "Trois services annoncent trois délais différents, tous justes. Que proposez-vous ?"
+    choix:
+      - "De garder le plus court"
+      - "De calculer la moyenne"
+      - "De supprimer le mot « délai »"
+      - "De donner un nom à chacun et d'en choisir un pour la page commune"
+    reponse: 3
+    explication: "Chaque délai sert un métier. La page commune garde celui qui correspond à la stratégie."

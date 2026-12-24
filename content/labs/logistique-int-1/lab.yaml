@@ -1,0 +1,29 @@
+id: logistique-int-1
+module: logistique
+niveau: intermediaire
+cible: Conf
+titre: "Promotion de rentrée : préparer par vague et servir sans stocker"
+xp: 550
+odoo_modules: [l10n_ci, sale_management, purchase, stock_picking_batch]
+versions: [19]
+
+ticket:
+  client: Distribution Les Cauris SARL
+  commune: Yopougon
+  interlocuteur: M. Fabrice Yao, directeur logistique
+  priorite: P1
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    La promotion de rentrée commence demain. J'ai deux sujets.
+    1. Le coffret de rentrée. Trois magasins en ont commandé, et leurs devis sont prêts dans Odoo : ils attendent votre confirmation. Le fournisseur Papeterie Grand Large nous livre tout d'un seul camion. Notre stock est plein : je ne veux pas voir un seul coffret dans les rayons. Il doit passer du quai d'arrivée au quai de départ, puis partir. L'an dernier, on a fait des transferts à la main et un magasin a été oublié. Cette fois, c'est la commande du magasin qui doit tout déclencher, de l'achat à la livraison, et cela doit marcher aussi pour les prochaines commandes de coffrets. Le camion est là : servez les trois magasins jusqu'au bout.
+    Nos autres articles continuent de passer par le stock.
+    2. Les commandes courantes. Six livraisons sont prêtes. Hier, Awa et Koffi ont traversé dix fois le dépôt, une commande après l'autre. Je veux qu'Awa reste dans l'allée A et Koffi dans l'allée B, chacun avec une seule liste de travail à son nom, lancée et prête à prélever. Ne la validez pas : ils n'ont pas commencé.
+    Attention, la Clinique Sainte-Aurore est urgente : son bon part seul, avec un coursier. Ne le mélangez pas aux autres.
+
+objectifs:
+  - Faire passer le coffret du quai d'arrivée au quai de départ, sans entrée en stock
+  - Laisser la commande du magasin déclencher l'achat, le passage à quai et la livraison
+  - Servir les trois magasins, chacun avec sa quantité
+  - Donner à chaque préparateur une seule vague, limitée à son allée
+  - Laisser la livraison urgente en dehors des vagues

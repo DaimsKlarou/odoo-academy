@@ -1,0 +1,172 @@
+id: planification-02
+module: planification
+niveau: debutant
+cible: Jr
+ordre: 2
+titre: "Rôles, modèles de postes et horaires de travail"
+duree_minutes: 25
+xp: 40
+lab: planification-deb-1
+contenu: |
+  ## Le besoin : refaire chaque semaine le même tableau
+  Blanc Cristal Nettoyage, à Marcory, entretient des bureaux et une galerie commerciale. Chaque vendredi, la
+  responsable passe trois heures à recopier un tableau : mêmes heures, mêmes sites, noms différents. Elle
+  oublie parfois qu'un agent ne sait pas conduire la machine à laver les sols.
+
+  Vous allez préparer trois briques : les **rôles**, les **modèles de postes** et les **horaires de travail**.
+  Bien réglées, elles font gagner du temps toute l'année. Mal réglées, elles donnent des heures fausses.
+  L'application Planification est **Enterprise**.
+  ## Le mécanisme : trois briques, trois questions
+  Le **rôle** répond à « que fait-on ? » : agent d'entretien, conducteur de machine, chef d'équipe.
+
+  Le **modèle de poste** répond à « à quelles heures, d'habitude ? » : de 6 h à 14 h, agent d'entretien. Il
+  évite de ressaisir les heures.
+
+  L'**horaire de travail** répond à « quand cette personne peut-elle travailler, et combien ? » Il est sur la
+  fiche de l'employé. C'est lui qui transforme une plage en heures planifiées.
+
+  Beaucoup de débutants règlent les deux premiers et oublient le troisième. Les postes sont beaux, mais les
+  totaux sont faux.
+  ## Le geste : créer les rôles
+  1. Ouvrez **Planification › Configuration › Rôles** et créez un rôle par métier réel.
+  2. Ouvrez la fiche d'un employé, dans l'application **Employés**.
+  3. Dans la partie consacrée à la planification, ajoutez ses **Rôles**, puis son **Rôle par défaut**.
+  Un employé peut avoir plusieurs rôles. S'il n'en a aucun, Odoo ne le limite pas : il peut être proposé pour
+  tout. Donnez donc un rôle à chacun, même le plus évident.
+
+  Gardez peu de rôles. « Agent d'entretien lundi » n'est pas un rôle, c'est un poste.
+  ## Le geste : créer les modèles
+  1. Ouvrez **Planification › Configuration › Modèles de poste**.
+  2. Saisissez l'heure de début, l'heure de fin et le rôle.
+  3. Laissez la **Période** à 1 jour pour un poste de journée.
+  Pour un poste de nuit, de 22 h à 6 h, réglez la **Période** sur **2 jours**. Avec 1 jour, Odoo refuse :
+  l'heure de début ne peut pas être après l'heure de fin.
+
+  Le modèle apparaît ensuite comme un raccourci dans le formulaire d'un nouveau poste. Un clic remplit les
+  heures et le rôle.
+
+  Trois ou quatre modèles suffisent : matin, après-midi, nuit, samedi.
+  ## Le geste : régler l'horaire de travail
+  Le menu se trouve dans **Employés › Configuration › Horaires de travail**. Deux grandes familles existent.
+
+  L'horaire **fixe** donne les heures de chaque jour. Par exemple, du lundi au vendredi, de 8 h à 12 h et de
+  13 h à 17 h. Il convient à un bureau.
+
+  L'horaire **flexible** donne un nombre d'heures par jour et par semaine, sans imposer les heures. Il
+  convient aux équipes qui tournent.
+
+  Choisissez ensuite cet horaire sur la fiche de l'employé. Les plafonds d'heures, les repos et les
+  majorations dépendent du droit du travail et des accords de l'entreprise. Ce sont des **paramètres à valider
+  avec un juriste ou un spécialiste de la paie**. Ne les choisissez pas vous-même.
+  ## Le cas chiffré : la nuit qui vaut zéro
+  Un agent travaille de 19 h à 7 h. Sa présence est de 12 heures.
+
+  Avec l'horaire fixe de bureau, Odoo affiche **0 heure**. La nuit tombe entièrement en dehors de ses heures
+  de travail prévues. Le poste existe, mais il ne compte pour rien.
+
+  Avec un horaire flexible de 12 heures par jour, le même poste affiche **12 heures**. Nous avons fait les
+  deux essais.
+
+  Autre exemple, avec l'horaire de bureau : de 8 h à 17 h, Odoo affiche 8 heures, car la pause de 12 h à 13 h
+  ne compte pas. Un poste le dimanche affiche 0.
+
+  Retenez ce réflexe : un poste à 0 heure signale presque toujours un horaire de travail inadapté, ou un congé
+  validé.
+  ## Combien de personnes faut-il ?
+  La galerie doit être couverte de 7 h à 19 h, six jours par semaine. Le besoin est 12 × 6 = 72 heures.
+
+  Chaque agent est prévu 36 heures par semaine. 72 ÷ 36 = 2 agents, au minimum.
+
+  Mais ce calcul suppose que personne n'est absent. Avec un agent en congé, il manque 36 heures. Prévoyez donc
+  une troisième personne formée au même rôle. Ce n'est pas du luxe : c'est ce qui évite la panique du lundi.
+  ## Gagner du temps chaque semaine
+  Dans **Planification › Planification › Par ressource**, trois outils aident la responsable.
+
+  **Copier semaine précédente** reprend les postes de la semaine d'avant. Une personne absente voit son poste
+  copié sans nom : il devient ouvert.
+
+  **Répéter**, sur un poste, crée une série. Odoo prépare les postes par avance sur une période limitée, puis
+  complète au fil du temps.
+
+  **Planifier automatiquement** remplit les postes ouverts. Odoo cherche des personnes qui ont le rôle, qui
+  travaillent à ces heures et qui ne sont pas absentes. Le résultat est une proposition : relisez-la.
+
+  Terminez par **Publier**, quand tout est vérifié. Avant cela, les agents ne voient rien.
+  ## À vous de jouer
+  La responsable vous montre trois problèmes. Le modèle « Nuit » de 21 h à 5 h est refusé. Koffi, agent de
+  nuit, a cinq postes et un total de 0 heure. Mariam, qui ne conduit aucune machine, est proposée comme
+  conductrice.
+
+  La correction : pour le modèle, passez la période à 2 jours, car 5 h est le lendemain. Pour Koffi, son
+  horaire est celui du bureau : donnez-lui l'horaire flexible validé par l'entreprise. Pour Mariam, regardez
+  ses rôles. Sa fiche est vide, donc rien ne la limite. Ajoutez « Agent d'entretien ». La proposition
+  automatique ne la choisira plus pour la machine.
+  ## Bonne pratique : régler trois personnes, puis toutes
+  Choisissez un agent de jour, un agent de nuit et un agent à temps partiel. Réglez leurs rôles et leurs
+  horaires. Créez une semaine complète et comparez les totaux avec le calcul à la main.
+
+  Quand les trois sont justes, appliquez les réglages aux autres. Une erreur corrigée sur trois fiches prend
+  cinq minutes. Sur quarante fiches, elle prend la matinée.
+  ## Erreur à éviter : modifier l'horaire standard de la société
+  Un agent travaille de nuit, alors on modifie « l'horaire standard ». Tous ceux qui l'utilisent changent en
+  même temps : leurs heures planifiées, et le calcul de leurs congés. Créez un nouvel horaire pour le nouveau
+  besoin, avec un nom clair, puis donnez-le aux bonnes personnes.
+  ## Au client : comment lui expliquer
+  Dites-lui : « Le rôle dit qui sait faire. Le modèle dit les heures habituelles. L'horaire dit combien chacun
+  travaille. Avec ces trois réglages, vous choisissez des noms, et Odoo compte. »
+
+  Précisez : « Odoo vous avertit d'un conflit, mais il ne vous empêche pas de l'enregistrer. La dernière
+  vérification reste la vôtre. »
+  ## À retenir
+  - Un rôle est un métier. Un employé sans rôle peut être proposé pour tout.
+  - Un modèle de nuit demande une période de 2 jours.
+  - L'horaire de travail transforme une plage en heures planifiées.
+  - Un poste à 0 heure signale souvent un horaire inadapté.
+  - La planification automatique propose, une personne vérifie.
+  - Les durées et les plafonds se valident avec un juriste ou un spécialiste de la paie.
+questions:
+  - id: q1
+    enonce: "Un agent est planifié de 19 h à 7 h, et Odoo affiche 0 heure. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Son adresse e-mail"
+      - "Son horaire de travail, sans doute un horaire de bureau"
+      - "La couleur de son rôle"
+      - "Le nombre de modèles de postes"
+    reponse: 1
+    explication: "Les heures planifiées viennent de l'horaire de travail. La nuit est en dehors d'un horaire de bureau."
+  - id: q2
+    enonce: "Odoo refuse votre modèle de poste de 22 h à 6 h. Quel réglage corrigez-vous ?"
+    choix:
+      - "Le rôle, qui doit rester vide"
+      - "L'heure de fin, qui doit être minuit"
+      - "La période, qui doit être de 2 jours"
+      - "L'horaire standard de la société"
+    reponse: 2
+    explication: "Le poste se termine le lendemain. Il couvre donc deux jours du calendrier."
+  - id: q3
+    enonce: "Une couverture de 14 h par jour est demandée 5 jours par semaine. Chaque agent est prévu 35 heures. Combien faut-il d'agents au minimum ?"
+    choix:
+      - "2 agents"
+      - "1 agent"
+      - "3 agents"
+      - "5 agents"
+    reponse: 0
+    explication: "14 × 5 = 70 heures, et 70 ÷ 35 = 2 agents, sans compter les absences."
+  - id: q4
+    enonce: "La planification automatique propose un nouvel employé pour tous les métiers. Pourquoi ?"
+    choix:
+      - "Il est arrivé le dernier"
+      - "Son horaire est flexible"
+      - "Il n'a pas de photo"
+      - "Sa fiche ne contient aucun rôle"
+    reponse: 3
+    explication: "Sans rôle, rien ne limite la personne. Il faut remplir les rôles de sa fiche."
+  - id: q5
+    enonce: "Une équipe passe à un nouveau rythme. Les autres gardent le leur. Que faites-vous ?"
+    choix:
+      - "Vous modifiez l'horaire standard de la société"
+      - "Vous créez un nouvel horaire et le donnez à cette équipe"
+      - "Vous supprimez l'horaire de chaque personne"
+      - "Vous créez un rôle par jour de la semaine"
+    reponse: 1
+    explication: "Modifier l'horaire standard change tous ceux qui l'utilisent. On crée un horaire à part."

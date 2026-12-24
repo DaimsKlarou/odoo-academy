@@ -1,0 +1,163 @@
+id: usine-05
+module: usine
+niveau: intermediaire
+cible: Conf
+ordre: 5
+titre: "Plan de charge : heures machine nécessaires contre heures disponibles"
+duree_minutes: 30
+xp: 45
+lab: usine-int-1
+contenu: |
+  ## Le besoin : « est-ce que la semaine passe ? »
+  Capsules de Vridi fabrique des bouchons métalliques. Chaque vendredi, le commercial demande s'il peut
+  promettre 1 800 pièces de plus pour la semaine suivante. Le chef d'atelier répond « ça ira ». Une semaine
+  sur trois, ça ne va pas.
+
+  Un **plan de charge** remplace cette intuition par deux nombres : les heures dont on a **besoin** et les
+  heures dont on **dispose**. Leur rapport est le taux de charge. Au-dessus de 100 %, quelqu'un sera livré en
+  retard, et il vaut mieux choisir qui.
+
+  Ce chapitre traite la machine seule. Les personnes viennent juste après, dans un calcul séparé. Ce sont deux
+  problèmes différents.
+  ## Le mécanisme : ce qui transforme des pièces en heures
+  Le besoin ne se résume pas à « pièces × temps ». Quatre facteurs s'ajoutent :
+  - le **rendement matière** : pour 95 bonnes pièces sur 100, il faut en lancer davantage ;
+  - la **performance** : la machine tourne moins vite que le temps idéal. Dans Odoo, c'est l'**Efficacité
+    temporelle** du poste ;
+  - les **réglages** : un temps fixe par série, le **Temps de configuration** ;
+  - la **disponibilité** : pannes et arrêts imprévus prennent une part des heures ouvertes.
+  Les trois premiers allongent le travail. Le dernier réduit le temps utile. Oublier l'un d'eux suffit à
+  annoncer une semaine possible alors qu'elle ne l'est pas.
+  ## Exemple chiffré : le calcul de bout en bout
+  Il faut 1 800 pièces **bonnes**. Rendement 95 %, 2 minutes par pièce, performance 90 %, 6 réglages de 30
+  minutes, disponibilité 90 %.
+  1. Pièces à lancer : 1 800 ÷ 0,95 = 1 895 pièces.
+  2. Temps idéal : 1 895 × 2 = 3 790 minutes, soit 63,2 h.
+  3. Avec la performance : 63,2 ÷ 0,90 = 70,2 h.
+  4. Avec les réglages : 70,2 + 6 × 0,5 = 73,2 h.
+  5. Avec la disponibilité : 73,2 ÷ 0,90 = **81,3 h**.
+  La machine est ouverte en deux équipes de 7 heures du lundi au vendredi, plus 7 heures le samedi : 2 × 7 × 5
+  + 7 = **77 h**. Taux de charge : 81,3 ÷ 77 = **105,6 %**. Il manque 4,3 heures. Le calcul naïf, 63,2 h pour
+  77, annonçait une semaine tranquille.
+  ## Ce qu'Odoo calcule, et ce qu'il ne calcule pas
+  La **Durée prévue** d'un ordre de travail contient déjà le temps de configuration, le temps de nettoyage, la
+  durée de l'opération et l'efficacité du poste. Elle correspond donc à notre étape 4.
+
+  Odoo ne connaît pas nativement :
+  - un **rendement attendu** sur la nomenclature : augmentez vous-même la quantité à lancer ;
+  - un **taux de disponibilité** futur : divisez par ce taux dans votre plan ;
+  - un état qui compare, semaine par semaine, le besoin ainsi corrigé aux heures ouvertes.
+  Autre point : la durée se calcule par **cycles entiers**. Une opération réglée pour 100 pièces compte deux
+  cycles pour 150 pièces. Sur de petites séries, l'écart devient visible.
+  ## Construire le plan dans Odoo
+  1. *Fabrication › Analyse › Ordres de travail*, puis la vue **tableau croisé**.
+  2. Gardez les filtres À faire, Bloqué et En cours. Ajoutez un filtre sur la semaine étudiée, avec la **Date
+     de production**.
+  3. En lignes, le **poste de travail**. En colonnes, la **date de production**, par semaine.
+  4. Mesure : **Durée prévue**. Elle est en minutes : divisez par 60.
+  5. Lisez les heures ouvertes dans le calendrier de chaque poste.
+  6. Exportez vers un tableur et ajoutez deux colonnes : besoin corrigé de la disponibilité, taux de charge.
+  7. Enregistrez la recherche en favori : « Charge de la semaine ».
+  Préférez la date de production à la date de début : un ordre de travail non programmé n'a pas encore de date
+  de début, et disparaîtrait du tableau.
+  ## Erreur à éviter : se fier au graphique de la vue d'ensemble
+  *Fabrication › Vue d'ensemble* montre une carte par poste, avec un petit graphique par semaine et une limite
+  qui vient du calendrier. C'est utile pour un coup d'œil.
+
+  Mais ce graphique ne compte pas les ordres de travail à l'état **Bloqué**, c'est-à-dire ceux qui attendent
+  l'opération précédente. Symptôme : un poste situé en fin de gamme y paraît presque vide. Correctif :
+  utilisez l'analyse des ordres de travail, qui les compte.
+
+  En Enterprise, *Planification › Ordres de travail › Planning par poste de travail* ajoute une barre qui
+  compare les heures programmées aux heures ouvertes. Elle ne voit que les ordres **programmés**.
+  ## Trouver le vrai goulot
+  Le **goulot** est le poste dont le taux de charge est le plus élevé. Ce n'est pas toujours celui qui a le
+  plus d'heures, ni celui qui a le plus d'ordres.
+  - Découpe : 30 h de besoin pour 40 h ouvertes, soit 75 % ;
+  - Presse : 81,3 h pour 77 h, soit 105,6 % ;
+  - Emballage : 38 h pour 40 h, soit 95 %.
+  La presse décide de ce que l'usine peut livrer. Une heure gagnée à la découpe ne livre rien de plus : elle
+  remplit seulement le stock devant la presse. Une heure perdue à la presse est perdue pour toute l'usine.
+  Regardez aussi l'emballage : à 95 %, il deviendra le goulot dès que la presse ira mieux.
+  ## Que faire à 105,6 % ?
+  Il manque 4,3 heures. Chiffrez chaque levier avant de choisir :
+  - **grouper les séries** : passer de 6 à 3 réglages économise 1,5 h, soit 1,7 h après disponibilité.
+    Insuffisant seul ;
+  - **reporter** : 100 pièces bonnes pèsent 4,3 h. En reporter 110 ramène la semaine sous 77 h ;
+  - **utiliser un autre poste** : Odoo propose les **Postes de travail alternatifs** au moment de programmer ;
+  - **ouvrir plus longtemps** : cela suppose des personnes, donc un autre calcul ;
+  - **sous-traiter** une partie, si le délai et la qualité le permettent.
+  Le levier le moins cher est souvent le premier. Le plus fréquent en réunion est le quatrième, parce qu'il
+  évite de choisir un client.
+  ## Bonne pratique : vérifier les données avant de conclure
+  Un taux de charge absurde vient plus souvent d'une donnée fausse que d'une usine folle. Contrôlez dans
+  l'ordre :
+  - le **calendrier** du poste : celui des bureaux est mis d'office ;
+  - les **temps** : minutes ou heures, pour une pièce ou pour un lot ;
+  - les **ordres en double** ou jamais annulés ;
+  - les ordres **confirmés avant une correction** de gamme. Ils gardent l'ancienne durée jusqu'au bouton
+    **Mettre à jour la nomenclature** ;
+  - l'**efficacité** : 90 veut dire 90 %, et 0,9 multiplie la durée par cent.
+  ## Au client : comment lui expliquer
+  « Votre presse a besoin de 81 heures et n'est ouverte que 77 heures. Ce n'est pas une question de courage.
+  Nous pouvons grouper des séries, déplacer 110 pièces ou utiliser une autre machine. Je vous donne le prix de
+  chaque choix, et vous décidez quel client passe en premier. »
+  ## À vous de jouer
+  Une plieuse est ouverte 40 heures. Il faut 600 pièces bonnes à 96 % de rendement, 3 minutes par pièce, 80 %
+  de performance, 4 réglages de 15 minutes et 90 % de disponibilité. La semaine passe-t-elle ?
+
+  La correction : 600 ÷ 0,96 = 625 pièces, soit 1 875 minutes ou 31,25 h. Avec la performance : 39,06 h. Avec
+  les réglages : 40,06 h. Avec la disponibilité : **44,5 h**, soit 111 %. Elle ne passe pas, alors que le
+  temps idéal n'occupait que 78 % de la semaine.
+  ## À retenir
+  - Taux de charge = besoin corrigé ÷ heures ouvertes.
+  - Quatre facteurs : rendement, performance, réglages, disponibilité.
+  - La Durée prévue d'Odoo contient les réglages et l'efficacité, pas le rendement ni les pannes.
+  - Le goulot est le poste au taux le plus élevé, pas le plus occupé en heures.
+  - Vérifiez calendrier, temps et doublons avant de déplacer un client.
+questions:
+  - id: q1
+    enonce: "1 800 pièces bonnes, rendement 95 %. Combien de pièces faut-il lancer ?"
+    choix:
+      - "1 710"
+      - "1 890"
+      - "1 895"
+      - "1 800"
+    reponse: 2
+    explication: "On divise par le rendement : 1 800 ÷ 0,95 = 1 894,7. Ajouter 5 % ne suffit pas."
+  - id: q2
+    enonce: "Quel facteur n'est pas compris dans la Durée prévue d'un ordre de travail Odoo ?"
+    choix:
+      - "Le temps de configuration"
+      - "La disponibilité, c'est-à-dire les pannes à venir"
+      - "L'efficacité du poste"
+      - "La durée de l'opération"
+    reponse: 1
+    explication: "La disponibilité se calcule à côté : on divise la durée prévue par le taux attendu."
+  - id: q3
+    enonce: "Découpe : 30 h pour 40 h. Presse : 81,3 h pour 77 h. Emballage : 38 h pour 40 h. Où agir en premier ?"
+    choix:
+      - "À la découpe, qui a de la place"
+      - "À l'emballage, dernière étape"
+      - "Partout à la fois"
+      - "À la presse, dont le taux de charge est le plus élevé"
+    reponse: 3
+    explication: "La presse dépasse 100 %. Une heure gagnée ailleurs ne permet pas de livrer plus."
+  - id: q4
+    enonce: "La vue d'ensemble montre l'emballage presque vide, mais l'analyse des ordres de travail lui donne 38 heures. Pourquoi ?"
+    choix:
+      - "Le graphique ne compte pas les ordres de travail bloqués par l'opération précédente"
+      - "L'emballage n'a pas de calendrier"
+      - "L'analyse compte les ordres terminés"
+      - "Le graphique est en minutes"
+    reponse: 0
+    explication: "Un poste en fin de gamme attend les autres. Ses ordres sont à l'état Bloqué, absents de ce graphique."
+  - id: q5
+    enonce: "Vous corrigez le temps d'une opération, mais la charge de la semaine ne bouge pas. Que manque-t-il ?"
+    choix:
+      - "Un redémarrage du serveur"
+      - "La clôture des ordres"
+      - "La mise à jour de la nomenclature sur les ordres déjà confirmés"
+      - "Un nouveau calendrier"
+    reponse: 2
+    explication: "Un ordre confirmé garde sa durée jusqu'au bouton Mettre à jour la nomenclature."

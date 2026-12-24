@@ -1,0 +1,178 @@
+id: planification-03
+module: planification
+niveau: intermediaire
+cible: Conf
+ordre: 3
+titre: "Affecter selon le contrat et la disponibilité"
+duree_minutes: 30
+xp: 45
+lab: planification-deb-1
+contenu: |
+  ## Le besoin : le nom est sur le planning, la personne non
+  Harmattan Scènes, à Cocody, installe des spectacles. L'équipe compte des permanents, des temps partiels et
+  des contrats courts. Samedi dernier, trois postes étaient remplis dans Odoo. Le premier technicien avait un
+  contrat terminé la veille. Le deuxième était en congé. Le troisième était sur un autre site à la même heure.
+
+  La directrice demande : « Pourquoi Odoo nous a-t-il laissés faire ? » Parce qu'il avertit plus qu'il
+  n'interdit. Votre travail est d'organiser les données, les droits et la vérification finale. Planification
+  est une application **Enterprise**.
+  ## Le mécanisme : ce qui rend une personne disponible
+  Quatre informations se combinent.
+
+  Le **contrat** donne une date de début et, parfois, une date de fin. Ces dates sont sur la fiche de
+  l'employé, avec l'horaire de travail.
+
+  L'**horaire de travail** donne les heures prévues.
+
+  Les **congés** retirent des heures, une fois validés.
+
+  Les **postes déjà affectés** occupent la personne. Chaque poste a un taux d'occupation. Deux postes à 50 %
+  peuvent se superposer. Au-delà de 100 % au même moment, Odoo signale un conflit.
+  ## Avertir n'est pas bloquer
+  Nous avons testé quatre cas sur une base réelle.
+
+  Un poste placé **pendant un congé validé** : Odoo l'enregistre, affiche un avertissement et compte 0 heure.
+
+  Un poste placé **pendant un congé demandé**, non validé : Odoo l'enregistre avec un avertissement différent,
+  et compte les heures normalement.
+
+  Un poste placé **après la fin du contrat** : Odoo l'enregistre et compte 0 heure.
+
+  Deux postes à 100 % **au même moment** : Odoo les enregistre et les signale en conflit.
+
+  Conclusion : aucun de ces cas n'est refusé. La planification manuelle demande donc une relecture.
+  L'avertissement de congé ne concerne que les postes présents et à venir : il ne sert pas à auditer le passé.
+  ## Ce que la planification automatique respecte
+  **Planifier automatiquement** est plus stricte que la main. Elle ne prend que des personnes qui ont le rôle,
+  en préférant celles dont c'est le rôle par défaut. Elle écarte les congés, les périodes hors contrat, les
+  postes hors horaire et les surcharges.
+
+  Elle choisit ensuite au hasard parmi les personnes possibles. Deux essais peuvent donner deux résultats.
+  Elle ne connaît ni l'équité, ni le trajet, ni « jamais deux nuits de suite ». Si une règle de ce type
+  existe, écrivez-la et vérifiez-la à la main.
+
+  Quand personne ne convient, le poste reste ouvert et Odoo le dit. C'est une information utile : il manque
+  quelqu'un, ou une fiche est mal réglée.
+  ## Le calcul : la capacité réelle
+  Il faut deux techniciens de 8 h à 17 h, du lundi au vendredi. Avec 8 heures comptées par poste, le besoin
+  est 2 × 5 × 8 = 80 heures.
+
+  L'équipe a trois personnes. Ali est à 40 heures, avec l'horaire de bureau. Bintou est à 20 heures : de 8 h à
+  12 h, chaque jour. Charles est à 36 heures, en horaire flexible. Total théorique : 40 + 20 + 36 = 96 heures.
+  Tout semble aller.
+
+  Ali prend deux jours de congé : 96 − 16 = 80 heures. Encore juste, en apparence.
+
+  Mais Bintou ne travaille pas l'après-midi. Sur un poste de 8 h à 17 h, Odoo ne lui compte que 4 heures.
+  Pendant les congés d'Ali, il manque donc quelqu'un chaque après-midi. Le total des heures ne suffit pas :
+  regardez la couverture, heure par heure.
+
+  Deux réponses possibles : découper le besoin en postes du matin et de l'après-midi, ou trouver un renfort
+  pour deux jours.
+  ## Le geste : préparer une semaine fiable
+  1. Vérifiez avec le service du personnel les dates de contrat et les horaires des personnes concernées.
+  2. Traitez les congés en attente avant de planifier. Un congé non validé compte comme du temps disponible.
+  3. Créez d'abord les postes **sans personne** : ils décrivent le besoin.
+  4. Lancez **Planifier automatiquement**, ou affectez à la main.
+  5. Dans la vue **Par ressource**, lisez la barre de chaque personne : heures planifiées par rapport aux
+     heures disponibles.
+  6. Utilisez les filtres **Postes en conflit**, **Employés en congé** et **Postes ouverts**. Traitez chaque
+     ligne.
+  7. Cherchez les postes à 0 heure : contrat terminé, congé ou horaire inadapté.
+  8. Publiez la semaine.
+  ## Les droits : qui voit quoi
+  Le responsable du planning a besoin du groupe **Administrateur** de Planification pour créer des postes. Ce
+  groupe ne donne pas accès aux contrats. Lors de notre essai, un utilisateur limité à ce groupe ne pouvait ni
+  lire la fin de contrat, ni modifier les rôles sur la fiche de l'employé. Odoo réserve ces données aux droits
+  de l'application Employés.
+
+  C'est une bonne protection, mais elle crée un trou : celui qui planifie ne voit pas pourquoi un poste vaut 0
+  heure. Ne réglez pas cela en donnant tous les droits sur le personnel. Mettez plutôt en place un échange
+  simple : chaque mois, le service du personnel transmet la liste des contrats qui finissent dans les 60
+  jours.
+
+  Un employé, lui, ne voit que ses postes publiés et les postes à prendre.
+  ## Du planning à la paie : une décision, pas un détail
+  Le planning dit ce qui est **prévu**. La présence dit ce qui est **fait**. Avec les applications de paie
+  Enterprise, Odoo peut construire les prestations à partir du planning. C'est commode si le prévu et le
+  réalisé sont presque toujours les mêmes.
+
+  Si les équipes finissent souvent plus tard, ce choix paiera des heures fausses. Dans tous les cas, les
+  heures supplémentaires, les repos et les nuits sont des paramètres à valider avec un juriste ou un
+  spécialiste de la paie. Faites écrire la règle avant de l'activer.
+  ## À vous de jouer
+  Mercredi, vous trouvez ceci pour samedi. Poste 1 : Désiré, 0 heure, aucun congé. Poste 2 : Sonia, 8 heures,
+  avec l'avertissement « a demandé des congés ». Poste 3 : Karim, 8 heures, en conflit avec un poste sur un
+  autre site. Dans quel ordre agissez-vous ?
+
+  La correction : commencez par Karim, car l'erreur est certaine. L'un des deux postes doit changer de nom.
+  Puis Sonia : sa demande n'est pas décidée. Obtenez une réponse de son responsable aujourd'hui. Si le congé
+  est accepté, le poste tombera à 0 heure et il faudra la remplacer. Enfin Désiré : 0 heure sans congé fait
+  penser à une fin de contrat ou à un horaire sans samedi. Interrogez le service du personnel. Ne changez pas
+  l'horaire pour faire disparaître le zéro.
+  ## Bonne pratique : gérer les départs
+  Quand une personne quitte l'entreprise et que sa fiche est archivée, ses postes futurs deviennent des postes
+  ouverts. Le besoin n'est donc pas perdu. Faites relire les postes ouverts juste après chaque départ.
+
+  Pour un contrat qui finit bientôt, n'attendez pas l'archivage. Planifiez les postes suivants sans nom.
+  ## Erreur à éviter : faire confiance au total
+  « 80 heures nécessaires, 80 heures disponibles, c'est bon. » Ce raisonnement oublie les rôles, les moments
+  et les congés en attente. Contrôlez toujours trois choses : la bonne compétence, au bon moment, pour une
+  personne réellement présente.
+  ## Au client : comment lui expliquer
+  Dites-lui : « Odoo vous montre les problèmes, il ne vous interdit pas de les ignorer. Un responsable a
+  parfois une bonne raison de passer outre. En échange, quelqu'un doit relire les conflits, les congés et les
+  postes à zéro avant chaque publication. »
+  ## À retenir
+  - Contrat, horaire, congés validés et postes existants déterminent la disponibilité.
+  - L'affectation manuelle avertit, elle ne bloque pas.
+  - La planification automatique est plus stricte, mais ignore vos règles d'équité.
+  - Un congé en attente compte encore comme du temps disponible.
+  - Un total d'heures suffisant ne garantit pas la couverture.
+  - Les droits de planification ne donnent pas accès aux contrats.
+questions:
+  - id: q1
+    enonce: "Un technicien est planifié la semaine prochaine, mais son poste affiche 0 heure et aucun congé. Quelle piste suivez-vous d'abord ?"
+    choix:
+      - "Le poste n'est pas publié"
+      - "Son rôle a la mauvaise couleur"
+      - "Un collègue a demandé son poste"
+      - "Son contrat est peut-être terminé, ou son horaire ne couvre pas ce moment"
+    reponse: 3
+    explication: "En dehors du contrat ou de l'horaire, Odoo enregistre le poste et compte 0 heure."
+  - id: q2
+    enonce: "Une employée a demandé un congé, qui attend une réponse. Que fait Odoo si vous l'affectez ce jour-là ?"
+    choix:
+      - "Il refuse d'enregistrer le poste"
+      - "Il enregistre le poste, avertit, et compte les heures normalement"
+      - "Il accepte le congé automatiquement"
+      - "Il compte 0 heure sans rien dire"
+    reponse: 1
+    explication: "Seul un congé validé retire les heures. D'où l'intérêt de traiter les demandes avant de planifier."
+  - id: q3
+    enonce: "La planification automatique donne deux nuits de suite au même agent, contre la règle interne. Que concluez-vous ?"
+    choix:
+      - "Odoo ne connaît pas cette règle : il faut la vérifier à la main avant de publier"
+      - "Le rôle de l'agent est faux"
+      - "La fonction ne marche pas la nuit"
+      - "Il faut désactiver les congés"
+    reponse: 0
+    explication: "L'outil respecte le rôle, l'horaire, les congés et la charge. Une règle interne de ce type reste à contrôler."
+  - id: q4
+    enonce: "Le responsable du planning demande à voir les dates de contrat. Il n'a aucun droit sur le personnel. Quelle réponse est la plus mesurée ?"
+    choix:
+      - "Lui donner tous les droits de l'application Employés"
+      - "Lui prêter le compte du service du personnel"
+      - "Organiser l'envoi régulier des fins de contrat par le service du personnel"
+      - "Lui dire que ces dates n'existent pas dans Odoo"
+    reponse: 2
+    explication: "Il a besoin d'une information précise, pas de tout le dossier du personnel."
+  - id: q5
+    enonce: "Il faut couvrir 8 h à 17 h. Une employée travaille de 8 h à 12 h. Un collègue veut lui donner le poste entier, « puisqu'il lui reste des heures ». Que répondez-vous ?"
+    choix:
+      - "D'accord, le total d'heures est suffisant"
+      - "D'accord, si le poste est publié"
+      - "Non, une personne à temps partiel ne se planifie pas"
+      - "Non, l'après-midi ne serait pas couvert : il faut découper le poste ou ajouter quelqu'un"
+    reponse: 3
+    explication: "Odoo ne lui compterait que 4 heures. Il reste un trou de 13 h à 17 h."

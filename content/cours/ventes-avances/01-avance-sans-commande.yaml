@@ -1,0 +1,168 @@
+id: ventes-avances-01
+module: ventes-avances
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Un client verse de l'argent sans avoir rien commandé"
+duree_minutes: 20
+xp: 30
+lab: ventes-avances-deb-1
+contenu: |
+  ## Le besoin : de l'argent en caisse, mais aucune commande
+  Mme Bamba entre chez Climat & Froid Koumassi avec 500 000 FCFA. Elle veut réserver un climatiseur, mais n'a
+  pas encore choisi le modèle. La caissière prend l'argent, écrit un reçu sur un carnet et range les billets.
+  Trois semaines plus tard, Mme Bamba revient. La caissière est en congé, le carnet est introuvable et
+  personne ne sait combien elle a versé.
+
+  Cette situation est courante en Côte d'Ivoire : on verse pour réserver, pour bloquer un prix ou pour payer
+  petit à petit. L'entreprise **doit** alors cet argent au client, en marchandise ou en remboursement. Il faut
+  donc l'enregistrer tout de suite, au bon nom, avec une phrase qui dit pourquoi il est là.
+
+  À l'assistance, vous répondrez souvent à cette question : « Le client a payé, mais je ne peux pas créer de
+  facture. Je fais quoi ? » La réponse tient en une phrase : on enregistre un **paiement client**, sans
+  facture.
+
+  ## Le mécanisme : un paiement qui attend sa facture
+  Dans Odoo, un paiement client est un document à part entière (`account.payment`). Il n'a pas besoin d'une
+  facture pour exister. Il porte le client, le montant, la date, le journal et un **Mémo**.
+
+  Une fois confirmé, il diminue ce que le client vous doit. Si le client ne devait rien, son solde devient
+  **négatif** : -500 000 FCFA signifie que l'entreprise lui doit 500 000 FCFA. Ce signe surprend au début.
+  Retenez-le ainsi :
+  - solde positif : le client nous doit de l'argent ;
+  - solde négatif : nous devons de l'argent ou de la marchandise au client.
+
+  Quand une facture arrivera, Odoo proposera d'utiliser cette avance pour la payer. Rien n'est perdu, rien
+  n'est à ressaisir.
+
+  ## Avance, acompte : deux mots à ne pas mélanger
+  Dans la vie courante, on dit l'un pour l'autre. Dans Odoo, la différence change le geste à faire.
+  - Une **avance** est versée sans commande ni facture. On enregistre un paiement, et c'est tout.
+  - Un **acompte** est lié à une commande précise : « 30 % à la commande ». On établit alors une **facture
+    d'acompte**, que le client paie. C'est le sujet d'un autre chapitre.
+
+  Posez toujours la question : « Le client a-t-il une commande dans Odoo ? » Si la réponse est non, vous êtes
+  devant une avance.
+
+  ## Pas à pas : enregistrer l'avance de Mme Bamba
+  1. *Comptabilité › Clients › Paiements*, puis **Nouveau**.
+  2. **Type de paiement** : choisissez **Recevoir**. Envoyer sert à faire sortir de l'argent.
+  3. **Client** : cherchez Mme Bamba par son nom, puis vérifiez son téléphone. S'il y a deux fiches presque
+     identiques, arrêtez-vous et demandez laquelle est la bonne.
+  4. **Montant** : 500 000. **Date** : le jour où l'argent a été reçu, pas celui de la saisie.
+  5. **Journal** : Espèces, Banque ou Mobile Money, selon la façon dont le client a payé.
+  6. **Mémo** : « Avance climatiseur, reçu n° 214 ». Cette phrase sera lue dans trois mois par quelqu'un qui
+     n'était pas là.
+  7. Cliquez sur **Confirmer**. Le paiement passe à **En cours de traitement**.
+
+  Imprimez ensuite le reçu depuis le paiement et remettez-le au client.
+
+  ## Retrouver une avance quelques semaines plus tard
+  Trois chemins mènent au même paiement. Choisissez selon ce que l'on vous donne.
+  - Vous avez le **nom** : ouvrez *Comptabilité › Clients › Paiements* et cherchez le client.
+  - Vous avez le **numéro du reçu** : cherchez-le dans le Mémo.
+  - Vous voulez **tout l'historique** : *Comptabilité › Analyse › Rapports partenaires › Grand livre
+    partenaires*, puis dépliez la ligne du client. Vous y lisez ses factures, ses paiements et son solde.
+
+  Le grand livre partenaires est le plus sûr quand un client a versé plusieurs fois : il montre la suite
+  complète, dans l'ordre.
+
+  ## Exemple chiffré : trois versements, un seul solde
+  Mme Bamba verse 500 000 FCFA le 3, puis 150 000 le 10 et 100 000 le 24. Elle n'a rien commandé.
+  - Total versé : 500 000 + 150 000 + 100 000 = 750 000 FCFA.
+  - Solde de sa fiche : -750 000 FCFA. L'entreprise lui doit ce montant.
+
+  Elle choisit enfin un climatiseur à 690 000 FCFA toutes taxes comprises. Une fois la facture payée avec ses
+  avances, il lui reste 750 000 - 690 000 = 60 000 FCFA. Cet argent est toujours à elle.
+
+  ## Cas particuliers
+  - **Quelqu'un paie pour un autre** : un frère verse pour Mme Bamba. L'avance va sur la fiche de Mme Bamba,
+    et le Mémo précise « versé par M. Issa Bamba ».
+  - **Le client est nouveau** : créez d'abord sa fiche, avec son téléphone. Une avance sans client est
+    impossible à rendre.
+  - **Paiement par Mobile Money** : notez la référence de la transaction dans le Mémo. C'est la preuve que le
+    client montrera.
+  - **Erreur de montant** : on ne crée pas un deuxième paiement « pour corriger ». On ouvre le paiement, on
+    clique sur **Remettre en brouillon**, on corrige, puis on confirme.
+  - **Paiement saisi deux fois** : on ne supprime pas le doublon. On le remet en brouillon, puis on clique sur
+    **Annuler**. La trace reste, et l'argent n'est compté qu'une fois.
+
+  ## À vous de jouer
+  Prenez une feuille et décidez, avant de lire la correction. Un lundi matin, trois personnes se présentent à
+  la caisse.
+  - M. Kouadio verse 200 000 FCFA. Il a une commande confirmée de 650 000 FCFA dans Odoo.
+  - Mme Fofana verse 80 000 FCFA. Elle veut « commencer à payer » un ventilateur, sans avoir choisi.
+  - Un jeune homme verse 150 000 FCFA « pour mon oncle, M. Traoré ». Il existe deux fiches Traoré.
+
+  La correction : le premier cas n'est **pas** une avance simple, puisqu'une commande existe. Transmettez-le
+  au vendeur, qui établira une facture d'acompte. Le deuxième est une avance : un paiement de type Recevoir,
+  avec le Mémo « Avance ventilateur ». Pour le troisième, demandez d'abord le téléphone de l'oncle, afin de
+  choisir la bonne fiche.
+
+  ## Bonne pratique : un Mémo qui se suffit à lui-même
+  Écrivez toujours l'objet et la référence du reçu : « Avance climatiseur, reçu n° 214 ». La raison : le Mémo
+  apparaît partout, dans la liste des paiements, dans le grand livre et au moment d'utiliser l'avance. Un Mémo
+  vide oblige à téléphoner au client pour savoir pourquoi il a payé.
+
+  ## Erreur à éviter : créer une fausse commande pour justifier l'argent
+  La caissière crée une commande avec un article « Divers » à 500 000 FCFA, juste pour enregistrer l'argent.
+  Symptôme : le chiffre d'affaires grossit, le magasinier voit une livraison à préparer et la TVA est calculée
+  sur une vente qui n'existe pas. Correctif : annulez cette commande et enregistrez un simple paiement.
+  L'argent est enregistré, et rien d'autre ne bouge.
+
+  ## Au client : comment lui expliquer son avance
+  « Votre versement est enregistré à votre nom, avec la date et le motif. Vous gardez ce reçu. Le jour où vous
+  choisissez votre appareil, nous déduisons cette somme de votre facture. Si vous changez d'avis, nous savons
+  exactement combien nous vous devons. »
+
+  ## À retenir
+  - Une avance est un paiement client sans facture : on ne crée ni commande ni facture.
+  - Un solde négatif veut dire que l'entreprise doit de l'argent au client.
+  - Le bon client, la bonne date et un Mémo clair suffisent à retrouver l'argent.
+  - Un paiement faux se corrige sur place : brouillon, correction, confirmation.
+questions:
+  - id: q1
+    enonce: "Un client verse 300 000 FCFA pour réserver un appareil. Il n'a ni commande ni facture. Que faites-vous ?"
+    choix:
+      - "Une commande avec un article « Divers » à 300 000 FCFA"
+      - "Une facture, puis son paiement"
+      - "Un paiement client de type Recevoir, à son nom, avec un Mémo clair"
+      - "Rien, on attend qu'il commande"
+    reponse: 2
+    explication: "Le paiement existe sans facture. Une fausse vente gonflerait le chiffre d'affaires et créerait une livraison."
+  - id: q2
+    enonce: "La fiche d'une cliente affiche un solde de -750 000 FCFA. Que lui dites-vous ?"
+    choix:
+      - "Nous vous devons 750 000 FCFA, en marchandise ou en remboursement"
+      - "Vous nous devez 750 000 FCFA"
+      - "Votre compte est bloqué"
+      - "Votre facture est en retard de 750 000 FCFA"
+    reponse: 0
+    explication: "Un solde client négatif signifie que le client a versé plus que ce qu'il doit."
+  - id: q3
+    enonce: "M. Issa Bamba verse 100 000 FCFA pour l'appareil de sa sœur. Sur quelle fiche va le paiement ?"
+    choix:
+      - "Sur celle de M. Issa Bamba, puisqu'il a payé"
+      - "Sur une fiche « Divers »"
+      - "Sur celle de la caissière"
+      - "Sur celle de sa sœur, avec le nom du payeur dans le Mémo"
+    reponse: 3
+    explication: "L'avance servira à payer la facture de la sœur : elle doit être sur sa fiche. Le Mémo garde la trace du payeur."
+  - id: q4
+    enonce: "La caissière a confirmé 50 000 FCFA au lieu de 500 000. Quelle est la correction propre ?"
+    choix:
+      - "Créer un deuxième paiement de 450 000 FCFA"
+      - "Remettre le paiement en brouillon, corriger le montant, puis confirmer"
+      - "Supprimer la fiche du client"
+      - "Créer une facture de 450 000 FCFA"
+    reponse: 1
+    explication: "On corrige le document faux. Un deuxième paiement laisserait deux traces pour un seul versement."
+  - id: q5
+    enonce: "Un client a versé quatre fois en deux mois et demande le détail. Quel écran donne toute la suite, dans l'ordre ?"
+    choix:
+      - "La liste des articles"
+      - "Le tableau des commandes à facturer"
+      - "Le grand livre partenaires, ligne du client dépliée"
+      - "Les paramètres de la Comptabilité"
+    reponse: 2
+    explication: "Le grand livre partenaires montre les factures, les paiements et le solde du client, à la suite."

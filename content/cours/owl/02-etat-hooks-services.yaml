@@ -1,6 +1,7 @@
 id: owl-02
 module: owl
 niveau: intermediaire
+cible: Conf
 ordre: 2
 titre: État réactif, hooks et services
 duree_minutes: 18

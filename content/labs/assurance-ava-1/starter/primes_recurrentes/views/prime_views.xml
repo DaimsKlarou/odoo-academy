@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="prime_contrat_view_list" model="ir.ui.view">
+        <field name="name">prime.contrat.list</field>
+        <field name="model">prime.contrat</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="montant_prime"/>
+                <field name="periodicite"/>
+                <field name="date_debut"/>
+                <field name="date_fin"/>
+                <field name="etat"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="prime_contrat_view_form" model="ir.ui.view">
+        <field name="name">prime.contrat.form</field>
+        <field name="model">prime.contrat</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="etat" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="montant_prime"/>
+                        </group>
+                        <group>
+                            <field name="periodicite"/>
+                            <field name="date_debut"/>
+                            <field name="date_fin"/>
+                        </group>
+                    </group>
+                    <field name="echeance_ids" readonly="1">
+                        <list>
+                            <field name="date_echeance"/>
+                            <field name="montant"/>
+                            <field name="etat"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="prime_echeance_view_list" model="ir.ui.view">
+        <field name="name">prime.echeance.list</field>
+        <field name="model">prime.echeance</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="contrat_id"/>
+                <field name="date_echeance"/>
+                <field name="montant"/>
+                <field name="etat"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="prime_recu_view_list" model="ir.ui.view">
+        <field name="name">prime.recu.list</field>
+        <field name="model">prime.recu</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="contrat_id"/>
+                <field name="date_paiement"/>
+                <field name="montant"/>
+                <field name="moyen"/>
+                <field name="reference"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="prime_journal_view_list" model="ir.ui.view">
+        <field name="name">prime.journal.list</field>
+        <field name="model">prime.journal</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date_heure"/>
+                <field name="auteur_id"/>
+                <field name="operation"/>
+                <field name="contrat_id"/>
+                <field name="detail"/>
+                <field name="champ"/>
+                <field name="ancienne_valeur"/>
+                <field name="nouvelle_valeur"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="prime_contrat_action" model="ir.actions.act_window">
+        <field name="name">Contrats</field>
+        <field name="res_model">prime.contrat</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="prime_echeance_action" model="ir.actions.act_window">
+        <field name="name">Échéances</field>
+        <field name="res_model">prime.echeance</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="prime_recu_action" model="ir.actions.act_window">
+        <field name="name">Reçus</field>
+        <field name="res_model">prime.recu</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="prime_journal_action" model="ir.actions.act_window">
+        <field name="name">Journal d'audit</field>
+        <field name="res_model">prime.journal</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="prime_menu" name="Primes" sequence="5"/>
+    <menuitem id="prime_menu_contrat" name="Contrats" parent="prime_menu" action="prime_contrat_action" sequence="10"/>
+    <menuitem id="prime_menu_echeance" name="Échéances" parent="prime_menu" action="prime_echeance_action"
+              sequence="20"/>
+    <menuitem id="prime_menu_recu" name="Reçus" parent="prime_menu" action="prime_recu_action" sequence="30"/>
+    <menuitem id="prime_menu_journal" name="Journal d'audit" parent="prime_menu" action="prime_journal_action"
+              sequence="40"/>
+</odoo>

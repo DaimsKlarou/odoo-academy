@@ -1,6 +1,7 @@
 id: recrutement-02
 module: recrutement
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Entretiens, refus et proposition
 duree_minutes: 13

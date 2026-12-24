@@ -1,6 +1,7 @@
 id: modules-sur-mesure-deb-1
 module: modules-sur-mesure
 niveau: debutant
+cible: Dev
 titre: Créer un suivi des demandes d'intervention sur mesure
 xp: 450
 odoo_modules: [contacts]

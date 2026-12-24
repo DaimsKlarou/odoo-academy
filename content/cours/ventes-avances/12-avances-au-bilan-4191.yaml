@@ -1,0 +1,170 @@
+id: ventes-avances-12
+module: ventes-avances
+niveau: intermediaire
+cible: Conf
+ordre: 12
+titre: "Présenter les avances au bilan : le compte 4191 et la clôture"
+duree_minutes: 30
+xp: 45
+lab: ventes-avances-int-1
+contenu: |
+  ## Le besoin : un bilan qui dit la vérité
+  L'expert-comptable de Climat & Froid Koumassi relit le bilan au 31 décembre. Il lit « Clients : 48 000 000
+  FCFA » à l'actif et demande : « Où sont les avances ? » Elles sont dedans, en moins. Le bilan affiche donc
+  trop peu de créances et ne montre aucune dette envers les clients.
+
+  Or une avance reçue est une **dette**. Le plan SYSCOHADA prévoit pour elle un compte de passif : `4191`
+  Clients, avances et dépôts reçus. Odoo ne l'utilise pas tout seul pour un paiement. Le consultant doit
+  connaître cette limite et proposer un traitement simple, avec le comptable.
+
+  ## Le mécanisme : ce que fait Odoo, ce que veut le bilan
+  Un paiement client crédite toujours le compte de créance du client, `411100`. Pendant l'année, c'est
+  **pratique** : l'avance se propose sur les factures et le solde du client est juste.
+
+  À la clôture, c'est **insuffisant** : on ne doit pas compenser la dette envers un client avec la créance sur
+  un autre. Il faut montrer les deux montants entiers, l'un à l'actif, l'autre au passif.
+
+  Il y a donc deux besoins différents. Le suivi quotidien se fait sur `411100`. La présentation de fin de
+  période se fait sur `4191`.
+
+  ## Trois solutions, de la plus simple à la plus lourde
+  - **Écriture de clôture, extournée le lendemain.** On déplace les avances ouvertes vers `4191` au 31
+    décembre, puis on revient au 1er janvier. Aucun développement, aucun effet sur le quotidien. C'est la
+    solution à proposer d'abord.
+  - **Compte d'acompte sur les factures d'acompte.** Le paramètre **Compte d'acompte** envoie la ligne
+    d'acompte en `4191`. Il ne traite que les factures d'acompte, pas les avances sans facture.
+  - **Développement.** Un paiement marqué « avance » crédite directement `4191`. Il faut alors programmer
+    aussi le retour vers `411100` à chaque imputation. C'est coûteux, et réservé à ceux qui ont beaucoup
+    d'avances.
+
+  ## Pas à pas : l'écriture de clôture
+  1. Terminez d'abord les imputations. Reclasser une avance déjà consommée fausserait le bilan.
+  2. Exportez la liste des avances ouvertes au 31 décembre, **client par client**.
+  3. *Comptabilité › Comptabilité › Pièces comptables › Nouveau*, journal **Opérations diverses**, date du 31
+     décembre.
+  4. Pour chaque client : débit `411100` avec le client, crédit `419100` avec le même client.
+  5. Référence : « Reclassement des avances clients au 31/12 ». Comptabilisez.
+  6. Cliquez sur **Extourner**, avec la date du 1er janvier. L'extourne est programmée et sera comptabilisée à
+     cette date.
+  7. Contrôlez le bilan : clients à l'actif sans les avances, avances au passif.
+
+  Ne lettrez **pas** l'écriture de clôture avec les avances. Elle se lettrera avec son extourne. Les avances
+  d'origine doivent rester ouvertes pour l'année suivante.
+
+  ## Exemple chiffré : avant et après
+  Au 31 décembre, après imputations : factures à encaisser 53 800 000 FCFA, avances ouvertes 4 300 000, avoirs
+  non utilisés 1 500 000.
+  - Avant : « Clients » = 53 800 000 - 4 300 000 - 1 500 000 = 48 000 000 à l'actif, rien au passif.
+  - Écriture : débit `411100` 4 300 000, crédit `419100` 4 300 000.
+  - Après : « Clients » = 52 300 000 à l'actif, et 4 300 000 d'avances au passif.
+  - Contrôle : 52 300 000 - 4 300 000 = 48 000 000. Le résultat de l'année n'a pas changé d'un franc.
+
+  Le total du bilan augmente de 4 300 000 FCFA des deux côtés. La banque, qui lit les dettes, voit enfin la
+  réalité. Demandez au comptable s'il veut aussi reclasser les 1 500 000 d'avoirs ; ils relèvent d'un autre
+  compte de la même famille, `4198`.
+
+  ## Contrôler le 1er janvier
+  Le lendemain, vérifiez trois choses.
+  - L'extourne est **comptabilisée** : `419100` est revenu à zéro.
+  - Les lignes de `411100` de l'écriture et de son extourne sont lettrées entre elles.
+  - Sur une facture de janvier, les avances d'origine sont toujours proposées dans les Crédits en circulation.
+
+  Si une avance a disparu de cette liste, quelqu'un l'a lettrée avec l'écriture de clôture. Annulez ce
+  lettrage.
+
+  ## Cas particuliers
+  - **Situation intermédiaire** : la banque demande un bilan au 30 juin. Le même traitement s'applique, avec
+    une extourne au 1er juillet.
+  - **Compte non lettrable** : `419100` n'autorise pas le lettrage par défaut. Ce n'est pas gênant pour une
+    écriture extournée.
+  - **Plusieurs sociétés** : une écriture par société, jamais une écriture globale.
+  - **Acomptes sur factures** : s'ils sont déjà en `419100` par le paramètre, ne les reclassez pas une
+    deuxième fois.
+  - **TVA** : une avance simple n'en contient pas dans Odoo. Le traitement fiscal reste l'affaire de
+    l'expert-comptable.
+
+  ## À vous de jouer
+  Au 31 décembre, un client a trois avances ouvertes : 900 000 FCFA (client A), 250 000 (client B) et 1 100
+  000 (client C). Le client C a aussi une facture ouverte de 1 500 000 FCFA. Quel montant passez-vous en
+  `419100` ?
+
+  La correction commence par une question : l'avance du client C concerne-t-elle sa facture ? Si oui, on
+  l'impute d'abord. La facture tombe à 400 000 FCFA et l'avance disparaît. On reclasse alors 900 000 + 250 000
+  = 1 150 000 FCFA.
+
+  Si non, par exemple parce que l'avance porte sur une autre commande, on reclasse les trois : 2 250 000 FCFA.
+  Les deux réponses sont valables ; ce qui compte est la **preuve**. Gardez avec l'écriture la liste
+  nominative et la raison de chaque choix. C'est ce que demandera un contrôleur, deux ans plus tard, à
+  quelqu'un qui n'était pas là.
+
+  Vérifiez enfin l'extourne : même montant, sens inverse, date du 1er janvier. Une écriture de clôture sans
+  extourne programmée est le premier oubli à chercher en février.
+
+  ## Bonne pratique : une procédure écrite, avec le nom du responsable
+  Rédigez une page : qui exporte la liste, qui passe l'écriture, qui contrôle l'extourne. La raison : ce geste
+  a lieu une fois par an. Sans procédure, il sera refait de mémoire par quelqu'un d'autre, et l'extourne sera
+  oubliée.
+
+  ## Erreur à éviter : changer le compte du client
+  Un consultant remplace `411100` par `419100` comme compte de créance sur la fiche des clients qui versent
+  des avances. Symptôme : leurs factures partent aussi en `4191`, qui n'est pas un compte de créance.
+  L'échéancier clients les oublie et personne ne les relance. Correctif : remettez `411100` sur les fiches et
+  reclassez les écritures déjà passées.
+
+  ## Au client : comment lui expliquer
+  « Pendant l'année, l'avance reste sur le compte de votre client : c'est ce qui permet de l'utiliser en un
+  clic. Une fois par an, nous la montrons au bilan comme une dette, puis nous revenons au fonctionnement
+  normal le lendemain. Votre résultat ne change pas. »
+
+  ## À retenir
+  - Une avance reçue est une dette : elle se présente au passif, en `4191`.
+  - Odoo la garde sur `411100`, ce qui est utile au quotidien.
+  - La solution simple : reclassement au 31 décembre, extourne au 1er janvier.
+  - L'écriture de clôture ne se lettre jamais avec les avances d'origine.
+  - Le résultat ne change pas ; le total du bilan augmente des deux côtés.
+questions:
+  - id: q1
+    enonce: "Pourquoi reclasser les avances en 4191 à la clôture ?"
+    choix:
+      - "Pour payer moins de TVA"
+      - "Pour augmenter le résultat"
+      - "Pour montrer au passif ce que l'entreprise doit à ses clients, sans compenser avec les créances"
+      - "Pour fermer les comptes clients"
+    reponse: 2
+    explication: "La créance sur un client et la dette envers un autre ne se compensent pas dans le bilan."
+  - id: q2
+    enonce: "L'écriture de clôture débite 411100 et crédite 419100 de 4 300 000 FCFA. Quel est l'effet sur le résultat de l'année ?"
+    choix:
+      - "Aucun"
+      - "Il baisse de 4 300 000 FCFA"
+      - "Il augmente de 4 300 000 FCFA"
+      - "Il dépend de la TVA"
+    reponse: 0
+    explication: "Les deux comptes sont des comptes de bilan. Aucune charge ni aucun produit n'est touché."
+  - id: q3
+    enonce: "En janvier, une avance n'est plus proposée sur les factures du client. Quelle est la cause probable ?"
+    choix:
+      - "L'année a changé"
+      - "Le compte 419100 est archivé"
+      - "Le client n'a plus de vendeur"
+      - "L'avance a été lettrée avec l'écriture de clôture"
+    reponse: 3
+    explication: "L'écriture de clôture doit se lettrer avec son extourne. L'avance d'origine reste ouverte."
+  - id: q4
+    enonce: "Le paramètre « Compte d'acompte » est réglé sur 419100. Quelles sommes traite-t-il ?"
+    choix:
+      - "Tous les paiements des clients"
+      - "Seulement les lignes des factures d'acompte"
+      - "Les avances sans facture"
+      - "Les avoirs"
+    reponse: 1
+    explication: "Un paiement sans facture crédite toujours le compte de créance du client."
+  - id: q5
+    enonce: "Un consultant propose de mettre 419100 comme compte de créance sur certaines fiches clients. Que répondez-vous ?"
+    choix:
+      - "Bonne idée, c'est automatique"
+      - "D'accord, mais seulement pour les particuliers"
+      - "Non : leurs factures quitteraient aussi le compte 411100 et sortiraient de l'échéancier"
+      - "Non : Odoo supprimerait les clients"
+    reponse: 2
+    explication: "Le compte de la fiche sert aux factures comme aux paiements. On ne peut pas séparer les deux ainsi."

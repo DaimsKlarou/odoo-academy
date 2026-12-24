@@ -1,6 +1,7 @@
 id: inventaire-07
 module: inventaire
 niveau: intermediaire
+cible: Conf
 ordre: 7
 titre: Valorisation du stock et coûts logistiques
 duree_minutes: 30

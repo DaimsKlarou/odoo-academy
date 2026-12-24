@@ -1,0 +1,33 @@
+id: qualite-deb-1
+module: qualite
+niveau: debutant
+cible: Jr
+titre: Contrôler chaque étape d'une usine d'embouteillage d'eau
+xp: 450
+odoo_modules: [l10n_ci, mrp, quality_control]
+versions: [19]
+
+ticket:
+  client: Les Eaux d'Akandjé SARL
+  commune: Bingerville
+  interlocuteur: Mme Solange Adou, responsable qualité
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nous embouteillons de l'eau. Aujourd'hui, seule l'étiquette est contrôlée dans Odoo. Je voudrais un contrôle à chaque étape :
+    - À la réception : l'aspect des préformes PET (réussite ou échec), à chaque arrivage. Si l'arrivage est mauvais, il doit partir en Quarantaine. Les autres articles reçus ne sont pas concernés.
+    - À la réception aussi : le filetage des bouchons (réussite ou échec), mais une seule fois par semaine. Les arrivages sont nombreux et le fournisseur est sérieux.
+    - À la fabrication : le volume de la bouteille de 1,5 L, mesuré à chaque ordre. La norme est 1,50 L. Nous acceptons de 1,48 L à 1,52 L, pas au-delà.
+    - À la livraison : un seul contrôle pour toute la livraison, quels que soient les articles : palettes filmées et étiquetées.
+    Pour vérifier que cela marche, lancez un ordre de fabrication de 500 bouteilles. L'atelier a mesuré 1,51 L. Terminez l'ordre.
+    Dernier point, urgent : l'arrivage AR-0412 de 8 000 étiquettes attend sur le quai. Le numéro de lot y est illisible, tout est à refuser. Rien ne doit entrer au stock normal : mettez les 8 000 étiquettes en Quarantaine et terminez la réception. Ouvrez l'alerte à partir du contrôle. Confiez-la à M. Yao Brindou, avec la cause « Qualité des composants » et l'action corrective convenue : le fournisseur reprend le lot et réimprime sous 5 jours. Ne clôturez pas l'alerte : nous attendons encore les nouvelles étiquettes.
+
+objectifs:
+  - Contrôler l'aspect des préformes à chaque réception, avec la Quarantaine en cas d'échec
+  - Contrôler les bouchons une fois par semaine
+  - Mesurer le volume à chaque ordre de fabrication, avec les bonnes tolérances
+  - Contrôler chaque livraison dans son ensemble
+  - Fabriquer 500 bouteilles et enregistrer la mesure de 1,51 L
+  - Refuser l'arrivage d'étiquettes et l'isoler en Quarantaine
+  - Ouvrir une alerte complète et la laisser ouverte

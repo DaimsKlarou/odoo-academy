@@ -1,0 +1,169 @@
+id: pilotage-05
+module: pilotage
+niveau: avance
+cible: RSI
+ordre: 5
+titre: "Mesurer l'effet d'une correction : avant et après"
+duree_minutes: 35
+xp: 50
+lab: pilotage-ava-2
+contenu: |
+  ## Le besoin : « ça va mieux » n'est pas une mesure
+  La Librairie Page Neuve expédie des colis à des écoles. En mai, elle a lancé trois corrections. En
+  septembre, le gérant demande : « Alors, ça marche ? » Le chef d'entrepôt répond : « Oui, ça va beaucoup
+  mieux. » Il le pense vraiment.
+
+  Sur cette réponse, la direction s'apprête à payer un second scanner à 1 900 000 FCFA. Votre rôle est de
+  vérifier avant. Une correction peut avoir marché, n'avoir rien changé, ou sembler avoir marché pour une tout
+  autre raison. Les trois cas demandent trois décisions différentes.
+  ## Le mécanisme : comparer ce qui est comparable
+  Une mesure avant et après repose sur quatre choses fixées **à l'avance** :
+  - **le même indicateur**, avec la même définition et la même source ;
+  - **deux périodes de même longueur**, sans événement exceptionnel ;
+  - **un point de départ mesuré**, pas reconstitué de mémoire ;
+  - **un seuil** : à partir de combien dira-t-on que cela a marché ?
+  Écrivez-les dans la ligne du plan d'action, le jour où l'action commence. Si l'on choisit la période après
+  avoir vu les chiffres, on trouve toujours une période qui arrange.
+  ## Pas à pas dans Odoo
+  1. Relisez la fiche de l'indicateur : que compte-t-on, qu'exclut-on ?
+  2. Ouvrez l'écran source. Pour les ventes : *Ventes › Analyse › Ventes*, ou la liste des commandes.
+  3. Filtrez la période « avant », puis retirez les données de test et les cas exclus par la définition.
+  4. Notez le numérateur, le dénominateur et le taux. Pas seulement le taux.
+  5. Refaites exactement les mêmes gestes pour la période « après ».
+  6. Enregistrez les deux recherches en favoris. Un autre doit pouvoir retrouver vos chiffres.
+  Si vous découvrez une donnée fausse, corrigez-la dans Odoo, notez-le, puis recalculez **les deux** périodes.
+  ## Un taux se pèse, il ne se moyenne pas
+  Pour une remise moyenne, le bon calcul est : total des remises ÷ total avant remise. La moyenne simple des
+  pourcentages donne le même poids à une ligne de 5 000 FCFA et à une ligne de 5 000 000.
+
+  Deux commandes suffisent à le voir : 100 000 FCFA avec 0 % de remise, 900 000 FCFA avec 20 %. La moyenne
+  simple dit 10 %. En réalité, 180 000 FCFA ont été remis sur 1 000 000, soit 18 %.
+
+  Méfiez-vous aussi des nombres bruts. « Nous avons dix ventes de plus » ne dit rien du taux de transformation
+  si l'on a envoyé trente devis de plus.
+  ## Exemple chiffré : l'amélioration qui n'existe pas
+  Le taux d'erreur de préparation est passé de 7 % à 5 % après l'arrivée d'un scanner. Bravo ? Découpons par
+  taille de commande.
+
+  Avant :
+  - petites commandes : 12 erreurs sur 400, soit 3 % ;
+  - grosses commandes : 30 erreurs sur 200, soit 15 % ;
+  - total : 42 sur 600, soit 7 %.
+  Après :
+  - petites commandes : 15 erreurs sur 500, soit 3 % ;
+  - grosses commandes : 15 erreurs sur 100, soit 15 % ;
+  - total : 30 sur 600, soit 5 %.
+  Dans chaque groupe, **rien n'a changé**. Le total baisse parce qu'il y a deux fois moins de grosses
+  commandes : les écoles ont fini leurs achats de rentrée. On appelle cela un effet de composition. Le scanner
+  n'y est pour rien. À la rentrée suivante, le taux remontera.
+  ## Chercher l'autre explication
+  Avant d'attribuer un résultat à une action, posez cinq questions :
+  - **La composition** a-t-elle changé : clients, zones, tailles, produits ?
+  - **La saison** : que s'est-il passé l'an dernier à la même période ?
+  - **Un autre événement** : tarif, départ, travaux, gros client perdu ?
+  - **La saisie** : a-t-on cessé de noter les erreurs ?
+  - **Le hasard** : l'écart dépasse-t-il les variations habituelles ?
+  Pour la dernière, regardez les six mois précédents. Si le taux variait déjà entre 37 % et 44 %, un passage
+  de 40 % à 42 % ne prouve rien.
+
+  Le découpage reste le geste le plus rentable. Refaites le calcul par zone, par équipe, par famille. Un effet
+  réel se voit en général dans chaque groupe où l'action a été appliquée.
+  ## Trois conclusions possibles, pas deux
+  - **Efficace** : l'indicateur a bougé au-delà du seuil, dans les groupes concernés, et aucune autre
+    explication ne tient. On en fait une règle.
+  - **Sans effet** : l'indicateur n'a pas bougé. On arrête, on revient à la cause.
+  - **Effet non démontré** : le total a bougé, mais une autre raison l'explique, ou les données ne suffisent
+    pas. On continue à mesurer autrement, sans dépenser plus.
+  La troisième conclusion demande du courage. Elle n'est pas un échec de l'équipe. Extrait de rapport : « Le
+  taux d'erreur global baisse de 7 % à 5 %. Par taille de commande, il est stable. La baisse vient de la fin
+  des achats de rentrée. L'effet du scanner n'est pas démontré. Je recommande de ne pas acheter le second
+  avant une mesure par taille, fin novembre. »
+  ## Chiffrer le gain et vérifier les effets de bord
+  Seconde correction : une photo du colis avant fermeture, testée sur les abonnements. Les erreurs y passent
+  de 7 % à 4 %, sur 600 colis par mois, et les volumes sont stables.
+  - Erreurs évitées : 600 × 3 % = 18 par mois.
+  - Coût d'une erreur, retour et nouvel envoi : 6 500 FCFA.
+  - Gain brut : 18 × 6 500 = 117 000 FCFA par mois.
+  - Coût de l'action : 40 000 FCFA de temps par mois.
+  - Gain net : 77 000 FCFA par mois.
+  Le gain se calcule sur le volume **d'après**, avec l'écart des taux. Et l'on retire ce que l'action coûte.
+  Une direction croit un chiffre modeste et démontré, rarement un chiffre énorme.
+
+  Une correction peut améliorer son indicateur et abîmer le voisin. La remise moyenne baisse : a-t-on perdu
+  des commandes ? Les retards baissent : a-t-on reporté les dates promises ? Associez à chaque indicateur un
+  **indicateur témoin**, qui ne doit pas se dégrader, et citez-le dans votre bilan.
+  ## À vous de jouer
+  Le délai moyen de réponse aux clients passe de 9 h à 6 h après une formation. En ligne, il est resté à 4 h.
+  Au guichet, il est resté à 14 h. Les demandes au guichet sont passées de la moitié à un cinquième du total.
+  Que concluez-vous ?
+
+  La correction : avant, 0,5 × 4 + 0,5 × 14 = 9 h. Après, 0,8 × 4 + 0,2 × 14 = 6 h. Chaque canal est stable :
+  seule la répartition a changé. L'effet de la formation n'est **pas démontré**.
+
+  Relisez votre bilan avec cette grille : mêmes définitions ? périodes de même longueur ? numérateur et
+  dénominateur écrits ? découpage fait ? autre explication cherchée ? conclusion parmi les trois ?
+  ## Bonne pratique : écrire le critère de succès avant
+  « Nous dirons que l'action a marché si les erreurs passent sous 5 % dans **chaque** taille de commande, au
+  30 septembre. » Écrite en mai, cette phrase évite une longue discussion en octobre, car personne ne peut
+  déplacer la ligne d'arrivée.
+  ## Erreur à éviter : croire celui qui a mené l'action
+  Le responsable veut que son idée ait réussi : c'est humain. Symptôme : il cite le seul chiffre qui monte.
+  Correctif : une autre personne fait la mesure, à partir de la fiche d'indicateur. Remerciez l'équipe pour
+  l'effort, puis montrez le découpage.
+  ## Au client : comment lui expliquer
+  « Vos erreurs ont baissé, c'est vrai. Mais elles ont baissé parce que vous avez envoyé moins de gros colis.
+  Sur chaque type de colis, rien n'a changé. Avant d'acheter un second scanner, mesurons deux mois de plus, au
+  bon endroit. »
+  ## À retenir
+  - Indicateur, périodes, point de départ et seuil se fixent avant l'action.
+  - Un taux moyen se calcule sur les totaux, pas sur les pourcentages.
+  - On découpe toujours : un total peut baisser sans que rien ne change.
+  - Trois conclusions : efficace, sans effet, effet non démontré.
+  - Le gain net retire le coût de l'action.
+  - Un indicateur témoin surveille les effets de bord.
+questions:
+  - id: q1
+    enonce: "Deux commandes : 100 000 FCFA sans remise et 900 000 FCFA à 20 %. Quelle est la remise moyenne ?"
+    choix:
+      - "10 %"
+      - "18 %"
+      - "20 %"
+      - "9 %"
+    reponse: 1
+    explication: "180 000 FCFA remis sur 1 000 000. La moyenne simple des pourcentages ignore la taille des commandes."
+  - id: q2
+    enonce: "Le taux d'erreur global baisse de 7 % à 5 %, mais il est stable pour les petites et pour les grosses commandes. Que s'est-il passé ?"
+    choix:
+      - "L'action a marché sur toutes les commandes"
+      - "Les chiffres sont faux"
+      - "Le taux des petites commandes a baissé"
+      - "La part des grosses commandes, plus risquées, a diminué"
+    reponse: 3
+    explication: "C'est un effet de composition : le mélange a changé, pas la qualité du travail."
+  - id: q3
+    enonce: "Une action commerciale est suivie de 10 ventes de plus et de 25 devis de plus. Le taux de transformation reste à 40 %. Que concluez-vous ?"
+    choix:
+      - "L'action n'a pas amélioré la transformation"
+      - "L'action est efficace : les ventes montent"
+      - "Le taux est mal calculé"
+      - "Il faut doubler l'action"
+    reponse: 0
+    explication: "25 devis de plus à 40 % donnent 10 ventes : la hausse vient du volume de devis, pas d'un meilleur taux."
+  - id: q4
+    enonce: "Une action évite 18 erreurs par mois à 6 500 FCFA et coûte 40 000 FCFA par mois. Quel est le gain net ?"
+    choix:
+      - "117 000 FCFA"
+      - "157 000 FCFA"
+      - "77 000 FCFA"
+      - "40 000 FCFA"
+    reponse: 2
+    explication: "18 × 6 500 = 117 000, moins 40 000 = 77 000 FCFA par mois."
+  - id: q5
+    enonce: "Le total s'améliore, mais une autre raison l'explique. Quelle décision proposez-vous ?"
+    choix:
+      - "Étendre l'action tout de suite"
+      - "Déclarer l'action efficace, par prudence"
+      - "Supprimer l'indicateur"
+      - "Conclure « effet non démontré » et mesurer autrement, sans nouvelle dépense"
+    reponse: 3
+    explication: "Étendre une action non démontrée coûte de l'argent. L'arrêter sans mesure fait peut-être perdre une bonne idée."

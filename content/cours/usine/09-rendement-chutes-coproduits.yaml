@@ -1,0 +1,165 @@
+id: usine-09
+module: usine
+niveau: intermediaire
+cible: Conf
+ordre: 9
+titre: "Rendement, chutes et coproduits : répartir le coût selon la valeur de vente"
+duree_minutes: 30
+xp: 45
+lab: usine-int-3
+contenu: |
+  ## Le besoin : combien coûte vraiment un mètre cube de planches ?
+  Scierie des Trois Rivières achète des grumes. D'un même tronc sortent des planches, des chevrons et de la
+  sciure. Le directeur vend tout, mais ne sait pas ce qu'il gagne sur chaque article. Son ancien tableau
+  mettait tout le coût sur les planches. Les chevrons semblaient gratuits, alors les vendeurs les bradaient.
+
+  Le chapitre « Produits dérivés » du module montre comment déclarer un sous-produit. Ici, vous apprenez à
+  **choisir la part de coût**, à la défendre devant un directeur financier, et à repérer les réglages qui font
+  disparaître de l'argent.
+  ## Le mécanisme : trois notions à ne pas mélanger
+  - Le **rendement matière** : ce qui sort de bon, divisé par ce qui entre. 10 m³ de grumes donnent 7 m³ de
+    bois scié : 70 %.
+  - La **chute** : matière perdue. Si elle n'a aucune valeur, son coût est porté par les bons produits.
+  - Le **coproduit** : un produit voulu et vendu, issu de la même opération. Le **sous-produit** a une valeur
+    faible.
+  Odoo n'a qu'un objet pour les deux derniers : l'onglet **Sous-produits** de la nomenclature, avec le champ
+  **Partage des coûts (%)**. C'est à vous de décider de la part. Odoo l'applique, il ne la calcule pas.
+
+  Attention au mot : dans *Fabrication › Analyse › Analyse de la production* (Enterprise), le **Taux de
+  rendement (%)** compare la quantité produite à la quantité **demandée**. Ce n'est pas le rendement matière.
+  ## La formule que Odoo applique
+  Coût total de l'ordre = composants consommés + temps des postes de travail. Puis :
+  - valeur d'un sous-produit = coût total × sa part, divisée par sa quantité ;
+  - valeur du produit principal = coût total × (100 % - somme des parts), divisée par sa quantité.
+  La somme des parts ne peut pas dépasser 100 %. Un sous-produit à 0 % entre en stock pour une valeur nulle :
+  c'est correct pour un déchet donné, faux pour un article vendu.
+  ## La méthode : répartir selon la valeur de vente
+  Le principe est simple : chacun porte le coût à proportion de ce qu'il rapporte.
+  1. Listez les produits sortis de **l'opération commune**, avec leur quantité habituelle.
+  2. Multipliez chaque quantité par le prix de vente hors taxes.
+  3. Si un produit demande encore du travail, retirez ce coût supplémentaire : on répartit la valeur **à la
+     sortie de l'opération commune**.
+  4. Divisez chaque valeur par le total : vous avez les parts.
+  5. Saisissez les parts des sous-produits dans la nomenclature. Le produit principal reçoit le reste.
+  Pourquoi pas le poids ou le volume ? Parce qu'un kilo de sciure ne vaut pas un kilo de planche. La
+  répartition au volume convient seulement quand les produits se vendent à des prix proches. La méthode
+  retenue pour les comptes est à valider avec l'expert-comptable, puis on ne la change plus sans raison.
+  ## Exemple chiffré : une grume, trois produits
+  Un ordre consomme 10 m³ de grumes à 90 000 FCFA, soit 900 000, et 4 heures de scie à 25 000, soit 100 000.
+  Coût total : 1 000 000 FCFA. Il en sort :
+  - 5 m³ de planches vendus 200 000 FCFA le m³ : 1 000 000 ;
+  - 2 m³ de chevrons vendus 150 000 FCFA : 300 000 ;
+  - 60 sacs de sciure vendus 1 000 FCFA : 60 000.
+  Valeur totale : 1 360 000 FCFA. Part des chevrons : 300 000 / 1 360 000 = 22,06 %. Part de la sciure : 4,41
+  %. Il reste 73,53 % pour les planches.
+
+  Coûts obtenus : planches 735 300 / 5 = **147 060 FCFA** le m³ ; chevrons 220 600 / 2 = **110 300** ; sciure
+  44 100 / 60 = **735** le sac.
+
+  Vérification : 735 300 + 220 600 + 44 100 = 1 000 000. Et chaque produit dégage la même marge, environ 26,5
+  % de son prix. C'est la signature de cette méthode.
+  ## Pas à pas dans Odoo
+  1. *Fabrication › Configuration › Paramètres* : activez **Sous-produits**.
+  2. Placez planches, chevrons et sciure dans une catégorie dont la **Méthode de coût** est *Coût moyen
+     (AVCO)*.
+  3. Dans la nomenclature des planches, onglet **Sous-produits** : ajoutez 2 m³ de chevrons et 60 sacs de
+     sciure.
+  4. Affichez la colonne **Partage des coûts (%)**, masquée au départ, et saisissez 22,06 et 4,41.
+  5. Produisez un ordre d'essai, puis ouvrez **Vue d'ensemble** depuis l'ordre : la répartition du coût par
+     produit s'affiche en bas. Lisez-la quand la quantité produite est égale à la quantité demandée : sinon,
+     ce bloc divise par la quantité demandée.
+  Les parts sont copiées sur l'ordre à sa création. Une modification de la nomenclature ne corrige pas les
+  ordres déjà terminés.
+  ## Les chutes et rebuts : où passe leur coût ?
+  Deux saisies, deux effets différents :
+  - L'opérateur a **consommé** 11 m³ au lieu de 10 : il corrige la quantité consommée. Le coût de l'ordre
+    monte, donc celui des planches aussi.
+  - L'opérateur déclare 1 m³ par le menu **Actions › Rebut** : la matière sort du stock, mais son coût **n'entre
+    pas** dans le coût de l'ordre.
+  Aucune des deux n'est fausse. Convenez d'une règle : la perte **normale** du procédé va dans la
+  consommation, la perte **accidentelle** (grume pourrie, erreur de coupe) va au rebut. Le coût de revient
+  reste comparable, et la liste des rebuts montre ce que les accidents coûtent.
+
+  Odoo n'a pas de champ « rendement attendu » sur la nomenclature. On met donc la perte normale dans la
+  quantité du composant : 10 m³ entrés pour 5 m³ de planches.
+  ## Cas particuliers
+  - **Les prix bougent** : si le chevron passe de 150 000 à 180 000 FCFA, sa part devient 360 / 1 420 = 25,35
+    %. Révisez les parts à date fixe, par exemple deux fois par an, pas à chaque vente.
+  - **Le sous-produit n'est pas sorti** : l'opérateur met sa quantité à zéro. Odoo ignore alors sa part, et le
+    produit principal porte tout.
+  - **La chute coûte à évacuer** : elle n'a pas de valeur. Gardez 0 % et suivez la dépense d'enlèvement à
+    part.
+  ## À vous de jouer
+  Une huilerie presse 1 000 kg de graines pour un coût total de 600 000 FCFA. Il en sort 400 kg d'huile vendue
+  1 500 FCFA le kg et 550 kg de tourteau vendu 200 FCFA le kg. Calculez la part du tourteau, le coût du kg
+  d'huile et le rendement matière.
+
+  La correction : huile 600 000, tourteau 110 000, total 710 000 FCFA. Part du tourteau : 110 / 710 = **15,49
+  %**. Coût de l'huile : 600 000 × 84,51 % / 400 = **1 268 FCFA** le kg. Rendement matière : 950 / 1 000 =
+  **95 %** ; en huile seule, 40 %. Les 50 kg manquants sont l'humidité et les pertes : demandez si c'est
+  habituel.
+  ## Bonne pratique : écrire la règle sur une page
+  Notez la méthode, les prix de référence, la date et le nom de celui qui l'a validée. La raison : dans un an,
+  quelqu'un demandera « pourquoi 22,06 % ? ». Sans la page, on discutera le chiffre au lieu de le mettre à
+  jour.
+  ## Erreur à éviter : un sous-produit resté en prix standard
+  La catégorie des chevrons est restée en *Prix standard*, la méthode par défaut. Symptôme : le coût des
+  planches baisse bien de 22,06 %, mais les chevrons n'entrent pas en stock à la valeur de cette part. Une
+  partie du coût n'est plus portée par aucun article. Correctif : vérifiez la **Méthode de coût** de tous les
+  produits sortants avant de saisir une part, puis comparez la somme des valeurs au coût de l'ordre.
+  ## Au client : comment lui expliquer
+  « Vos planches et vos chevrons sortent du même tronc. Le coût du tronc se partage donc entre eux, selon ce
+  que chacun rapporte. Vos chevrons ne sont pas gratuits : ils coûtent 110 300 FCFA. En dessous, vous perdez
+  de l'argent. »
+  ## À retenir
+  - Odoo applique les parts de coût ; c'est vous qui les calculez.
+  - La répartition selon la valeur de vente donne la même marge à chaque produit.
+  - Tous les produits sortants doivent être en coût moyen.
+  - Un rebut n'entre pas dans le coût de l'ordre, une surconsommation oui.
+  - Le taux de rendement d'Odoo compare au demandé, pas à la matière entrée.
+questions:
+  - id: q1
+    enonce: "Un ordre coûte 1 000 000 FCFA. Les chevrons ont une part de 22,06 % et il en sort 2 m³. Quel est leur coût au m³ ?"
+    choix:
+      - "220 600 FCFA"
+      - "150 000 FCFA"
+      - "441 200 FCFA"
+      - "110 300 FCFA"
+    reponse: 3
+    explication: "1 000 000 × 22,06 % = 220 600 FCFA, à diviser par 2 m³."
+  - id: q2
+    enonce: "L'opérateur déclare 1 m³ de grume pourrie par le menu Actions › Rebut de l'ordre. Quel effet sur le coût des planches ?"
+    choix:
+      - "Il augmente de la valeur de la grume"
+      - "Aucun : la perte sort du stock sans entrer dans le coût de l'ordre"
+      - "Il baisse"
+      - "L'ordre est annulé"
+    reponse: 1
+    explication: "Seules les quantités consommées par l'ordre entrent dans son coût. Le rebut se suit à part."
+  - id: q3
+    enonce: "Pourquoi ne pas répartir le coût au volume entre planches et sciure ?"
+    choix:
+      - "Parce que les deux se vendent à des prix trop différents"
+      - "Parce qu'Odoo l'interdit"
+      - "Parce que la sciure ne se mesure pas"
+      - "Parce que la somme dépasserait 100 %"
+    reponse: 0
+    explication: "Au volume, la sciure porterait un coût supérieur à son prix de vente. La valeur de vente donne un résultat défendable."
+  - id: q4
+    enonce: "Vous saisissez 20 % pour un sous-produit, mais son stock ne prend pas la valeur attendue. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Le prix de vente du produit principal"
+      - "Le fournisseur de la matière"
+      - "La méthode de coût de la catégorie du sous-produit"
+      - "La langue de l'utilisateur"
+    reponse: 2
+    explication: "En prix standard, le sous-produit n'entre pas à la valeur de sa part. Il faut le coût moyen."
+  - id: q5
+    enonce: "L'Analyse de la production affiche un taux de rendement de 98 %, mais la scierie perd 30 % du bois. Comment l'expliquer ?"
+    choix:
+      - "Le rapport est faux"
+      - "Ce taux compare la quantité produite à la quantité demandée, pas à la matière entrée"
+      - "La sciure est comptée deux fois"
+      - "Les ordres ne sont pas clôturés"
+    reponse: 1
+    explication: "Le rendement matière se calcule à part : bois scié obtenu divisé par grumes consommées."

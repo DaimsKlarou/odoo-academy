@@ -1,0 +1,162 @@
+id: usine-01
+module: usine
+niveau: debutant
+cible: Jr
+ordre: 1
+titre: "Produits dérivés : sous-produits et part du coût qui leur revient"
+duree_minutes: 25
+xp: 40
+lab: usine-deb-1
+contenu: |
+  ## Le besoin : une matière entre, plusieurs produits sortent
+  La Rizerie de la Djibi achète du paddy, le riz encore dans son enveloppe. Elle vend du riz blanc. Mais la
+  décortiqueuse sort aussi des brisures, vendues aux restaurants, et du son, vendu aux éleveurs. Dans Odoo,
+  l'ordre de fabrication ne parle que du riz blanc.
+
+  Deux problèmes en découlent. Le magasin vend des brisures et du son qu'Odoo n'a jamais vus entrer : le stock
+  devient négatif. Et le riz blanc porte tout le coût du paddy : il paraît cher, alors que les brisures
+  semblent gratuites.
+
+  Ce chapitre vous apprend à déclarer ces **produits dérivés** et à leur donner une part juste du coût.
+  ## Le mécanisme : la nomenclature a deux côtés
+  Vous connaissez les composants : ce qui entre. L'onglet **Sous-produits** décrit ce qui sort en plus du
+  produit principal. Chaque ligne porte trois informations utiles :
+  - l'**article** et sa **quantité** pour la taille de lot de la nomenclature ;
+  - **Produit dans l'opération** : l'étape où il apparaît, si vous utilisez les ordres de travail ;
+  - **Partage des coûts (%)** : la part du coût total de l'ordre qui lui revient.
+  Le produit principal prend le reste. Si les sous-produits portent 16 %, il garde 84 %. Le total des
+  sous-produits ne peut pas dépasser 100 % : Odoo refuse l'enregistrement.
+  ## Sous-produit, chute ou rebut ?
+  Ces trois mots se mélangent à l'atelier. Séparez-les dès le premier entretien :
+  - le **sous-produit** est attendu, sort à chaque lot, et se vend ou se réutilise ;
+  - le **rebut** est une perte : un sac déchiré, un lot brûlé. Il se déclare par le menu Actions › Rebut de l'ordre ;
+  - la **perte normale** disparaît : poussière, humidité. Elle ne se déclare pas, elle explique l'écart de
+    poids.
+  Pour 10 000 kg de paddy, la rizerie obtient 6 200 kg de riz blanc, 1 100 kg de brisures et 900 kg de son.
+  Total : 8 200 kg. Les 1 800 kg restants sont l'enveloppe, la poussière et l'eau. Demandez toujours où part
+  la différence.
+  ## Configuration pas à pas
+  1. *Fabrication › Configuration › Paramètres*, bloc **Opérations** : cochez **Sous-produits**, puis
+     enregistrez.
+  2. Créez les articles dérivés avec **Suivre l'inventaire** et la bonne unité, ici le kilogramme.
+  3. *Fabrication › Produits › Nomenclatures* : ouvrez la nomenclature du riz blanc. L'onglet
+     **Sous-produits** est apparu.
+  4. Ajoutez une ligne par produit dérivé, avec sa quantité pour ce lot.
+  5. À droite de la liste, ouvrez le choix des colonnes et affichez **Partage des coûts (%)**. Elle est
+     masquée par défaut.
+  6. Saisissez les parts, puis enregistrez.
+  7. Ouvrez l'**aperçu de la nomenclature** : les sous-produits y figurent, avec leur part.
+  L'onglet n'existe que pour le type *Fabriquer ce produit*. Un kit ou une nomenclature de sous-traitance n'a
+  pas de sous-produit.
+  ## La condition que tout le monde oublie : la méthode de coût
+  La part de coût n'agit que si l'article est valorisé en **coût moyen (AVCO)** ou en **FIFO**. Ce choix se
+  fait sur la catégorie de l'article.
+
+  Avec un article en **prix standard**, Odoo ignore le calcul et garde le coût écrit sur la fiche. Pire : la
+  part est quand même retirée au produit principal, et personne ne la porte. C'est la méthode par défaut d'une
+  base neuve. Vous pouvez donc saisir des parts parfaites et ne voir aucun effet.
+
+  Le choix de la méthode appartient au comptable. Votre rôle est de poser la question avant la première
+  production, pas de changer la catégorie seul.
+  ## Exemple chiffré : le vrai coût du riz
+  Un lot consomme 10 000 kg de paddy à 250 FCFA, soit 2 500 000 FCFA. La décortiqueuse tourne 5 heures à 30
+  000 FCFA, soit 150 000. Coût du lot : 2 650 000 FCFA.
+
+  La direction a fixé 12 % pour les brisures et 4 % pour le son :
+  - riz blanc : 84 %, soit 2 226 000 FCFA pour 6 200 kg, donc 359 FCFA le kilo ;
+  - brisures : 12 %, soit 318 000 FCFA pour 1 100 kg, donc 289 FCFA le kilo ;
+  - son : 4 %, soit 106 000 FCFA pour 900 kg, donc 118 FCFA le kilo.
+  Les parts changent la marge de chaque produit : c'est une décision de la direction, avec le comptable. Vous
+  **appliquez** des parts reçues par écrit, avec leur date.
+
+  Contrôle : 2 226 000 + 318 000 + 106 000 = 2 650 000. Sans sous-produits, le riz blanc aurait coûté 427 FCFA
+  le kilo, soit 68 FCFA de trop.
+  ## À l'atelier : enregistrer ce qui est vraiment sorti
+  À la confirmation de l'ordre, Odoo prévoit les sous-produits en proportion. Quand vous saisissez la quantité
+  produite, il remplit leurs quantités. Ce ne sont que des propositions.
+  1. Pesez chaque produit dérivé.
+  2. Dans l'ordre, ouvrez l'onglet **Sous-produits** et corrigez les quantités.
+  3. Cliquez sur **Produire**, ou sur le bouton de clôture proposé.
+  4. Vérifiez le stock : le riz, les brisures et le son sont entrés ensemble.
+  Si le lot donne 1 000 kg de brisures au lieu de 1 100, leur part reste 12 % du coût. Chaque kilo coûte alors
+  plus cher : 318 FCFA au lieu de 289.
+  ## Cas particuliers
+  - **Ordre confirmé avant votre changement** : il garde l'ancienne nomenclature. Un bouton **Mettre à jour la
+    nomenclature** apparaît sur l'ordre. Sans ce clic, il se terminera sans sous-produit.
+  - **Production partielle** : le reliquat reprend les sous-produits au prorata.
+  - **Produit principal en sous-produit** : Odoo refuse de mettre le même article des deux côtés.
+  - **Part à 0 %** : autorisée. En coût moyen, le produit entre en stock avec une valeur nulle. C'est
+    acceptable pour un déchet donné, trompeur pour un produit vendu.
+  ## À vous de jouer
+  Une huilerie presse 1 000 kg de graines. Le lot coûte 600 000 FCFA. Il en sort 350 kg d'huile et 600 kg de
+  tourteau. La direction donne 25 % au tourteau. Quel est le coût du kilo de chaque produit ? Où sont passés
+  les 50 kg manquants ?
+
+  La correction : le tourteau porte 150 000 FCFA, soit 250 FCFA le kilo. L'huile porte 450 000 FCFA, soit 1
+  286 FCFA le kilo. Les 50 kg sont une perte normale, à faire confirmer par le chef d'atelier. S'il est
+  surpris, il y a une fuite à chercher.
+  ## Bonne pratique : tester sur un seul lot, puis comparer
+  Avant de généraliser, passez un lot réel et comparez trois chiffres avec le client : le poids total sorti,
+  le coût de chaque produit et la somme des coûts. La raison : une erreur d'unité, des sacs au lieu de kilos,
+  se voit tout de suite sur un lot. Sur cent lots, elle est noyée.
+  ## Erreur à éviter : ajouter les brisures par un ajustement d'inventaire
+  Pour corriger le stock négatif, le magasinier ajoute 1 100 kg de brisures à la main. Symptôme : le stock est
+  juste, mais le riz porte toujours 100 % du coût et les brisures ne sont reliées à aucun lot. Correctif :
+  déclarez les brisures en sous-produit et mettez à jour les ordres ouverts.
+  ## Au client : comment lui expliquer
+  « Votre machine sort trois produits, mais Odoo n'en connaissait qu'un. Nous avons ajouté les deux autres
+  dans la recette. Chacun entre maintenant en stock tout seul, avec la part du coût que vous avez décidée.
+  Votre riz paraît moins cher parce qu'il ne paie plus pour les brisures. »
+  ## À retenir
+  - L'option **Sous-produits** ajoute un onglet à la nomenclature et à l'ordre.
+  - **Partage des coûts (%)** est une colonne masquée : affichez-la.
+  - La part n'agit que pour un article en coût moyen ou en FIFO.
+  - Le produit principal garde ce que les sous-produits ne prennent pas.
+  - Un ordre déjà confirmé doit être mis à jour avec la nouvelle nomenclature.
+  - Les parts sont une décision de la direction, écrite et datée.
+questions:
+  - id: q1
+    enonce: "Vous avez saisi 12 % pour les brisures, mais leur coût ne change pas après la production. Quelle est la cause la plus probable ?"
+    choix:
+      - "La quantité de brisures est trop faible"
+      - "L'ordre n'a pas été planifié"
+      - "L'article est valorisé en prix standard"
+      - "Le produit principal est stocké en kilos"
+    reponse: 2
+    explication: "En prix standard, Odoo garde le coût de la fiche et ignore la part. Il faut le coût moyen ou le FIFO."
+  - id: q2
+    enonce: "Un lot coûte 2 650 000 FCFA. Les sous-produits portent 12 % et 4 %. Quel montant revient au produit principal ?"
+    choix:
+      - "2 650 000 FCFA"
+      - "2 226 000 FCFA"
+      - "2 332 000 FCFA"
+      - "424 000 FCFA"
+    reponse: 1
+    explication: "Le produit principal garde 100 - 16 = 84 % du coût du lot."
+  - id: q3
+    enonce: "Vous cherchez où saisir la part de coût dans l'onglet Sous-produits, mais la colonne n'y est pas. Que faites-vous ?"
+    choix:
+      - "Vous changez le type de la nomenclature"
+      - "Vous la saisissez sur la fiche article"
+      - "Vous demandez un développement"
+      - "Vous l'affichez avec le choix des colonnes de la liste"
+    reponse: 3
+    explication: "La colonne Partage des coûts (%) existe, mais elle est masquée par défaut."
+  - id: q4
+    enonce: "Un ordre a été confirmé hier. Vous ajoutez ce matin les sous-produits à la nomenclature. Que faut-il faire pour cet ordre ?"
+    choix:
+      - "Cliquer sur Mettre à jour la nomenclature dans l'ordre"
+      - "Rien, il se met à jour tout seul"
+      - "Ajouter les sous-produits par un ajustement d'inventaire"
+      - "Le terminer, puis le déconstruire"
+    reponse: 0
+    explication: "Un ordre confirmé garde la recette du jour de sa confirmation tant qu'on ne le met pas à jour."
+  - id: q5
+    enonce: "Chaque lot perd 50 kg de poussière et d'eau. Comment traitez-vous cette perte normale ?"
+    choix:
+      - "En sous-produit à 0 %"
+      - "En rebut à chaque ordre"
+      - "Vous ne la déclarez pas : elle explique l'écart entre le poids entré et le poids sorti"
+      - "En ajustement d'inventaire le soir"
+    reponse: 2
+    explication: "Elle ne se stocke pas et ne se vend pas. Son coût est déjà réparti sur les produits sortis."

@@ -1,0 +1,180 @@
+id: assurance-03
+module: assurance
+niveau: debutant
+cible: Stg
+ordre: 3
+titre: "Enregistrer la déclaration d'un sinistre et les pièces reçues"
+duree_minutes: 20
+xp: 30
+lab: assurance-deb-1
+contenu: |
+  ## Le besoin : un dossier que l'on ne recommence pas
+  Un camion de livraison a heurté la vitrine d'une pharmacie cliente des Assurances des Deux Rives. Le
+  pharmacien appelle à 8 h 10. Il est pressé, il parle vite, il donne trois dates différentes.
+
+  Si vous notez « accident vitrine, rappeler », un collègue le rappellera pour lui poser les mêmes questions.
+  Puis un autre, pour les photos. Trois semaines plus tard, le dossier n'aura pas bougé et le client sera en
+  colère.
+
+  Une bonne déclaration s'enregistre une fois. Elle dit ce qui s'est passé, quand, sur quel contrat, et ce
+  qu'il manque. C'est votre rôle de stagiaire. Le calcul et la décision viendront après, par d'autres.
+  ## Le mécanisme : la vie d'un dossier
+  Dans l'application d'assurance sur mesure des labs, un sinistre est une fiche à part, reliée à une police.
+  Il passe par des étapes : **Déclaré**, **En instruction**, **Accepté**, **Réglé**, et parfois **Rejeté** ou
+  **Clos**.
+
+  Vous intervenez à la première. Un nouveau sinistre naît à l'étape **Déclaré**. « Déclaré » veut dire : la
+  compagnie sait. Cela ne veut pas dire : la compagnie accepte de payer.
+
+  La fiche garde tout l'historique à côté du formulaire : qui l'a créée, quel jour, et les notes ajoutées
+  ensuite. En cas de désaccord, c'est cette trace qui fera foi dans votre service.
+  ## Deux dates à ne jamais confondre
+  - La **date de survenance** : le jour où l'événement a eu lieu.
+  - La **date de déclaration** : le jour où l'assuré vous a prévenu.
+  La première sert à savoir si le contrat était valable ce jour-là. La seconde sert à savoir si l'assuré a
+  prévenu à temps.
+
+  D'après l'article 12 du code CIMA, l'assuré doit prévenir l'assureur dès qu'il a connaissance du sinistre,
+  dans le délai prévu au contrat. Ce délai ne peut pas être inférieur à cinq jours ouvrés. Il est de 48 heures
+  en cas de vol. L'assurance vie suit d'autres règles. Tout cela est à faire valider par un juriste.
+
+  Et si la déclaration est **en retard** ? Vous l'enregistrez quand même, avec les vraies dates. Toujours.
+
+  D'après l'article 20 du même code, un retard ne fait pas perdre automatiquement le droit : l'assureur doit
+  notamment établir que ce retard lui a causé un préjudice (à faire valider par un juriste). Un stagiaire qui
+  répond « trop tard, on ne prend plus » prend donc une décision qui n'est pas la sienne, et qui peut être
+  fausse.
+
+  La bonne phrase : « J'enregistre votre déclaration aujourd'hui. Pouvez-vous me dire ce qui vous a empêché
+  d'appeler plus tôt ? » Notez la réponse dans les circonstances.
+  ## Avant de saisir : les questions à poser
+  Prenez deux minutes pour écouter, puis posez vos questions dans cet ordre.
+  - Votre nom, et votre numéro de police si vous l'avez ?
+  - Que s'est-il passé ?
+  - Quel jour, vers quelle heure, à quel endroit ?
+  - Qui est concerné ? Y a-t-il un tiers, un témoin ?
+  - Qu'est-ce qui est abîmé ? Avez-vous un premier devis ?
+  - Quels papiers avez-vous déjà ?
+  S'il y a des blessés ou un danger, on parle d'abord de cela. La fiche peut attendre cinq minutes.
+
+  Pour un sinistre de santé, ne demandez pas de quoi la personne souffre. La nature des soins couverts suffit
+  : consultation, hospitalisation, optique.
+  ## Pas à pas : créer la fiche
+  1. Ouvrez **Assurance › Sinistres** et cliquez sur **Nouveau**.
+  2. Saisissez le **Numéro de sinistre** selon la règle de votre service, par exemple SIN-2026-0318.
+  3. Choisissez la **Police**. Vérifiez que ses dates contiennent le jour du sinistre.
+  4. Choisissez la **Garantie** concernée et l'**Assuré concerné**.
+  5. Saisissez la **Date de survenance**, puis la **Date de déclaration**.
+  6. Dans **Circonstances**, racontez les faits en trois ou quatre phrases.
+  7. Dans **Montant du dommage**, reportez le devis s'il existe. Sinon, laissez vide : pas d'estimation au
+     hasard.
+  8. Enregistrez. Laissez **Provision**, **Indemnité** et **Date de règlement** vides : ces champs
+     appartiennent au gestionnaire.
+  Le sinistre apparaît alors en bas de la fiche de la police.
+  ## Écrire des circonstances utiles
+  Écrivez les faits, pas vos conclusions. Comparez.
+  - À éviter : « Le livreur roulait n'importe comment et a détruit la pharmacie. »
+  - À écrire : « Le 12/05/2026 vers 7 h 30, un camion de livraison a reculé et brisé la vitrine de gauche.
+    Personne n'est blessé. Un gardien a vu la scène. Le conducteur a laissé son nom et l'immatriculation. »
+  La seconde version répond aux questions quand, quoi, qui et qui l'a vu. Elle ne désigne pas de coupable.
+  Quand vous rapportez une opinion, attribuez-la : « L'assuré estime que… ».
+  ## Les pièces : noter ce qui est reçu et ce qui manque
+  Le champ **Pièces reçues** est un texte libre. Tenez-le comme une liste, avec des dates :
+  - 12/05 : déclaration écrite de l'assuré.
+  - 12/05 : quatre photos de la vitrine.
+  - 14/05 : devis du vitrier, 410 000 FCFA.
+  - Manque : copie du constat.
+  Joignez les fichiers à la fiche avec l'icône en forme de trombone de l'historique, **Joindre des fichiers**.
+  Donnez-leur un nom parlant avant de les joindre : « devis-vitrier-14-05.pdf » vaut mieux que « scan0042.pdf
+  ».
+
+  Le jour où la dernière pièce arrive, et seulement ce jour-là, renseignez **Dossier complet le**. Des délais
+  peuvent dépendre de cette date : elle doit être exacte.
+
+  La liste des pièces à demander dépend du contrat et de la garantie. Suivez celle de votre service.
+  ## Exemple chiffré : la vitrine de la pharmacie
+  La vitrine est brisée le mardi 12 mai 2026. Le pharmacien appelle le jeudi 14 mai. Son contrat prévoit cinq
+  jours ouvrés pour déclarer.
+  - Survenance : 12/05/2026. Déclaration : 14/05/2026.
+  - Du mardi au jeudi, deux jours se sont écoulés : la déclaration est dans les temps.
+  - Le devis du vitrier s'élève à 410 000 FCFA : vous le reportez dans Montant du dommage.
+  - La garantie Bris de glace prévoit une franchise de 60 000 FCFA. Vous pouvez dire au client que cette part
+    restera à sa charge **si le dossier est accepté**.
+  Le calcul 410 000 − 60 000 = 350 000 FCFA vous aide à comprendre. Vous ne l'annoncez pas comme une promesse
+  : un expert peut retenir un autre montant.
+  ## À vous de jouer
+  Le lundi 8 juin 2026, une cliente vous appelle : « Dans la nuit de samedi à dimanche, on a volé mon
+  téléphone et mon ordinateur à la maison. J'ai déposé plainte ce matin. J'ai la facture de l'ordinateur, 480
+  000 FCFA, mais pas celle du téléphone. » Que saisissez-vous ?
+
+  La correction : survenance le **7 juin 2026**, en précisant « nuit du 6 au 7 » dans les circonstances.
+  Déclaration le **8 juin 2026**. La garantie est le vol, donc le délai est court : la cliente a bien fait
+  d'appeler vite. Montant du dommage : 480 000 FCFA à ce stade, avec une note « téléphone non chiffré, facture
+  absente ». Pièces reçues : aucune encore, car annoncer une pièce n'est pas l'envoyer. Manquent la plainte,
+  la facture de l'ordinateur et un justificatif du téléphone. L'état reste **Déclaré** et « Dossier complet le
+  » reste vide.
+  ## Bonne pratique : relire à voix haute avant de raccrocher
+  Relisez la date, le lieu et les faits à l'assuré, puis donnez-lui son numéro de sinistre et la liste de ce
+  qui manque. La raison : une date fausse se corrige en dix secondes au téléphone, et en dix jours quand le
+  dossier est parti à l'expertise.
+  ## Erreur à éviter : mettre la date du jour partout
+  Par habitude, on saisit la date de l'appel dans les deux champs. Symptôme : un sinistre survenu pendant une
+  ancienne période semble couvert par le nouveau contrat, ou un retard disparaît. Correctif : demandez
+  toujours « Quel jour est-ce arrivé ? » et saisissez la survenance en premier.
+  ## Au client : comment lui expliquer
+  « Votre déclaration est enregistrée sous le numéro SIN-2026-0318. Il nous manque la copie du constat. Dès
+  que nous l'aurons, votre dossier sera complet et un gestionnaire l'étudiera. Je ne peux pas encore vous
+  confirmer un montant, mais vous aurez une réponse écrite. »
+  ## À retenir
+  - « Déclaré » veut dire « connu de la compagnie », pas « accepté ».
+  - Survenance et déclaration sont deux dates différentes, et on saisit les vraies.
+  - Une déclaration tardive s'enregistre toujours : la décision n'appartient pas au stagiaire.
+  - Les circonstances décrivent des faits, sans désigner de coupable.
+  - « Dossier complet le » se remplit le jour où la dernière pièce arrive.
+  - Provision et indemnité restent vides : c'est le travail du gestionnaire.
+questions:
+  - id: q1
+    enonce: "Un dégât des eaux a eu lieu le 3 mars, l'assuré appelle le 6 mars. Que saisissez-vous ?"
+    choix:
+      - "Survenance le 6 mars, déclaration le 6 mars"
+      - "Survenance le 6 mars, déclaration le 3 mars"
+      - "Survenance le 3 mars, déclaration laissée vide"
+      - "Survenance le 3 mars, déclaration le 6 mars"
+    reponse: 3
+    explication: "La survenance est le jour de l'événement ; la déclaration est le jour où la compagnie est prévenue."
+  - id: q2
+    enonce: "Un assuré déclare un accident avec trois semaines de retard. Que faites-vous ?"
+    choix:
+      - "Je refuse la déclaration"
+      - "Je l'enregistre avec les vraies dates, je note la raison du retard et je transmets"
+      - "Je saisis une date plus récente pour l'aider"
+      - "Je lui demande de résilier son contrat"
+    reponse: 1
+    explication: "Le retard ne fait pas perdre le droit automatiquement, et ce n'est pas au stagiaire d'en juger. Fausser une date serait une faute grave."
+  - id: q3
+    enonce: "L'assuré dit au téléphone : « Je vous envoie le devis demain. » Que mettez-vous dans les pièces reçues ?"
+    choix:
+      - "Le devis dans les pièces manquantes, tant qu'il n'est pas arrivé"
+      - "Le devis dans les pièces reçues, puisqu'il est annoncé"
+      - "La date de dossier complet, à demain"
+      - "Rien, on verra plus tard"
+    reponse: 0
+    explication: "Une pièce est reçue quand elle est arrivée. Noter ce qui manque évite un rappel inutile."
+  - id: q4
+    enonce: "Laquelle de ces phrases convient au champ Circonstances ?"
+    choix:
+      - "« Le chauffeur est un irresponsable. »"
+      - "« Accident, voir photos. »"
+      - "« Le 12/05 vers 7 h 30, un camion a reculé et brisé la vitrine de gauche. Un gardien était présent. »"
+      - "« Le client a sûrement droit à un remboursement complet. »"
+    reponse: 2
+    explication: "On écrit des faits : quand, quoi, qui, témoin. Les jugements et les promesses n'ont pas leur place."
+  - id: q5
+    enonce: "Un sinistre est à l'étape « Déclaré ». Que pouvez-vous dire à l'assuré ?"
+    choix:
+      - "Que l'indemnité sera versée cette semaine"
+      - "Que sa déclaration est enregistrée et sera étudiée"
+      - "Que son dossier est refusé"
+      - "Que son contrat est suspendu"
+    reponse: 1
+    explication: "« Déclaré » signifie seulement que la compagnie a connaissance du sinistre. L'examen vient ensuite."

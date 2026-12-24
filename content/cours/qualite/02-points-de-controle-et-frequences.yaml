@@ -1,0 +1,168 @@
+id: qualite-02
+module: qualite
+niveau: debutant
+cible: Jr
+ordre: 2
+titre: "Points de contrôle : par opération, produit ou quantité, et fréquences"
+duree_minutes: 25
+xp: 40
+lab: qualite-deb-1
+contenu: |
+  ## Le besoin : tout contrôler, ou contrôler juste ?
+  La Savonnerie Karité Blanc, à Abobo, vous dit : « Nous voulons contrôler la qualité partout. » Si vous
+  l'écoutez à la lettre, chaque réception demandera dix clics. Dans un mois, l'équipe cliquera sur Réussite
+  sans regarder.
+
+  Votre travail est de placer peu de contrôles, au bon endroit, au bon rythme. Chacun doit répondre à une
+  question que l'entreprise se pose vraiment. Rappel : l'application Qualité est **Enterprise**.
+  ## Le mécanisme : quatre questions pour un point
+  Un point de contrôle répond à quatre questions.
+
+  **Où ?** Le champ **Types d'opérations** : réceptions, fabrication, livraisons.
+
+  **Sur quoi ?** Les champs **Produits** et **Catégories de produits**. S'ils sont vides tous les deux, le
+  point vaut pour **tous** les articles. C'est l'oubli le plus fréquent.
+
+  **À quel niveau ?** Le champ **Contrôle par** : Opération, Produit ou Quantité.
+
+  **À quel rythme ?** Le champ **Fréquence des contrôles**.
+
+  Vient ensuite le **Type de test** : réussite ou échec, mesure, photo, ou simples instructions.
+  ## Contrôler par opération, par produit ou par quantité
+  Prenez une réception de trois articles : soude, huile et parfum. L'huile arrive en deux lots, donc sur deux
+  lignes.
+
+  **Par opération**, Odoo crée 1 contrôle pour toute la réception. C'est le bon choix pour l'état du camion ou
+  les documents.
+
+  **Par produit**, il en crée 3 : un par article. C'est le bon choix pour l'aspect d'un article.
+
+  **Par quantité**, il en crée 4 : un par ligne de quantité, donc un par lot ici. C'est aussi le seul mode qui
+  accepte un échec partiel, avec une quantité refusée.
+
+  Le contrôle par quantité n'est pas disponible pour la fabrication. Odoo le refuse avec un message clair.
+  ## Choisir la fréquence
+  **Tous** : un contrôle à chaque opération. À garder pour ce qui touche la sécurité, un article critique ou
+  un fournisseur nouveau.
+
+  **Aléatoirement** : vous donnez un pourcentage. Odoo tire au sort à chaque opération. Avec 10 % sur 200
+  réceptions, attendez-vous à environ 20 contrôles, pas à 20 exactement.
+
+  **Périodiquement** : une fois par jour, par semaine ou par mois. Si un contrôle de ce point a déjà été créé
+  dans la période, Odoo n'en crée pas d'autre. Aucune opération dans la semaine, aucun contrôle : ce n'est pas
+  une alarme.
+
+  **Sur demande** : rien n'est créé tout seul, l'utilisateur choisit quand contrôler.
+  ## Le geste : créer un point « réussite ou échec »
+  1. Ouvrez **Qualité › Contrôle qualité › Points de contrôle**, puis **Nouveau**.
+  2. Donnez un titre utile : « Huile : couleur et odeur ».
+  3. Choisissez le produit, puis le type d'opération **Réceptions**.
+  4. Réglez **Contrôle par** et **Fréquence des contrôles**.
+  5. Choisissez le type de test **Réussite - Échec**.
+  6. Dans **Emplacements de défaillance**, ajoutez « Quarantaine ». Cet emplacement doit exister dans
+     l'inventaire.
+  7. Écrivez la consigne : quoi regarder, combien d'unités, quel résultat accepter.
+  8. Dans l'onglet **Message en cas d'échec**, dites quoi faire et qui prévenir.
+  ## Le geste : créer un point de mesure
+  Le savon doit peser 200 g. L'entreprise accepte de 195 g à 208 g.
+  1. Créez le point sur l'opération **Fabrication**, pour le produit « Savon 200 g ».
+  2. Choisissez le type de test **Mesure**.
+  3. Saisissez la **Norme** 200 et l'unité g.
+  4. Saisissez la **Tolérance**, de 195 à 208.
+  Attention au dernier point. Quand vous saisissez la norme, Odoo propose la limite haute, mais laisse la
+  limite basse à 0. Si vous oubliez la limite basse, un savon de 120 g réussit le test.
+
+  Les limites sont incluses : 195 g passe, 194 g échoue. Odoo affiche alors la valeur mesurée et les limites
+  attendues.
+  ## Ce que le point ne fait pas
+  Un nouveau point ne s'applique pas aux opérations déjà confirmées. Créez-le avant de confirmer les
+  réceptions et les ordres, ou testez-le sur une opération nouvelle.
+
+  Il ne mesure pas à votre place non plus. Si dix savons doivent être pesés, la consigne doit dire quelle
+  valeur saisir : la moyenne, ou la plus basse.
+
+  Quand l'atelier travaille avec des ordres de travail, un point peut viser une étape de la gamme. L'opérateur
+  voit alors le contrôle dans l'application **Atelier**, au bon moment. L'ordre ne se termine pas tant que ce
+  contrôle est à faire.
+  ## À vous de jouer
+  Le client a trois demandes. Vérifier la température de chaque camion d'huile. Vérifier la couleur des
+  étiquettes, mais « pas à chaque fois, il y en a trop ». Peser le savon à chaque ordre, entre 195 g et 208 g.
+  Quels réglages ?
+
+  La correction : pour le camion, un point de type Mesure sur les réceptions, limité à l'huile, à chaque fois.
+  Il a besoin de deux limites de température : demandez-les au client, ne les inventez pas. Pour les
+  étiquettes, un point Réussite - Échec avec une fréquence périodique ou aléatoire. Une fois par semaine se
+  comprend mieux que 10 % : proposez-le d'abord. Pour le savon, un point Mesure sur la fabrication, fréquence
+  Tous, tolérance de 195 à 208.
+  ## Bonne pratique : partir du défaut, pas de l'écran
+  Demandez : « Quel défaut vous a coûté cher cette année ? » Créez un point pour ce défaut. Puis passez au
+  suivant. Trois points utiles valent mieux que vingt points ignorés.
+
+  Faites ensuite un essai avec une vraie réception : un contrôle réussi, puis un contrôle en échec. Vérifiez
+  où va la marchandise. Vous montrerez ce résultat au client : il comprend mieux un essai qu'un écran de
+  réglages.
+  ## Erreur à éviter : un point sans produit
+  Vous créez « Contrôle des étiquettes » sans choisir de produit. Le lendemain, on demande au magasinier de
+  vérifier les étiquettes de la soude. Il répond Réussite pour avancer, et l'habitude est prise.
+
+  Avant d'enregistrer, relisez toujours les deux champs Produits et Catégories. Vides, ils veulent dire « tout
+  ». Ce choix n'est bon que s'il est voulu, par exemple pour l'état général d'une livraison.
+  ## Au client : comment lui expliquer
+  Dites-lui : « Chaque contrôle prend du temps à quelqu'un. Mettons-en peu, mais là où un défaut vous fait
+  mal. Si une série de contrôles est toujours bonne, nous passerons à une fois par semaine. »
+
+  Il peut craindre de manquer un défaut en réduisant le rythme. Répondez franchement : oui, c'est possible.
+  C'est un choix entre le temps passé et le risque accepté, et c'est à lui de le faire.
+  ## À retenir
+  - Un point dit où, sur quoi, à quel niveau et à quel rythme contrôler.
+  - Produits et catégories vides : le point vaut pour tous les articles.
+  - Seul le contrôle par quantité accepte un échec partiel. Il n'existe pas en fabrication.
+  - Pour une mesure, saisissez les deux limites : la limite basse reste à 0 si on l'oublie.
+  - Un nouveau point ne touche pas les opérations déjà confirmées.
+  - L'emplacement de défaillance doit être prévu dans le point.
+questions:
+  - id: q1
+    enonce: "Une réception contient quatre articles, chacun sur une seule ligne. Le client veut un seul contrôle, pour l'état du camion. Que choisissez-vous ?"
+    choix:
+      - "Contrôle par produit"
+      - "Contrôle par quantité"
+      - "Contrôle par opération"
+      - "Quatre points, un par article"
+    reponse: 2
+    explication: "Par opération, Odoo crée un seul contrôle pour toute la réception."
+  - id: q2
+    enonce: "Un savon de 150 g a réussi le test, alors que la norme est 200 g et la limite haute 208 g. Quelle est la cause probable ?"
+    choix:
+      - "La limite basse est restée à 0"
+      - "La fréquence est aléatoire"
+      - "Le type de test est « Mesure »"
+      - "Le produit est dans la mauvaise catégorie"
+    reponse: 0
+    explication: "Odoo laisse la limite basse à 0. Tout ce qui est entre 0 et 208 g réussit."
+  - id: q3
+    enonce: "Vous créez un point ce matin. La réception confirmée hier n'affiche aucun contrôle. Que dites-vous au client ?"
+    choix:
+      - "Le point est en panne, il faut le recréer"
+      - "Il faut attendre la nuit pour que le contrôle arrive"
+      - "Il faut passer la fréquence sur « Sur demande »"
+      - "C'est normal : le point vaut pour les opérations confirmées après sa création"
+    reponse: 3
+    explication: "Les contrôles sont créés à la confirmation de l'opération. On teste sur une opération nouvelle."
+  - id: q4
+    enonce: "Le client reçoit 300 livraisons par mois d'un fournisseur sûr. Il veut un contrôle par semaine. Quelle fréquence choisissez-vous ?"
+    choix:
+      - "Tous"
+      - "Périodiquement, 1 semaine"
+      - "Aléatoirement, 7 %"
+      - "Sur demande"
+    reponse: 1
+    explication: "« Périodiquement » crée un contrôle si aucun n'a été créé pour ce point pendant la semaine écoulée."
+  - id: q5
+    enonce: "Votre point « Étiquettes » apparaît sur les réceptions de soude. Que corrigez-vous ?"
+    choix:
+      - "La fréquence des contrôles"
+      - "Le message en cas d'échec"
+      - "Le produit ou la catégorie, laissés vides"
+      - "L'équipe qualité"
+    reponse: 2
+    explication: "Un point sans produit ni catégorie s'applique à tous les articles."

@@ -1,0 +1,30 @@
+id: usine-deb-1
+module: usine
+niveau: debutant
+cible: Jr
+titre: Beurre, tourteau et coques d'une usine de cacao
+xp: 450
+odoo_modules: [l10n_ci, mrp, mrp_account, mrp_subcontracting, purchase]
+versions: [19]
+
+ticket:
+  client: Broyage Cacao d'Anyama
+  commune: Anyama
+  interlocuteur: Mme Solange Ahoua, directrice d'usine
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Nous pressons des fèves de cacao. Odoo ne connaît que le beurre : le reste sort de l'usine sans laisser de trace.
+    - 1 000 kg de fèves donnent 370 kg de beurre, 430 kg de tourteau et 120 kg de coques. La direction a fixé les parts de coût : 18 % pour le tourteau, 1 % pour les coques, le reste pour le beurre. La nomenclature du beurre existe, complétez-la.
+    - La presse tourne en deux équipes du lundi au vendredi, de 6 h à 14 h et de 14 h à 22 h, puis le samedi de 6 h à 12 h. Odoo la croit ouverte aux heures de bureau. Les bureaux, eux, ne changent pas d'horaires.
+    - L'ordre « Lot 1 » (2 000 kg de fèves) est terminé à l'atelier, mais il est encore ouvert dans Odoo. Résultat pesé : 740 kg de beurre, 850 kg de tourteau et 240 kg de coques, en 9 heures de presse. Enregistrez-le tel quel, sans reliquat.
+    - Le beurre en vrac sera maintenant mis en cartons de 25 kg par notre sous-traitant, Conditionnement du Banco. Un carton plein, c'est 25 kg de beurre et 1 carton vide, que nous lui fournissons. Il facture 1 500 FCFA hors taxes par carton. Préparez cela, commandez-lui 20 cartons et enregistrez l'envoi de la marchandise. Il nous livrera la semaine prochaine : ne réceptionnez rien.
+    Tous les articles et le sous-traitant sont déjà créés.
+
+objectifs:
+  - Ajouter le tourteau et les coques à la nomenclature, avec leur part de coût
+  - Donner à la presse son propre calendrier, sans toucher à celui des bureaux
+  - Clôturer l'ordre « Lot 1 » avec les quantités pesées et le temps réel
+  - Configurer la mise en cartons chez le sous-traitant
+  - Commander 20 cartons et envoyer le beurre et les cartons vides

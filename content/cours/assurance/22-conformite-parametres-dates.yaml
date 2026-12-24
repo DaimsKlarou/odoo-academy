@@ -1,0 +1,194 @@
+id: assurance-22
+module: assurance
+niveau: avance
+cible: RSI
+ordre: 22
+titre: "Piloter la conformité : paramètres datés, veille et preuves"
+duree_minutes: 35
+xp: 50
+lab: assurance-ava-1
+contenu: |
+  ## Le besoin : une règle change, qui le sait ?
+  Chez Assurances Néré, un délai légal est passé de douze à six mois. L'information est arrivée par courriel à
+  la direction juridique. Huit mois plus tard, le logiciel affiche toujours douze. Personne n'a menti,
+  personne n'a oublié : personne n'était **chargé** de transmettre.
+
+  Le responsable du système d'information n'interprète pas la loi. Il garantit trois choses : la règle
+  appliquée est connue, elle est datée, et l'on peut prouver laquelle s'appliquait à un dossier donné.
+
+  Ce chapitre vous fait décider et écrire. Vous y trouverez des extraits à adapter, pas des clics.
+
+  Trois rôles ne doivent pas se mélanger :
+  - **Le juriste** dit ce que le texte impose, à partir de quand et à quels dossiers.
+  - **Le métier** dit comment la règle s'applique dans le travail quotidien.
+  - **Le système d'information** la traduit en réglage, la teste et garde la preuve.
+  Quand un développeur lit lui-même un règlement et change un chiffre, les trois signatures n'en font plus
+  qu'une, et c'est la mauvaise. Écrivez dans la procédure : « aucune valeur réglementaire n'est modifiée sans
+  fiche signée par le juridique ».
+  ## Le mécanisme : une valeur, une date, une source
+  Un paramètre ordinaire dit « délai = 6 mois ». Un paramètre **daté** dit « 12 mois jusqu'à telle date, puis
+  6 mois, d'après tel texte, validé par telle personne ».
+
+  Le modèle sur mesure tient en cinq champs : le code du paramètre, la valeur, la date de début, la source et
+  le validateur. Le programme demande toujours « la valeur à telle date », jamais « la valeur ». S'il n'en
+  trouve aucune, il s'arrête avec un message : une réponse inventée serait pire qu'une panne.
+
+  Exigez deux règles : une ancienne valeur ne s'écrase jamais, et une valeur future peut être saisie d'avance.
+  La bascule se fait alors seule, à la bonne date, sans livraison de nuit.
+
+  Reste la question oubliée : quelle date commande ? Un nouveau délai s'applique-t-il aux accidents survenus
+  après son entrée en vigueur, aux contrats signés après, ou à tous les dossiers ouverts ? La réponse change
+  des centaines de dossiers.
+
+  Un exemple existe dans les textes : d'après l'article 236 du code CIMA, dans la transcription de l'édition
+  2019, certaines dispositions ne visent pas les sinistres survenus avant le 1er août 2014. Ici, c'est donc la
+  date du **sinistre** qui commande.
+
+  Ajoutez ce champ à la fiche de chaque paramètre : « date de référence ». Il ne se devine pas. Il se demande
+  au juriste, par écrit.
+  ## Lire un texte avec prudence : un cas réel
+  Comparons deux sources sur l'offre d'indemnité à la victime d'un accident de la circulation, à l'article 231
+  :
+  - la transcription de l'édition 2019 indique un délai de **douze mois** à compter de l'accident ;
+  - le règlement adopté en février 2022 indique **six mois**, pour une victime dont la consolidation est
+    constatée par un expert.
+  Le délai a changé, mais aussi la condition. Et le règlement prend effet « le premier jour du mois suivant sa
+  date de publication », date que le document lui-même ne donne pas.
+
+  Même prudence sur l'article 74 : le communiqué du 10 juillet 2025 annonce une modification des délais de
+  versement en assurance vie, sans donner les durées. Tant que le texte publié n'est pas lu, la bonne valeur à
+  saisir est : aucune.
+  ## Rédiger la fiche d'un paramètre : extrait
+  « **Paramètre** : délai maximal de présentation de l'offre, dommage corporel automobile.
+
+  **Valeur actuelle dans l'outil** : 12 mois. **Valeur proposée** : 6 mois.
+
+  **Source** : règlement de février 2022, article 231 modifié. Copie jointe, page 3.
+
+  **Date d'effet** : à confirmer, date de publication non trouvée. **Date de référence** : à confirmer,
+  accident ou réception du dossier.
+
+  **Impact** : dossiers corporels ouverts, alertes, modèle de lettre n° 4.
+
+  **Validation** : juridique, en attente. **Mise en service** : interdite avant validation. »
+
+  Remarquez les deux « à confirmer ». Une fiche honnête sur ses trous fait avancer le dossier. Une fiche
+  remplie au hasard le ferme trop tôt.
+  ## La veille : un circuit, pas une bonne volonté
+  1. **Sources** : la liste des sites et des bulletins à consulter, avec un responsable et un remplaçant.
+  2. **Rythme** : une lecture chaque mois, notée même quand il n'y a rien de nouveau.
+  3. **Tri** : sans effet, à étudier, urgent.
+  4. **Fiche** : une par règle touchée, sur le modèle ci-dessus.
+  5. **Décision** : le comité mensuel accepte, refuse ou demande une précision.
+  6. **Mise en service** : réglage saisi, essai sur trois dossiers, message aux équipes.
+  7. **Preuve** : la fiche signée et le résultat des essais sont archivés ensemble.
+  La ligne « rien de nouveau ce mois-ci » a de la valeur. Elle distingue une veille calme d'une veille
+  abandonnée.
+  ## Rédiger la note au comité : extrait
+  « Le délai d'offre passerait de 12 à 6 mois pour une partie de nos dossiers corporels. Sur 120 dossiers
+  ouverts, 42 ont plus de six mois. Nous ne savons pas encore combien sont soumis au nouveau délai : la
+  réponse dépend de la date de référence.
+
+  **Décision demandée** : confier au conseil juridique, avant le 15, la confirmation de la date d'effet et de
+  la date de référence.
+
+  **Mesure immédiate, sans attendre** : traiter les 42 dossiers par ordre d'ancienneté.
+
+  **Risque si rien n'est fait** : pénalités de retard et réclamations. »
+
+  Cette note tient en dix lignes. Elle sépare ce que l'on sait, ce que l'on ignore et ce que l'on demande.
+  ## Exemple chiffré : mettre un prix sur le retard
+  D'après l'article 233, à faire valider par un juriste, une offre tardive produit un intérêt de 5 % par mois
+  de retard. Le responsable veut un ordre de grandeur pour le comité.
+
+  Sur les 42 dossiers, le juridique estime que 15 sont réellement en retard, de deux mois en moyenne, pour une
+  indemnité moyenne de 2 000 000 FCFA.
+  - Indemnités concernées : 15 × 2 000 000 = 30 000 000 FCFA.
+  - Intérêt estimé : 30 000 000 × 5 % × 2 = **3 000 000 FCFA**.
+  En face, l'outil d'alerte est chiffré à 1 800 000 FCFA. La décision devient simple à prendre. Écrivez
+  pourtant « estimation » en toutes lettres : les intérêts réels se calculent dossier par dossier.
+  ## Les preuves : combien de temps, sous quelle forme ?
+  Deux textes donnent un repère, à valider avec le juriste et l'expert-comptable :
+  - d'après l'article 404 du code CIMA, les livres, les lettres et les pièces justificatives sont conservés
+    dix ans au moins ;
+  - d'après l'article 5 du règlement de janvier 2024 sur l'assurance numérique, la traçabilité couvre la durée
+    du contrat, puis dix ans après sa fin.
+  Un contrat de quinze ans oblige donc à garder ses traces vingt-cinq ans. Un logiciel vit rarement aussi
+  longtemps. Prévoyez dès maintenant un export lisible sans l'application, et testez sa relecture chaque
+  année.
+
+  Cette durée se confronte à la loi sur les données personnelles, qui demande de ne pas tout garder pour
+  toujours. L'arbitrage appartient au juriste ; vous l'appliquez par type de document.
+  ## À vous de jouer
+  Un chef de service vous écrit : « J'ai lu dans la presse que le capital décès doit être versé en quinze
+  jours ouvrés. Mettez 15 dans l'outil dès ce soir. » Que répondez-vous, en cinq lignes, et que faites-vous
+  demain matin ?
+
+  La correction : « Merci pour l'alerte. Un article de presse ne suffit pas pour changer un réglage. J'ouvre
+  une fiche et je demande au juridique le texte publié, sa date d'effet et les dossiers visés. Le réglage
+  actuel reste en place. Rien ne vous empêche de verser plus vite dès aujourd'hui. » Le lendemain, vous ouvrez
+  la fiche, vous nommez un responsable et vous fixez une date de réponse.
+  ## Bonne pratique : saisir la source avec la valeur
+  Rendez le champ « source » obligatoire, avec l'article et la page. La raison : dans trois ans, un contrôleur
+  demandera « pourquoi six mois ? ». La réponse doit être dans l'outil, pas dans la mémoire d'une personne
+  partie.
+  ## Erreur à éviter : corriger la valeur au lieu d'en ajouter une
+  Un administrateur remplace 12 par 6. Symptôme : les anciens dossiers affichent soudain des retards qu'ils
+  n'avaient pas, et les rapports déjà envoyés ne se retrouvent plus. Correctif : remettre l'ancienne ligne,
+  ajouter la nouvelle avec sa date, puis retirer le droit de modifier une valeur en service.
+  ## Au client : comment lui expliquer
+  À votre direction, dites : « Nous ne promettons pas de connaître la loi à la place du juriste. Nous
+  promettons qu'une règle validée est appliquée à la bonne date, et que nous pouvons vous montrer, pour chaque
+  dossier, laquelle a servi. »
+  ## À retenir
+  - Le juriste interprète, le métier applique, l'informatique date et prouve.
+  - Un paramètre réglementaire porte une valeur, une date, une source et un validateur.
+  - La date de référence se demande par écrit, elle ne se devine pas.
+  - Un article de presse ouvre une fiche, il ne change pas un réglage.
+  - La veille se prouve, même les mois sans nouveauté.
+questions:
+  - id: q1
+    enonce: "Un délai passe de 12 à 6 mois. Comment le saisir dans l'outil ?"
+    choix:
+      - "Remplacer 12 par 6"
+      - "Attendre le prochain changement de version"
+      - "Ajouter une ligne avec sa date de début, après validation, sans toucher à l'ancienne"
+      - "Écrire 6 dans le code du programme"
+    reponse: 2
+    explication: "Les anciens dossiers gardent leur règle. Écraser la valeur ferait apparaître de faux retards."
+  - id: q2
+    enonce: "Le texte ne précise pas à vos yeux s'il vise les accidents ou les contrats. Qui tranche ?"
+    choix:
+      - "Le juriste, par écrit"
+      - "Le développeur"
+      - "L'intégrateur du logiciel"
+      - "Le premier gestionnaire concerné"
+    reponse: 0
+    explication: "La date de référence change des centaines de dossiers. C'est une interprétation du texte, donc une décision juridique."
+  - id: q3
+    enonce: "Le programme ne trouve aucune valeur pour la date demandée. Quel comportement exigez-vous ?"
+    choix:
+      - "Prendre la valeur la plus récente"
+      - "Prendre zéro"
+      - "Continuer sans rien dire"
+      - "S'arrêter avec un message clair"
+    reponse: 3
+    explication: "Une valeur devinée produit un résultat faux que personne ne remarque. Un arrêt se voit et se corrige."
+  - id: q4
+    enonce: "15 dossiers, 2 000 000 FCFA d'indemnité moyenne, deux mois de retard, 5 % par mois. Quel ordre de grandeur annoncez-vous ?"
+    choix:
+      - "1 500 000 FCFA"
+      - "3 000 000 FCFA"
+      - "30 000 000 FCFA"
+      - "300 000 FCFA"
+    reponse: 1
+    explication: "30 000 000 × 5 % × 2 = 3 000 000. C'est une estimation : le calcul réel se fait dossier par dossier."
+  - id: q5
+    enonce: "Pourquoi noter « rien de nouveau » dans le registre de veille ?"
+    choix:
+      - "Pour remplir le registre"
+      - "Parce qu'Odoo l'exige"
+      - "Pour prouver que la lecture a été faite"
+      - "Pour prévenir les clients"
+    reponse: 2
+    explication: "Sans cette ligne, un mois calme et un mois oublié se ressemblent. Le registre sert de preuve."

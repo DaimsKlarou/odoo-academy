@@ -1,0 +1,33 @@
+id: usine-int-2
+module: usine
+niveau: intermediaire
+cible: Conf
+titre: Un coût de revient qui a doublé
+xp: 550
+odoo_modules: [l10n_ci, mrp_workorder, mrp_account_enterprise]
+versions: [19]
+
+ticket:
+  client: Savonnerie Belle Mousse
+  commune: Attécoubé
+  interlocuteur: Mme Rosine Akpa, directrice générale
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Le carton « Savon de ménage 24 x 400 g » coûtait 5 260 FCFA en octobre. Depuis l'ordre OF-2026-118, Odoo affiche 11 350 FCFA. Mon commercial veut doubler le prix de vente. Je refuse d'y toucher tant que je ne comprends pas.
+    Chacun a son explication. Voici ce que j'ai pu vérifier :
+    - L'huile de palme est passée de 650 à 700 FCFA le kg. La facture est exacte.
+    - J'ai relevé le tarif horaire de l'atelier Découpe de 8 000 à 10 000 FCFA. C'est voulu.
+    - Notre recette n'a pas changé depuis l'ouverture. Voici la feuille du laboratoire pour 100 cartons : 600 kg d'huile, 90 kg de soude, 2 kg de parfum, 100 cartons vides.
+    - Le chef d'atelier a noté dans son cahier : cuisson lancée le 26 novembre à 14 h, arrêtée à 16 h ; découpe d'une heure et demie. Une journée normale.
+    - Le magasinier a compté 38 kg de parfum en rayon ce matin.
+    Trouvez les vraies causes, corrigez-les dans Odoo et remettez le coût de l'article à sa juste valeur. Le stock de parfum doit aussi être juste.
+    Enfin, écrivez votre explication dans le fil de discussion de l'ordre OF-2026-118 : une phrase par erreur trouvée, avec son montant en FCFA sur cet ordre. Je la montrerai au commercial.
+
+objectifs:
+  - Comparer l'ordre d'octobre et l'ordre de novembre, matière puis main-d'œuvre et machines
+  - Corriger les vraies causes sans toucher aux hausses justifiées
+  - Remettre le coût de l'article à sa juste valeur
+  - Remettre le stock de parfum en accord avec le comptage
+  - Expliquer chaque erreur par écrit, avec son montant en FCFA

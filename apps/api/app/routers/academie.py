@@ -18,10 +18,14 @@ from app.academie import (
     TEST_PASS,
     TEST_QUESTIONS,
     Courses,
+    Lesson,
 )
 from app.db import get_db
 from app.deps import get_current_user, get_now, require_csrf
 from app.domain import deblocage
+from app.domain.cibles import cible_max
+from app.domain.grades import grade_for_level
+from app.labs.catalog import LabDefinition
 from app.models import LessonProgress, PlacementAttempt, User
 from app.progression import notify_if_grade_ready
 from app.routers.labs import user_version
@@ -81,12 +85,38 @@ def _courses(request: Request) -> Courses:
     return request.app.state.courses
 
 
-def _visible_lab(db: Session, user: User, courses: Courses, lesson) -> str | None:
-    """Le lab d'une leçon n'est montré qu'une fois le cours du module terminé ou son test de niveau réussi."""
-    if lesson.lab is None:
+def _labs(request: Request) -> dict[str, LabDefinition]:
+    return request.app.state.lab_catalog
+
+
+def _visible_lab(
+    db: Session, user: User, courses: Courses, labs: dict[str, LabDefinition], lesson: Lesson
+) -> str | None:
+    """Le lab d'une leçon n'est montré qu'une fois débloqué (domain/deblocage.py)."""
+    lab = labs.get(lesson.lab) if lesson.lab else None
+    if lab is None or not deblocage.lab_unlocked(db, user.id, user_version(db, user), courses, lab):
         return None
-    unlocked = deblocage.unlocked_modules(db, user.id, user_version(db, user), courses)
-    return lesson.lab if lesson.module in unlocked else None
+    return lab.id
+
+
+def _open_lesson(db: Session, user: User, courses: Courses, lesson_id: str) -> Lesson:
+    """La leçon, si elle est à la portée du grade. Une leçon déjà validée reste toujours consultable."""
+    lesson = courses.lessons.get(lesson_id)
+    if lesson is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
+    if lesson.cible > cible_max(user):
+        row = db.get(LessonProgress, (user.id, lesson.id, user_version(db, user)))
+        if row is None or row.validated_at is None:
+            grade = grade_for_level(lesson.cible - 1).title
+            raise HTTPException(status.HTTP_403_FORBIDDEN, f"Cette leçon s'ouvrira avec le grade « {grade} ».")
+    return lesson
+
+
+def _neighbours(courses: Courses, user: User, lesson: Lesson) -> tuple[str | None, str | None]:
+    """Leçons précédente et suivante, sans jamais proposer une leçon au-dessus du grade."""
+    ids = [les.id for les in courses.module_lessons(lesson.module, max(cible_max(user), lesson.cible))]
+    index = ids.index(lesson.id)
+    return ids[index - 1] if index else None, ids[index + 1] if index + 1 < len(ids) else None
 
 
 def _progress(db: Session, user: User, version: str) -> dict[str, LessonProgress]:
@@ -109,11 +139,13 @@ def _last_attempt(db: Session, user: User, module: str, version: str) -> Placeme
     )
 
 
+USINE = ("fabrication", "usine", "qualite", "maintenance", "planification", "plm")
 RADAR_AXES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("fondations", "Fondations", ("architecture", "python", "orm", "postgresql", "api-rest")),
-    ("commerce", "Ventes et achats", ("contacts", "crm", "ventes", "achats", "pos")),
-    ("logistique", "Stock et fabrication", ("inventaire", "fabrication")),
+    ("commerce", "Ventes et achats", ("contacts", "crm", "ventes", "ventes-avances", "abonnements", "achats", "pos")),
+    ("logistique", "Stock et fabrication", ("inventaire", *USINE)),
     ("compta", "Comptabilité", ("compta",)),
+    ("donnees", "Données", ("donnees", "kpi", "analyse")),
     ("rh", "RH et paie", ("employes", "conges", "presence", "recrutement", "paie")),
     ("technique", "Technique", ("modules-sur-mesure", "controleurs", "owl", "debogage", "devops", "securite")),
 )
@@ -153,21 +185,33 @@ def overview(
     db: Session = Depends(get_db),
     now: datetime = Depends(get_now),
     courses: Courses = Depends(_courses),
+    catalog: dict[str, LabDefinition] = Depends(_labs),
 ) -> dict:
     version = user_version(db, user)
     progress = _progress(db, user, version)
+    validated = {lesson_id for lesson_id, row in progress.items() if row.validated_at}
+    cible = cible_max(user)
     modules = sorted({lesson.module for lesson in courses.lessons.values()} | set(courses.test_banks))
     result = []
     for module in modules:
-        lessons = courses.module_lessons(module)
+        everything = courses.module_lessons(module)
+        lessons = [les for les in everything if les.cible <= cible or les.id in validated]
+        later = [les for les in everything if les not in lessons]
         last = _last_attempt(db, user, module, version)
         cooldown = (
             last.finished_at + timedelta(minutes=TEST_COOLDOWN_MINUTES)
             if last and last.passed is False and last.finished_at
             else None
         )
-        done = {les.id for les in lessons if progress.get(les.id) and progress[les.id].validated_at}
+        done = {les.id for les in lessons if les.id in validated}
         module_validated = bool(lessons) and len(done) == len(lessons)
+        labs = [
+            (lab, deblocage.is_unlocked(lab, courses, validated))
+            for lab in catalog.values()
+            if lab.kind == "lab" and lab.module == module and version in lab.versions
+        ]
+        labs = [(lab, is_open) for lab, is_open in labs if is_open or lab.cible <= cible]
+        open_ids = {lab.id for lab, is_open in labs if is_open}
         result.append(
             {
                 "module": module,
@@ -178,22 +222,33 @@ def overview(
                         "ordre": les.ordre,
                         "duree_minutes": les.duree_minutes,
                         "xp": les.xp,
-                        "lab": les.lab if module_validated else None,  # jamais de lien avant la fin du cours
+                        "cible": les.cible,
+                        "lab": les.lab if les.lab in open_ids else None,  # jamais de lien avant la fin du cours
                         "validated": les.id in done,
                         "best_score": progress[les.id].best_score if les.id in progress else None,
                     }
                     for les in lessons
                 ],
                 "module_validated": module_validated,
-                "lab_locked": not module_validated and any(les.lab for les in lessons),
+                "lab_locked": any(not is_open for _lab, is_open in labs),
+                # Un lab fermé est annoncé par son titre, sans son identifiant.
+                "labs": [
+                    {"id": lab.id if is_open else None, "titre": lab.titre, "cible": lab.cible}
+                    for lab, is_open in sorted(labs, key=lambda item: (item[0].cible, item[0].id))
+                ],
+                "a_venir": [
+                    {"grade": grade_for_level(level - 1).title, "lecons": sum(les.cible == level for les in later)}
+                    for level in sorted({les.cible for les in later})
+                ],
                 "test": {
-                    "available": module in courses.test_banks,
-                    "passed": bool(last and last.passed),
+                    "available": bool(lessons and courses.test_bank(module, cible)),
+                    # Un nouveau grade ouvre de nouvelles leçons : le test se repasse à ce niveau.
+                    "passed": bool(last and last.passed and module_validated),
                     "cooldown_until": cooldown if cooldown and cooldown > now else None,
                 },
             }
         )
-    return {"odoo_version": version, "modules": result}
+    return {"odoo_version": version, "cible": cible, "cible_titre": grade_for_level(cible).title, "modules": result}
 
 
 SECONDS_PER_SLIDE = 8  # lecture minimale par diapositive
@@ -225,28 +280,26 @@ def read_lesson(
     db: Session = Depends(get_db),
     now: datetime = Depends(get_now),
     courses: Courses = Depends(_courses),
+    labs: dict[str, LabDefinition] = Depends(_labs),
 ) -> dict:
-    lesson = courses.lessons.get(lesson_id)
-    if lesson is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
+    lesson = _open_lesson(db, user, courses, lesson_id)
     row = _progress_row(db, user, lesson.id, user_version(db, user))
     if row.opened_at is None:
         row.opened_at = now
     db.commit()
-    siblings = courses.module_lessons(lesson.module)
-    index = next(i for i, les in enumerate(siblings) if les.id == lesson.id)
+    previous, following = _neighbours(courses, user, lesson)
     return {
         "id": lesson.id,
         "module": lesson.module,
         "titre": lesson.titre,
         "duree_minutes": lesson.duree_minutes,
         "xp": lesson.xp,
-        "lab": _visible_lab(db, user, courses, lesson),
+        "lab": _visible_lab(db, user, courses, labs, lesson),
         "contenu": lesson.contenu,
         "lu": _is_read(row),
         "lecture_minimale_secondes": min(SECONDS_PER_SLIDE * slide_count(lesson.contenu), MAX_READ_SECONDS),
-        "precedente": siblings[index - 1].id if index > 0 else None,
-        "suivante": siblings[index + 1].id if index + 1 < len(siblings) else None,
+        "precedente": previous,
+        "suivante": following,
         "nb_questions": len(lesson.questions),
     }
 
@@ -257,22 +310,20 @@ def lesson_exercises(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     courses: Courses = Depends(_courses),
+    labs: dict[str, LabDefinition] = Depends(_labs),
 ) -> dict:
     """Exercices de la leçon : accessibles seulement une fois le cours lu en entier."""
-    lesson = courses.lessons.get(lesson_id)
-    if lesson is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
+    lesson = _open_lesson(db, user, courses, lesson_id)
     if not _is_read(db.get(LessonProgress, (user.id, lesson.id, user_version(db, user)))):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Terminez d'abord le cours pour accéder aux exercices")
-    siblings = courses.module_lessons(lesson.module)
-    index = next(i for i, les in enumerate(siblings) if les.id == lesson.id)
+    previous, following = _neighbours(courses, user, lesson)
     return {
         "id": lesson.id,
         "titre": lesson.titre,
         "module": lesson.module,
         "xp": lesson.xp,
-        "lab": _visible_lab(db, user, courses, lesson),
-        "suivante": siblings[index + 1].id if index + 1 < len(siblings) else None,
+        "lab": _visible_lab(db, user, courses, labs, lesson),
+        "suivante": following,
         # Les bonnes réponses ne sont jamais envoyées au navigateur.
         "questions": [{"id": q.id, "enonce": q.enonce, "choix": list(q.choix)} for q in lesson.questions],
     }
@@ -287,9 +338,7 @@ def mark_read(
     courses: Courses = Depends(_courses),
 ) -> dict:
     """Enregistre la fin du cours, si le temps de lecture minimal s'est écoulé depuis l'ouverture."""
-    lesson = courses.lessons.get(lesson_id)
-    if lesson is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
+    lesson = _open_lesson(db, user, courses, lesson_id)
     row = _progress_row(db, user, lesson.id, user_version(db, user))
     if not _is_read(row):
         needed = min(SECONDS_PER_SLIDE * slide_count(lesson.contenu), MAX_READ_SECONDS)
@@ -309,10 +358,9 @@ def answer_lesson(
     db: Session = Depends(get_db),
     now: datetime = Depends(get_now),
     courses: Courses = Depends(_courses),
+    labs: dict[str, LabDefinition] = Depends(_labs),
 ) -> dict:
-    lesson = courses.lessons.get(lesson_id)
-    if lesson is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Leçon introuvable")
+    lesson = _open_lesson(db, user, courses, lesson_id)
     version = user_version(db, user)
     if not _is_read(db.get(LessonProgress, (user.id, lesson.id, version))):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Terminez d'abord le cours pour passer les exercices")
@@ -347,7 +395,7 @@ def answer_lesson(
         "passed": passed,
         "results": results,
         "xp_awarded": awarded,
-        "lab": _visible_lab(db, user, courses, lesson),
+        "lab": _visible_lab(db, user, courses, labs, lesson),
     }
 
 
@@ -359,9 +407,9 @@ def start_test(
     now: datetime = Depends(get_now),
     courses: Courses = Depends(_courses),
 ) -> dict:
-    bank = courses.test_banks.get(module)
-    if bank is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Pas de test de niveau pour ce module")
+    bank = courses.test_bank(module, cible_max(user))
+    if not bank or not courses.module_lessons(module, cible_max(user)):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Pas de test de niveau pour ce module à votre grade")
     version = user_version(db, user)
     last = _last_attempt(db, user, module, version)
     if last and last.finished_at is None and last.deadline > now:
@@ -384,7 +432,7 @@ def start_test(
         )
         db.add(attempt)
         db.commit()
-    by_id = {q.id: q for q in bank}
+    by_id = {q.id: q for q in courses.test_banks[module]}
     return {
         "attempt_id": attempt.id,
         "deadline": attempt.deadline,
@@ -426,8 +474,8 @@ def submit_test(
     attempt.passed = not expired and correct >= TEST_PASS
     attempt.finished_at = now
     if attempt.passed:
-        # Niveau débutant validé : les leçons du module le sont aussi (sans XP de leçon).
-        for lesson in courses.module_lessons(attempt.module):
+        # Niveau validé : les leçons du module à la portée du grade le sont aussi (sans XP de leçon).
+        for lesson in courses.module_lessons(attempt.module, cible_max(user)):
             row = db.get(LessonProgress, (user.id, lesson.id, attempt.odoo_version))
             if row is None:
                 db.add(

@@ -1,0 +1,176 @@
+id: compta-13
+module: compta
+niveau: intermediaire
+cible: Conf
+ordre: 13
+titre: "Immobilisations et plans d'amortissement"
+duree_minutes: 30
+xp: 45
+lab: compta-int-1
+contenu: |
+  ## Le besoin : un bilan qui oublie que le matériel vieillit
+  Le Laboratoire Les Rôniers a acheté un mobilier technique à 3 600 000 FCFA. La facture est comptabilisée, le
+  compte `244400` est juste. Mais en fin d'année, l'expert-comptable pose une question : « Où sont les
+  dotations ? » Il n'y en a pas. Le résultat est trop beau, et le bilan montre un matériel éternellement neuf.
+
+  Amortir, c'est répartir le coût d'un bien sur sa durée d'utilisation. Odoo le fait avec les
+  **immobilisations**, une fonction de la version **Enterprise**. Votre travail de confirmé : choisir la bonne
+  méthode, prouver le premier calcul, et gérer la sortie du bien.
+  ## Le mécanisme : une fiche, un tableau, des écritures datées
+  La facture d'achat place le bien au bilan. La **fiche d'immobilisation** prend le relais : elle porte la
+  valeur, la durée et trois comptes. En la confirmant, Odoo crée toutes les dotations d'un coup :
+  - celles dont la date est **passée** sont comptabilisées tout de suite ;
+  - celles à **venir** attendent en brouillon et se comptabilisent seules, à leur date.
+
+  Chaque dotation débite une charge, `681300` pour un bien corporel, et crédite un amortissement, par exemple
+  `284400` pour le mobilier. Le compte `244400` ne bouge plus jusqu'à la sortie du bien. La **valeur
+  comptable** est la différence entre les deux.
+  ## Trois questions à poser avant de cliquer
+  1. **Quelle durée ?** Elle dépend du bien et des règles fiscales. Faites-la valider par l'expert-comptable,
+     par écrit, pour chaque famille de biens.
+  2. **À partir de quand ?** La mise en service n'est pas toujours la date de facture. Un groupe électrogène
+     livré en mars et raccordé en mai commence en mai.
+  3. **Le bien garde-t-il une valeur à la fin ?** Si oui, renseignez la **Valeur non amortissable** : elle est
+     retirée de la base. Avec 600 000 FCFA sur 3 600 000, Odoo amortit 3 000 000, soit 1 000 000 par an sur
+     trois ans.
+  ## Créer une fiche pas à pas
+  1. *Comptabilité › Comptabilité › Actif & passif › Immobilisations*, bouton **Nouveau**.
+  2. Nommez le bien de façon reconnaissable : « Paillasse laboratoire 2, étage 1 ».
+  3. Dans l'onglet **Factures fournisseurs**, reliez la ligne de la facture d'achat. La valeur et la date
+     viennent d'elle.
+  4. Choisissez la méthode **Linéaire**, puis la durée : 36 mois, ou 3 années.
+  5. Choisissez le calcul du prorata, puis vérifiez la **date de prorata** : c'est le départ réel de
+     l'amortissement.
+  6. Contrôlez les trois comptes : immobilisation, amortissement, charge.
+  7. Cliquez sur **Calcul des amortissements** et lisez l'onglet **Tableau des amortissements** avant toute
+     validation.
+  8. Cliquez sur **Confirmer**.
+
+  Le résultat attendu : une fiche *En cours*, et une première dotation que vous savez refaire à la main.
+  ## Exemple chiffré : le piège du prorata
+  Mobilier de 3 600 000 FCFA, 36 mois, mis en service le 15 octobre 2026. Le mois plein vaut 3 600 000 / 36 =
+  100 000.
+  - **Périodes constantes** : octobre compte 17 jours sur 31, soit 100 000 x 17 / 31 = 54 839. Puis 100 000
+    par mois. Dotation 2026 : 54 839 + 100 000 + 100 000 = 254 839 FCFA.
+  - **Sur base des jours par période** : chaque mois dépend de son nombre de jours. Novembre et décembre
+    diffèrent légèrement.
+  - **Pas de prorata** : Odoo remonte au **1er janvier 2026**. La dotation 2026 est d'une année entière, 1 200
+    000 FCFA.
+
+  Le même bien coûte donc 254 839 ou 1 200 000 au résultat 2026. L'écart, 945 161 FCFA, vient d'une seule
+  liste déroulante. C'est le premier point à contrôler sur toute fiche.
+  ## Automatiser avec les modèles
+  Saisir trente fiches à la main invite à l'erreur. Préparez un modèle par famille.
+  1. *Comptabilité › Configuration › Comptabilité › Modèles d'immobilisations* : créez « Mobilier 3 ans »,
+     avec méthode, durée, prorata et comptes.
+  2. Ouvrez le compte `244400` dans le plan comptable.
+  3. Dans **Créer immobilisation**, choisissez **Créer en brouillon**, puis sélectionnez le modèle.
+
+  Dès qu'une facture utilise ce compte, une fiche brouillon apparaît. Gardez le brouillon : quelqu'un doit
+  confirmer la date de mise en service. L'option **Gérer les articles** du compte crée une fiche par unité.
+  Pour deux bureaux à 2 400 000, vous obtenez deux fiches de 2 400 000 au lieu d'une seule de 4 800 000. C'est
+  utile si les biens peuvent être vendus séparément.
+  ## Reprendre des biens au démarrage
+  Le client arrive avec dix ans d'historique. Vous ne refaites pas les anciennes écritures : elles sont dans
+  les soldes d'ouverture.
+
+  Créez la fiche avec la valeur d'origine et la date réelle, puis inscrivez le cumul déjà passé dans **Montant
+  amorti**. Pour 3 600 000 sur 36 mois, avec 1 200 000 déjà amorti, Odoo ne crée que les 24 mois restants.
+
+  Contrôle final : la somme des fiches doit être égale aux soldes des comptes 24 et 28 repris. Un écart d'un
+  franc se cherche avant la mise en service, pas après.
+  ## Faire vivre et sortir un bien
+  Le bouton **Modifier l'amortissement** regroupe les événements de la vie du bien : **Réévaluez**, **Mettre
+  en attente**, **Vendre**, **Céder**.
+
+  Le mobilier de 3 600 000 est détruit après dix mois. Amortissement : 1 000 000. Valeur restante : 2 600 000.
+  Avec **Céder**, Odoo prépare une écriture : débit `284400` 1 000 000, débit du compte de perte 2 600 000,
+  crédit `244400` 3 600 000.
+
+  Deux précautions :
+  - cette écriture reste **en brouillon** : tant que personne ne la comptabilise, le bien est encore au bilan
+    ;
+  - les comptes de perte et de gain sont vides au départ. Le plan SYSCOHADA prévoit des comptes de cession,
+    comme `812000` et `822000` : faites valider le schéma par l'expert-comptable.
+  ## Cas particuliers
+  - **Période verrouillée** : une fiche créée en retard ne peut pas écrire dans un mois fermé. Odoo reporte
+    les dotations manquées à la première date ouverte. Le cumul est juste, mais la charge change de mois.
+  - **Fiche fausse déjà confirmée** : **Annuler l'immobilisation** extourne ses écritures. Recréez ensuite la
+    bonne fiche.
+  - **Amortissement dégressif** : Odoo sait le calculer, mais son usage et son taux relèvent de la règle
+    fiscale. À valider avec l'expert-comptable.
+  - **Petit matériel** : une agrafeuse se passe en charge. Le seuil est une décision du client et de son
+    expert-comptable, à écrire dans la procédure.
+  ## À vous de jouer
+  Un client vous montre un véhicule de 12 000 000 FCFA, 60 mois, mis en service le 1er septembre 2026. Sa
+  fiche annonce 2 400 000 de dotation pour 2026. Est-ce juste ? Que vérifiez-vous ?
+
+  La correction : un mois vaut 12 000 000 / 60 = 200 000. De septembre à décembre, il y a quatre mois, donc
+  800 000. Les 2 400 000 correspondent à douze mois : la fiche est sur *Pas de prorata*. Si elle est en
+  brouillon, corrigez-la et recalculez. Si elle est confirmée, annulez-la puis recréez-la, si la période est
+  ouverte.
+  ## Bonne pratique : rapprocher fiches et comptes chaque trimestre
+  Ouvrez *Comptabilité › Révision › Inventaire › Tableau d'amortissement* et comparez ses totaux avec la
+  balance des comptes 24 et 28. La raison : un achat passé au compte 24 sans fiche n'est signalé par personne.
+  Seule cette comparaison le révèle.
+  ## Erreur à éviter : confirmer trente fiches sans en contrôler une
+  Les dates passées se comptabilisent à la confirmation. Avec un mauvais modèle, trente biens produisent des
+  centaines d'écritures fausses. Symptôme : la charge `681300` explose d'un coup. Correctif : confirmez une
+  fiche, refaites le calcul à la main, faites-la valider, puis traitez les autres.
+  ## Au client : comment lui expliquer
+  « Votre mobilier servira trois ans. Nous répartissons donc son prix sur trois ans, mois après mois, au lieu
+  de tout compter l'année de l'achat. Odoo passe l'écriture seul. Vous nous dites deux choses : quand le bien
+  entre en service, et quand il sort. »
+  ## À retenir
+  - La facture place le bien au bilan ; seule la fiche crée les dotations.
+  - *Pas de prorata* part du 1er janvier et compte une année entière.
+  - À la confirmation, les dotations passées sont comptabilisées aussitôt.
+  - L'écriture de cession reste en brouillon : allez la valider.
+  - Durées, seuils et comptes de cession se valident avec l'expert-comptable.
+  - Comparez régulièrement les fiches et les soldes des comptes 24 et 28.
+questions:
+  - id: q1
+    enonce: "Un bien de 3 600 000 FCFA sur 36 mois est mis en service le 1er octobre. Quelle dotation attendez-vous au 31 décembre, avec des périodes constantes ?"
+    choix:
+      - "1 200 000 FCFA"
+      - "300 000 FCFA"
+      - "100 000 FCFA"
+      - "900 000 FCFA"
+    reponse: 1
+    explication: "Un mois vaut 3 600 000 / 36 = 100 000. D'octobre à décembre, il y a trois mois."
+  - id: q2
+    enonce: "La dotation d'un bien acheté en octobre couvre toute l'année. Quelle est la cause ?"
+    choix:
+      - "Le journal est mal choisi"
+      - "La facture n'est pas payée"
+      - "Le compte 244400 est faux"
+      - "Le prorata est réglé sur « Pas de prorata »"
+    reponse: 3
+    explication: "Sans prorata, Odoo part du premier jour de l'exercice et compte douze mois."
+  - id: q3
+    enonce: "Vous avez cédé un bien, mais il figure toujours au bilan. Que vérifiez-vous ?"
+    choix:
+      - "L'écriture de cession, restée en brouillon"
+      - "La liste de prix"
+      - "Le relevé bancaire"
+      - "La durée d'amortissement"
+    reponse: 0
+    explication: "Odoo prépare l'écriture de sortie sans la comptabiliser. Quelqu'un doit la relire et la valider."
+  - id: q4
+    enonce: "Au démarrage, un bien de 3 600 000 FCFA sur 36 mois a déjà 1 200 000 amortis dans l'ancien logiciel. Que faites-vous ?"
+    choix:
+      - "Vous créez une fiche de 2 400 000 sans historique"
+      - "Vous repassez toutes les anciennes dotations"
+      - "Vous créez la fiche à sa valeur d'origine, avec 1 200 000 dans Montant amorti"
+      - "Vous attendez la fin de l'amortissement"
+    reponse: 2
+    explication: "La fiche garde l'histoire du bien et Odoo ne crée que les 24 mois restants."
+  - id: q5
+    enonce: "Pourquoi garder « Créer en brouillon » plutôt que la validation automatique sur un compte d'immobilisation ?"
+    choix:
+      - "Le brouillon calcule plus vite"
+      - "La validation automatique est interdite"
+      - "Le brouillon évite la TVA"
+      - "Une personne doit confirmer la date de mise en service et la durée"
+    reponse: 3
+    explication: "La facture ne connaît pas la mise en service. Une fiche validée trop vite écrit des dotations fausses."

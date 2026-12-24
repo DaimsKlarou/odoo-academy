@@ -16,8 +16,9 @@ from app.models import LessonProgress, Notification, User
 from app.notifications import notify
 
 
-def module_validated(db: Session, user: User, version: str, courses: Courses, module: str) -> bool:
-    lessons = courses.module_lessons(module)
+def module_validated(db: Session, user: User, version: str, courses: Courses, module: str, cible: int) -> bool:
+    """Vrai si toutes les leçons du module à la portée de cette cible sont validées (jamais celles d'au-dessus)."""
+    lessons = courses.module_lessons(module, cible)
     if not lessons:
         return False
     validated = db.scalar(
@@ -48,7 +49,7 @@ def notify_if_grade_ready(
         return
     interview = interviews.get(target.level)
     required = interview.modules_requis if interview else ()
-    missing = [m for m in required if not module_validated(db, user, version, courses, m)]
+    missing = [m for m in required if not module_validated(db, user, version, courses, m, target.level)]
     notify(
         db,
         user.id,

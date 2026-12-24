@@ -1,0 +1,174 @@
+id: crm-04
+module: crm
+niveau: debutant
+cible: Stg
+ordre: 4
+titre: "Traiter ses activités du jour et relancer"
+duree_minutes: 20
+xp: 30
+lab: crm-deb-1
+contenu: |
+  ## Le besoin : ne plus oublier de rappeler
+  Stores Ayama, à Cocody, pose des stores et des rideaux. Idriss suit 35 affaires. Il notait ses rappels sur
+  des papiers collés à l'écran. Un vendredi, un papier tombe : la cliente d'une villa attendait son appel
+  depuis deux jours. Elle a signé ailleurs, pour 850 000 FCFA.
+
+  Une affaire se perd rarement sur le prix seul. Elle se perd souvent dans le silence.
+
+  Odoo remplace les papiers par des **activités** : une action, une date, un responsable. Ce chapitre vous
+  donne la routine de quinze minutes qui ouvre la journée d'un commercial.
+
+  ## Le mécanisme : une promesse datée
+  Une activité répond à trois questions : **quoi** faire, **pour quand**, et **par qui**. Elle est attachée à
+  une affaire, donc vous retrouvez tout le contexte en l'ouvrant.
+
+  Les types courants sont **Appeler**, **E-mail**, **Réunion**, **To-Do** et **Document**.
+
+  Une couleur indique l'urgence :
+  - **vert** : l'activité est planifiée pour plus tard ;
+  - **orange** : elle est pour aujourd'hui ;
+  - **rouge** : elle est en retard.
+  Dans le pipeline, une petite icône sur chaque carte prend cette couleur. Une carte sans activité est un
+  signal, elle aussi : personne n'a promis la suite.
+
+  ## Ouvrir sa liste du matin
+  1. Ouvrez *CRM › Ventes › Mes activités*.
+  2. La liste montre les affaires pour lesquelles **vous** avez quelque chose à faire, de la plus urgente à la
+     plus lointaine.
+  3. Ouvrez le panneau de recherche et activez **Activités en retard**.
+  4. Traitez-les, puis passez à **Activités du jour**.
+  5. Regardez **Activités futures** en fin de journée, pour préparer votre journée de demain.
+  Exemple : Idriss a 14 activités, dont 3 en retard, 5 pour aujourd'hui et 6 à venir. Ce matin, il doit en
+  traiter 3 + 5 = 8. À dix minutes chacune, il lui faut 80 minutes. Il bloque donc la plage de 8 h à 9 h 20.
+
+  ## Traiter une activité
+  Ouvrez l'affaire. L'activité est affichée dans l'historique, avec ses boutons.
+  1. Relisez les derniers messages : qu'avez-vous promis la dernière fois ?
+  2. Passez l'appel.
+  3. Cliquez sur **Terminé**.
+  4. Écrivez le résultat dans **Rédiger un commentaire**.
+  5. Choisissez **Terminé & Planifier suivant** pour noter tout de suite la prochaine action.
+  Le commentaire reste dans l'historique de l'affaire, avec le type d'activité et sa date. L'activité, elle,
+  disparaît de votre liste.
+
+  Un bon commentaire tient en une ligne : « Rappelée. Préfère le tissu ignifugé. Décision jeudi après visite
+  du mari. » Un collègue peut reprendre le dossier sans vous appeler.
+
+  ## Préparer l'appel en une minute
+  Un appel préparé dure moins longtemps et fait avancer l'affaire. Avant de composer le numéro, lisez trois
+  choses sur la fiche :
+  - la **dernière promesse** : un échantillon, un prix, une date de visite ;
+  - le **montant** et l'étape : on ne parle pas de la même façon d'une première demande et d'un devis envoyé ;
+  - le **nom exact** de la personne et son rôle : est-ce elle qui décide ?
+  Fixez ensuite un seul objectif. « Obtenir la date de la visite » est un objectif. « Prendre des nouvelles »
+  n'en est pas un.
+
+  Si le client pose une question à laquelle vous ne savez pas répondre, dites-le. Notez la question dans le
+  commentaire, puis planifiez l'activité pour y répondre. Vous avez une raison honnête de rappeler, et le
+  client le remarque.
+
+  ## Reporter, modifier, annuler
+  - **Le client est absent** : ne cliquez pas sur Terminé. **Reprogrammez** l'activité à demain, depuis la
+    liste ou avec **Modifier**.
+  - **La personne qui doit agir change** : modifiez le responsable.
+  - **L'action n'a plus de raison d'être** : **Annuler** la retire. Attention, l'annulation ne laisse **aucune
+    trace** dans l'historique.
+  Retenez cette différence. **Terminé** raconte ce qui s'est passé. **Annuler** efface la promesse, sans rien
+  raconter. Si vous avez parlé au client, c'est toujours **Terminé**.
+
+  ## Relancer sans lasser
+  Une bonne relance apporte quelque chose. « Avez-vous réfléchi ? » n'apporte rien. Préférez :
+  - une réponse à une question restée ouverte ;
+  - une date utile : « la pose avant le 20 demande une commande jeudi » ;
+  - une information nouvelle : un échantillon, une photo d'un chantier semblable.
+  Un rythme simple pour un devis de stores : appel à deux jours, message à sept jours, dernier appel à quinze
+  jours. Après trois essais sans réponse, parlez-en à votre responsable : on décide de garder ou de fermer
+  l'affaire. Ce rythme est un exemple, votre équipe a peut-être le sien.
+
+  ## Les cas particuliers
+  - **Affaire marquée inactive** : si votre équipe a réglé un délai, une carte restée trop longtemps dans la
+    même étape est signalée. Écrire une note ne retire pas ce signal. Seul un changement d'étape le fait.
+    N'avancez pas la carte pour faire disparaître l'alerte.
+  - **Rendez-vous** : le type **Réunion** ouvre le calendrier. L'heure compte autant que le jour.
+  - **Activité pour un collègue** : précisez le contexte dans la note, il ne connaît pas le client.
+  - **Plus rien à faire** : si le client a dit non, l'affaire se marque **Perdu**, avec un motif. Voyez «
+    Gagné, perdu, restauré et analyse du pipeline ».
+
+  ## À vous de jouer
+  Il est 8 h. Votre liste montre : un appel en retard de deux jours, une réunion à 10 h, une tâche pour
+  vendredi. Le client en retard ne décroche pas. Que faites-vous ?
+
+  La correction : commencez par l'appel en retard. Pas de réponse : **reprogrammez** à cet après-midi, et
+  envoyez un court message. Ne cliquez pas sur **Terminé**, sinon la relance disparaît. Relisez ensuite le
+  dossier de la réunion de 10 h. Laissez la tâche de vendredi. Après la réunion : **Terminé & Planifier
+  suivant**, avec un commentaire.
+
+  ## Bonne pratique : une affaire ouverte, une prochaine action
+  Avant de quitter une fiche, posez-vous une question : « Quelle est la suite, et quand ? » Si vous n'avez pas
+  de réponse, planifiez au moins un appel. Le soir, une affaire sans activité est une affaire oubliée
+  d'avance.
+
+  ## Erreur à éviter : cliquer sur Terminé pour vider la liste
+  Symptôme : votre liste est vide, mais vos ventes baissent. Les appels sans réponse ont été marqués «
+  terminés », sans commentaire et sans suite. Le responsable croit que le client a été joint. Une liste
+  honnête, même rouge, vaut mieux qu'une liste vide. Si le rouge s'accumule chaque semaine, parlez-en : vous
+  avez peut-être trop d'affaires pour une seule personne.
+
+  ## Au client : comment lui expliquer
+  « Chaque promesse faite à un client devient une ligne avec une date. Le matin, vous ouvrez une seule page et
+  vous savez qui appeler. Quand c'est fait, vous écrivez le résultat en une phrase et vous notez la suite. Si
+  vous êtes absent, votre collègue lit l'historique et continue. »
+
+  ## À retenir
+  - Une activité dit quoi, quand et qui.
+  - Rouge, puis orange, puis vert : c'est l'ordre de travail.
+  - Terminé garde une trace, Annuler n'en garde pas.
+  - Client injoignable : on reprogramme.
+  - Terminé & Planifier suivant évite l'affaire sans suite.
+  - Une relance apporte une information, pas une pression.
+questions:
+  - id: q1
+    enonce: "Le client ne décroche pas. Que faites-vous de l'activité « Appeler » ?"
+    choix:
+      - "Vous cliquez sur Terminé"
+      - "Vous l'annulez"
+      - "Vous la reprogrammez"
+      - "Vous supprimez l'affaire"
+    reponse: 2
+    explication: "L'action n'est pas faite. Reprogrammer garde la promesse avec une nouvelle date ; Terminé la ferait disparaître."
+  - id: q2
+    enonce: "Votre liste montre 3 activités en retard, 5 pour aujourd'hui et 6 à venir. Combien devez-vous en traiter ce matin ?"
+    choix:
+      - "8"
+      - "14"
+      - "5"
+      - "11"
+    reponse: 0
+    explication: "Les retards et le jour même : 3 + 5 = 8. Les six autres ont une date plus lointaine."
+  - id: q3
+    enonce: "Quelle est la différence entre Terminé et Annuler ?"
+    choix:
+      - "Aucune, les deux ferment l'activité"
+      - "Annuler prévient le client"
+      - "Terminé est réservé au responsable"
+      - "Terminé laisse une trace dans l'historique, Annuler n'en laisse pas"
+    reponse: 3
+    explication: "Si un échange a eu lieu, il faut Terminé avec un commentaire. Annuler sert à retirer une action devenue inutile."
+  - id: q4
+    enonce: "Une affaire de 850 000 FCFA n'a aucune activité prévue. Que faites-vous avant de fermer sa fiche ?"
+    choix:
+      - "Rien, le client rappellera"
+      - "Vous planifiez la prochaine action avec une date"
+      - "Vous la marquez comme perdue"
+      - "Vous baissez le prix"
+    reponse: 1
+    explication: "Une affaire ouverte sans prochaine action est la plus facile à oublier. Un appel daté suffit à la garder vivante."
+  - id: q5
+    enonce: "Une carte est signalée comme inactive. Vous écrivez une note interne. Que devient le signal ?"
+    choix:
+      - "Il disparaît aussitôt"
+      - "Il disparaît après une nuit"
+      - "Il reste : seul un changement d'étape le retire"
+      - "Il passe au vert"
+    reponse: 2
+    explication: "Le délai compte les jours passés dans l'étape. Une note ou un changement de montant ne le remet pas à zéro."

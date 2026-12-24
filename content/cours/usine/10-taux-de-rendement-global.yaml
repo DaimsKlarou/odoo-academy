@@ -1,0 +1,165 @@
+id: usine-10
+module: usine
+niveau: intermediaire
+cible: Conf
+ordre: 10
+titre: "Taux de rendement global : la formule classique et le calcul d'Odoo"
+duree_minutes: 30
+xp: 45
+lab: usine-int-2
+contenu: |
+  ## Le besoin : deux chiffres pour la même machine
+  Biscuiterie Croque-Soleil suit son ensacheuse. Le responsable maintenance calcule un rendement de 67 % sur
+  son tableau. Odoo affiche 76 % sur la fiche du poste de travail. En réunion, chacun accuse l'autre de se
+  tromper. Pendant ce temps, personne ne parle de la machine.
+
+  Les deux chiffres sont justes. Ils ne mesurent pas la même chose. Un consultant confirmé doit savoir
+  expliquer l'écart, minute par minute, puis choisir le chiffre qui servira à décider.
+  ## La formule classique : trois taux multipliés
+  Le **taux de rendement synthétique** (TRS) part du temps où la machine **devait** produire :
+  - **Disponibilité** = temps de marche / temps requis. Elle baisse avec les pannes et les réglages.
+  - **Performance** = temps théorique de la production / temps de marche. Elle baisse avec les
+    ralentissements.
+  - **Qualité** = pièces bonnes / pièces produites. Elle baisse avec les défauts.
+  TRS = disponibilité × performance × qualité. En simplifiant, il reste : temps théorique des pièces
+  **bonnes** / temps requis.
+
+  Le **taux de rendement global** (TRG) utilise le même temps utile, mais le divise par toute la durée
+  d'ouverture de l'atelier, pauses et nettoyages prévus compris. Il est donc plus bas. Demandez toujours au
+  client quel temps il met au dénominateur.
+  ## Le calcul d'Odoo : du temps, rien que du temps
+  Odoo appelle son indicateur **TRS**. Sa formule est différente :
+
+  TRS d'Odoo = temps productif enregistré / (temps productif + tous les temps perdus enregistrés).
+
+  Quatre conséquences :
+  - le calcul porte sur le **dernier mois**, jusqu'à maintenant ;
+  - seuls les temps **enregistrés et terminés** comptent. Un arrêt que personne ne déclare n'existe pas ;
+  - les pièces ne sont pas comptées. Un rebut ne baisse pas le TRS d'Odoo, sauf si l'on enregistre un temps
+    perdu de qualité ;
+  - un poste sans aucun temps productif affiche 0 %.
+  ## D'où viennent les temps perdus
+  Chaque temps du poste porte un motif, rangé dans une **Catégorie d'efficacité** :
+  - **Disponibilité** : *Disponibilité des composants*, *Défaillance de l'équipement*, *Configuration et
+    ajustements* ;
+  - **Performances** : *Réduire la vitesse* ;
+  - **Qualité** : *Défaut de processus*, *Rendement réduit* ;
+  - **Productif** : *Temps pleinement productif*.
+  Deux sources les alimentent. L'opérateur bloque le poste avec un motif, depuis *Fabrication › Vue
+  d'ensemble* ou l'*Atelier*. Et Odoo coupe seul le temps d'une opération : ce qui dépasse la **durée prévue**
+  devient de la vitesse réduite.
+
+  Ce second point est capital. Si la durée prévue est trop large, il n'y a jamais de dépassement, et le TRS
+  est flatteur. Si le réglage est inclus dans la durée prévue, il compte comme productif.
+  ## Exemple chiffré : la journée de l'ensacheuse
+  Données d'une journée de 480 minutes requises, à la cadence théorique de 1 carton par minute :
+  - panne : 48 minutes, déclarée dans Odoo ;
+  - réglage : 30 minutes, que personne n'a déclaré ;
+  - production : 340 cartons en 402 minutes, dont 17 cartons mauvais.
+  Formule classique :
+  - disponibilité = 402 / 480 = 83,75 % ;
+  - performance = 340 / 402 = 84,58 % ;
+  - qualité = 323 / 340 = 95 % ;
+  - TRS = 323 / 480 = **67,3 %**.
+  Calcul d'Odoo : l'ordre prévoyait 340 minutes. Les 402 minutes sont donc coupées en 340 productives et 62 de
+  vitesse réduite. S'y ajoutent les 48 de panne. TRS = 340 / (340 + 62 + 48) = 340 / 450 = **75,6 %**.
+  ## Expliquer l'écart, minute par minute
+  L'écart est de 8,3 points. Il vient de deux oublis :
+  - les 30 minutes de réglage ne sont pas enregistrées : le dénominateur d'Odoo est de 450 au lieu de 480 ;
+  - les 17 cartons mauvais ont pris 17 minutes, comptées comme productives.
+  Corrigeons. On déclare 30 minutes en *Configuration et ajustements*. On passe 17 minutes de productif à
+  *Défaut de processus*. Le calcul devient 323 / (323 + 17 + 62 + 48 + 30) = 323 / 480 = **67,3 %**.
+
+  Voilà la clé du chapitre : **quand chaque minute requise est enregistrée avec le bon motif, Odoo retrouve la
+  formule classique**. L'écart ne mesure pas une erreur de calcul, il mesure ce que l'atelier ne déclare pas.
+  ## Pas à pas : lire et corriger dans Odoo
+  1. *Fabrication › Configuration › Postes de travail* : ouvrez le poste. Les boutons du haut donnent **TRS**,
+     temps perdu, charge et **Performances**.
+  2. Cliquez sur **TRS** pour voir la répartition des temps par motif.
+  3. Réglez l'**Objectif TRS** du poste. Il vaut 90 % au départ : mettez une cible réaliste pour cette
+     machine.
+  4. *Fabrication › Analyse › Taux de rendement synthétique* compare tous les postes.
+  5. Pour corriger un temps, ouvrez l'opération depuis l'ordre, onglet **Suivi des temps**, et changez le
+     motif dans la colonne **Productivité**.
+  Le bouton **Performances** est un autre indicateur : durées prévues divisées par durées réelles des
+  opérations terminées. Ici 340 / 402, soit 84 %. Il peut dépasser 100 %. Ne le confondez pas avec le TRS.
+  ## Cas particuliers
+  - **Arrêts et calendrier** : une panne se compte dans les heures ouvertes du poste. Un arrêt du soir au
+    matin ne compte pas la nuit, si le calendrier est juste.
+  - **Chronomètre oublié** : des heures de vitesse réduite apparaissent, et le TRS s'effondre. Le coût de
+    l'ordre aussi est faux.
+  - **Machine sans commande** : une heure sans travail prévu n'est pas une perte de la machine. Ne la bloquez
+    pas avec un motif de panne.
+  - **Comparer deux machines** : comparez une machine à elle-même dans le temps, plutôt qu'à une autre dont
+    les cadences sont mal réglées.
+  ## À vous de jouer
+  Temps requis : 420 minutes. Panne déclarée : 60 minutes. Production : 300 pièces à 1 minute théorique, en
+  360 minutes, dont 30 mauvaises. Calculez les deux TRS et expliquez l'écart.
+
+  La correction : formule classique, 270 / 420 = **64,3 %**. Odoo : 300 productives, 60 de vitesse réduite, 60
+  de panne, soit 300 / 420 = **71,4 %**. Ici, toutes les minutes sont enregistrées. L'écart de 7,1 points
+  vient seulement des 30 pièces mauvaises, comptées comme productives.
+  ## Bonne pratique : régler les cadences avant de regarder le taux
+  Chronométrez trois séries normales et mettez à jour la durée de l'opération. Sortez le réglage dans le
+  **Temps de configuration** du poste ou dans un motif d'arrêt, selon la règle choisie. La raison : un TRS
+  bâti sur une cadence fausse fait accuser les opérateurs à la place du réglage.
+  ## Erreur à éviter : récompenser le taux affiché
+  Le directeur lie une prime au TRS d'Odoo. Symptôme : le taux monte de 76 % à 90 % en un mois, mais la
+  production ne bouge pas. Les équipes ne déclarent plus les arrêts. Correctif : suivez ensemble le TRS et le
+  nombre de pièces bonnes. Un taux qui monte sans pièces en plus est un problème de déclaration.
+  ## Au client : comment lui expliquer
+  « Odoo divise le temps qui a produit par le temps que vous lui avez déclaré. Votre tableau divise les
+  cartons bons par le temps où la machine devait tourner. La différence, 8 points, ce sont 30 minutes de
+  réglage et 17 cartons mauvais que personne n'a déclarés. Commençons par les déclarer. »
+  ## À retenir
+  - TRS classique = temps théorique des pièces bonnes / temps requis.
+  - TRS d'Odoo = temps productif / temps enregistrés, sur le dernier mois.
+  - Un arrêt non déclaré et une pièce mauvaise n'abaissent pas le TRS d'Odoo.
+  - Tout déclarer avec le bon motif rapproche les deux chiffres.
+  - **Performances** compare des durées prévues et réelles : c'est un autre indicateur.
+questions:
+  - id: q1
+    enonce: "Une machine s'arrête 40 minutes pour réglage. Personne ne le déclare. Quel effet sur le TRS affiché par Odoo ?"
+    choix:
+      - "Il baisse de 40 minutes"
+      - "Aucun : Odoo ne connaît que les temps enregistrés"
+      - "Il passe à 0 %"
+      - "Il baisse à la clôture du mois"
+    reponse: 1
+    explication: "Le dénominateur d'Odoo est la somme des temps enregistrés. Un arrêt non déclaré n'y figure pas."
+  - id: q2
+    enonce: "200 pièces à 1 minute théorique sont produites en 250 minutes, dont 20 mauvaises, sur 300 minutes requises. Quel est le TRS classique ?"
+    choix:
+      - "66,7 %"
+      - "80 %"
+      - "60 %"
+      - "90 %"
+    reponse: 2
+    explication: "Pièces bonnes : 180 minutes théoriques, divisées par 300 minutes requises, soit 60 %."
+  - id: q3
+    enonce: "Le bouton Performances d'un poste affiche 115 %. Que signifie-t-il ?"
+    choix:
+      - "La machine produit plus que son maximum"
+      - "Le TRS est mal calculé"
+      - "15 % des pièces sont mauvaises"
+      - "Les opérations terminées ont duré moins longtemps que prévu"
+    reponse: 3
+    explication: "C'est la durée prévue divisée par la durée réelle. Au-dessus de 100 %, la durée prévue est sans doute trop large."
+  - id: q4
+    enonce: "Une opération prévue pour 60 minutes en a duré 90. Que fait Odoo de ces temps ?"
+    choix:
+      - "60 minutes productives et 30 de vitesse réduite"
+      - "90 minutes productives"
+      - "90 minutes de panne"
+      - "60 minutes productives, le reste est ignoré"
+    reponse: 0
+    explication: "Ce qui dépasse la durée prévue est classé en perte de performance."
+  - id: q5
+    enonce: "Le TRS d'Odoo est de 75,6 %, celui du responsable maintenance de 67,3 %. Que proposez-vous ?"
+    choix:
+      - "Garder le plus élevé"
+      - "Faire la moyenne"
+      - "Lister les minutes et les pièces non déclarées, puis les enregistrer"
+      - "Modifier l'objectif du poste"
+    reponse: 2
+    explication: "L'écart vient de ce que l'atelier ne déclare pas. Une fois tout classé, les deux calculs se rejoignent."

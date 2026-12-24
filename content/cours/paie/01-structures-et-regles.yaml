@@ -1,6 +1,7 @@
 id: paie-01
 module: paie
 niveau: debutant
+cible: Jr
 ordre: 1
 titre: Structures, règles et paramètres de paie
 duree_minutes: 16

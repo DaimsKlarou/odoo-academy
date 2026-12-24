@@ -1,0 +1,179 @@
+id: achats-12
+module: achats
+niveau: intermediaire
+cible: Conf
+ordre: 12
+titre: "Évaluer un fournisseur : délais, conformité, prix"
+duree_minutes: 30
+xp: 45
+lab: achats-deb-1
+contenu: |
+  ## Le besoin : remplacer l'impression par des chiffres
+  Le directeur de la Tôlerie Vridi Métal est sûr de lui : « Le fournisseur A est cher, prenons B. » Le chef
+  d'atelier répond que B livre toujours en retard. L'acheteuse ajoute que C est parfait, mais elle ne
+  travaille avec lui que depuis deux mois. Chacun a raison sur un morceau.
+
+  Évaluer un fournisseur, c'est mettre ces morceaux sur la même feuille, avec la même période et la même
+  méthode. Le consultant apporte deux choses : les chiffres qu'Odoo sait donner, et l'honnêteté de dire ce
+  qu'il ne mesure pas.
+
+  L'évaluation sert à décider : garder, renégocier, réduire les volumes, chercher un second fournisseur. Si
+  aucune décision ne peut en sortir, inutile de la calculer.
+
+  ## Trois mesures, trois sources
+  - **Les délais** : la fiche du fournisseur et son bouton **Taux dans les temps**. Un clic ouvre l'analyse
+    détaillée par commande et par produit.
+  - **Les prix** : **Achats › Analyse › Achats**, avec **Coût moyen**, **Jours pour confirmer** et **Jours
+    pour recevoir**. On y compare aussi les quantités commandées, reçues et facturées.
+  - **La conformité** : Odoo n'a pas de note toute faite dans les achats. On la construit à partir des
+    **retours** au fournisseur, visibles dans **Inventaire › Analyse › Historique des mouvements**, et des
+    avoirs reçus. L'application Qualité (Enterprise) permet d'aller plus loin, avec des contrôles à la
+    réception.
+  Le menu **Analyse** des achats est réservé aux **administrateurs** de l'application Achats. Si l'acheteuse
+  ne le voit pas, ce n'est pas une panne. Décidez avec le client qui doit y accéder : ces écrans montrent
+  toutes les conditions obtenues.
+
+  ## Comment Odoo calcule le taux dans les temps
+  Le calcul porte sur les 365 derniers jours. Odoo compare, ligne par ligne, la quantité arrivée à la date
+  prévue ou avant, et la quantité commandée. C'est un taux en **quantité**, pas en nombre de commandes : une
+  grosse livraison pèse plus que dix petites.
+
+  Sa référence est l'**arrivée prévue** de la ligne, telle qu'elle est aujourd'hui. Cela crée trois pièges,
+  vérifiés sur Odoo 19.
+  - **La date déplacée.** Un acheteur ou le fournisseur reporte la date : la livraison devient ponctuelle.
+    Dans notre essai, une livraison en retard de plusieurs jours est passée de 0 à 100 %.
+  - **Le retour.** Après un retour partiel, le taux d'un fournisseur ponctuel est monté à 140 %. Dès qu'il y a
+    des retours, relisez le détail au lieu de citer le total.
+  - **La date automatique.** Si l'arrivée prévue vient d'un délai jamais mis à jour sur la fiche, on juge le
+    fournisseur sur une promesse qu'il n'a pas faite.
+  Avant de présenter un taux, demandez donc : qui change les dates, et dans quel cas ?
+
+  ## Lire les prix sans se tromper
+  Le **Coût moyen** est pondéré par les quantités. Deux achats, 100 pièces à 1 000 FCFA et 300 pièces à 1 200
+  FCFA, donnent 460 000 ÷ 400 = 1 150 FCFA, et non 1 100. C'est le bon calcul.
+
+  Mais une moyenne mélange tout si l'on n'y prend pas garde. Comparez **produit par produit**, jamais au
+  niveau du fournisseur : celui qui vend des vis aura toujours un prix moyen plus bas que celui qui vend des
+  moteurs. Vérifiez l'unité et la devise. Ajoutez les frais que la ligne ne montre pas : transport, douane,
+  déplacement du coursier.
+
+  Regardez enfin la tendance : regroupez par mois. Un prix en hausse régulière de 2 % par mois est plus
+  parlant qu'une moyenne annuelle.
+
+  ## Construire une note simple
+  Une note utile tient sur une ligne et s'explique en une minute. Trois critères, trois poids, décidés
+  **avant** de voir les résultats.
+  1. Choisissez la période et la liste des produits comparables.
+  2. Relevez le taux dans les temps, après contrôle des dates et des retours.
+  3. Calculez la conformité : quantité gardée ÷ quantité reçue.
+  4. Calculez l'indice de prix : prix le plus bas ÷ prix du fournisseur.
+  5. Multipliez par les poids et additionnez.
+  6. Faites relire les chiffres par l'acheteuse et le magasinier avant la direction.
+  Ce calcul se fait dans un tableur, à partir d'un export d'Odoo. Ne promettez pas un écran de notation natif
+  : il n'existe pas dans l'application Achats.
+
+  ## Exemple chiffré : A contre B
+  La tôlerie retient les poids suivants : délais 40 %, conformité 35 %, prix 25 %. Même tôle, même année.
+
+  **Fournisseur A** : dans les temps 92 %, conformité 98 %, prix moyen 11 500 FCFA. **Fournisseur B** : dans
+  les temps 70 %, conformité 96 %, prix moyen 10 500 FCFA.
+
+  Indice de prix de A : 10 500 ÷ 11 500 = 91,3 %. Celui de B : 100 %.
+
+  Note de A : 92 × 0,40 + 98 × 0,35 + 91,3 × 0,25 = 36,8 + 34,3 + 22,8 = **93,9**.
+
+  Note de B : 70 × 0,40 + 96 × 0,35 + 100 × 0,25 = 28 + 33,6 + 25 = **86,6**.
+
+  Le prix raconte une autre histoire. Pour 2 000 tôles par an, B coûte 1 000 × 2 000 = 2 000 000 FCFA de
+  moins. La vraie question devient : les retards de B coûtent-ils plus de 2 000 000 FCFA par an ? Si l'atelier
+  perd 150 000 FCFA par jour d'arrêt, le point d'équilibre est à 13,3 jours. Voilà une discussion que la
+  direction peut trancher.
+
+  ## Cas difficiles
+  - **Peu de données.** Un fournisseur livré deux fois n'a pas de taux, il a deux anecdotes. Affichez toujours
+    le nombre de lignes à côté de la note.
+  - **Fournisseur unique.** Une mauvaise note ne le remplace pas. Elle justifie un stock de sécurité, ou la
+    recherche d'un second.
+  - **Plusieurs sociétés.** Vérifiez les sociétés cochées dans le sélecteur avant de lire un chiffre. Un même
+    fournisseur peut bien servir l'une et mal servir l'autre.
+  - **Retard partagé.** Une commande confirmée trois jours trop tard de notre côté n'est pas un retard du
+    fournisseur. **Jours pour confirmer** aide à faire la part des choses.
+
+  ## À vous de jouer
+  Un fournisseur affiche 97 % dans les temps. Le magasinier affirme pourtant qu'il est « toujours en retard ».
+  Vous avez une heure. Que vérifiez-vous, et dans quel ordre ?
+
+  La correction : ouvrez cinq commandes récentes et lisez leur historique, à la recherche de changements de
+  l'arrivée prévue. Si les dates bougent avant chaque réception, le taux mesure les reports, pas la
+  ponctualité. Regardez ensuite s'il y a eu des retours, qui gonflent le taux. Regardez enfin les quantités :
+  une très grosse livraison ponctuelle peut masquer vingt petites livraisons en retard. Présentez le résultat
+  avec un exemple daté, sans donner tort au magasinier ni à l'acheteuse.
+
+  ## Bonne pratique : figer la date promise
+  Convenez d'une règle : l'arrivée prévue enregistre la promesse du fournisseur à la commande, et ne change
+  qu'avec l'accord du responsable, après une note. Si l'entreprise a besoin des deux dates, un champ « Date
+  promise initiale » se justifie. C'est une petite évolution, à chiffrer, qui rend toute l'analyse crédible.
+
+  ## Erreur à éviter : envoyer une note au fournisseur sans l'avoir contrôlée
+  Un fournisseur sérieux tient ses propres chiffres. Si votre taux compte contre lui une commande que vous
+  aviez reportée, vous perdez la discussion, et le prix avec. Contrôlez les trois pires lignes à la main avant
+  tout rendez-vous.
+
+  ## Au client : comment lui expliquer
+  « Odoo vous donne des faits : quantités, dates, prix. La note, c'est votre politique : vous décidez si un
+  jour de retard compte plus que cent francs. Mon rôle est de vérifier que les faits sont justes avant que
+  vous ne décidiez. »
+
+  ## À retenir
+  - Le taux dans les temps compare des quantités, sur 365 jours, à l'arrivée prévue actuelle.
+  - Une date reportée efface un retard ; un retour peut pousser le taux au-dessus de 100 %.
+  - Le coût moyen est pondéré, et se compare produit par produit.
+  - La conformité se construit avec les retours et les avoirs : il n'y a pas de note native.
+  - Les poids se décident avant les résultats, et la note s'accompagne du nombre de lignes.
+  - Traduisez l'écart en francs et en jours : c'est ce que la direction sait trancher.
+questions:
+  - id: q1
+    enonce: "Un fournisseur affiche un taux dans les temps de 125 %. Quelle est la première piste ?"
+    choix:
+      - "Il livre avant la date"
+      - "Le délai de sa fiche est trop long"
+      - "Des retours ont eu lieu et faussent le calcul"
+      - "Il a livré plus de produits que prévu dans une autre société"
+    reponse: 2
+    explication: "Nos essais montrent qu'un retour partiel peut pousser le taux au-dessus de 100 % : il faut lire le détail."
+  - id: q2
+    enonce: "Achats de l'année : 200 unités à 500 FCFA et 800 unités à 400 FCFA. Quel est le coût moyen ?"
+    choix:
+      - "420 FCFA"
+      - "450 FCFA"
+      - "400 FCFA"
+      - "480 FCFA"
+    reponse: 0
+    explication: "(100 000 + 320 000) ÷ 1 000 = 420 FCFA : la moyenne est pondérée par les quantités."
+  - id: q3
+    enonce: "L'acheteuse ne voit pas le menu **Analyse** de l'application Achats. Que répondez-vous au client ?"
+    choix:
+      - "Il faut réinstaller l'application"
+      - "Le menu n'existe qu'en version Enterprise"
+      - "Il faut d'abord recevoir une commande"
+      - "Ce menu est réservé aux administrateurs des achats : décidons qui doit voir ces chiffres"
+    reponse: 3
+    explication: "C'est un choix de droits, à trancher avec le client, car l'écran montre toutes les conditions d'achat."
+  - id: q4
+    enonce: "La direction veut fixer les poids des critères après avoir vu les notes. Que conseillez-vous ?"
+    choix:
+      - "D'accord, cela permet d'ajuster le résultat"
+      - "Les fixer avant, sinon la note justifie seulement un choix déjà fait"
+      - "Donner le même poids à tous les critères, toujours"
+      - "Supprimer le critère du prix"
+    reponse: 1
+    explication: "Des poids décidés après coup transforment l'évaluation en habillage."
+  - id: q5
+    enonce: "B coûte 600 000 FCFA de moins par an, mais ses retards arrêtent l'atelier, à 100 000 FCFA par jour. À partir de combien de jours d'arrêt A devient-il préférable ?"
+    choix:
+      - "3 jours"
+      - "60 jours"
+      - "Plus de 6 jours"
+      - "Jamais, car B est moins cher"
+    reponse: 2
+    explication: "600 000 ÷ 100 000 = 6 jours : au-delà, l'économie est perdue."

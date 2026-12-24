@@ -2,8 +2,13 @@
 
 import uuid
 
+import pytest
+
 from app.academie import load_courses
-from app.models import PlacementAttempt
+from app.domain.grades import grade_for_level
+from app.entretiens import load_interviews
+from app.labs.catalog import load_catalog
+from app.models import PlacementAttempt, Role
 from tests.conftest import login
 from tests.test_labs import REPO_CONTENT
 
@@ -71,7 +76,7 @@ def test_lesson_needs_70_percent_and_gives_xp_once(client, make_user, db, clock)
 def _answers_for(db, attempt_id, correct_count):
     """Réponses dans l'ordre présenté : les `correct_count` premières justes, les autres fausses."""
     attempt = db.get(PlacementAttempt, uuid.UUID(attempt_id))
-    bank = {q.id: q for q in COURSES.test_banks["contacts"]}
+    bank = {q.id: q for q in COURSES.test_banks[attempt.module]}
     answers = {}
     for index, item in enumerate(attempt.questions):
         right = item["ordre"].index(bank[item["id"]].reponse)
@@ -161,12 +166,113 @@ def test_radar_counts_validated_lessons_per_domain(client, make_user, db, clock)
     login(client)
     radar = client.get("/academie/radar").json()
     axes = {a["code"]: a for a in radar["axes"]}
-    assert len(axes) == 6 and axes["commerce"]["validees"] == len(COURSES.module_lessons("contacts"))
+    assert len(axes) == 7 and axes["commerce"]["validees"] == len(COURSES.module_lessons("contacts"))
     assert 0 < axes["commerce"]["pourcentage"] < 100 and axes["technique"]["pourcentage"] == 0
     assert radar["lecons_total"] == len(COURSES.lessons)
 
 
 DOC_BASE = "https://www.odoo.com/documentation/19.0/fr/applications/"
+
+
+def _module(client, code):
+    return next(m for m in client.get("/academie").json()["modules"] if m["module"] == code)
+
+
+def test_every_content_file_declares_its_cible(tmp_path):
+    lesson = (REPO_CONTENT / "cours" / "contacts" / "01-fiches-contact.yaml").read_text(encoding="utf-8")
+    folder = tmp_path / "cours" / "contacts"
+    folder.mkdir(parents=True)
+    for bad in (lesson.replace("cible: Stg\n", ""), lesson.replace("cible: Stg\n", "cible: Junior\n")):
+        (folder / "01.yaml").write_text(bad, encoding="utf-8")
+        with pytest.raises(ValueError, match="cible"):
+            load_courses(tmp_path)
+
+
+def test_a_trainee_never_sees_the_chapters_of_higher_grades(client, make_user, db):
+    user = make_user()
+    csrf = login(client)
+    ventes = _module(client, "ventes")
+    assert {les["cible"] for les in ventes["lessons"]} == {1}
+    assert ventes["a_venir"][0]["grade"] == "Stagiaire Odoo" and ventes["a_venir"][0]["lecons"] > 0
+    # Droits d'accès : cible Confirmé. Ni la lecture, ni les exercices, ni les réponses ne passent par l'API.
+    refused = client.get("/academie/lecons/ventes-08")
+    assert refused.status_code == 403 and "Développeur" in refused.json()["detail"]
+    assert client.get("/academie/lecons/ventes-08/exercices").status_code == 403
+    assert client.post("/academie/lecons/ventes-08/lue", headers=_csrf_headers(csrf)).status_code == 403
+    answers = client.post("/academie/lecons/ventes-08/reponses", json={"answers": {}}, headers=_csrf_headers(csrf))
+    assert answers.status_code == 403
+    user.grade_level = 1
+    db.commit()
+    assert {les["cible"] for les in _module(client, "ventes")["lessons"]} == {1, 2}
+
+
+def test_the_next_lesson_never_leads_above_the_grade(client, make_user):
+    make_user()
+    login(client)
+    last = _module(client, "ventes")["lessons"][-1]["id"]
+    assert client.get(f"/academie/lecons/{last}").json()["suivante"] is None
+
+
+def test_the_teaching_team_sees_every_chapter(client, make_user):
+    make_user(role=Role.FORMATEUR)
+    login(client)
+    assert _module(client, "ventes")["a_venir"] == []
+    assert client.get("/academie/lecons/ventes-08").status_code == 200
+
+
+def test_placement_test_stays_within_the_grade(client, make_user, db):
+    user = make_user()
+    csrf = login(client)
+    assert client.post("/academie/modules/ventes/test", headers=_csrf_headers(csrf)).status_code == 404
+    user.grade_level = 1
+    db.commit()
+    started = client.post("/academie/modules/ventes/test", headers=_csrf_headers(csrf)).json()
+    cibles = {q.id: q.cible for q in COURSES.test_banks["ventes"]}
+    assert all(cibles[q["id"]] <= 2 for q in started["questions"])
+    right = _answers_for(db, started["attempt_id"], 15)
+    done = client.post(
+        f"/academie/tests/{started['attempt_id']}/reponses",
+        json={"answers": right},
+        headers=_csrf_headers(csrf),
+    )
+    assert done.json()["passed"] is True
+    ventes = _module(client, "ventes")
+    assert ventes["module_validated"] is True and any(lab["id"] == "ventes-deb-1" for lab in ventes["labs"])
+    # Grade suivant : les chapitres validés le restent, les nouveaux s'ajoutent, le lab gagné ne se referme pas.
+    user.grade_level = 3
+    db.commit()
+    ventes = _module(client, "ventes")
+    assert ventes["module_validated"] is False and ventes["test"]["passed"] is False
+    assert any(lab["id"] == "ventes-deb-1" for lab in ventes["labs"])
+
+
+def test_training_questions_stay_within_the_grade(client, make_user):
+    make_user()
+    login(client)
+    for _ in range(5):
+        for question in client.get("/entrainement?module=securite").json().get("questions", []):
+            raise AssertionError(question)
+
+
+def test_modules_stay_digestible_and_every_grade_is_reachable():
+    """Jamais plus de 8 chapitres d'une même cible par module, et assez d'XP à sa portée pour changer de grade."""
+    labs = [lab for lab in load_catalog(REPO_CONTENT).values() if lab.kind == "lab"]
+    for module in {les.module for les in COURSES.lessons.values()}:
+        for cible in range(1, 8):
+            count = sum(les.module == module and les.cible == cible for les in COURSES.lessons.values())
+            assert count <= 8, f"{module} : {count} chapitres pour la cible {cible}, prévoir une partie 2"
+    for level in range(1, 7):  # le grade RSI se gagne aussi par l'aventure et les études de cas
+        xp = sum(les.xp for les in COURSES.lessons.values() if les.cible <= level)
+        xp += sum(lab.xp for lab in labs if lab.cible <= level)
+        assert xp >= grade_for_level(level).xp_required, f"grade {level} : {xp} XP accessibles"
+
+
+def test_an_interview_never_requires_content_above_its_grade():
+    labs = load_catalog(REPO_CONTENT)
+    for interview in load_interviews(REPO_CONTENT).values():
+        assert labs[interview.pratique_lab].cible <= interview.grade, interview.grade
+        for module in interview.modules_requis:
+            assert COURSES.module_lessons(module, interview.grade), f"grade {interview.grade} : {module} vide"
 
 
 def _apercu_apps(data):

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="frais_grille_view_list" model="ir.ui.view">
+        <field name="name">frais.grille.list</field>
+        <field name="model">frais.grille</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="compagnie_id"/>
+                <field name="type_conteneur"/>
+                <field name="nature"/>
+                <field name="date_debut"/>
+                <field name="jours_franchise"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="frais_grille_view_form" model="ir.ui.view">
+        <field name="name">frais.grille.form</field>
+        <field name="model">frais.grille</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="compagnie_id"/>
+                        <field name="type_conteneur"/>
+                        <field name="nature"/>
+                        <field name="date_debut"/>
+                        <field name="jours_franchise"/>
+                    </group>
+                    <field name="palier_ids">
+                        <list editable="bottom" default_order="a_partir_de">
+                            <field name="a_partir_de"/>
+                            <field name="tarif_jour"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="frais_conteneur_view_list" model="ir.ui.view">
+        <field name="name">frais.conteneur.list</field>
+        <field name="model">frais.conteneur</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="compagnie_id"/>
+                <field name="type_conteneur"/>
+                <field name="date_dechargement"/>
+                <field name="date_sortie"/>
+                <field name="date_retour"/>
+                <field name="surestaries"/>
+                <field name="detention"/>
+                <field name="total"/>
+                <field name="etat"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="frais_conteneur_view_form" model="ir.ui.view">
+        <field name="name">frais.conteneur.form</field>
+        <field name="model">frais.conteneur</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_calculer" type="object" string="Calculer" class="oe_highlight"/>
+                    <button name="action_facturer" type="object" string="Facturer" invisible="etat == 'facture'"/>
+                    <field name="etat" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Conteneur">
+                            <field name="name" readonly="etat == 'facture'"/>
+                            <field name="client_id" readonly="etat == 'facture'"/>
+                            <field name="compagnie_id" readonly="etat == 'facture'"/>
+                            <field name="type_conteneur" readonly="etat == 'facture'"/>
+                            <field name="date_dechargement" readonly="etat == 'facture'"/>
+                            <field name="date_sortie" readonly="etat == 'facture'"/>
+                            <field name="date_retour" readonly="etat == 'facture'"/>
+                            <field name="arrete_au" readonly="etat == 'facture'"/>
+                        </group>
+                        <group string="Surestaries (au port)">
+                            <field name="jours_port"/>
+                            <field name="jours_port_factures"/>
+                            <field name="surestaries"/>
+                            <field name="limite_sortie"/>
+                        </group>
+                        <group string="Détention (hors du port)">
+                            <field name="jours_dehors"/>
+                            <field name="jours_dehors_factures"/>
+                            <field name="detention"/>
+                            <field name="limite_retour"/>
+                        </group>
+                        <group string="À facturer">
+                            <field name="total"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="frais_grille_action" model="ir.actions.act_window">
+        <field name="name">Grilles</field>
+        <field name="res_model">frais.grille</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="frais_conteneur_action" model="ir.actions.act_window">
+        <field name="name">Conteneurs</field>
+        <field name="res_model">frais.conteneur</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="frais_menu" name="Frais de conteneur" sequence="5"/>
+    <menuitem id="frais_menu_conteneur" name="Conteneurs" parent="frais_menu"
+              action="frais_conteneur_action" sequence="10"/>
+    <menuitem id="frais_menu_grille" name="Grilles" parent="frais_menu"
+              action="frais_grille_action" sequence="20"/>
+</odoo>

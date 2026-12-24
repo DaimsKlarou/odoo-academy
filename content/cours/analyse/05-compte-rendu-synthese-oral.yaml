@@ -1,0 +1,182 @@
+id: analyse-05
+module: analyse
+niveau: avance
+cible: RSI
+ordre: 5
+titre: "Compte rendu, note de synthèse et présentation orale"
+duree_minutes: 35
+xp: 50
+lab: analyse-ava-2
+contenu: |
+  ## Le besoin : trois lecteurs, trois formats
+  Le centre de formation Horizon Métiers a un problème de trésorerie : les clients paient tard. Vous avez mené
+  l'analyse. Mercredi, une réunion a pris cinq décisions. Vendredi, le conseil veut « une page ». Lundi, vous
+  avez cinq minutes devant les associés.
+
+  La tentation est d'envoyer le même rapport partout. Résultat prévisible : les participants cherchent leurs
+  tâches, le conseil cherche la conclusion, et les associés regardent leur téléphone.
+
+  Un responsable du système d'information écrit souvent, et pour des gens pressés. Ce chapitre donne trois
+  formats courts, avec des extraits à réutiliser.
+  ## Le mécanisme : ce que chaque lecteur doit faire ensuite
+  - **Le compte rendu** s'adresse à ceux qui étaient là, et aux absents. Il répond à : qu'avons-nous décidé,
+    qui fait quoi, pour quand ?
+  - **La note de synthèse** s'adresse à quelqu'un qui n'a rien suivi. Elle répond à : que se passe-t-il,
+    pourquoi, que proposez-vous ?
+  - **La présentation orale** s'adresse à un groupe qui doit choisir. Elle répond à : quelle décision
+    attendez-vous de nous maintenant ?
+  Avant d'écrire, complétez cette phrase : « Après m'avoir lu, cette personne doit… » Si vous ne savez pas la
+  finir, le document n'est pas nécessaire.
+  ## Le compte rendu : des décisions, pas un procès-verbal
+  Un compte rendu utile tient en une page et part le jour même. Il contient :
+  - l'objet, la date, les présents par fonction ;
+  - **les décisions**, numérotées ;
+  - **les actions** : quoi, qui, pour quand ;
+  - **les points ouverts**, avec la date où ils seront tranchés.
+  Extrait : « Décision 2. Les factures partent dans les deux jours ouvrés après la fin d'une session. Action :
+  modifier la procédure du secrétariat. Responsable : responsable administrative. Échéance : 10 juillet 2026.
+  Point ouvert : la pénalité de retard. Le directeur tranche le 17 juillet, après avis de l'expert-comptable.
+  »
+
+  Ne racontez pas qui a dit quoi. « M. X n'était pas d'accord » crée un conflit et n'aide personne. Une
+  réserve importante s'écrit sans nom : « Réserve exprimée : charge de travail en fin de mois. »
+  ## Calculer le délai de paiement
+  La note parlera de délai. Sa définition doit être fixée. La plus courante est :
+
+  délai de paiement = créances ouvertes TTC ÷ montant facturé TTC de la période × nombre de jours de la
+  période.
+
+  Pour le 1er semestre 2026, la période compte 31 + 28 + 31 + 30 + 31 + 30 = 181 jours. Horizon Métiers a
+  facturé 90 000 000 FCFA, et 27 000 000 restent ouverts au 30 juin.
+
+  27 ÷ 90 × 181 = 54,3 jours.
+
+  Dans Odoo, *Comptabilité › Clients › Factures* suffit : filtrez les factures comptabilisées de la période,
+  regroupez par segment et affichez la colonne *Montant dû*. Les deux totaux sont dans les en-têtes de groupe.
+  ## Exemple chiffré : nombre et valeur se contredisent
+  Les créances ouvertes d'Horizon Métiers par segment :
+  - entreprises : 16 200 000 sur 45 000 000 facturés, soit 65,2 jours ;
+  - écoles partenaires : 8 100 000 sur 27 000 000, soit 54,3 jours ;
+  - particuliers : 2 700 000 sur 18 000 000, soit 27,2 jours.
+  Sur 180 factures ouvertes, 120 sont à des particuliers. En nombre, ils pèsent donc 67 %. En valeur, ils
+  pèsent 2,7 ÷ 27 = 10 %. Une secrétaire qui relance toute la journée des particuliers a raison de se
+  plaindre. Elle travaille pourtant sur un dixième du problème.
+
+  Donnez toujours les deux lectures quand elles s'opposent, puis dites laquelle sert à décider. Ici, la
+  trésorerie se décide en valeur.
+  ## La note de synthèse : une page, cinq blocs
+  Visez 300 à 500 mots. Voici celle du conseil, presque entière :
+
+  « **Question.** Pourquoi nos clients paient-ils en 54 jours, alors que nos conditions prévoient 30 jours ?
+
+  **Constat.** Au 30 juin 2026, 27 000 000 FCFA restent à encaisser. Les entreprises en représentent 60 %.
+
+  **Cause.** Une facture envoyée dans la semaine est payée en 28 jours en moyenne. Envoyée plus tard, elle
+  l'est en 71 jours. La moitié des factures d'entreprises partent après deux semaines, car le secrétariat
+  attend les feuilles de présence.
+
+  **Conséquence.** Le centre a payé des frais de découvert sur trois mois. Montant à confirmer par la
+  comptable.
+
+  **Recommandation.** Envoyer la facture dans les deux jours, feuilles de présence jointes ensuite.
+  Responsable : responsable administrative. Échéance : 10 juillet. Indicateur : délai des entreprises sous 45
+  jours au 31 octobre. »
+
+  Ajoutez une ligne **Limites** : ce que vous n'avez pas pu vérifier. Et pas un mot sur les filtres utilisés :
+  ils vont en annexe.
+  ## Transformer les décisions en tâches Odoo, pas à pas
+  Un plan d'action oublié dans un document ne se réalise pas. Placez-le là où l'équipe travaille.
+  1. Ouvrez l'application *Projet* et créez un projet « Plan d'action : créances ».
+  2. Créez une tâche par action, avec un verbe : « Envoyer la facture sous deux jours ».
+  3. Remplissez *Assignés* : une seule personne responsable par tâche.
+  4. Remplissez *Date limite* : une vraie date, acceptée par le responsable.
+  5. Dans la description, écrivez trois lignes : la cause traitée, le résultat attendu et l'**indicateur** qui
+     dira si l'action a réussi.
+  6. Collez le lien du rapport dans la description.
+  Trois à cinq tâches suffisent. Au-delà de dix, rien n'est prioritaire.
+  ## La présentation orale : cinq minutes, une décision
+  - **Minute 1** : la question et la réponse. « Nos clients paient en 54 jours. La première cause est chez
+    nous : nous facturons trop tard. »
+  - **Minutes 2 et 3** : la preuve. Un seul graphique, 28 jours contre 71.
+  - **Minute 4** : la proposition, son coût, son responsable.
+  - **Minute 5** : la décision attendue. « Êtes-vous d'accord pour facturer sans attendre les feuilles de
+    présence ? »
+  Puis taisez-vous. Le silence appartient à ceux qui décident.
+
+  Préparez trois objections probables et leur réponse chiffrée. Si vous ne connaissez pas une réponse, dites :
+  « Je ne l'ai pas mesuré. Je vous réponds jeudi. » C'est plus solide qu'un chiffre improvisé.
+  ## À vous de jouer
+  Une réunion se termine ainsi : « Bon, il faut vraiment relancer les gros clients, et quelqu'un devrait voir
+  le problème des adresses fausses. » Écrivez les deux lignes du compte rendu, et ce que vous devez demander
+  avant que la salle se vide.
+
+  La correction : demandez « Qui, et pour quand ? » avant la fin. Puis écrivez : « Action 1. Appeler les dix
+  clients qui doivent le plus. Responsable : comptable clients. Échéance : 8 juillet. Action 2. Corriger les
+  adresses des factures revenues en juin. Responsable : assistante commerciale. Échéance : 15 juillet. » Un «
+  quelqu'un devrait » sans nom n'est pas une action. À défaut de réponse, inscrivez-le en point ouvert.
+  ## Bonne pratique : une grille de relecture commune
+  Relisez chaque document avec six questions. Le lecteur sait-il quoi faire ? La conclusion est-elle dans les
+  trois premières lignes ? Chaque chiffre a-t-il une unité et une date ? Chaque action a-t-elle un responsable
+  et une échéance ? Un absent comprendrait-il ? Peut-on retirer un paragraphe ? La raison : on corrige mal son
+  propre texte sans liste, car on relit ce qu'on voulait dire.
+  ## Erreur à éviter : annoncer la conclusion à la fin
+  Beaucoup d'exposés suivent l'ordre du travail : données, méthode, résultats, conclusion. Symptôme : à la
+  quatrième minute, un associé demande « Et donc ? », et la discussion part sur un détail. Correctif : la
+  conclusion d'abord, la preuve ensuite, la méthode seulement si on la demande.
+  ## Au client : comment lui expliquer
+  « Vous aurez trois documents, pas un seul. Après chaque réunion, une page de décisions. Pour le conseil, une
+  page qui se lit sans moi. Et devant les associés, cinq minutes et une question claire. Chacun saura ce qu'il
+  doit faire. »
+  ## À retenir
+  - Un document sert à faire agir : sachez qui doit faire quoi après l'avoir lu.
+  - Un compte rendu liste décisions, actions, responsables, dates et points ouverts.
+  - Une note de synthèse tient en une page et se comprend sans contexte.
+  - Le délai de paiement a une définition écrite, avec le nombre de jours.
+  - Nombre et valeur peuvent se contredire : donnez les deux.
+  - À l'oral, la réponse vient en premier et la décision attendue en dernier.
+questions:
+  - id: q1
+    enonce: "Une réunion se termine par « quelqu'un devrait s'occuper des adresses fausses ». Que faites-vous ?"
+    choix:
+      - "Vous l'écrivez tel quel dans le compte rendu"
+      - "Vous demandez qui et pour quand, avant que la salle se vide"
+      - "Vous vous attribuez la tâche sans le dire"
+      - "Vous ne notez rien"
+    reponse: 1
+    explication: "Une action sans responsable ni date ne sera pas faite. Le moment de poser la question est la fin de la réunion."
+  - id: q2
+    enonce: "27 000 000 FCFA restent ouverts pour 90 000 000 FCFA facturés sur 181 jours. Quel est le délai de paiement ?"
+    choix:
+      - "30 jours"
+      - "27 jours"
+      - "181 jours"
+      - "54,3 jours"
+    reponse: 3
+    explication: "27 ÷ 90 × 181 = 54,3. Le rapport des créances au facturé est multiplié par le nombre de jours de la période."
+  - id: q3
+    enonce: "Les particuliers ont 67 % des factures ouvertes, mais 10 % du montant. Que dites-vous au conseil ?"
+    choix:
+      - "Les deux chiffres, en précisant que la trésorerie se décide en valeur"
+      - "Seulement les 67 %, plus frappants"
+      - "Seulement les 10 %, sans parler du nombre"
+      - "La moyenne des deux"
+    reponse: 0
+    explication: "Cacher l'une des lectures crée une surprise plus tard. Dire laquelle sert à décider aide le lecteur."
+  - id: q4
+    enonce: "Que doit contenir la première minute d'une présentation de cinq minutes ?"
+    choix:
+      - "La méthode et les sources"
+      - "Un rappel de l'histoire de l'entreprise"
+      - "La question et la réponse"
+      - "Les remerciements et le plan détaillé"
+    reponse: 2
+    explication: "Le groupe écoute mieux une preuve quand il sait ce qu'elle démontre."
+  - id: q5
+    enonce: "Où placer les actions décidées pour qu'elles soient suivies ?"
+    choix:
+      - "Dans une annexe du rapport"
+      - "Dans des tâches Odoo, avec un responsable, une date limite et un indicateur"
+      - "Dans un message de discussion"
+      - "Dans la mémoire des participants"
+    reponse: 1
+    explication: "Une tâche apparaît dans le travail quotidien du responsable. Un document rangé ne rappelle rien à personne."

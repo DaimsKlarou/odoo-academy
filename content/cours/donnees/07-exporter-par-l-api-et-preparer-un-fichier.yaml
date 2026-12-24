@@ -1,0 +1,177 @@
+id: donnees-07
+module: donnees
+niveau: intermediaire
+cible: Dev
+ordre: 7
+titre: "Exporter par l'API et préparer un fichier d'analyse en Python"
+duree_minutes: 35
+xp: 50
+lab: donnees-int-1
+contenu: |
+  ## Le besoin : le même fichier, chaque mois, sans la main
+  Cycles et Motos du Bandama vend des deux-roues et des pièces. Chaque début de mois, une assistante exporte
+  les lignes de factures, supprime des colonnes, corrige des signes, puis envoie un fichier à un analyste. Le
+  mois dernier, elle a oublié les avoirs. L'analyste a trouvé une croissance de 9 % qui n'existait pas.
+
+  On vous demande un petit programme : il lit Odoo, prépare un fichier propre et le dépose. Même règle chaque
+  mois, sans oubli.
+
+  Extraire est facile. **Préparer** demande plus de soin : décider ce qui compte, corriger les signes et les
+  unités, puis prouver que le total est juste. Tout se fait dans le fichier. Aucune donnée n'est corrigée dans
+  Odoo par ce programme.
+  ## Le mécanisme : trois étapes séparées
+  1. **Extraire** : copier les données brutes, sans rien décider. On garde ce fichier brut.
+  2. **Transformer** : appliquer les règles écrites avec le client.
+  3. **Contrôler** : comparer le résultat avec un total connu dans Odoo, avant de livrer.
+  Pourquoi séparer ? Quand l'analyste conteste un chiffre, vous rejouez la transformation sur le même brut,
+  sans interroger Odoo une seconde fois. Si l'erreur vient de la règle, vous le voyez. Si elle vient de la
+  donnée, vous la signalez.
+
+  Le chapitre « Les API d'Odoo : XML-RPC, JSON-RPC et JSON-2 » présente les adresses et les clés. Ici, on s'en
+  sert pour de gros volumes. Nous utilisons JSON-2, recommandée dans Odoo 19.
+  ## Lire par pages, sans perdre une ligne
+  Demander 80 000 lignes d'un coup dépasse les limites du serveur. On lit par paquets, triés par identifiant :
+  1. `filtre = [["display_type", "=", "product"], ["id", ">", dernier]]`
+  2. `corps = {"domain": filtre, "fields": champs, "order": "id", "limit": 2000}`
+  3. `r = session.post(f"{base}/json/2/account.move.line/search_read", json=corps, timeout=60)`
+  4. `r.raise_for_status()`, puis `lignes = r.json()`
+  5. S'il n'y a plus de ligne, on s'arrête. Sinon `dernier = lignes[-1]["id"]`, et on recommence.
+  Pourquoi pas `offset` ? Chaque appel est une **transaction séparée**, dit la documentation d'Odoo. Si une
+  ligne est supprimée entre deux pages, tout se décale et une ligne est sautée. L'identifiant, lui, ne bouge
+  pas.
+
+  La clé d'API se lit dans une variable d'environnement. La documentation limite sa durée à trois mois :
+  prévoyez son remplacement dans l'agenda. Sur Odoo en ligne, l'accès à l'API dépend de la formule souscrite ;
+  vérifiez-le avant de promettre.
+  ## Ce que l'API vous rend vraiment
+  - Un lien vers une autre fiche arrive en paire : `[42, "Casque intégral"]`. Gardez l'identifiant **et** le
+    nom. Le nom peut changer, l'identifiant non.
+  - Un champ vide arrive en `false`, même pour un texte ou une date. Convertissez-le en vide, sinon l'analyste
+    lira le mot « False ».
+  - Les dates avec heure sont en **temps universel**. À Abidjan, l'écart est nul ; dans un groupe installé à
+    Douala ou à Kinshasa, une vente de fin de soirée change de jour.
+  - Les fiches archivées ne sont pas rendues par défaut. Pour les articles, ajoutez `"context":
+    {"active_test": false}`, sinon les ventes d'un article retiré perdent leur famille.
+  - Vous ne recevez que ce que l'utilisateur de la clé a le droit de lire. Un total trop petit vient souvent
+    de là, sans aucun message d'erreur.
+  ## Écrire les règles avant le code
+  Faites valider cette liste par le client. Chaque point change le total :
+  - **État** : seules les factures comptabilisées (`posted`). Les brouillons et les annulées sortent.
+  - **Avoirs** : `out_refund` compte en négatif, montant **et** quantité.
+  - **Doublons** : même client, même référence, même date et même montant. La même référence seule ne suffit
+    pas : une commande livrée en deux fois donne deux vraies factures. Et deux références vides ne prouvent
+    rien.
+  - **Devise** : `price_subtotal` est dans la devise de la facture. Le champ `balance` de la ligne est déjà en
+    monnaie de la société, avec un signe comptable : une vente est au crédit, donc `net = -balance`.
+  - **Remise** : brut = quantité × prix unitaire ; remise = brut − net.
+  - **Unité** : un carton de 12 n'est pas une pièce. On convertit avec le champ `factor` des unités de mesure.
+  - **Lignes sans article** : transport, frais. On les garde dans une famille à part, sinon le total ne tombe
+    plus juste.
+  ## Exemple chiffré : du brut au net
+  Voici les cinq pièces d'octobre, hors taxes :
+  - FAC 101, comptabilisée : 4 000 000 FCFA ;
+  - FAC 102, comptabilisée, en euros : 1 000 EUR, soit 655 957 FCFA ;
+  - FAC 103, brouillon : 900 000 FCFA ;
+  - FAC 104, la même vente que FAC 101, reprise deux fois : 4 000 000 FCFA ;
+  - AV 12, avoir comptabilisé : 350 000 FCFA.
+  L'addition naïve des montants donne 4 000 000 + 1 000 + 900 000 + 4 000 000 + 350 000 = **9 251 000**.
+
+  Le calcul juste : 4 000 000 + 655 957 − 350 000 = **4 305 957 FCFA**. L'erreur dépasse 100 %, et le
+  programme n'a affiché aucune alerte. C'est pourquoi l'étape de contrôle n'est pas facultative.
+  ## Écrire un fichier que tout le monde relit
+  Utilisez le module `csv` de Python, jamais un simple assemblage de textes :
+  1. `with open(chemin, "w", newline="", encoding="utf-8-sig") as f:`
+  2. `sortie = csv.writer(f, delimiter=";")`
+  3. `sortie.writerow(entete)`, puis `sortie.writerows(lignes)`
+  Le module met des guillemets quand un nom contient un point-virgule. Sans lui, les colonnes se décalent sur
+  cette seule ligne, et personne ne le voit.
+
+  L'encodage `utf-8-sig` aide Excel à reconnaître les accents. Pour un programme, `utf-8` suffit : demandez
+  qui lira.
+
+  Écrivez les nombres sans espace ni symbole, les dates sous la forme 2026-10-31. Fixez les noms de colonnes
+  et n'en changez plus : l'analyste a construit ses formules dessus.
+
+  Dernier point : un nom saisi par un tiers peut commencer par `=`. Un tableur l'exécute comme une formule.
+  Pour un fichier ouvert dans Excel, faites précéder ces textes d'une apostrophe.
+  ## Contrôler avant de livrer
+  Demandez à Odoo le total par une autre voie que vos lignes. La méthode `formatted_read_group` additionne
+  côté serveur : `{"domain": domaine, "aggregates": ["amount_untaxed_signed:sum"]}` sur `account.move`. Ce
+  champ est déjà en monnaie de la société, et négatif pour un avoir.
+
+  Votre fichier doit retrouver ce total, moins les doublons écartés, dont vous donnez la liste. Ajoutez un
+  petit fichier de contrôle : date d'extraction, période, nombre de lignes, total, doublons écartés. Si le
+  total diffère, le programme s'arrête et prévient. Il ne livre pas « presque juste ».
+  ## À vous de jouer
+  Votre fichier de septembre affiche 27 400 000 FCFA. Odoo donne 26 900 000. Aucun doublon n'a été trouvé. Le
+  mois contient deux avoirs, de 200 000 et 50 000 FCFA. Où est l'erreur ?
+
+  La correction : l'écart est de 500 000 FCFA, soit deux fois 250 000. Les avoirs ont été **ajoutés** au lieu
+  d'être retirés. Un avoir oublié aurait donné un écart de 250 000 seulement. Un écart égal au double d'un
+  montant connu trahit presque toujours un signe inversé.
+  ## Bonne pratique : ne relire que ce qui a changé
+  Pour un export quotidien, filtrez sur `write_date` depuis le dernier passage réussi, avec quelques minutes
+  de recouvrement, puis remplacez les lignes par leur identifiant. La raison : le serveur travaille moins et
+  le fichier se rejoue sans doublon. Une fois par mois, refaites un export complet : une ligne **supprimée**
+  dans Odoo n'a plus de `write_date`, l'export partiel ne la voit jamais disparaître.
+  ## Erreur à éviter : corriger les données dans le script
+  Un article n'a pas de famille. Le développeur ajoute une ligne : « si l'article est 214, famille Pièces ».
+  Symptôme : six mois plus tard, le script contient quarante exceptions, et l'écran d'Odoo ne donne plus le
+  même chiffre que le fichier. Correctif : signalez l'article à son responsable, qui corrige la fiche dans
+  Odoo. Le script ne contient que des règles générales.
+  ## Au client : comment lui expliquer
+  « Le programme lit vos factures, il ne les modifie pas. Il applique les règles que vous avez signées, puis
+  il compare son total avec celui d'Odoo. Si les deux diffèrent, vous recevez une alerte, pas un fichier faux.
+  »
+  ## À retenir
+  - Extraire, transformer, contrôler : trois étapes séparées, et le brut est conservé.
+  - On pagine par identifiant, car chaque appel JSON-2 est une transaction à part.
+  - Avoirs, devises, unités, doublons : une règle écrite pour chacun, validée par le client.
+  - `csv` pour écrire, des colonnes stables, des nombres sans décor.
+  - Un total relu par une autre voie, sinon on ne livre pas.
+questions:
+  - id: q1
+    enonce: "Votre export lit les pages avec `offset`. Pendant la lecture, un utilisateur supprime un brouillon déjà lu. Quel est le risque ?"
+    choix:
+      - "Odoo bloque la suppression jusqu'à la fin de l'export"
+      - "Une ligne non lue recule d'un rang et n'apparaît dans aucune page"
+      - "La dernière page est lue deux fois"
+      - "L'API renvoie une erreur 422"
+    reponse: 1
+    explication: "Chaque appel est une transaction séparée : le rang des lignes change. Lire après le dernier identifiant évite ce trou."
+  - id: q2
+    enonce: "Un client facturé en euros apparaît avec 1 200 dans la colonne des FCFA. Quel champ de la ligne fallait-il lire ?"
+    choix:
+      - "`price_unit`"
+      - "`price_subtotal`"
+      - "`quantity`"
+      - "`balance`, avec le signe inversé"
+    reponse: 3
+    explication: "`price_subtotal` est dans la devise de la facture. `balance` est en monnaie de la société, et une vente y est négative."
+  - id: q3
+    enonce: "Deux factures ont le même client, la même référence et la même date, mais des montants différents. Que fait votre règle de doublons ?"
+    choix:
+      - "Elle garde les deux : c'est sans doute une commande livrée en deux fois"
+      - "Elle garde la plus grande"
+      - "Elle garde la plus ancienne"
+      - "Elle les additionne en une seule ligne"
+    reponse: 0
+    explication: "Le montant fait partie de la règle. Sans lui, on supprime de vraies ventes."
+  - id: q4
+    enonce: "L'analyste dit que « certaines lignes sont décalées d'une colonne ». Quelle est la cause la plus probable ?"
+    choix:
+      - "Odoo a changé l'ordre des champs"
+      - "Le fichier est trop long"
+      - "Un nom contient le séparateur et le fichier a été assemblé sans le module `csv`"
+      - "La clé d'API a expiré"
+    reponse: 2
+    explication: "Le module `csv` met des guillemets autour des textes qui contiennent le séparateur. Un assemblage à la main ne le fait pas."
+  - id: q5
+    enonce: "Votre total est inférieur de 6 % à celui de la comptable. Le programme n'a signalé aucune erreur. Que vérifiez-vous d'abord ?"
+    choix:
+      - "La vitesse du réseau"
+      - "Les droits de l'utilisateur technique : il ne reçoit que ce qu'il peut lire"
+      - "La version de Python"
+      - "Le nom du fichier"
+    reponse: 1
+    explication: "L'API applique les droits de l'utilisateur et ne prévient pas que des fiches sont cachées. C'est une cause fréquente de total trop petit."

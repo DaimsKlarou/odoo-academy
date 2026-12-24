@@ -1,6 +1,7 @@
 id: pos-04
 module: pos
 niveau: intermediaire
+cible: Jr
 ordre: 4
 titre: "Clients, factures, retours et remboursements"
 duree_minutes: 25

@@ -1,0 +1,32 @@
+id: donnees-deb-2
+module: donnees
+niveau: debutant
+cible: Jr
+titre: Les cinq questions du directeur
+xp: 450
+odoo_modules: [l10n_ci, contacts, sale_management, purchase, accountant]
+versions: [19]
+
+ticket:
+  client: Grossiste Fraîcheur d'Attoban
+  commune: Cocody
+  interlocuteur: M. Olivier Séry, directeur
+  priorite: P3
+  sla_minutes: 90
+  message: |
+    Bonjour,
+    Nous vendons des boissons en gros. Chaque lundi, je pose les mêmes questions et chacun arrive avec son chiffre. Je veux cinq recherches enregistrées dans Odoo, visibles par toute l'équipe, dont le nom commence par le numéro de la question (Q1, Q2, etc.). Quand j'en ouvre une, je dois voir le bon résultat, déjà regroupé comme demandé.
+    - Q1 : combien chaque client nous a-t-il commandé en novembre 2026 ? Commandes confirmées, hors taxes, par client.
+    - Q2 : combien avons-nous vendu par famille de produits et par mois, de septembre à novembre 2026 ? Commandes confirmées, hors taxes.
+    - Q3 : quelles factures clients comptabilisées n'étaient pas soldées, avec une échéance au 30 novembre 2026 au plus tard ? Par client. Les avoirs ne comptent pas.
+    - Q4 : quels devis envoyés, datés d'octobre 2026, attendent encore une réponse ? Par vendeur. Un devis en brouillon n'a pas été envoyé.
+    - Q5 : combien avons-nous commandé à chaque fournisseur en novembre 2026 ? Bons de commande confirmés dans le mois (date de confirmation), hors taxes, par fournisseur.
+    Écrivez aussi les réponses dans une note sur ma fiche contact (Olivier Séry) : le premier client et son montant pour Q1, la première famille et son total sur les trois mois pour Q2, le total encore dû pour Q3, le montant hors taxes total des devis pour Q4, le total acheté pour Q5.
+    Ne modifiez aucun document : je veux des réponses, pas des corrections.
+
+objectifs:
+  - Choisir le bon écran pour chaque question
+  - Traduire chaque définition en filtres, avec une période fixe
+  - Regrouper comme demandé et enregistrer un favori partagé
+  - Écrire les cinq réponses chiffrées dans une note sur la fiche du directeur
+  - Ne modifier aucun document

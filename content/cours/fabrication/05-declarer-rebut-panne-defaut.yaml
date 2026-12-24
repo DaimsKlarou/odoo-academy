@@ -1,0 +1,187 @@
+id: fabrication-05
+module: fabrication
+niveau: debutant
+cible: Stg
+ordre: 5
+titre: "Déclarer un rebut, une panne, un défaut"
+duree_minutes: 20
+xp: 30
+lab: fabrication-deb-2
+contenu: |
+  ## Le besoin : trois ennuis, trois déclarations différentes
+  Même atelier, un mardi difficile chez Plastiques d'Abobo Sud. À 9 heures, 14 seaux finis tombent d'une
+  palette et se fendent. À 11 heures, la presse n° 2 s'arrête. À 15 heures, un lot de seaux sort avec une
+  couleur bizarre : sont-ils vendables ? Personne ne sait encore.
+
+  Le chef vous dit : « Mets tout ça dans Odoo. » Ces trois événements ne se déclarent pas au même endroit :
+  - un produit **perdu** est un **rebut** ;
+  - une machine **arrêtée** est une **panne** ;
+  - un produit **douteux** est un **défaut** à faire examiner.
+
+  Se tromper de case a un prix. Jeter dans Odoo des seaux qui seront finalement vendus fausse le stock.
+  Oublier la panne laisse croire que l'équipe a traîné.
+
+  ## Le mécanisme : ce que chaque déclaration change
+  **Le rebut** touche au stock. La quantité sort aussitôt vers un emplacement de pertes. Elle n'est plus
+  disponible à la vente ni à la production.
+
+  **La panne** touche au poste de travail. On **bloque** le poste avec un motif : aucun ordre de travail ne
+  peut plus y démarrer. On ouvre aussi une **demande de maintenance**, pour que quelqu'un vienne réparer.
+
+  **Le défaut** ne touche ni au stock ni au poste. On ouvre une **alerte qualité** (Enterprise). Le
+  responsable décide ensuite : vendre, réparer ou jeter.
+
+  ## Déclarer un rebut depuis l'ordre
+  1. Ouvrez l'ordre de fabrication concerné.
+  2. Ouvrez le menu **Actions** (la roue dentée, à côté du nom) et choisissez **Rebut**.
+  3. Choisissez le **produit** : un composant ou le produit fini.
+  4. Saisissez la **quantité** perdue et, si l'entreprise en utilise, la **raison de mise au rebut**.
+  5. Cliquez sur le bouton **Produits de rebut** pour valider.
+
+  Un bouton **Rebuts** apparaît alors sur l'ordre. La liste complète se trouve dans *Fabrication › Opérations
+  › Rebut*. Dans l'application Atelier, le bouton **Rebut** est dans le menu à trois points de chaque carte.
+
+  Passez par l'ordre plutôt que par la liste générale : la perte reste ainsi rattachée à la bonne production.
+
+  ## Le bon moment pour déclarer
+  Un seau fini n'existe en stock qu'après la déclaration de production. S'il casse après le comptage, déclarez
+  d'abord la production, puis le rebut. Tant que l'ordre n'est pas terminé, le produit fini n'apparaît même
+  pas dans la liste de la fenêtre.
+
+  Pour un composant, c'est l'inverse : il est déjà en stock, déclarez-le **avant** de terminer l'ordre. Une
+  fois l'ordre terminé, la fenêtre ne propose plus que le produit fini.
+
+  Autre point important : rebuter un composant **ne diminue pas** le besoin de l'ordre. Si l'ordre demande 10
+  plateaux et que 2 se fendent, il en faudra toujours 10 bons. Le stock baisse donc de 12 au total. L'option
+  **Réapprovisionner les quantités** demande à Odoo de lancer le remplacement selon les règles de l'article.
+  Demandez à votre responsable s'il souhaite l'utiliser.
+
+  ## Signaler une panne : bloquer le poste
+  1. Ouvrez *Fabrication › Vue d'ensemble* (Enterprise) : chaque poste a sa carte.
+  2. Cliquez sur la **pastille ronde** de la carte du poste arrêté.
+  3. Choisissez le motif, par exemple **Défaillance de l'équipement**.
+  4. Écrivez une description utile : « Courroie cassée à 11 h, bruit anormal depuis lundi ».
+  5. Cliquez sur **Bloquer** : la pastille devient rouge.
+
+  Dans l'application Atelier, le bouton rouge **Bloquer** du menu à trois points fait la même chose.
+
+  Si quelqu'un essaie de démarrer une étape sur ce poste, Odoo répond : « Débloquez le poste de travail pour
+  lancer l'ordre de travail. » Après la réparation, un clic sur la pastille rouge débloque le poste. Le temps
+  perdu reste enregistré.
+
+  Le motif se choisit dans une liste de cinq :
+  - **Disponibilité des composants** : la machine va bien, la matière manque ;
+  - **Défaillance de l'équipement** : la machine est en panne ;
+  - **Configuration et ajustements** : on change de moule ou on règle ;
+  - **Défaut de processus** et **Rendement réduit** : la qualité ou la cadence n'y est pas.
+
+  Le motif compte autant que le blocage. En fin de mois, le responsable lira ces motifs pour choisir entre
+  acheter une pièce et mieux gérer le magasin.
+
+  ## Demander la réparation
+  Bloquer un poste dit « c'est arrêté ». La demande de maintenance dit « venez réparer ». Il faut les deux.
+
+  Dans *Maintenance › Maintenance › Demandes de maintenance*, cliquez sur **Nouveau**. Donnez un titre clair,
+  choisissez l'**équipement**, gardez le type **Corrective** et décrivez les symptômes. Avec Odoo Enterprise,
+  le menu **Actions › Demande de maintenance** de l'ordre remplit déjà le numéro de l'ordre.
+
+  La demande avance ensuite de *Nouvelle demande* à *En cours*, puis *Réparé*. Si Odoo refuse l'enregistrement
+  pour une question d'accès, ne contournez pas : transmettez les informations au responsable de la
+  maintenance.
+
+  Sur la machine elle-même, ne touchez à rien. Suivez les consignes de sécurité de l'entreprise et laissez
+  intervenir les personnes habilitées.
+
+  ## Signaler un défaut sans jeter
+  Les seaux de 15 heures sont peut-être vendables en second choix. On ne les rebute pas. On les met à part,
+  avec une étiquette, puis on ouvre une alerte : *Qualité › Contrôle qualité › Alertes qualité › Nouveau*
+  (Enterprise).
+
+  Indiquez un titre, le produit, l'ordre de fabrication, la quantité douteuse et ce que vous voyez. Une photo
+  dans le fil de discussion vaut dix lignes. Sans l'application Qualité, écrivez une note dans le fil de
+  discussion de l'ordre et prévenez le responsable.
+
+  ## Exemple chiffré : la facture du mardi
+  Les 14 seaux fendus ont un coût de 850 FCFA pièce : 14 fois 850, soit 11 900 FCFA. Le même jour, un sac de
+  25 kg de granulés a pris l'eau. À 900 FCFA le kilo, il coûte 22 500 FCFA.
+
+  Total des rebuts : 34 400 FCFA. La production de l'ordre était de 520 seaux. Il en reste donc 506 en stock
+  après le rebut, et l'ordre indique toujours 520 produits. C'est normal : ils ont bien été fabriqués, puis
+  perdus.
+
+  ## À vous de jouer
+  Trois messages arrivent. « Il n'y a plus d'anses, la chaîne est arrêtée. » « 6 bassines sont percées,
+  poubelle. » « Ces 40 seaux ont une odeur forte. » Que déclarez-vous ?
+
+  La correction : pour les anses, un blocage du poste avec le motif *Disponibilité des composants*, sans
+  demande de maintenance. Pour les bassines, un rebut de 6 depuis leur ordre, après la déclaration de
+  production. Pour les seaux, une alerte qualité et une mise à l'écart, sans rebut tant que personne n'a
+  décidé.
+
+  ## Bonne pratique : écrire ce que l'on voit, pas ce que l'on suppose
+  « Bruit de frottement côté moteur, arrêt à 11 h » aide le technicien. « Moteur mort » l'envoie peut-être
+  acheter une pièce inutile. La raison : vous êtes témoin, pas expert. Heure, bruit, odeur, message affiché :
+  les faits suffisent.
+
+  ## Erreur à éviter : corriger un rebut en le supprimant
+  Un rebut validé ne se supprime pas et ne s'annule pas. Symptôme : vous avez tapé 140 au lieu de 14, et le
+  stock est trop bas de 126 seaux. Correctif : prévenez le responsable du stock, qui fera un ajustement
+  d'inventaire de 126 avec une explication. Relisez donc la quantité avant de valider.
+
+  ## Au client : comment lui expliquer
+  « Dites-nous la vérité sur la casse et les arrêts : ce n'est pas pour punir, c'est pour savoir où part
+  l'argent. Un produit perdu, on le sort du stock. Une machine arrêtée, on la bloque et on appelle la
+  maintenance. Un produit douteux, on le met de côté et on fait décider le responsable. »
+
+  ## À retenir
+  - Perdu : rebut. Machine arrêtée : blocage et demande de maintenance. Douteux : alerte qualité.
+  - Le rebut se déclare depuis l'ordre, menu Actions, et sort aussitôt du stock.
+  - Rebuter un composant ne réduit pas la quantité nécessaire à l'ordre.
+  - Produit fini cassé : on déclare la production d'abord, le rebut ensuite.
+  - Un rebut validé ne s'annule pas : relisez la quantité.
+questions:
+  - id: q1
+    enonce: "Une palette tombe : 14 seaux déjà déclarés en production sont fendus. Que faites-vous ?"
+    choix:
+      - "Vous diminuez la quantité produite de l'ordre terminé"
+      - "Vous déclarez un rebut de 14 seaux depuis l'ordre de fabrication"
+      - "Vous ouvrez une demande de maintenance"
+      - "Vous bloquez le poste de travail"
+    reponse: 1
+    explication: "Le rebut sort les 14 seaux du stock et garde la perte rattachée à l'ordre."
+  - id: q2
+    enonce: "La presse s'arrête sur une courroie cassée. Quelle déclaration est complète ?"
+    choix:
+      - "Un rebut de la courroie"
+      - "Une alerte qualité sur le produit"
+      - "Le blocage du poste avec le motif Disponibilité des composants"
+      - "Le blocage du poste avec le motif Défaillance de l'équipement, et une demande de maintenance"
+    reponse: 3
+    explication: "Le blocage empêche de lancer du travail sur le poste ; la demande fait venir le technicien."
+  - id: q3
+    enonce: "Un ordre demande 10 plateaux. Deux se fendent et sont mis au rebut. Combien de plateaux sortiront du stock au total ?"
+    choix:
+      - "12"
+      - "10"
+      - "8"
+      - "2"
+    reponse: 0
+    explication: "Le rebut ne réduit pas le besoin : 10 plateaux bons sont consommés, plus 2 perdus."
+  - id: q4
+    enonce: "Quarante seaux ont une couleur étrange, mais le responsable hésite à les vendre en second choix. Que faites-vous ?"
+    choix:
+      - "Un rebut de 40, par prudence"
+      - "Rien, cela se verra à la livraison"
+      - "Une alerte qualité et une mise à l'écart, sans rebut"
+      - "Une déconstruction"
+    reponse: 2
+    explication: "Tant que personne n'a décidé, les seaux existent toujours : on signale, on isole, on attend."
+  - id: q5
+    enonce: "Vous avez validé un rebut de 140 au lieu de 14. Quel est le bon correctif ?"
+    choix:
+      - "Supprimer le rebut"
+      - "Prévenir le responsable du stock pour un ajustement d'inventaire"
+      - "Annuler l'ordre de fabrication"
+      - "Créer un rebut négatif"
+    reponse: 1
+    explication: "Un rebut validé ne peut être ni supprimé ni annulé ; l'écart se corrige par l'inventaire, avec une explication."

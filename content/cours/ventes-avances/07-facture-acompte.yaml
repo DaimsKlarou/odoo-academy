@@ -1,0 +1,170 @@
+id: ventes-avances-07
+module: ventes-avances
+niveau: debutant
+cible: Jr
+ordre: 7
+titre: "La facture d'acompte : l'établir, la déduire, l'annuler"
+duree_minutes: 25
+xp: 40
+lab: ventes-avances-deb-2
+contenu: |
+  ## Le besoin : un client qui commande et verse une part
+  L'hôtel Baie des Lagunes commande dix climatiseurs posés, pour 5 000 000 FCFA hors taxes. Climat & Froid
+  Koumassi demande 30 % à la commande, pour acheter le matériel. Cette fois, il y a une commande. L'hôtel est
+  une entreprise : son comptable refuse de payer sans facture.
+
+  On ne traite donc pas cette somme comme une avance libre. On établit une **facture d'acompte**, liée à la
+  commande. Odoo saura ensuite la déduire de la facture finale, sans calcul à la main.
+
+  ## Le mécanisme : une ligne d'acompte sur la commande
+  La facture d'acompte se crée depuis la commande (`sale.advance.payment.inv`). Odoo fait alors trois choses.
+  - Il crée une facture client du montant de l'acompte, avec sa TVA.
+  - Il ajoute une section **Acomptes** en bas de la commande, qui garde la mémoire de cette facture.
+  - Au moment de la facture finale, il facture tout, puis ajoute une ligne négative « Acompte (réf : …) ».
+
+  Le client reçoit donc deux factures dont la somme est exactement le prix de la commande.
+
+  ## Pas à pas : établir l'acompte
+  1. Ouvrez la commande **confirmée**, puis cliquez sur **Créer une facture**.
+  2. Choisissez **Acompte (pourcentage)** et saisissez 30. Pour une somme ronde, choisissez **Acompte (montant
+     fixe)**.
+  3. Cliquez sur **Créer brouillon**, puis ouvrez la facture.
+  4. Contrôlez le montant hors taxes, la TVA et le client de facturation.
+  5. Cliquez sur **Confirmer**, puis envoyez-la.
+  6. Quand l'argent arrive, ouvrez cette facture et cliquez sur **Payer**.
+
+  Le paiement se fait sur la **facture d'acompte**, pas à part. Si l'argent est arrivé avant la facture, sous
+  forme d'avance, imputez l'avance sur la facture d'acompte.
+
+  ## Pas à pas : la facture finale
+  1. Après la livraison et la pose, revenez sur la commande.
+  2. Cliquez sur **Créer une facture**, puis choisissez **Facture normale**.
+  3. Laissez la déduction des acomptes active : elle l'est par défaut.
+  4. Ouvrez la facture. Vous lisez les lignes complètes, puis la section **Acomptes** avec le montant négatif.
+  5. Confirmez. Le montant dû est le solde.
+
+  ## Le compte d'acompte
+  Par défaut, Odoo enregistre l'acompte sur le compte de vente, `701100`. L'argent apparaît donc comme du
+  chiffre d'affaires avant la livraison.
+
+  Beaucoup de comptables préfèrent un compte de dettes, `419100` Clients, avances et dépôts reçus. Le réglage
+  existe : *Comptabilité › Configuration › Paramètres*, dans les comptes par défaut, champ **Compte
+  d'acompte**. Il vaut pour toute la société et pour les prochaines factures seulement.
+
+  La facture finale reprend le même compte dans sa ligne négative : `419100` revient à zéro et la vente
+  complète apparaît en `701100`. C'est un choix comptable. Proposez-le, expliquez-le, et laissez le comptable
+  décider avant la première facture d'acompte.
+
+  ## Exemple chiffré : l'hôtel Baie des Lagunes
+  Commande : 5 000 000 hors taxes, 900 000 de TVA, 5 900 000 FCFA au total.
+  - Acompte de 30 % : 1 500 000 hors taxes + 270 000 de TVA = 1 770 000 FCFA.
+  - Facture finale : 5 000 000 - 1 500 000 = 3 500 000 hors taxes, 630 000 de TVA, soit 4 130 000 FCFA.
+  - Contrôle : 1 770 000 + 4 130 000 = 5 900 000 FCFA.
+
+  Faites toujours ce contrôle. S'il ne tombe pas juste, une ligne a été modifiée à la main.
+
+  ## Quand le client renonce : l'avoir
+  L'hôtel abandonne son projet après avoir payé l'acompte. Il y a une facture, donc un avoir.
+  1. Ouvrez la facture d'acompte, cliquez sur **Avoir**, indiquez le motif, puis validez.
+  2. Ouvrez l'avoir et cliquez sur **Confirmer** : 1 770 000 FCFA, TVA comprise.
+  3. Pour rendre l'argent, cliquez sur **Payer** depuis l'avoir. Le paiement est de type **Envoyer**.
+  4. Sur la commande, cliquez sur **Annuler**.
+
+  Vérifiez que la ligne d'acompte de la commande est revenue à une quantité facturée de zéro. Si l'entreprise
+  garde une partie de la somme, le contrat doit le prévoir. On fait alors un avoir partiel.
+
+  ## Un acompte sans commande
+  Parfois, un client veut une facture tout de suite, alors que rien n'est commandé. On peut créer une facture
+  directement dans la Comptabilité, avec un article « Acompte ». Mais Odoo ne la reliera à aucune commande :
+  la déduction finale sera manuelle, donc oubliée un jour sur deux.
+
+  Préférez toujours l'un des deux chemins propres : une avance simple s'il n'y a pas de facture à fournir, ou
+  une commande, même provisoire, avec une facture d'acompte. Si une facture libre a déjà été établie,
+  l'annuler par un avoir est souvent le plus sain.
+
+  ## Cas particuliers
+  - **Deux acomptes** : 30 % à la commande, 40 % à la livraison. Les deux seront déduits de la facture finale.
+  - **Taux de TVA différents** : Odoo répartit l'acompte selon les taxes des lignes.
+  - **Commande modifiée après l'acompte** : l'acompte ne change pas. Le solde absorbe la différence.
+  - **Exigibilité de la TVA** : elle dépend de l'opération. Demandez au comptable du client, ne tranchez pas
+    vous-même.
+
+  ## À vous de jouer
+  Une école commande du matériel pour 8 000 000 FCFA hors taxes, soit 9 440 000 toutes taxes comprises. Elle
+  paie un acompte de 25 % à la commande et un second de 25 % à la livraison. Calculez les trois factures, puis
+  vérifiez leur somme.
+
+  La correction :
+  - Acompte 1 : 2 000 000 hors taxes, 360 000 de TVA, soit 2 360 000 FCFA.
+  - Acompte 2 : le même montant, 2 360 000 FCFA.
+  - Facture finale : 8 000 000 - 4 000 000 = 4 000 000 hors taxes, 720 000 de TVA, soit 4 720 000 FCFA.
+  - Somme : 2 360 000 + 2 360 000 + 4 720 000 = 9 440 000 FCFA.
+
+  La facture finale porte deux lignes négatives, une par acompte, avec la référence de chaque facture. Si vous
+  n'en voyez qu'une, le second acompte a été créé hors de la commande.
+
+  ## Bonne pratique : l'acompte se crée depuis la commande
+  Jamais à la main dans la Comptabilité. La raison : le lien avec la commande est ce qui permet la déduction.
+  Sans lui, le client reçoit une facture finale de 5 900 000 FCFA après avoir déjà payé 1 770 000.
+
+  ## Erreur à éviter : supprimer la ligne négative de la facture finale
+  Un vendeur voit « -1 500 000 » et l'efface, croyant à une erreur. Symptôme : l'hôtel est facturé 7 670 000
+  FCFA au lieu de 5 900 000 en tout. Correctif : remettez la facture en brouillon, annulez-la et recréez-la
+  depuis la commande.
+
+  ## Au client : comment lui expliquer
+  « Vous recevez une première facture de 30 %, pour lancer votre commande. La facture finale reprend tout le
+  détail, puis déduit ce que vous avez déjà payé. L'addition des deux fait exactement le prix de votre
+  commande. »
+
+  ## À retenir
+  - Un acompte est lié à une commande et fait l'objet d'une vraie facture, avec TVA.
+  - La facture finale le déduit toute seule par une ligne négative.
+  - Le **Compte d'acompte** se choisit avec le comptable, avant la première facture.
+  - Renoncement après paiement : avoir, remboursement, puis annulation de la commande.
+questions:
+  - id: q1
+    enonce: "Une commande vaut 5 900 000 FCFA toutes taxes comprises. Un acompte de 30 % a été facturé. Quel est le montant de la facture finale ?"
+    choix:
+      - "5 900 000 FCFA"
+      - "4 130 000 FCFA"
+      - "3 500 000 FCFA"
+      - "1 770 000 FCFA"
+    reponse: 1
+    explication: "5 900 000 × 30 % = 1 770 000. Le solde est de 4 130 000 FCFA, déduction faite par Odoo."
+  - id: q2
+    enonce: "Pourquoi créer la facture d'acompte depuis la commande plutôt que dans la Comptabilité ?"
+    choix:
+      - "Pour éviter la TVA"
+      - "Pour ne pas numéroter la facture"
+      - "Parce que la Comptabilité refuse les acomptes"
+      - "Pour qu'Odoo la déduise lui-même de la facture finale"
+    reponse: 3
+    explication: "La commande garde la mémoire de l'acompte. Une facture libre devrait être déduite à la main."
+  - id: q3
+    enonce: "Le comptable veut que les acomptes n'apparaissent pas en chiffre d'affaires. Quel réglage proposez-vous ?"
+    choix:
+      - "Le Compte d'acompte dans les paramètres de la Comptabilité, sur 419100"
+      - "Une liste de prix « Acompte »"
+      - "Un nouveau journal de caisse"
+      - "La politique de facturation « Quantités livrées »"
+    reponse: 0
+    explication: "Ce compte reçoit la ligne d'acompte, puis se solde avec la ligne négative de la facture finale."
+  - id: q4
+    enonce: "Un client a payé une facture d'acompte de 1 770 000 FCFA et renonce à sa commande. Quel est le bon ordre ?"
+    choix:
+      - "Supprimer la commande, puis la facture"
+      - "Rembourser sans rien créer d'autre"
+      - "Avoir sur la facture d'acompte, remboursement depuis l'avoir, puis annulation de la commande"
+      - "Créer une commande négative"
+    reponse: 2
+    explication: "La facture existe, donc un avoir l'annule. Le remboursement solde l'avoir."
+  - id: q5
+    enonce: "Un vendeur a supprimé la ligne « Acompte » négative de la facture finale. Quel est l'effet ?"
+    choix:
+      - "Aucun, la ligne est décorative"
+      - "La commande est annulée"
+      - "L'acompte est remboursé"
+      - "Le client est facturé une deuxième fois pour le montant de l'acompte"
+    reponse: 3
+    explication: "La ligne négative est la déduction. Sans elle, l'acompte s'ajoute au prix complet."

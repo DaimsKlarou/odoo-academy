@@ -1,0 +1,182 @@
+id: fabrication-06
+module: fabrication
+niveau: debutant
+cible: Jr
+ordre: 6
+titre: "Nomenclatures à plusieurs niveaux et variantes"
+duree_minutes: 25
+xp: 40
+lab: fabrication-deb-3
+contenu: |
+  ## Le besoin : une table n'est pas une liste de vis
+  Meubles de la Baie, à Koumassi, vend une table en deux bois, iroko et teck. L'atelier fabrique d'abord les
+  **piétements**, les range sur une étagère, puis monte les tables à la demande.
+
+  Aujourd'hui, tout tient dans une seule nomenclature : pieds, traverse, plateau, vis. Personne ne sait
+  combien de piétements sont prêts. Et comme il y a deux bois, le gérant a créé deux articles, deux
+  nomenclatures, et bientôt dix.
+
+  Deux outils règlent ce désordre : les **niveaux**, pour ce qui se fabrique en deux temps, et les
+  **variantes**, pour ce qui change d'un modèle à l'autre.
+
+  ## Le mécanisme : un composant qui a sa propre recette
+  Il n'y a rien à activer pour les niveaux. Un composant devient un **sous-ensemble** dès qu'il possède lui
+  aussi une nomenclature. La table contient un piétement ; le piétement contient quatre pieds et une traverse.
+  Odoo reconnaît les deux niveaux tout seul.
+
+  Trois façons de traiter un sous-ensemble :
+  - **Fabriquer ce produit**, stocké : le piétement a son ordre, son stock et son coût.
+  - **Fabriquer ce produit**, lancé à la commande : l'ordre de la table crée l'ordre du piétement. Le chapitre
+    « Fabriquer sur stock ou à la commande » détaille ce réglage.
+  - **Kit** : aucun ordre ni stock pour le sous-ensemble. Ses composants remontent directement dans l'ordre de
+    la table.
+
+  ## Quand créer un niveau ?
+  Un niveau de plus, c'est un ordre de plus à déclarer chaque jour. Posez trois questions au chef d'atelier :
+  1. Rangez-vous ce morceau quelque part avant de l'utiliser ?
+  2. Sert-il à plusieurs produits finis ?
+  3. Est-il fabriqué par une autre équipe, un autre jour ?
+
+  Un seul « oui » justifie un sous-ensemble. Trois « non » : laissez les composants dans la nomenclature de la
+  table. Un sachet de quincaillerie préparé à l'avance, mais jamais compté, fera un bon kit.
+
+  ## Configurer les deux niveaux
+  1. Créez les articles et cochez **Suivre l'inventaire** : pieds, traverse, vis, plateaux, piétement, table.
+  2. *Fabrication › Produits › Nomenclatures › Nouveau* : le **piétement** d'abord, avec 4 pieds et 1
+     traverse.
+  3. Créez ensuite la nomenclature de la **table** : 1 piétement, 1 plateau, 12 vis.
+  4. Cliquez sur **Aperçu de la nomenclature** : le piétement se déplie et montre ses composants.
+  5. Changez la quantité en haut de l'aperçu, par exemple 10, et contrôlez les besoins.
+
+  Commencez toujours par le niveau le plus bas. Vous contrôlez ainsi chaque étage avant de poser le suivant.
+
+  ## Créer les variantes de bois
+  1. Dans les paramètres de l'Inventaire ou des Ventes, activez **Variantes**.
+  2. Sur la table, onglet **Attributs & Variantes**, ajoutez l'attribut *Bois* avec les valeurs *Iroko* et
+     *Teck*.
+  3. Laissez la **création de variante** de l'attribut sur *Instantanément* : Odoo crée les deux articles.
+
+  Vous avez maintenant un seul modèle et deux variantes, chacune avec son stock et son coût. Avec un second
+  attribut de deux tailles, vous en auriez quatre.
+
+  ## Une seule nomenclature pour toutes les variantes
+  Dans la nomenclature, laissez le champ **Variante de produit** vide. Dans la liste des composants, affichez
+  la colonne masquée **Appliquer aux variantes** (icône d'options, à droite des titres).
+  - Plateau iroko : appliquer à *Bois : Iroko*.
+  - Plateau teck : appliquer à *Bois : Teck*.
+  - Piétement et vis : colonne vide, donc pour toutes les variantes.
+
+  La règle de lecture est simple. Deux valeurs du **même** attribut signifient « ou ». Deux valeurs
+  d'attributs **différents** signifient « et » : une ligne marquée *Teck* et *6 places* ne sert qu'à la table
+  en teck de six places.
+
+  La même colonne existe sur les opérations : une étape d'huilage peut ne concerner que le teck.
+
+  Vous pouvez aussi donner à une variante sa propre nomenclature, en remplissant le champ **Variante de
+  produit**. Odoo la choisit alors avant la nomenclature générale du modèle.
+
+  Réservez cette solution à une recette réellement différente. Avec cinq nomenclatures presque identiques,
+  changer une vis demande cinq corrections, et on en oublie toujours une.
+
+  ## Exemple chiffré : le coût par étage
+  Le piétement contient 4 pieds à 3 500 FCFA et une traverse à 6 000 FCFA : 14 000 plus 6 000, soit 20 000
+  FCFA.
+
+  La table contient 1 piétement à 20 000, 12 vis à 50 FCFA, soit 600, et un plateau :
+  - iroko à 38 000 FCFA : 20 000 + 600 + 38 000 = 58 600 FCFA ;
+  - teck à 62 000 FCFA : 20 000 + 600 + 62 000 = 82 600 FCFA.
+
+  Le bouton **Calculer le prix depuis la nomenclature** se lance de bas en haut. Il lit le coût actuel du
+  piétement, sans le recalculer. Si le pied passe à 4 000 FCFA, calculez d'abord le piétement (22 000), puis
+  les tables.
+
+  ## Au quotidien : que voit l'atelier ?
+  Vous confirmez un ordre de 10 tables en teck. Odoo demande 10 piétements, 10 plateaux en teck et 120 vis.
+  Aucune trace de l'iroko.
+
+  S'il n'y a que 4 piétements en stock, l'ordre affiche *Pas disponible*. Dans ce réglage de base, Odoo **ne
+  crée pas** l'ordre des 6 piétements manquants. Il les propose dans *Inventaire › Opérations ›
+  Approvisionnement › Réassort*, où le bouton **Commander** lance leur fabrication.
+
+  Si vous corrigez une nomenclature alors que des ordres sont déjà confirmés, ils gardent les anciennes
+  quantités. Un bouton **Mettre à jour la nomenclature** apparaît sur chacun : à vous de décider.
+
+  ## À vous de jouer
+  Une bibliothèque existe en blanc et en noir. Elle contient 2 côtés de la couleur choisie, 5 étagères
+  toujours blanches, et un « bloc tiroir » que l'atelier prépare le lundi pour trois meubles différents.
+  Combien de nomenclatures créez-vous ?
+
+  La correction : deux. Une pour le bloc tiroir, sous-ensemble rangé et partagé. Une pour la bibliothèque,
+  avec deux lignes de côtés, blanche et noire, chacune appliquée à sa couleur. Les étagères et le bloc restent
+  communs. Pour un ordre de 3 bibliothèques noires : 6 côtés noirs, 15 étagères blanches et 3 blocs.
+
+  ## Bonne pratique : tester une unité de chaque variante
+  Créez un ordre brouillon d'une pièce pour chaque variante, lisez les composants, puis annulez-le. La raison
+  : une ligne mal affectée ne provoque aucun message. Deux minutes de contrôle évitent de découper le mauvais
+  bois.
+
+  ## Erreur à éviter : ajouter une couleur et oublier la nomenclature
+  Le commercial ajoute la valeur *Framiré* sur la table. Odoo crée la variante, mais aucun plateau ne lui est
+  affecté. Symptôme : l'ordre se confirme sans plateau, et le coût est trop bas. Correctif : à chaque nouvelle
+  valeur, ajoutez la ligne de composant correspondante.
+
+  Autre piège : mettre la table dans la nomenclature du piétement. Odoo refuse, car la configuration crée un
+  cycle.
+
+  ## Au client : comment lui expliquer
+  « Nous décrivons votre table comme vous la fabriquez : d'abord le piétement, puis le montage. Vous saurez
+  donc combien de piétements sont prêts. Et vous gardez une seule recette pour tous les bois : seul le plateau
+  change selon le choix du client. »
+
+  ## À retenir
+  - Un composant qui a sa nomenclature devient un sous-ensemble, sans réglage.
+  - Créez un niveau si le morceau est stocké, partagé ou fait par une autre équipe.
+  - « Appliquer aux variantes » vide veut dire « pour toutes ».
+  - Même attribut : « ou ». Attributs différents : « et ».
+  - Les coûts se recalculent du niveau le plus bas vers le plus haut.
+questions:
+  - id: q1
+    enonce: "L'atelier prépare des piétements le lundi, les range, et les utilise dans trois tables. Comment les modéliser ?"
+    choix:
+      - "En recopiant leurs pièces dans les trois nomenclatures"
+      - "En sous-ensemble, avec leur propre nomenclature de type Fabriquer ce produit"
+      - "En kit, pour ne pas les compter"
+      - "En service"
+    reponse: 1
+    explication: "Ils sont stockés et partagés : ils méritent un ordre, un stock et un coût."
+  - id: q2
+    enonce: "Sur une ligne de composant, la colonne Appliquer aux variantes est vide. Que se passe-t-il ?"
+    choix:
+      - "La ligne est ignorée"
+      - "La ligne sert à la première variante seulement"
+      - "Odoo affiche une erreur"
+      - "La ligne sert à toutes les variantes"
+    reponse: 3
+    explication: "Vide signifie « commun » ; on ne remplit que les lignes qui changent selon la variante."
+  - id: q3
+    enonce: "Une ligne porte les valeurs « Bois : Teck » et « Taille : 6 places ». Pour quelles tables sert-elle ?"
+    choix:
+      - "Seulement les tables en teck de six places"
+      - "Toutes les tables en teck et toutes celles de six places"
+      - "Toutes les tables"
+      - "Aucune, la combinaison est interdite"
+    reponse: 0
+    explication: "Entre deux attributs différents, les conditions s'additionnent."
+  - id: q4
+    enonce: "Le prix du pied augmente. Dans quel ordre recalculez-vous les coûts ?"
+    choix:
+      - "La table seulement, Odoo descend tout seul"
+      - "La table, puis le piétement"
+      - "Le piétement, puis la table"
+      - "Aucun calcul, tout est automatique"
+    reponse: 2
+    explication: "Le calcul de la table lit le coût enregistré du piétement ; il faut donc commencer par le bas."
+  - id: q5
+    enonce: "Un commercial ajoute la valeur « Framiré ». L'ordre de fabrication de cette table n'a pas de plateau. Pourquoi ?"
+    choix:
+      - "Le stock de framiré est nul"
+      - "Aucune ligne de plateau n'est appliquée à cette valeur"
+      - "La variante est archivée"
+      - "La nomenclature est de type Kit"
+    reponse: 1
+    explication: "Odoo n'avertit pas : chaque nouvelle valeur exige sa ligne de composant."

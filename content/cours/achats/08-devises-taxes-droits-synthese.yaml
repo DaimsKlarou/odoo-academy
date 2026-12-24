@@ -1,6 +1,7 @@
 id: achats-08
 module: achats
 niveau: intermediaire
+cible: Conf
 ordre: 8
 titre: "Devises, taxes, droits d'accès et synthèse de configuration"
 duree_minutes: 30

@@ -1,0 +1,173 @@
+id: ventes-avances-09
+module: ventes-avances
+niveau: debutant
+cible: Jr
+ordre: 9
+titre: "Créer un plan de commission : accomplissements ou objectifs, vendeur ou équipe"
+duree_minutes: 25
+xp: 40
+lab: ventes-avances-deb-3
+contenu: |
+  ## Le besoin : remplacer le tableur du directeur
+  Chaque fin de mois, le directeur d'Équip'Bureau Marcory exporte les factures, les trie par vendeur et
+  applique ses taux dans un tableur. Il y passe une journée. L'année dernière, une formule copiée de travers a
+  payé deux fois le même vendeur.
+
+  L'application Commissions fait ce calcul à partir des factures. Elle fait partie d'Odoo **Enterprise** :
+  vérifiez la version du client avant d'en parler. Votre travail est de traduire une règle orale en un plan
+  précis.
+
+  ## Le mécanisme : ce que contient un plan
+  Un plan de commission (`sale.commission.plan`) répond à quatre questions.
+  - **Qui ?** Des vendeurs nommés, ou toute une équipe commerciale.
+  - **Sur quoi ?** Montant facturé, montant vendu, quantité facturée ou quantité vendue.
+  - **Combien ?** Un taux direct, ou une commission cible liée à un objectif.
+  - **Quand ?** Une période effective, découpée en mois, trimestres ou années.
+
+  Tant qu'il est en **Brouillon**, un plan ne produit aucun chiffre. Il compte seulement une fois
+  **Approuvé**.
+
+  ## Accomplissements : payer chaque vente
+  Le type **Accomplissements** verse un pourcentage de ce qui est réalisé. Un taux de 3 % sur le montant
+  facturé donne 3 FCFA pour 100 FCFA vendus, dès la première vente.
+
+  Ce modèle convient quand le directeur dit : « Chacun touche 3 % de ce qu'il vend. » Il est simple à
+  expliquer et à vérifier. On peut poser plusieurs lignes : 3 % sur les bureaux, 1 % sur les fournitures.
+  Chaque ligne peut viser un article ou une catégorie.
+
+  Attention à ne pas créer deux lignes qui visent la même vente : leurs taux s'additionnent.
+
+  ## Objectifs : payer l'atteinte d'un but
+  Le type **Objectifs** fixe un montant à atteindre par période et une **commission cible**, versée à 100 %.
+  Un tableau de paliers relie le taux atteint à la commission. Odoo en propose trois au départ :
+  - 0 % atteint : 0 % de la commission ;
+  - 50 % atteint : 0 % de la commission ;
+  - 100 % atteint : 100 % de la commission.
+
+  Entre deux paliers, le calcul est **progressif**. Au-delà du dernier palier, la commission est
+  **plafonnée**. Pour récompenser un dépassement, ajoutez un palier, par exemple 150 % atteint pour 200 % de
+  commission. Le palier à 0 % est obligatoire : sans lui, Odoo refuse d'enregistrer.
+
+  ## Pas à pas : un plan « Accomplissements » par vendeur
+  1. *Ventes › Commissions › Plans de commission*, puis **Nouveau**. Nommez-le « Commission mobilier 2027 ».
+  2. **Basé sur** : choisissez **Accomplissements**, puis **Vendeur**.
+  3. **Période effective** : du 1er janvier au 31 décembre 2027.
+  4. **Fréquence des objectifs** : **Mensuel**. La valeur de départ est Trimestriel.
+  5. Onglet **Accomplissements** : ajoutez une ligne **Montant facturé**, catégorie Mobilier, taux 3 %.
+  6. Onglet **Commerciaux** : ajoutez les vendeurs concernés. Un vendeur arrivé le 1er mars a une date de
+     début propre.
+  7. Relisez avec le directeur, puis cliquez sur **Approuver**.
+
+  ## Pas à pas : un plan « Objectifs »
+  1. Créez le plan et choisissez **Objectifs**.
+  2. Saisissez la **commission cible** : 100 000 FCFA.
+  3. Onglet **Accomplissements** : la ligne Montant facturé doit avoir un taux de **100 %**. Ici, le taux dit
+     quelle part de la vente compte pour l'objectif, et non ce qui est payé.
+  4. Onglet **Objectifs** : saisissez le montant de chaque mois. Odoo les laisse à zéro au départ.
+  5. Vérifiez les paliers dans le **Tableau des commissions**.
+  6. Ajoutez le vendeur, puis approuvez.
+
+  Le point 3 est le piège le plus courant. Avec le taux proposé de 5 %, une vente de 5 000 000 FCFA ne compte
+  que pour 250 000, et personne n'atteint jamais son objectif.
+
+  ## Vendeur ou équipe ?
+  - **Vendeur** : on compte les ventes au nom de chacun.
+  - **Équipe commerciale** : on compte toutes les ventes de l'équipe, pour chaque membre du plan. Deux
+    personnes dans un plan d'équipe reçoivent donc chacune une commission calculée sur le **total** de
+    l'équipe.
+
+  Le plan d'équipe convient au chef d'équipe. L'appliquer à tous les vendeurs peut multiplier la dépense par
+  le nombre de membres. Chiffrez avant d'approuver.
+
+  ## Exemple chiffré : trois vendeurs, deux règles
+  - Awa, accomplissements à 3 %, facture 2 000 000 hors taxes : 2 000 000 × 3 % = 60 000 FCFA.
+  - Bakary, objectif de 5 000 000 et cible de 100 000, facture 4 000 000 : 80 % atteints. Entre 50 et 100 %,
+    cela fait 30 points sur 50, soit 60 % de 100 000 = 60 000 FCFA.
+  - Rokia, même plan que Bakary, facture 2 400 000 : 48 % atteints, sous le palier de 50 %. Commission : 0
+    FCFA.
+
+  Awa et Bakary touchent la même somme avec des ventes du simple au double. Montrez ces trois cas au directeur
+  avant d'approuver : c'est souvent là qu'il précise sa règle.
+
+  ## Cas particuliers
+  - **Un vendeur dans deux plans** : les commissions s'ajoutent. C'est parfois voulu, souvent oublié.
+  - **Changer un taux en cours d'année** : terminez l'ancien plan à une date, puis créez-en un nouveau.
+    Modifier le plan recalculerait les mois déjà payés.
+  - **Plan annulé** : il ne compte plus, mais reste consultable.
+  - **Équipe obligatoire** : un plan d'équipe sans équipe est refusé.
+
+  ## À vous de jouer
+  Le directeur dicte : « Awa touche 2 % de tout ce qu'elle facture. Pour les fauteuils, elle touche 5 %. » Le
+  consultant crée deux lignes : 2 % sans article, puis 5 % sur la catégorie Fauteuils. Une facture de 1 000
+  000 FCFA de fauteuils est comptabilisée. Quel est le résultat, et est-ce le bon ?
+
+  La correction : la facture correspond aux **deux** lignes. Awa reçoit 2 % + 5 % = 7 %, soit 70 000 FCFA au
+  lieu de 50 000. Pour obtenir 5 % au total sur les fauteuils, la seconde ligne doit valoir 3 %. Notez-le dans
+  la description du plan, sinon le prochain consultant croira à une erreur.
+
+  ## Bonne pratique : écrire la règle avant de la configurer
+  Faites signer une phrase : « 3 % du montant facturé hors taxes, bureaux seulement, avoirs déduits, payé le
+  mois suivant. » La raison : chaque mot correspond à un champ. Une phrase floue donne un plan contesté.
+
+  ## Erreur à éviter : laisser le taux de 5 % dans un plan à objectifs
+  Le consultant crée le plan, saisit les objectifs et oublie le taux. Symptôme : tous les vendeurs plafonnent
+  à 5 % de leur objectif et la commission reste à zéro. Correctif : mettez 100 % sur la ligne Montant facturé,
+  puis vérifiez avec une facture réelle.
+
+  ## Au client : comment lui expliquer
+  « Vous avez deux façons de payer. Soit chacun touche un pourcentage de chaque vente. Soit chacun vise un
+  objectif, et la prime monte avec le résultat. Donnez-moi trois exemples de vendeurs, avec ce qu'ils auraient
+  dû toucher le mois dernier : nous vérifierons que le plan trouve les mêmes montants. »
+
+  ## À retenir
+  - Un plan répond à : qui, sur quoi, combien, quand.
+  - **Accomplissements** paie chaque vente ; **Objectifs** paie l'atteinte d'un but.
+  - Dans un plan à objectifs, le taux de la ligne est de 100 %.
+  - Un plan d'équipe calcule sur le total de l'équipe pour chaque membre.
+  - Seul un plan approuvé produit des chiffres.
+questions:
+  - id: q1
+    enonce: "Bakary a un objectif de 5 000 000 FCFA et une commission cible de 100 000 FCFA, avec les paliers proposés par Odoo. Il facture 4 000 000 FCFA. Que touche-t-il ?"
+    choix:
+      - "100 000 FCFA"
+      - "80 000 FCFA"
+      - "0 FCFA"
+      - "60 000 FCFA"
+    reponse: 3
+    explication: "80 % atteints. Entre 50 % et 100 %, il a parcouru 30 points sur 50, donc 60 % de la commission cible."
+  - id: q2
+    enonce: "Dans un plan à objectifs, personne ne dépasse jamais 5 % de son objectif. Quelle est la cause probable ?"
+    choix:
+      - "Le taux de la ligne « Montant facturé » est resté à 5 % au lieu de 100 %"
+      - "Les factures sont en brouillon"
+      - "Le plan est mensuel"
+      - "Les vendeurs n'ont pas d'équipe"
+    reponse: 0
+    explication: "Dans ce type de plan, le taux indique la part de la vente qui compte pour l'objectif."
+  - id: q3
+    enonce: "Le directeur dit : « Chacun touche 3 % de ce qu'il facture, dès la première vente. » Quel type de plan choisissez-vous ?"
+    choix:
+      - "Objectifs, par équipe"
+      - "Accomplissements, par vendeur"
+      - "Objectifs, par vendeur"
+      - "Accomplissements, par équipe"
+    reponse: 1
+    explication: "Un pourcentage direct sur les ventes de chacun correspond aux Accomplissements par vendeur."
+  - id: q4
+    enonce: "Quatre vendeurs sont ajoutés à un plan d'équipe à 2 %. L'équipe facture 10 000 000 FCFA. Quelle est la dépense totale ?"
+    choix:
+      - "200 000 FCFA"
+      - "50 000 FCFA"
+      - "800 000 FCFA"
+      - "2 000 000 FCFA"
+    reponse: 2
+    explication: "Chaque membre est payé sur le total de l'équipe : 4 × 2 % × 10 000 000 = 800 000 FCFA."
+  - id: q5
+    enonce: "Le directeur veut passer le taux de 3 % à 4 % au 1er juillet. Que faites-vous ?"
+    choix:
+      - "Modifier le taux du plan en cours"
+      - "Supprimer le plan et le refaire"
+      - "Ajouter une deuxième ligne à 4 %"
+      - "Terminer l'ancien plan au 30 juin et créer un nouveau plan au 1er juillet"
+    reponse: 3
+    explication: "Modifier le plan recalculerait les mois déjà payés. Deux lignes additionneraient leurs taux."

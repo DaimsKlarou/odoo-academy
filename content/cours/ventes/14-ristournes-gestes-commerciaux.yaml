@@ -1,0 +1,185 @@
+id: ventes-14
+module: ventes
+niveau: intermediaire
+cible: Conf
+ordre: 14
+titre: "Ristournes de fin de période et gestes commerciaux par avoir"
+duree_minutes: 30
+xp: 45
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : remercier après coup, sans fausser les ventes
+  Peintures du Banco vend à une cinquantaine de quincailleries. En janvier, le directeur commercial promet : «
+  Au-delà de 20 millions d'achats dans l'année, 3 % de ristourne. » En décembre, chacun calcule de son côté.
+  Le client compte en toutes taxes comprises, le commercial oublie les retours, la comptable découvre la
+  promesse.
+
+  Il y a deux situations distinctes. La **ristourne** est prévue, chiffrée et calculée sur une période. Le
+  **geste commercial** est ponctuel : un retard, une teinte mal faite, un client à calmer. Les deux finissent
+  souvent par un avoir, mais ni leur preuve, ni leur validation ne sont les mêmes.
+
+  ## Remise, ristourne, geste : bien nommer
+  - **Remise** : accordée sur la commande ou sur la facture. Elle se voit dans le prix, et la marge est juste
+    tout de suite.
+  - **Ristourne** : accordée après la période, sur le total des achats. Au moment de la vente, la marge
+    affichée est donc trop belle.
+  - **Geste commercial** : accordé après un incident, sur une facture précise.
+  Odoo calcule très bien les remises, avec les listes de prix et les programmes de fidélité. En revanche,
+  l'application Ventes n'a pas de moteur natif de ristourne annuelle. Il faut une méthode, et c'est elle que
+  le consultant apporte.
+
+  ## Fixer la base de calcul par écrit
+  Avant toute formule, répondez à six questions avec le client.
+  1. Quelle période, et selon quelle date : celle de la facture, ou celle de la livraison ?
+  2. Hors taxes, ou toutes taxes comprises ?
+  3. Les avoirs et les retours sont-ils déduits ?
+  4. Faut-il avoir **payé** pour y avoir droit ?
+  5. Certains produits sont-ils exclus, comme les promotions ou le transport ?
+  6. Le taux s'applique-t-il au total, ou par tranche ?
+  La sixième question vaut de l'argent, comme le montre l'exemple plus bas. Une bonne base se lit dans
+  **Comptabilité › Analyse › Gestion › Analyse des factures** : elle compte les avoirs en négatif, ce que
+  l'analyse des ventes ne fait pas de la même manière.
+
+  ## Exemple chiffré : le même taux, deux montants
+  Barème : rien jusqu'à 10 millions, 2 % de 10 à 20 millions, 3 % au-delà. Une quincaillerie a 25 000 000 FCFA
+  de factures hors taxes et 1 000 000 d'avoirs. Sa base est de 24 000 000.
+
+  **Taux sur le total** : 24 000 000 × 3 % = **720 000 FCFA**.
+
+  **Taux par tranche** : 0 sur les 10 premiers millions, 10 000 000 × 2 % = 200 000, puis 4 000 000 × 3 % =
+  120 000. Total : **320 000 FCFA**.
+
+  L'écart est de 400 000 FCFA pour un seul client. Il y a aussi un effet de seuil : avec le taux sur le total,
+  un client à 19 900 000 reçoit 398 000, et un client à 20 100 000 reçoit 603 000. 200 000 FCFA d'achats en
+  plus rapportent 205 000 FCFA. Attendez-vous à de grosses commandes le 30 décembre, suivies de retours en
+  janvier.
+
+  ## Établir l'avoir de ristourne
+  1. Créez un article de type service, « Ristourne annuelle », avec le compte de revenus choisi par le
+     comptable. Le plan ivoirien d'Odoo contient un compte **701900**, pour les rabais, remises et ristournes
+     accordés.
+  2. Dans **Comptabilité › Clients › Avoirs**, créez un avoir pour le client.
+  3. Ajoutez l'article, le montant hors taxes, et un libellé précis : « Ristourne 2026, base 24 000 000 FCFA,
+     3 % ».
+  4. Contrôlez la taxe, puis confirmez.
+  Dans notre essai, un avoir de 720 000 hors taxes, à 18 %, donne 849 600 FCFA au crédit du client. Sans
+  compte sur l'article, l'écriture va sur le compte de ventes ordinaire : la ristourne devient invisible dans
+  les états.
+
+  Le régime de TVA d'une ristourne, les mentions obligatoires et la façon de rattacher la charge à la bonne
+  année sont à valider avec l'expert-comptable. Un compte **419800** existe pour les avoirs à accorder :
+  demandez-lui s'il veut l'utiliser à la clôture.
+
+  ## Utiliser l'avoir
+  Un avoir confirmé ne baisse pas tout seul les factures. Sur une facture ouverte, le bloc **Crédits en
+  circulation** le propose : cliquez sur **Ajouter**.
+
+  S'il dépasse la facture, il se répartit. Dans notre essai, un avoir de 849 600 a soldé une facture de 118
+  000, et il est resté 849 600 − 118 000 = 731 600 pour les suivantes. Si le client préfère être payé, on
+  enregistre un remboursement depuis l'avoir.
+
+  ## Le geste commercial sur une facture
+  Le réflexe est d'ouvrir la facture et de cliquer sur **Extourner**, puis de baisser le prix sur l'avoir.
+  Attention à l'effet de bord. Nous l'avons testé avec 100 sacs facturés 5 000 FCFA et un avoir de 100 × 250
+  FCFA. Le montant était bon, mais Odoo a considéré que les 100 sacs avaient été **repris** : la commande est
+  revenue à « à facturer », pour 100 sacs. Le prochain vendeur les aurait facturés une seconde fois.
+
+  La règle est claire :
+  - la marchandise revient, ou la **quantité** facturée était fausse : **Extourner**, avec la bonne quantité ;
+  - on accorde seulement de l'argent : un avoir séparé, avec un article de service « Geste commercial », et le
+    numéro de la facture dans le libellé.
+
+  ## Ce que voient les rapports
+  **Ventes › Analyse** repose sur les commandes. Un avoir saisi à part n'y change rien : le client apparaît
+  avec 100 % de ses achats et la marge d'avant ristourne. **Analyse des factures** montre, elle, le montant
+  net.
+
+  Pour une direction qui pilote par la marge, dites-le clairement. Un commercial peut afficher 18 % de marge
+  et n'en laisser qu'environ 15 après la ristourne. Pendant l'année, tenez une estimation, client par client,
+  dans un tableau de suivi.
+
+  ## Qui a le droit ?
+  Dans nos essais, ni un vendeur, ni un responsable des ventes ne peut créer un avoir avec ses seuls droits de
+  l'application Ventes. Il faut les droits de facturation. C'est une bonne séparation : le commercial
+  **propose**, la facturation **établit**. Ne donnez pas ces droits aux vendeurs pour gagner du temps.
+
+  Pour les gestes, fixez un plafond et un motif obligatoire. Une activité adressée au directeur, sur la
+  commande, suffit dans une petite équipe.
+
+  ## À vous de jouer
+  Un client réclame une ristourne de 3 % sur 21 240 000 FCFA. Vous trouvez que ce chiffre est toutes taxes
+  comprises, à 18 %, et qu'il y a eu 1 500 000 FCFA hors taxes de retours. Avec le barème par tranche
+  ci-dessus, que lui doit-on ?
+
+  La correction : hors taxes, 21 240 000 ÷ 1,18 = 18 000 000. Moins les retours : 16 500 000. Par tranche : 6
+  500 000 × 2 % = 130 000 FCFA hors taxes, au lieu des 637 200 réclamés. Présentez le calcul ligne par ligne,
+  avec la liste des factures. Un chiffre juste, annoncé sans détail, passe pour un refus.
+
+  ## Bonne pratique : un relevé avant l'avoir
+  Envoyez au client un relevé avant de créer l'avoir : période, factures, avoirs déduits, base, taux, montant.
+  Demandez son accord par écrit. Un avoir confirmé puis contesté demande une correction comptable ; un relevé
+  contesté se corrige en deux minutes.
+
+  ## Erreur à éviter : cacher la ristourne dans la prochaine commande
+  « Mets-lui des prix plus bas en janvier, ça compensera. » Le client oublie, le vendeur change, et plus
+  personne ne sait si la ristourne a été versée. La marge de janvier est fausse, celle de décembre aussi. Une
+  promesse de l'année se règle par un document qui la nomme.
+
+  ## Au client : comment lui expliquer
+  « Une ristourne est une dette envers vos bons clients : elle se calcule avec une règle écrite et se règle
+  par un avoir. Un geste commercial est un choix : il se motive et se plafonne. Odoo gardera la trace des
+  deux, à condition de ne pas les mélanger avec les retours. »
+
+  ## À retenir
+  - Remise à la vente, ristourne après la période, geste après un incident.
+  - Base écrite : période, hors taxes ou non, avoirs, paiement, exclusions, total ou tranche.
+  - **Extourner** sert aux quantités ; un geste en argent passe par un avoir séparé.
+  - Un compte dédié rend la ristourne visible ; le choix revient à l'expert-comptable.
+  - L'analyse des ventes ignore ces avoirs ; l'analyse des factures les déduit.
+  - Le vendeur propose, la facturation établit.
+questions:
+  - id: q1
+    enonce: "Un vendeur veut accorder 50 000 FCFA à un client mécontent d'un retard. La marchandise est gardée. Quel document ?"
+    choix:
+      - "Une extourne de toute la facture"
+      - "Un retour en stock"
+      - "Un avoir séparé, avec un article de service et le numéro de la facture en libellé"
+      - "Une nouvelle commande à prix négatif"
+    reponse: 2
+    explication: "Aucune quantité ne revient : une extourne rouvrirait les quantités à facturer sur la commande."
+  - id: q2
+    enonce: "Après un avoir fait par extourne, avec seulement le prix modifié, la commande indique « à facturer ». Pourquoi ?"
+    choix:
+      - "Odoo considère que les quantités de l'avoir ont été reprises"
+      - "Le client n'a pas payé"
+      - "La TVA est absente"
+      - "La commande a expiré"
+    reponse: 0
+    explication: "Notre essai le montre : l'avoir lié à la commande réduit la quantité facturée, même si seul le prix a baissé."
+  - id: q3
+    enonce: "Barème par tranche : 0 % jusqu'à 5 millions, 4 % au-delà. Un client a acheté 8 millions hors taxes. Quelle est la ristourne ?"
+    choix:
+      - "320 000 FCFA"
+      - "200 000 FCFA"
+      - "80 000 FCFA"
+      - "120 000 FCFA"
+    reponse: 3
+    explication: "Seule la part au-delà de 5 millions compte : 3 000 000 × 4 % = 120 000."
+  - id: q4
+    enonce: "Le directeur compare les clients dans **Ventes › Analyse** et ne voit pas les ristournes versées. Que lui expliquez-vous ?"
+    choix:
+      - "Les avoirs ont été perdus"
+      - "Ce rapport repose sur les commandes ; le net se lit dans l'analyse des factures"
+      - "Il doit changer de navigateur"
+      - "Les ristournes apparaissent l'année suivante"
+    reponse: 1
+    explication: "Un avoir séparé ne modifie pas la commande, donc pas l'analyse des ventes."
+  - id: q5
+    enonce: "Un responsable des ventes demande à créer lui-même les avoirs. Quelle réponse défendez-vous ?"
+    choix:
+      - "Lui donner tous les droits d'administration"
+      - "Le laisser utiliser le compte de la comptable"
+      - "Garder la séparation : il propose et motive, la facturation établit"
+      - "Supprimer les avoirs dans Odoo"
+    reponse: 2
+    explication: "La séparation entre celui qui promet et celui qui établit protège l'entreprise et le responsable lui-même."

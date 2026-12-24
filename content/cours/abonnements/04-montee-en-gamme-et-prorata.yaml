@@ -1,0 +1,157 @@
+id: abonnements-04
+module: abonnements
+niveau: debutant
+cible: Jr
+ordre: 4
+titre: "Montée en gamme et prorata"
+duree_minutes: 25
+xp: 40
+lab: abonnements-deb-1
+contenu: |
+  ## Le besoin : ajouter une option au milieu du mois
+  Nuage Ébrié héberge les messageries et les fichiers de petites entreprises. Un client a payé son mois le 1er
+  novembre. Le 16, il veut passer de la formule Standard à la formule Pro. Il demande : « Je paie combien
+  aujourd'hui ? Et le mois prochain ? »
+
+  Trois mauvaises réponses circulent dans les bureaux. Faire payer un mois Pro complet : le client paie deux
+  fois. Attendre le 1er décembre : l'entreprise offre quinze jours. Calculer à la main sur une feuille :
+  chacun trouve un chiffre différent.
+
+  Odoo a un document pour cela, la **vente incitative**. Il calcule le prorata, facture la différence et met
+  le contrat à jour. Rappel : application **Enterprise**.
+  ## Le mécanisme : facturer les jours qui restent
+  La vente incitative est un petit devis rattaché au contrat. Elle commence le jour du changement et s'arrête
+  la veille de la prochaine facture.
+
+  Le calcul est simple : prix x jours restants ÷ jours de la période.
+
+  Odoo l'affiche sous forme de **remise** sur la ligne. S'il reste 15 jours sur 30, la remise est de 50 %. Une
+  note sur le devis explique la période au client.
+
+  Quand vous confirmez, deux effets se produisent :
+  - la vente incitative peut être facturée, pour les jours restants seulement ;
+  - le **contrat** reçoit la nouvelle ligne au **prix plein**, pour les périodes suivantes. Son MRR augmente.
+  La date de prochaine facture, elle, ne change pas.
+  ## Pas à pas : ajouter une option
+  1. Ouvrez le contrat **En cours**. Sa période actuelle doit déjà être facturée.
+  2. Cliquez sur **Vente incitative**. Odoo ouvre un devis avec les lignes du contrat, à **quantité 0**.
+  3. Onglet **Autres informations** : vérifiez la **Date de début**. Odoo met la date du jour. Si l'option a
+     démarré un autre jour, corrigez : la remise se recalcule.
+  4. Ajoutez le nouveau produit, quantité 1. Contrôlez la remise.
+  5. Laissez à 0 les lignes qui ne changent pas.
+  6. Cliquez sur **Confirmer**, puis sur **Créer une facture**. Contrôlez et confirmez la facture.
+  7. Revenez au contrat : la nouvelle ligne y est, au prix plein.
+  La quantité saisie est un **ajout**, pas un total. Pour passer de 3 à 5 boîtes de messagerie, tapez 2.
+  ## Exemple chiffré : une option ajoutée
+  Contrat mensuel, période du 1er au 30 novembre, déjà payée. Le 16 novembre, le client ajoute « Sauvegarde
+  quotidienne », 10 000 FCFA par mois hors taxes.
+  - Jours restants, du 16 au 30 novembre : 15 sur 30. Remise : 50 %.
+  - Facture du jour : 10 000 x 50 % = 5 000 hors taxes, 900 de TVA, **5 900 FCFA**.
+  - Le 1er décembre, avec sa formule à 25 000 : 25 000 + 10 000 = 35 000 hors taxes, soit **41 300 FCFA**.
+  Donnez toujours les deux chiffres au client. Celui de décembre évite l'appel du mois suivant.
+  ## Exemple chiffré : changer de formule
+  Pour remplacer une formule par une autre, on agit sur les deux lignes de la vente incitative : **-1** sur
+  l'ancienne, **+1** sur la nouvelle.
+
+  Standard à 40 000, Pro à 60 000, changement le 16 novembre :
+  - Standard, quantité -1 : -40 000 x 50 % = -20 000.
+  - Pro, quantité 1 : 60 000 x 50 % = 30 000.
+  - À payer : 10 000 hors taxes, 1 800 de TVA, **11 800 FCFA**.
+  Sur le contrat, Standard passe à 0 et Pro à 1. La facture de décembre sera de 60 000 hors taxes, soit **70
+  800 FCFA**. Vérifiez : 11 800 est bien la moitié de la différence entre les deux formules, taxes comprises.
+  ## Le prorata ne concerne que les services
+  Un service se consomme jour après jour : on peut en vendre la moitié. Un **bien**, non. Un routeur livré le
+  16 novembre est livré en entier.
+
+  Dans Odoo, la case **Prix calculé au prorata** existe donc sur les services facturés selon la commande. Elle
+  n'est pas proposée pour les biens, ni pour les services facturés sur les quantités livrées. Leur ligne n'est
+  pas réduite.
+
+  Si un service affiche une remise de 0 % sur la vente incitative, ouvrez sa fiche, onglet **Tarifs
+  récurrents**, et regardez cette case.
+  ## Cas particuliers
+  - **Contrat jamais facturé** : Odoo refuse la vente incitative. Facturez d'abord la première période, ou
+    modifiez le contrat, puisque rien n'est encore payé.
+  - **Date de début trop tardive** : elle doit tomber avant la prochaine facture. Sinon, Odoo bloque la
+    confirmation. Il n'y a alors plus de prorata à calculer.
+  - **Baisse de formule** : le plus simple est de l'appliquer à la prochaine période, en modifiant le contrat
+    juste avant sa facture. Un remboursement des jours restants est une décision commerciale.
+  - **Contrat annuel** : même calcul, sur 365 jours. Les montants sont gros ; une erreur de date coûte cher.
+  - **Remise arrondie** : Odoo arrondit la remise à deux décimales. Un écart de quelques francs avec votre
+    calculatrice est normal.
+  ## À vous de jouer
+  Un client de Nuage Ébrié a un contrat **annuel**, payé du 1er janvier au 31 décembre 2026. Le 20 octobre
+  2026, il ajoute une option à 73 000 FCFA par an hors taxes. Combien paie-t-il pour la fin de l'année ?
+  Combien paiera-t-il pour cette option en janvier 2027 ?
+
+  La correction : du 20 au 31 octobre, 12 jours. Novembre, 30. Décembre, 31. Total : **73 jours** sur 365,
+  soit 20 %. La remise affichée est de 80 %. À payer : 73 000 x 20 % = 14 600 hors taxes, 2 628 de TVA, soit
+  **17 228 FCFA**. En janvier 2027, l'option reviendra au prix plein : 73 000 hors taxes, soit 86 140 FCFA, en
+  plus du reste du contrat.
+
+  Si vous avez oublié de compter le 20 octobre, vous avez trouvé 72 jours. Le jour du changement est inclus.
+  ## Bonne pratique : fixer la date avec le client
+  Écrivez la date d'effet dans votre courriel, avant de créer la vente incitative. La raison : c'est elle qui
+  décide du montant. Un vendeur qui saisit la demande trois jours plus tard, sans corriger la date, change la
+  facture sans le savoir.
+  ## Erreur à éviter : ajouter la ligne directement sur le contrat
+  Le contrat en cours accepte une nouvelle ligne, sans aucun avertissement. Symptôme : le MRR monte, l'option
+  apparaît, mais **aucune facture** ne part pour les jours restants. L'entreprise offre la fin de la période,
+  et sur un contrat annuel cela peut représenter des mois. Correctif : retirez la ligne ajoutée, puis passez
+  par **Vente incitative** avec la bonne date de début.
+  ## Au client : comment lui expliquer
+  « Vous changez de formule le 16, au milieu de votre mois. Vous avez déjà payé Standard jusqu'au 30.
+  Aujourd'hui, vous payez donc seulement la différence pour quinze jours, 11 800 FCFA. À partir du 1er
+  décembre, ce sera le prix normal de la formule Pro, 70 800 FCFA. »
+  ## À retenir
+  - La vente incitative facture les jours restants et met le contrat à jour.
+  - Prorata : prix x jours restants ÷ jours de la période, jour du changement inclus.
+  - La date de début décide du montant : vérifiez-la.
+  - Pour changer de formule : -1 sur l'ancienne, +1 sur la nouvelle.
+  - Le prorata vaut pour les services, pas pour les biens.
+questions:
+  - id: q1
+    enonce: "Un contrat mensuel est payé du 1er au 30 juin. Le 21 juin, le client ajoute une option à 30 000 FCFA. Quel est le montant hors taxes à facturer tout de suite ?"
+    choix:
+      - "30 000 FCFA"
+      - "20 000 FCFA"
+      - "9 000 FCFA"
+      - "10 000 FCFA"
+    reponse: 3
+    explication: "Du 21 au 30 juin, il reste 10 jours sur 30 : 30 000 x 10 ÷ 30 = 10 000 FCFA."
+  - id: q2
+    enonce: "Sur une vente incitative, les lignes du contrat apparaissent à quantité 0. Pourquoi ?"
+    choix:
+      - "On saisit seulement ce qui change"
+      - "Le contrat a été vidé"
+      - "Le client doit les racheter"
+      - "Le stock est épuisé"
+    reponse: 0
+    explication: "La quantité saisie s'ajoute à celle du contrat. Zéro veut dire « pas de changement »."
+  - id: q3
+    enonce: "Un client passe de la formule Standard à la formule Pro. Que saisissez-vous sur la vente incitative ?"
+    choix:
+      - "Pro, quantité 1, et rien d'autre"
+      - "Standard, quantité 0, et Pro, quantité 2"
+      - "Standard, quantité -1, et Pro, quantité 1"
+      - "Un nouvel abonnement Pro"
+    reponse: 2
+    explication: "Sans la ligne à -1, le client paierait les deux formules le mois suivant."
+  - id: q4
+    enonce: "Le vendeur a ajouté l'option directement sur le contrat annuel. Quelle est la conséquence ?"
+    choix:
+      - "Odoo refuse l'enregistrement"
+      - "La fin de la période en cours n'est pas facturée"
+      - "Le client est facturé deux fois"
+      - "La date de prochaine facture change"
+    reponse: 1
+    explication: "Le contrat sera juste à la prochaine période, mais les jours déjà commencés sont offerts."
+  - id: q5
+    enonce: "L'option a démarré le 5, et vous saisissez la vente incitative le 12. Que faites-vous ?"
+    choix:
+      - "Rien, Odoo connaît la bonne date"
+      - "Vous modifiez la remise à la main"
+      - "Vous changez la date de prochaine facture du contrat"
+      - "Vous corrigez la date de début, et la remise se recalcule"
+    reponse: 3
+    explication: "Odoo propose la date du jour. Une date oubliée fait perdre ici sept jours de facturation."

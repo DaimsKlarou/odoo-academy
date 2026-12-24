@@ -1,6 +1,7 @@
 id: api-rest-04
 module: api-rest
 niveau: avance
+cible: Exp
 ordre: 4
 titre: "Synchroniser une application mobile hors ligne avec Odoo"
 duree_minutes: 20

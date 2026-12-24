@@ -1,0 +1,164 @@
+id: transit-05
+module: transit
+niveau: debutant
+cible: Jr
+ordre: 5
+titre: "Conteneurs, EVP, mètres cubes et kilos : calculer un chargement"
+duree_minutes: 25
+xp: 40
+lab: transit-deb-2
+contenu: |
+  ## Le besoin : ne pas payer pour transporter de l'air
+  Vitrerie Soleil d'Ayamé commande des miroirs et des cabines de douche. Le fournisseur demande : « Un 40
+  pieds ou deux 20 pieds ? » Le gérant se tourne vers vous. S'il prend trop grand, il paie du vide. S'il prend
+  trop petit, une partie de la marchandise reste au départ.
+
+  La réponse tient en deux additions : le **volume** et le **poids**. Un conteneur est plein dès que l'une des
+  deux limites est atteinte. Encore faut-il que les fiches articles d'Odoo portent les bons chiffres. C'est ce
+  que vous allez mettre en place.
+
+  Ces chiffres serviront une seconde fois : ils permettent ensuite de partager le fret entre les articles.
+  ## Le mécanisme : les conteneurs et l'EVP
+  Trois modèles couvrent la plupart des importations sèches. Les volumes intérieurs sont des **ordres de
+  grandeur**.
+  - **20 pieds** : environ 33 m³.
+  - **40 pieds** : environ 67 m³.
+  - **40 pieds grande hauteur** (*high cube*) : environ 76 m³.
+  L'**EVP**, équivalent vingt pieds, est l'unité de compte du transport maritime. Un 20 pieds vaut **1 EVP**,
+  un 40 pieds vaut **2 EVP**. Trois conteneurs de 40 et un de 20 font donc 3 × 2 + 1 = 7 EVP.
+
+  Pour le poids, chaque conteneur porte sur ses portes sa **tare**, à vide, et sa **charge utile** maximale.
+  Cette plaque fait foi. Un 40 pieds a deux fois le volume d'un 20, mais **pas deux fois sa charge utile** :
+  les deux portent des charges assez proches. La route a aussi ses limites. Demandez-les au transporteur, ne
+  les supposez pas.
+  ## Volume ou poids : quelle limite arrive en premier ?
+  - **Marchandise lourde et compacte** : carrelage, ciment, métal. Le poids limite, il reste du vide en haut.
+    On choisit souvent un 20 pieds.
+  - **Marchandise légère et encombrante** : meubles, luminaires, matelas. Le volume limite. On choisit un 40
+    pieds.
+  - **Mélange** : les articles lourds en bas, les légers au-dessus, et les deux limites deviennent utiles.
+  Le volume intérieur ne se remplit jamais entièrement. Les palettes laissent des vides, et certains colis ne
+  se gerbent pas. Beaucoup d'équipes retiennent un taux de remplissage prudent, par exemple 85 %. C'est une
+  convention à fixer avec le fournisseur, qui connaît ses palettes.
+  ## Exemple chiffré : la commande de Vitrerie Soleil d'Ayamé
+  - 400 miroirs : 18 kg et 0,06 m³ chacun, emballage compris.
+  - 120 cabines de douche : 45 kg et 0,25 m³ chacune.
+  Volume : 400 × 0,06 = 24 m³, et 120 × 0,25 = 30 m³. **Total : 54 m³.**
+
+  Poids : 400 × 18 = 7 200 kg, et 120 × 45 = 5 400 kg. **Total : 12 600 kg.**
+
+  Avec 85 % de remplissage, un 20 pieds offre 33 × 0,85 = 28 m³ utiles, un 40 pieds 67 × 0,85 = 57 m³.
+  - Un 20 pieds : insuffisant.
+  - Deux 20 pieds : 56 m³ utiles, cela passe de justesse. C'est 2 EVP.
+  - Un 40 pieds : 57 m³ utiles, cela passe aussi. C'est 2 EVP également.
+  Un seul 40 pieds veut dire une seule sortie du port et un seul vide à rendre. C'est la réponse à proposer,
+  après confirmation du plan de chargement par le fournisseur.
+  ## Pas à pas : poids et volume dans Odoo
+  1. Ouvrez **Inventaire › Produits › Produits**, puis l'article.
+  2. Dans l'onglet **Inventaire**, groupe **Logistique**, saisissez le **Poids** et le **Volume**.
+  3. Saisissez toujours la valeur pour **une unité de mesure de l'article**. Si l'article est suivi au m²,
+     c'est le poids d'un m², pas celui d'un carton.
+  4. Prenez le poids **brut**, emballage compris, car c'est lui qu'on transporte.
+  5. Enregistrez, puis relisez la valeur affichée. Vous allez voir pourquoi.
+  Le poids est en kilos et le volume en mètres cubes, sauf réglage contraire dans les paramètres généraux.
+  ## Le piège des deux décimales
+  Par défaut, Odoo garde **deux décimales** pour le volume. Or un m² de carrelage occupe par exemple 0,0125
+  m³. Odoo enregistre **0,01**. Sans message, vous venez de perdre 20 % du volume.
+
+  Sur 1 200 m², le calcul donne 12 m³ au lieu de 15. Le chargement est faux, et le partage du fret aussi.
+
+  Deux solutions :
+  - **Augmenter la précision.** En mode développeur, ouvrez la liste **Précision décimale** dans les menus
+    techniques des paramètres, et passez *Volume* à 4 chiffres. Faites-le **avant** de saisir ou d'importer :
+    les valeurs déjà arrondies ne reviennent pas.
+  - **Suivre l'article dans une unité plus grande**, quand c'est justifié. On ne change pas l'unité d'un
+    article pour ce seul motif.
+  La précision du poids est aussi de deux décimales. C'est suffisant pour des kilos, rarement pour de petites
+  pièces de quelques grammes.
+  ## De la fiche du fournisseur à la fiche Odoo
+  Le fournisseur donne rarement la valeur par unité. Il écrit : « carton de 1,44 m², 30 kg brut, 0,018 m³ ».
+  Divisez par la quantité du carton :
+  - Poids : 30 ÷ 1,44 = **20,83 kg par m²**.
+  - Volume : 0,018 ÷ 1,44 = **0,0125 m³ par m²**.
+  Contrôlez dans l'autre sens : 100 m² pèsent 2 083 kg et occupent 1,25 m³. Pour une liste de colisage, prenez
+  le total de la ligne et divisez par la quantité. C'est même plus juste, car les palettes y sont comptées.
+  ## Ce qu'Odoo ne calcule pas
+  Odoo n'indique pas, sur une commande d'achat, si le tout tient dans un 40 pieds. Il ne dessine pas non plus
+  de plan de chargement. Faites le calcul dans un tableau, à partir des poids et volumes des fiches, ou
+  demandez un développement.
+
+  En revanche, ces deux champs servent directement aux **coûts logistiques** *Par poids* et *Par volume*. Un
+  article sans volume reçoit alors **zéro** franc de fret, et les autres paient pour lui.
+  ## À vous de jouer
+  Un article est suivi à l'unité. La liste de colisage annonce 250 meubles vasques, 3 000 kg brut et 40 m³.
+  Que saisissez-vous sur la fiche ? Et faut-il un 20 ou un 40 pieds, avec un remplissage de 85 % ?
+
+  La correction : poids 3 000 ÷ 250 = **12 kg**, volume 40 ÷ 250 = **0,16 m³**. Un 20 pieds offre 28 m³ utiles
+  : trop petit. Il faut un **40 pieds**, qui sera limité par le volume, car 3 tonnes sont loin d'une charge
+  maximale. Il reste environ 17 m³ : le moment de demander s'il n'y a pas un autre article à ajouter.
+  ## Bonne pratique : compléter les fiches avant la commande
+  Demandez au fournisseur la fiche d'emballage de chaque article dès la première offre. Saisissez poids et
+  volume tout de suite, puis affichez les deux dans la liste des articles importés pour repérer les zéros. Une
+  demi-heure de saisie évite un coût de revient faux pendant un an.
+  ## Erreur à éviter : saisir le volume du carton sur un article au m²
+  Le carton occupe 0,018 m³. Vous saisissez 0,018 sur un article suivi en m². Le volume est surévalué de 44 %,
+  et l'article paiera trop de fret. **Correctif** : relisez l'unité de mesure en haut de la fiche, divisez,
+  puis vérifiez avec une quantité ronde comme 100.
+  ## Au client : comment lui expliquer
+  « Un conteneur se remplit de deux façons : par la place ou par le poids. Vos miroirs et vos cabines prennent
+  54 mètres cubes pour moins de 13 tonnes. C'est donc la place qui compte, et un seul grand conteneur suffit.
+  Nous gardons ces chiffres dans vos fiches articles. Ils serviront à calculer ce que coûte vraiment chaque
+  produit, transport compris. »
+  ## À retenir
+  - Un 20 pieds vaut 1 EVP, un 40 pieds en vaut 2.
+  - Le conteneur est plein quand le volume **ou** le poids atteint sa limite.
+  - La plaque du conteneur donne la charge utile ; les volumes appris par cœur sont des ordres de grandeur.
+  - Poids et volume se saisissent pour une unité de mesure de l'article, emballage compris.
+  - Odoo arrondit le volume à deux décimales par défaut : augmentez la précision avant de saisir.
+  - Un article sans volume ne reçoit aucun fret réparti au volume.
+questions:
+  - id: q1
+    enonce: "Combien d'EVP représentent deux conteneurs de 40 pieds et trois de 20 pieds ?"
+    choix:
+      - "5"
+      - "8"
+      - "7"
+      - "10"
+    reponse: 2
+    explication: "2 × 2 + 3 × 1 = 7 EVP."
+  - id: q2
+    enonce: "Un fournisseur de carrelage propose un 40 pieds « deux fois plus grand, donc deux fois plus de marchandise ». Que répondez-vous ?"
+    choix:
+      - "Le carrelage est lourd : le poids limitera, et un 40 pieds ne porte pas deux fois plus"
+      - "D'accord, le volume double"
+      - "Il faut un conteneur grande hauteur"
+      - "L'EVP est le même, cela ne change rien"
+    reponse: 0
+    explication: "Pour une marchandise compacte, la charge utile est atteinte bien avant que le volume soit rempli."
+  - id: q3
+    enonce: "Vous saisissez 0,0125 m³ sur une fiche, et Odoo affiche 0,01. Que s'est-il passé ?"
+    choix:
+      - "L'article n'est pas stockable"
+      - "L'unité est passée en litres"
+      - "Vous n'avez pas le droit de modifier la fiche"
+      - "Le volume est arrondi à deux décimales, précision par défaut"
+    reponse: 3
+    explication: "On augmente la précision décimale du volume, puis on ressaisit la valeur, car l'arrondi est enregistré."
+  - id: q4
+    enonce: "Un carton contient 1,5 m² et pèse 33 kg brut. L'article est suivi en m². Quel poids saisissez-vous ?"
+    choix:
+      - "33 kg"
+      - "22 kg"
+      - "49,5 kg"
+      - "1,5 kg"
+    reponse: 1
+    explication: "La fiche attend le poids d'une unité de mesure : 33 ÷ 1,5 = 22 kg par m²."
+  - id: q5
+    enonce: "Un article importé a un volume vide sur sa fiche. Le fret est réparti par volume avec d'autres articles. Que se passe-t-il ?"
+    choix:
+      - "Odoo bloque la validation"
+      - "Le fret est partagé à égalité"
+      - "L'article ne reçoit aucun fret et les autres en reçoivent trop"
+      - "Odoo prend le poids à la place"
+    reponse: 2
+    explication: "Zéro volume donne une part de zéro. Le total est juste, mais le partage est faux."

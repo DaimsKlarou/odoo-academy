@@ -1,0 +1,171 @@
+id: ventes-avances-05
+module: ventes-avances
+niveau: debutant
+cible: Jr
+ordre: 5
+titre: "Le mode de paiement et son compte en suspens : sans lui, aucune écriture"
+duree_minutes: 25
+xp: 40
+lab: ventes-avances-deb-2
+contenu: |
+  ## Le besoin : des paiements confirmés que la comptabilité ne voit pas
+  Climat & Froid Koumassi encaisse des avances depuis un mois. Dans la liste des paiements, tout est là.
+  Pourtant la comptable ouvre le grand livre partenaires et ne trouve rien. Le solde des clients n'a pas
+  bougé. Quand elle crée une facture, aucune avance n'est proposée.
+
+  Ce n'est pas un bogue. En Odoo 19, un paiement ne produit une **pièce comptable** que si son mode de
+  paiement indique un compte où l'enregistrer. Ce réglage tient dans une seule colonne. C'est l'un des
+  premiers points à vérifier quand vous mettez en service un client qui reçoit des avances.
+
+  ## Le mécanisme : deux façons d'encaisser
+  Quand vous confirmez un paiement, Odoo regarde le **compte de paiement en suspens** du mode de paiement
+  utilisé.
+  - **Le compte est vide** : le paiement passe à *En cours de traitement*, sans aucune écriture. Il sert de
+    pense-bête en attendant le relevé bancaire. Le solde du client ne change pas.
+  - **Le compte est renseigné** : Odoo crée une écriture. Il débite le compte en suspens et crédite le compte
+    du client, `411100`.
+
+  Dans le second cas seulement, l'avance devient visible : elle réduit le solde du client et se propose sur
+  ses factures.
+
+  ## Pourquoi un compte « en suspens » ?
+  Entre le moment où le client paie et celui où l'argent apparaît sur le relevé, il s'écoule du temps. Un
+  chèque met plusieurs jours, un virement parfois deux. Le compte **Paiements entrants en suspens** garde cet
+  argent « reçu, mais pas encore vu en banque ».
+
+  Quand vous rapprochez le relevé, la ligne de banque vient solder le compte en suspens. Le paiement passe
+  alors à **Payé**. Un compte en suspens qui grossit sans jamais se vider révèle donc des relevés non
+  rapprochés.
+
+  Avec le plan comptable ivoirien livré par Odoo, ces comptes existent déjà : `521003` Paiements entrants en
+  suspens et `521004` Paiements sortants en suspens. Ils autorisent le lettrage, ce qui est indispensable.
+
+  ## Configuration pas à pas
+  1. *Comptabilité › Configuration › Comptabilité › Journaux* : ouvrez le journal **Espèces**.
+  2. Onglet **Paiements entrants** : sur la ligne du mode de paiement, colonne **Comptes de paiements entrants
+     en suspens**, choisissez `521003`.
+  3. Onglet **Paiements sortants** : dans la colonne équivalente, choisissez `521004`. Sans cela, vos
+     remboursements n'auront pas d'écriture.
+  4. Refaites la même chose pour chaque journal qui reçoit des avances : Banque, Mobile Money.
+  5. Faites valider le choix des comptes par le comptable du client.
+  6. Testez : enregistrez un paiement de 1 000 FCFA, confirmez, puis cherchez le bouton **Pièce comptable**
+     sur le paiement.
+  7. Contrôlez le solde du client, puis annulez le paiement de test.
+
+  ## Lire l'écriture obtenue
+  Pour une avance de 500 000 FCFA en espèces, la pièce contient deux lignes :
+  - débit `521003` Paiements entrants en suspens : 500 000 ;
+  - crédit `411100` Clients : 500 000.
+
+  Il n'y a ni vente ni TVA, puisque rien n'a été vendu. Le compte client devient créditeur. C'est la
+  traduction comptable de « nous devons 500 000 FCFA à ce client ».
+
+  ## Et les paiements déjà enregistrés ?
+  Le réglage n'est pas rétroactif. Les paiements confirmés avant restent sans écriture. Pour les reprendre :
+  1. Listez-les : paiements *En cours de traitement* sans pièce comptable.
+  2. Ouvrez-les un par un, cliquez sur **Remettre en brouillon**.
+  3. Vérifiez que le mode de paiement est bien celui que vous avez réglé.
+  4. Cliquez sur **Confirmer** : l'écriture est créée à la date du paiement.
+
+  Si la période est déjà clôturée, ne faites rien sans le comptable : une écriture de plus en octobre change
+  une déclaration déjà envoyée.
+
+  ## Exemple chiffré : l'écart que cela provoque
+  En un mois, 14 clients versent 6 300 000 FCFA. Neuf passent par la banque, bien réglée, pour 4 100 000. Cinq
+  passent par la caisse, sans compte, pour 2 200 000.
+  - La liste des paiements annonce 6 300 000 FCFA.
+  - Le grand livre partenaires n'en montre que 4 100 000.
+  - Écart : 2 200 000 FCFA, soit exactement les paiements en espèces.
+
+  Un écart égal au total d'un journal entier est un indice fort : ce n'est pas une erreur de saisie, c'est un
+  réglage.
+
+  ## Cas particuliers
+  - **Compte du journal lui-même** : certains indiquent directement le compte de caisse, `571001`. Le paiement
+    passe tout de suite à *Payé*, sans attendre de rapprochement. Cela convient à une petite caisse, à
+    condition que le comptable soit d'accord et qu'aucun relevé de caisse ne soit saisi en double.
+  - **Plusieurs modes dans un journal** : chaque ligne a son propre compte. Un chèque et un virement peuvent
+    donc se suivre séparément.
+  - **Compte sans lettrage** : le rapprochement échouera. La case **Autoriser le lettrage** doit être cochée
+    sur le compte.
+  - **Paiement depuis une facture** : le même réglage s'applique.
+
+  ## À vous de jouer
+  Un client vous envoie cette description : « J'ai trois journaux. Banque : compte entrant 521003, compte
+  sortant vide. Espèces : les deux colonnes vides. Mobile Money : compte entrant 521003, compte sortant
+  521004. » Quelles opérations seront invisibles en comptabilité ?
+
+  La correction : les **remboursements** par la banque, et **tous** les mouvements en espèces. Seul le Mobile
+  Money est complet. Vous complétez donc trois cases, puis vous testez un paiement entrant et un paiement
+  sortant dans chaque journal concerné.
+
+  Poussez plus loin : le client a déjà enregistré quarante encaissements en espèces ce mois-ci. Combien
+  faut-il en reprendre ? Les quarante, un par un ou par sélection dans la liste, avec l'accord du comptable.
+  C'est pour éviter cette corvée que ce contrôle se fait avant l'ouverture, et pas après.
+
+  ## Bonne pratique : tester chaque journal avant l'ouverture
+  Un paiement de 1 000 FCFA par journal, entrant puis sortant, contrôlé dans le grand livre. La raison :
+  l'oubli ne provoque aucun message d'erreur. On le découvre un mois plus tard, avec des dizaines de paiements
+  à reprendre.
+
+  ## Erreur à éviter : compenser par une écriture manuelle
+  La comptable voit l'écart et passe une écriture de 2 200 000 FCFA à la main. Symptôme : le total est juste,
+  mais l'avance n'est rattachée à aucun paiement, et les cinq clients gardent un solde faux. Correctif :
+  réglez le mode de paiement, puis reconfirmez les cinq paiements.
+
+  ## Au client : comment lui expliquer
+  « Vos encaissements étaient notés, mais pas transmis à la comptabilité, parce qu'un compte manquait sur le
+  mode de paiement Espèces. Nous l'avons ajouté et repris les cinq versements. Désormais, chaque avance
+  apparaît le jour même sur le compte de votre client. »
+
+  ## À retenir
+  - Sans compte en suspens sur le mode de paiement, un paiement confirmé ne crée aucune écriture.
+  - Entrants et sortants se règlent séparément, journal par journal.
+  - L'écriture d'une avance : débit du compte en suspens, crédit de `411100`, sans vente ni TVA.
+  - Le réglage n'est pas rétroactif : les anciens paiements sont à reconfirmer.
+questions:
+  - id: q1
+    enonce: "Un paiement client est confirmé, mais le solde du client ne bouge pas et aucune pièce comptable n'existe. Que vérifiez-vous ?"
+    choix:
+      - "Le compte de paiements entrants en suspens du mode de paiement"
+      - "La liste de prix du client"
+      - "La politique de facturation de l'article"
+      - "Le nom de la société"
+    reponse: 0
+    explication: "Sans ce compte, Odoo 19 confirme le paiement sans créer d'écriture."
+  - id: q2
+    enonce: "Quelle écriture crée une avance de 500 000 FCFA quand le mode de paiement est bien réglé ?"
+    choix:
+      - "Débit 411100, crédit 701100"
+      - "Débit 443100, crédit 521003"
+      - "Débit du compte en suspens 521003, crédit 411100"
+      - "Aucune, tant qu'il n'y a pas de facture"
+    reponse: 2
+    explication: "Le client devient créditeur. Il n'y a ni vente ni TVA, car rien n'est vendu."
+  - id: q3
+    enonce: "Vous avez réglé le compte manquant. Que deviennent les paiements confirmés le mois dernier ?"
+    choix:
+      - "Ils reçoivent leur écriture automatiquement"
+      - "Ils sont supprimés"
+      - "Ils passent à Payé"
+      - "Rien : il faut les remettre en brouillon et les confirmer de nouveau, avec l'accord du comptable"
+    reponse: 3
+    explication: "Le réglage agit au moment de la confirmation. La période doit aussi être encore ouverte."
+  - id: q4
+    enonce: "L'écart entre la liste des paiements et le grand livre est exactement égal au total du journal Espèces. Que concluez-vous ?"
+    choix:
+      - "Un vol en caisse"
+      - "Un réglage manquant sur le mode de paiement de ce journal"
+      - "Une TVA mal calculée"
+      - "Des clients en double"
+    reponse: 1
+    explication: "Un écart égal à tout un journal vient d'une cause commune à ce journal, pas d'erreurs isolées."
+  - id: q5
+    enonce: "Les remboursements en espèces n'ont pas d'écriture, alors que les encaissements en ont une. Pourquoi ?"
+    choix:
+      - "Les remboursements ne se comptabilisent jamais"
+      - "Le client est exonéré"
+      - "Le compte manque dans l'onglet Paiements sortants du journal"
+      - "Le journal est de type Ventes"
+    reponse: 2
+    explication: "Les paiements entrants et sortants ont chacun leur onglet et leur colonne de compte."

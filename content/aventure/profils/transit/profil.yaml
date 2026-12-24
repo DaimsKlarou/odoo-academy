@@ -1,0 +1,2 @@
+# Profil « transit » : application fictive de dossiers d'importation, partagée par les labs du module `transit`.
+odoo_modules: [l10n_ci, purchase, stock_landed_costs, accountant]

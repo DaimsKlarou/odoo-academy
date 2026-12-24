@@ -1,6 +1,7 @@
 id: inventaire-01
 module: inventaire
 niveau: debutant
+cible: Jr
 ordre: 1
 titre: Entrepôts, emplacements et logique de mouvement
 duree_minutes: 25

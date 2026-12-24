@@ -1,0 +1,179 @@
+id: fabrication-09
+module: fabrication
+niveau: debutant
+cible: Jr
+ordre: 9
+titre: "Lots et traçabilité de production"
+duree_minutes: 25
+xp: 40
+lab: fabrication-deb-3
+contenu: |
+  ## Le besoin : retrouver les cartons d'un sac de farine
+  Un vendredi soir, Biscuiterie des Rosiers reçoit un appel de son meunier : « Le lot de farine F-2611 pose un
+  problème. Ne l'utilisez plus. »
+
+  Le gérant a trois questions. Reste-t-il de cette farine ? Dans quels biscuits est-elle partie ? Quels
+  magasins les ont reçus ? Sans suivi, il doit rappeler toute la production du mois. Avec des lots, il
+  rappelle quelques cartons.
+
+  La traçabilité ne se rattrape pas après coup. Elle se construit chaque jour, à la réception, puis à chaque
+  ordre de fabrication.
+
+  ## Le mécanisme : un numéro qui voyage
+  Un **lot** est un numéro donné à une quantité homogène : un arrivage de farine, une fournée de biscuits. Un
+  **numéro de série** désigne une seule pièce : un congélateur, un moteur.
+
+  L'ordre de fabrication est le maillon central. Il retient quels lots de composants ont été consommés et quel
+  lot de produit fini en est sorti. Les réceptions et les livraisons font le reste de la chaîne.
+
+  Dans Odoo, un numéro de lot est unique pour un article donné. Deux articles différents peuvent porter le
+  même numéro.
+
+  ## Activer le suivi
+  1. *Inventaire › Configuration › Paramètres*, bloc **Traçabilité** : activez **Lots & Numéros de série**.
+  2. Ouvrez la fiche de la farine. À côté de **Suivre l'inventaire**, choisissez **Par lots**.
+  3. Faites de même pour les biscuits.
+  4. À la prochaine réception, saisissez le numéro imprimé sur le sac par le fournisseur.
+  5. Fabriquez une petite série et ouvrez le rapport de traçabilité.
+
+  Commencez par les composants à risque : farine, lait, œufs. Suivre les cartons d'emballage par lots
+  ajouterait du travail sans bénéfice clair.
+
+  Le **stock déjà présent** quand vous activez le suivi n'a pas de lot. Comptez-le et attribuez-lui un numéro
+  par un inventaire physique avant de produire. Les dates de péremption sont une option séparée, dans le même
+  bloc de paramètres.
+
+  ## Consommer les bons lots
+  Quand vous vérifiez la disponibilité, Odoo réserve des lots selon la règle de sortie de l'entrepôt. Par
+  défaut, le plus ancien sort en premier.
+
+  Mais Odoo ne voit pas la main du magasinier. S'il a pris un autre sac, il faut le dire :
+  1. Onglet **Composants**, ligne de la farine, cliquez sur **Détails**.
+  2. Remplacez le lot proposé par le lot réellement utilisé.
+  3. Contrôlez que le total correspond à la consommation.
+
+  Si un composant suivi n'a aucun lot, la clôture est refusée : « Vous devez fournir un numéro de lot/série
+  pour le produit ».
+
+  ## Donner un lot au produit fini
+  Sur l'ordre confirmé, le champ **Lot/numéro de série** apparaît pour les articles suivis. Vous pouvez saisir
+  votre propre numéro ou cliquer sur **Générer un lot** pour prendre le suivant de la séquence.
+
+  Si vous cliquez sur **Tout produire** sans rien saisir, Odoo génère un numéro tout seul. Pratique, mais
+  risqué : ce numéro n'est peut-être pas celui imprimé sur vos cartons. Prenez l'habitude de remplir le champ
+  **avant** de produire.
+
+  Un ordre ne peut porter qu'**un seul lot** de produit fini. Deux fournées à distinguer : deux ordres. Pour
+  les numéros de série, c'est différent : un ordre de 3 appareils reçoit 3 numéros.
+
+  Si la production s'étale sur deux jours, le reliquat n'a pas de lot au départ. Donnez-lui un nouveau numéro,
+  ou le même s'il s'agit de la même fournée. Au rebut aussi, le numéro de lot est obligatoire.
+
+  ## Exemple chiffré : une fournée
+  La recette demande 0,5 kg de farine par paquet. Vous fabriquez 100 paquets, donc 50 kg.
+
+  Il reste 30 kg du lot F-2611 et 100 kg du lot F-2612. Odoo réserve 30 kg du premier et 20 kg du second.
+  L'ordre produit le lot `BIS-1204`, 100 paquets.
+
+  Ensuite, 3 paquets sont écrasés et mis au rebut, 40 sont livrés à une supérette. Il en reste 100 − 3 − 40 =
+  **57** en stock.
+
+  Notez bien le point délicat : les 100 paquets sont concernés par F-2611, même si ce lot n'a fourni que 30 kg
+  sur 50. Rien ne permet de dire quels paquets contiennent cette farine.
+
+  ## Remonter et descendre la chaîne
+  Allez dans *Fabrication › Produits › Lots/Numéros de série* et ouvrez un lot.
+
+  **Du produit vers les composants.** Sur le lot `BIS-1204`, cliquez sur **Traçabilité**. Le rapport montre la
+  fabrication, le rebut et la livraison. Dépliez la ligne de fabrication : F-2611 et F-2612 apparaissent.
+
+  **Du composant vers les clients.** Sur le lot F-2611, le rapport montre l'ordre qui l'a consommé. Le bouton
+  **Transferts** va plus loin : il ouvre les livraisons des produits finis qui en contiennent. Vous tenez la
+  liste des clients à prévenir.
+
+  ## Le scénario du rappel
+  1. Isolez ce qui reste du lot de farine : une étiquette, une zone à part, et la consigne de ne plus
+     l'utiliser.
+  2. Listez les ordres qui l'ont consommé et leurs lots de produits finis.
+  3. Isolez les paquets encore en stock : ici, 57.
+  4. Ouvrez les livraisons concernées : ici, 40 paquets chez une supérette.
+  5. Remettez la liste au responsable, qui décide du rappel et des messages.
+
+  Votre rôle est de fournir une liste exacte et rapide. Les obligations envers les autorités et les clients
+  sont à valider avec le responsable qualité et un juriste.
+
+  ## À vous de jouer
+  Le lot de lait L-77 est suspect. Un ordre l'a utilisé : 200 yaourts, lot `Y-10`. Le même jour, un autre
+  ordre a produit 150 yaourts, lot `Y-11`, avec le lait L-78. Les livraisons : 120 de Y-10 et 60 de Y-11. Que
+  faut-il isoler et qui prévenir ?
+
+  La correction : seulement le lot Y-10. Il en reste 200 − 120 = 80 à isoler, et 120 à rappeler chez les
+  clients livrés. Y-11 n'est pas concerné. Si les deux ordres avaient partagé le même lot de produit fini, il
+  aurait fallu traiter les 350 yaourts.
+
+  ## Bonne pratique : des séries petites et un numéro lisible
+  Un lot par fournée, avec un numéro qui parle : `BIS-1204` pour les biscuits du 4 décembre. La raison : la
+  taille du lot fixe la taille du rappel. Un lot par mois est facile à saisir et ruineux le jour du problème.
+
+  ## Erreur à éviter : valider le lot proposé sans regarder le sac
+  Odoo propose F-2611, l'équipe a ouvert F-2612, personne ne corrige. Symptôme : le stock affiche un lot qui
+  n'existe plus au magasin, et le rapport accuse la mauvaise farine. Correctif : le numéro du sac figure sur
+  la feuille d'atelier, et celui qui saisit le compare avant de produire.
+
+  ## Au client : comment lui expliquer
+  « Chaque sac et chaque fournée portent un numéro. Le jour où un fournisseur vous appelle, vous tapez le
+  numéro et vous avez la liste des cartons et des magasins. Cela demande une minute par fabrication, et cela
+  peut vous éviter de rappeler tout un mois. »
+
+  ## À retenir
+  - Lot : une quantité homogène. Série : une pièce unique.
+  - L'ordre de fabrication relie les lots consommés au lot produit.
+  - Le lot proposé n'est pas forcément le lot utilisé : on compare et on corrige.
+  - Un ordre, un seul lot de produit fini.
+  - « Transferts » sur le lot d'un composant mène aux clients livrés.
+questions:
+  - id: q1
+    enonce: "Odoo réserve le lot F-2611, mais le magasinier a utilisé F-2612. Que faites-vous avant de produire ?"
+    choix:
+      - "Rien, la quantité est bonne"
+      - "Vous supprimez le lot F-2611"
+      - "Vous changez le lot du produit fini"
+      - "Vous remplacez le lot dans les détails de la ligne du composant"
+    reponse: 3
+    explication: "La traçabilité n'a de valeur que si le lot saisi est celui qui a servi."
+  - id: q2
+    enonce: "Vous cliquez sur Tout produire sans avoir saisi de lot pour des biscuits suivis par lots. Que se passe-t-il ?"
+    choix:
+      - "Odoo génère un numéro et termine l'ordre"
+      - "Odoo refuse toujours"
+      - "Les biscuits entrent sans lot"
+      - "L'ordre est annulé"
+    reponse: 0
+    explication: "Le numéro généré peut différer de celui imprimé sur les cartons : remplissez le champ avant."
+  - id: q3
+    enonce: "Un lot de farine suspect a fourni 30 kg sur les 50 kg d'une fournée de 100 paquets. Combien de paquets sont concernés ?"
+    choix:
+      - "30"
+      - "60"
+      - "100"
+      - "Aucun"
+    reponse: 2
+    explication: "La farine est mélangée : tout le lot de produit fini est à traiter."
+  - id: q4
+    enonce: "Deux fournées du même biscuit doivent rester distinctes. Comment vous organisez-vous ?"
+    choix:
+      - "Deux lots sur le même ordre"
+      - "Deux ordres de fabrication, un lot chacun"
+      - "Un seul lot et une note"
+      - "Un numéro de série par paquet"
+    reponse: 1
+    explication: "Un ordre de fabrication ne peut porter qu'un seul lot de produit fini."
+  - id: q5
+    enonce: "Vous partez du lot de farine et cherchez les magasins livrés. Quel est le chemin le plus direct ?"
+    choix:
+      - "Le journal des ventes du mois"
+      - "La nomenclature du biscuit"
+      - "L'inventaire physique"
+      - "Le bouton Transferts sur la fiche du lot de farine"
+    reponse: 3
+    explication: "Odoo suit la chaîne à travers les fabrications et ouvre les livraisons des produits finis."

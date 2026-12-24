@@ -1,0 +1,167 @@
+id: ventes-avances-08
+module: ventes-avances
+niveau: debutant
+cible: Jr
+ordre: 8
+titre: "Rembourser une avance non consommée, en tout ou en partie"
+duree_minutes: 25
+xp: 40
+lab: ventes-avances-deb-2
+contenu: |
+  ## Le besoin : rendre l'argent sans laisser de trou
+  Mme Bamba a versé 750 000 FCFA. Elle a pris un climatiseur à 690 000. Il lui reste 60 000 FCFA, qu'elle veut
+  récupérer. La caissière ouvre le tiroir, lui donne les billets et note « 60 000 rendus » sur un papier.
+
+  Le soir, la caisse a 60 000 FCFA de moins que prévu. Dans Odoo, l'avance est toujours disponible. Six mois
+  plus tard, un collègue la voit et la propose à Mme Bamba : elle sera remboursée deux fois. Le bon geste
+  demande deux minutes et ferme le dossier pour de bon.
+
+  ## Le mécanisme : un paiement sortant, puis un lien
+  Rembourser une avance comporte deux temps.
+  - **Faire sortir l'argent** : un paiement client de type **Envoyer**. Il débite `411100` et crédite le
+    compte de paiements sortants en suspens.
+  - **Relier** ce paiement à l'avance d'origine : c'est le lettrage. Le reste de l'avance tombe à zéro.
+
+  Le premier temps suffit à rendre le **solde** du client juste. Mais sans le second, il reste deux lignes
+  ouvertes : +60 000 et -60 000. Elles s'annulent dans le total, et polluent toutes les listes d'avances
+  disponibles.
+
+  ## Avant de rembourser : quatre contrôles
+  1. **Le reste réel** : versé moins utilisé. Ne vous fiez pas à la mémoire du client.
+  2. **Une facture ouverte** : si le client doit encore quelque chose, proposez d'abord d'imputer.
+  3. **L'autorisation** : qui valide une sortie d'argent chez ce client, et jusqu'à quel montant ?
+  4. **Le bénéficiaire** : on rend à la personne qui a versé, sur le même moyen de paiement si possible.
+
+  ## Pas à pas : rembourser 60 000 FCFA
+  1. *Comptabilité › Clients › Paiements*, puis **Nouveau**.
+  2. **Type de paiement** : **Envoyer**.
+  3. **Client** : Mme Bamba. **Montant** : 60 000. **Journal** : Espèces.
+  4. **Mémo** : « Remboursement avance, reçu n° 214 ». La même référence que l'avance.
+  5. Cliquez sur **Confirmer**, puis faites signer le reçu.
+  6. *Comptabilité › Comptabilité › Clôture › Lettrer* : cherchez la cliente, cochez la ligne d'avance et la
+     ligne de remboursement, puis cliquez sur **Lettrer**.
+  7. Contrôlez : le solde de la cliente est à 0, et plus aucune ligne n'est ouverte.
+
+  Restez dans *Clients › Paiements*, pas *Fournisseurs › Paiements*. Un remboursement enregistré côté
+  fournisseur irait sur un autre compte, et le client garderait son crédit.
+
+  ## Rembourser une partie seulement
+  Le client veut 200 000 FCFA sur les 500 000 disponibles. Le geste est le même, avec un montant de 200 000.
+  Au lettrage, Odoo réduit l'avance de 200 000 et garde 300 000 ouverts.
+
+  Vérifiez ensuite que l'avance apparaît avec 300 000 dans les Crédits en circulation d'une prochaine facture.
+  C'est la preuve que le lien a été fait.
+
+  ## Quand l'argent vient d'un avoir
+  Si le crédit du client vient d'un **avoir** et non d'une avance, partez de l'avoir : ouvrez-le et cliquez
+  sur **Payer**. Odoo propose le montant et fait le lien tout seul. Il n'y a pas de lettrage à faire ensuite.
+
+  Une avance n'a pas ce bouton, parce qu'il n'y a pas de document à payer. C'est pourquoi le lettrage se fait
+  à part.
+
+  ## Exemple chiffré : trois clients, trois restes
+  - Mme Bamba : 750 000 versés, 690 000 utilisés. Remboursement de 60 000, reste 0.
+  - M. Diomandé : 500 000 versés, rien d'utilisé. Il reprend 200 000, reste 300 000.
+  - Pharmacie du Marché : avoir de 354 000 FCFA. Remboursement de 354 000 depuis l'avoir, reste 0.
+
+  Sortie de caisse du jour : 60 000 + 200 000 + 354 000 = 614 000 FCFA. Avances encore ouvertes pour ces trois
+  clients : 300 000 FCFA. Ces deux chiffres se contrôlent le soir même, l'un en comptant les espèces, l'autre
+  dans le grand livre partenaires.
+
+  ## Cas particuliers
+  - **Frais retenus** : l'entreprise garde 25 000 FCFA de frais de dossier. Ces frais sont un service vendu :
+    facturez-les, imputez l'avance dessus, puis remboursez le reste.
+  - **Client décédé ou société fermée** : ne remboursez personne sans pièce officielle. Transmettez au
+    responsable.
+  - **Remboursement par virement** : le compte bancaire du client doit être enregistré et vérifié avant
+    l'envoi.
+  - **Mois clôturé** : le remboursement porte la date du jour où l'argent sort, jamais celle de l'avance.
+  - **Paiement sortant sans écriture** : le compte manque dans l'onglet **Paiements sortants** du journal.
+
+  ## À vous de jouer
+  Un client, M. Ehui, a versé 600 000 FCFA. Une facture de 236 000 FCFA est ouverte à son nom. Il demande : «
+  Rendez-moi tout ce qui est à moi. » Que faites-vous, dans quel ordre, et quel montant sort de la caisse ?
+
+  La correction :
+  1. Proposer d'imputer l'avance sur la facture ouverte. S'il accepte, elle est soldée et il reste 600 000 -
+     236 000 = 364 000 FCFA.
+  2. Faire autoriser la sortie d'argent selon la règle de l'entreprise.
+  3. Enregistrer un paiement client de type **Envoyer**, de 364 000 FCFA, avec la référence du reçu d'origine.
+  4. Lettrer ce paiement avec le reste de l'avance.
+  5. Vérifier que le solde est à zéro et qu'aucune ligne n'est ouverte.
+
+  Et s'il refuse l'imputation, parce qu'il conteste la facture ? Ne la compensez pas de force. Traitez d'abord
+  la contestation avec le vendeur : un avoir, une correction ou une explication. Rembourser 600 000 FCFA en
+  laissant une facture contestée ouverte est une décision du responsable, pas du guichet.
+
+  Notez enfin l'échange sur la fiche du client. Dans un litige, la date et les mots exacts valent plus que les
+  souvenirs. Une phrase suffit : « Imputation proposée et acceptée le 12, solde de 364 000 FCFA remboursé en
+  espèces, reçu signé. » Le dossier est alors complet : l'entrée, l'utilisation, la sortie et l'accord du
+  client se lisent au même endroit, sans avoir à appeler personne.
+
+  ## Bonne pratique : même référence à l'entrée et à la sortie
+  Reprenez dans le Mémo du remboursement le numéro du reçu d'origine. La raison : en cherchant « 214 », on
+  retrouve les deux mouvements. Un contrôle qui prenait vingt minutes prend dix secondes.
+
+  ## Erreur à éviter : annuler l'avance au lieu de la rembourser
+  L'utilisateur ouvre le paiement de septembre et clique sur **Annuler**. Symptôme : l'argent semble n'être
+  jamais entré, la caisse de septembre devient fausse et le relevé bancaire ne correspond plus. Correctif :
+  rétablissez le paiement d'origine, puis enregistrez un remboursement à la date du jour. Deux mouvements
+  réels donnent deux documents.
+
+  ## Au client : comment lui expliquer
+  « Il vous restait 60 000 FCFA. Nous vous les rendons aujourd'hui, et vous signez ce reçu. Votre compte chez
+  nous est à zéro : vous ne nous devez rien, et nous ne vous devons rien. »
+
+  ## À retenir
+  - Un remboursement est un paiement client de type **Envoyer**.
+  - Le lettrage avec l'avance d'origine ferme le dossier.
+  - On contrôle le reste, les factures ouvertes, l'autorisation et le bénéficiaire.
+  - Un crédit qui vient d'un avoir se rembourse depuis l'avoir.
+  - On n'annule jamais un encaissement réel.
+questions:
+  - id: q1
+    enonce: "Vous avez enregistré un paiement sortant de 60 000 FCFA pour rendre une avance. Le solde est à zéro, mais l'avance est encore proposée. Que manque-t-il ?"
+    choix:
+      - "Un avoir de 60 000 FCFA"
+      - "Le lettrage du remboursement avec l'avance"
+      - "Une facture de 60 000 FCFA"
+      - "La suppression de l'avance"
+    reponse: 1
+    explication: "Les deux lignes sont encore ouvertes et s'annulent seulement dans le total. Le lettrage les ferme."
+  - id: q2
+    enonce: "Un client garde un crédit après un remboursement enregistré dans Fournisseurs › Paiements. Pourquoi ?"
+    choix:
+      - "Le montant est trop petit"
+      - "La banque a refusé"
+      - "Le paiement est allé sur le compte fournisseur, pas sur le compte client"
+      - "Le client est en double validation"
+    reponse: 2
+    explication: "Le remboursement d'une avance est un paiement client de type Envoyer."
+  - id: q3
+    enonce: "L'entreprise retient 25 000 FCFA de frais sur une avance de 100 000 FCFA. Quel est le traitement propre ?"
+    choix:
+      - "Facturer 25 000 FCFA de frais, imputer l'avance, puis rembourser 75 000 FCFA"
+      - "Rembourser 75 000 FCFA et oublier le reste"
+      - "Faire un avoir de 25 000 FCFA"
+      - "Modifier l'avance à 75 000 FCFA"
+    reponse: 0
+    explication: "Les frais sont un service vendu : sans facture, 25 000 FCFA d'avance resteraient ouverts."
+  - id: q4
+    enonce: "Un client a un crédit de 354 000 FCFA qui vient d'un avoir. Quel est le chemin le plus simple pour le rembourser ?"
+    choix:
+      - "Une facture de 354 000 FCFA"
+      - "Un paiement entrant négatif"
+      - "L'annulation de l'avoir"
+      - "Le bouton Payer sur l'avoir"
+    reponse: 3
+    explication: "Depuis l'avoir, Odoo propose un paiement sortant et fait le lien tout seul."
+  - id: q5
+    enonce: "Pourquoi ne faut-il pas annuler le paiement d'origine pour rendre une avance ?"
+    choix:
+      - "Parce qu'Odoo l'interdit toujours"
+      - "Parce que l'argent est réellement entré à cette date, et la caisse de ce jour deviendrait fausse"
+      - "Parce que la TVA serait perdue"
+      - "Parce que le client serait archivé"
+    reponse: 1
+    explication: "Entrée et sortie sont deux événements réels, à deux dates : il faut deux documents."

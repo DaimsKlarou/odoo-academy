@@ -1,0 +1,304 @@
+module: usine
+niveau: debutant
+cible: Jr
+questions:
+  - id: v01
+    cible: Jr
+    enonce: "Un lot de 600 000 FCFA donne 350 kg d'huile et 600 kg de tourteau, avec 25 % du coût pour le tourteau. Quel est le coût du kilo de tourteau ?"
+    choix:
+      - "1 000 FCFA"
+      - "1 286 FCFA"
+      - "250 FCFA"
+      - "632 FCFA"
+    reponse: 2
+    explication: "25 % de 600 000 donne 150 000 FCFA, à diviser par 600 kg."
+  - id: v01b
+    cible: Jr
+    enonce: "Quel type de nomenclature accepte des sous-produits ?"
+    choix:
+      - "Fabriquer ce produit"
+      - "Kit"
+      - "Sous-traitance"
+      - "Tous les types"
+    reponse: 0
+    explication: "L'onglet Sous-produits n'apparaît que pour une fabrication faite dans l'entreprise."
+  - id: v02
+    cible: Jr
+    enonce: "Quatre ouvriers travaillent sur une machine ouverte de 6 h à 14 h, cinq jours par semaine. Quel total doit afficher le calendrier du poste ?"
+    choix:
+      - "160 heures"
+      - "32 heures"
+      - "10 heures"
+      - "40 heures"
+    reponse: 3
+    explication: "Le calendrier du poste décrit l'ouverture de la machine, pas la somme des heures des personnes."
+  - id: v02b
+    cible: Jr
+    enonce: "Vous avez corrigé le calendrier d'un poste, mais les ordres déjà programmés gardent leurs anciennes dates. Que faites-vous ?"
+    choix:
+      - "Vous supprimez les ordres"
+      - "Vous les déprogrammez, puis vous les programmez de nouveau"
+      - "Vous changez leur durée prévue"
+      - "Vous attendez la nuit suivante"
+    reponse: 1
+    explication: "Le calendrier est lu au moment de programmer. Les dates déjà posées ne bougent pas seules."
+  - id: v03
+    cible: Jr
+    enonce: "Un bidon vide coûte 350 FCFA, on y met 5 litres de savon à 420 FCFA, et le sous-traitant facture 125 FCFA. Quel est le coût d'un bidon plein ?"
+    choix:
+      - "895 FCFA"
+      - "2 575 FCFA"
+      - "2 450 FCFA"
+      - "2 100 FCFA"
+    reponse: 1
+    explication: "350 + 5 × 420 + 125 = 2 575 FCFA."
+  - id: v03b
+    cible: Jr
+    enonce: "Quel document déclenche l'envoi des composants au sous-traitant ?"
+    choix:
+      - "La facture du sous-traitant"
+      - "Un ordre de fabrication saisi à la main"
+      - "Un ajustement d'inventaire"
+      - "Le bon de commande fournisseur confirmé"
+    reponse: 3
+    explication: "La confirmation de la commande prépare le transfert des composants et l'ordre de fabrication du sous-traitant."
+  - id: v04
+    cible: Conf
+    enonce: "Presse à 10 000 FCFA l'heure, trois ouvriers ensemble pendant 2 heures, tous à 1 800 FCFA l'heure. Quel est le coût de l'opération ?"
+    choix:
+      - "70 800 FCFA"
+      - "30 800 FCFA"
+      - "23 600 FCFA"
+      - "60 000 FCFA"
+    reponse: 1
+    explication: "2 × 10 000 pour la presse, une seule fois, plus 3 × 2 × 1 800 pour les ouvriers."
+  - id: v04b
+    cible: Conf
+    enonce: "Une opération de 40 secondes, répétée toute la journée, est pointée n'importe comment. Quel réglage conseillez-vous ?"
+    choix:
+      - "Employés autorisés vide"
+      - "Un coût de poste nul"
+      - "Un minuteur par pièce"
+      - "Coût basé sur le temps théorique"
+    reponse: 3
+    explication: "Pour une tâche courte et stable, la durée prévue donne un coût plus fiable que des pointages bâclés."
+  - id: v05
+    cible: Conf
+    enonce: "Durée prévue par Odoo : 45 heures. Disponibilité attendue : 90 %. Heures ouvertes : 48. Quel est le taux de charge ?"
+    choix:
+      - "94 %"
+      - "84 %"
+      - "104 %"
+      - "112 %"
+    reponse: 2
+    explication: "45 ÷ 0,90 = 50 heures de besoin, puis 50 ÷ 48 = 104 %."
+  - id: v05b
+    cible: Conf
+    enonce: "Un ordre de travail confirmé n'est pas encore programmé. Dans quel écran manquera-t-il à coup sûr ?"
+    choix:
+      - "Le planning par poste de travail, qui se base sur les ordres programmés"
+      - "L'analyse groupée par date de production"
+      - "La liste des ordres de fabrication"
+      - "La liste des ordres de travail"
+    reponse: 0
+    explication: "Sans date de début, il n'a pas de place sur le planning. La date de production, elle, existe déjà."
+  - id: v06
+    cible: Conf
+    enonce: "Une machine a besoin de 50 heures avec 3 opérateurs. L'équipe qualifiée compte trois temps pleins de 40 h. Quel est le manque ?"
+    choix:
+      - "10 heures"
+      - "70 heures"
+      - "30 heures"
+      - "Aucun"
+    reponse: 2
+    explication: "50 × 3 = 150 heures nécessaires, moins 120 heures de contrat."
+  - id: v06b
+    cible: Conf
+    enonce: "Après un report, la machine passe à 98 % de charge. Que faites-vous avant de valider le plan ?"
+    choix:
+      - "Vous programmez tous les ordres"
+      - "Vous ouvrez le samedi"
+      - "Vous annoncez que la semaine passe"
+      - "Vous refaites le calcul des heures de personnel"
+    reponse: 3
+    explication: "Une machine sous 100 % peut encore manquer d'opérateurs. Les deux calculs doivent passer."
+  - id: v07
+    cible: Conf
+    enonce: "Stock 50, stock de sécurité 80, prévision 400. Quelle quantité le programme directeur propose-t-il ?"
+    choix:
+      - "480"
+      - "430"
+      - "350"
+      - "400"
+    reponse: 1
+    explication: "80 + 400 - 50 = 430."
+  - id: v07b
+    cible: Conf
+    enonce: "Vous avez forcé une quantité à réapprovisionner, puis la prévision augmente. Que fait la case ?"
+    choix:
+      - "Elle se recalcule"
+      - "Elle passe à zéro"
+      - "Elle lance une commande"
+      - "Elle garde votre chiffre, tant que vous ne revenez pas au calcul automatique"
+    reponse: 3
+    explication: "Une case forcée ne suit plus la prévision. La petite croix rend la main au calcul d'Odoo."
+  - id: v12
+    cible: Dev
+    enonce: "Pourquoi filtrer les opérations avec `(\"state\", \"not in\", (\"done\", \"cancel\"))` plutôt qu'avec une liste d'états acceptés ?"
+    choix:
+      - "Parce que `not in` est plus rapide"
+      - "Parce que `in` est interdit sur un champ de sélection"
+      - "Pour ne pas oublier un état qui signifie « reste à faire », comme `blocked`"
+      - "Pour inclure les ordres annulés"
+    reponse: 2
+    explication: "Les noms d'états changent d'une version à l'autre. Exclure ce qui est fini est plus sûr qu'énumérer le reste."
+  - id: v12b
+    cible: Dev
+    enonce: "Une opération déjà planifiée sur une presse crée une absence de type `other` dans le calendrier. Que doit faire un calcul d'heures ouvertes ?"
+    choix:
+      - "L'ignorer : c'est une réservation, pas un arrêt"
+      - "La retirer comme un arrêt"
+      - "La supprimer"
+      - "La convertir en congé"
+    reponse: 0
+    explication: "La réservation est le travail à faire. La retirer des heures ouvertes compterait la même opération des deux côtés."
+  - id: v13
+    cible: Dev
+    enonce: "Deux opérations se suivent, avec 95 % puis 98 % de rendement. Quel est le rendement de l'ensemble ?"
+    choix:
+      - "96,5 %"
+      - "93,1 %"
+      - "95 %"
+      - "193 %"
+    reponse: 1
+    explication: "Les rendements se multiplient : 0,95 × 0,98 = 0,931."
+  - id: v13b
+    cible: Dev
+    enonce: "Un module augmente la quantité de l'ordre de 1 900 à 2 000 pour couvrir les pertes. Quel est le défaut ?"
+    choix:
+      - "Les composants sont faux"
+      - "Le temps de four est faux"
+      - "L'ordre ne peut plus être confirmé"
+      - "Le stock prévisionnel annonce 100 pièces qui n'existeront pas"
+    reponse: 3
+    explication: "La quantité de l'ordre est ce que le stock attend. Elle doit rester en pièces bonnes."
+  - id: v14
+    cible: Exp
+    enonce: "Une coupure laisse 216 mesures de 5 minutes sur le disque. Le premier lot de 100 est envoyé deux fois, sans référence unique. Combien de temps est compté en trop ?"
+    choix:
+      - "100 minutes"
+      - "500 minutes"
+      - "1 080 minutes"
+      - "Aucun"
+    reponse: 1
+    explication: "100 mesures × 5 minutes = 500 minutes, soit 8 h 20 de marche qui n'a pas existé."
+  - id: v14b
+    cible: Exp
+    enonce: "Quels droits donner au compte utilisé par la passerelle ?"
+    choix:
+      - "Administrateur, pour éviter les refus"
+      - "Fabrication / Administrateur"
+      - "Les droits d'un opérateur"
+      - "Un groupe dédié, limité au modèle tampon"
+    reponse: 3
+    explication: "Si la clé est volée ou si le robot se trompe, il ne peut toucher ni aux ordres ni aux postes."
+  - id: v08
+    cible: Conf
+    enonce: "Un contrôle prévu sur un ordre de fabrication n'a pas été fait. Que se passe-t-il quand on clôture l'ordre ?"
+    choix:
+      - "L'ordre se clôture avec un avertissement"
+      - "La clôture est refusée tant que le contrôle n'est pas fait"
+      - "Le contrôle passe en réussite"
+      - "Les produits partent en quarantaine"
+    reponse: 1
+    explication: "Un contrôle non fait bloque la clôture ; c'est l'échec qui, lui, ne la bloque pas."
+  - id: v08b
+    cible: Conf
+    enonce: "Pour isoler un lot sans qu'une livraison puisse le réserver, quel emplacement parent donnez-vous à la zone de quarantaine ?"
+    choix:
+      - "Le stock principal de l'entrepôt"
+      - "L'emplacement des clients"
+      - "L'entrepôt lui-même, à côté de son stock"
+      - "L'emplacement virtuel de production"
+    reponse: 2
+    explication: "Les livraisons cherchent dans le stock principal et ses sous-emplacements : la zone doit être à côté, pas dessous."
+  - id: v09
+    cible: Conf
+    enonce: "Trois produits sortent d'une même opération. Les deux sous-produits ont des parts de coût de 20 % et 5 %. Quelle part porte le produit principal ?"
+    choix:
+      - "100 %"
+      - "25 %"
+      - "95 %"
+      - "75 %"
+    reponse: 3
+    explication: "Le produit principal reçoit ce qui reste après les parts des sous-produits : 100 - 20 - 5."
+  - id: v09b
+    cible: Conf
+    enonce: "Quelle méthode donne à chaque coproduit le même taux de marge ?"
+    choix:
+      - "La répartition selon la valeur de vente"
+      - "La répartition à parts égales"
+      - "La répartition au poids"
+      - "La répartition selon le temps machine"
+    reponse: 0
+    explication: "Chaque produit porte un coût proportionnel à ce qu'il rapporte : le taux de marge est donc le même."
+  - id: v10
+    cible: Conf
+    enonce: "Un poste a enregistré 300 minutes productives, 30 de vitesse réduite, 60 de panne et 10 de défaut. Quel TRS Odoo affiche-t-il ?"
+    choix:
+      - "83,3 %"
+      - "75 %"
+      - "90,9 %"
+      - "100 %"
+    reponse: 1
+    explication: "300 / (300 + 30 + 60 + 10) = 300 / 400 = 75 %."
+  - id: v10b
+    cible: Conf
+    enonce: "Pour rapprocher le TRS d'Odoo de la formule classique, que faut-il enregistrer en plus des pannes ?"
+    choix:
+      - "Le nombre de clients livrés"
+      - "Les congés des opérateurs"
+      - "Le prix de vente des pièces"
+      - "Les réglages non déclarés et le temps passé sur les pièces mauvaises"
+    reponse: 3
+    explication: "Ce sont les deux pertes que le calcul d'Odoo ne voit pas quand personne ne les enregistre."
+  - id: v11
+    cible: Conf
+    enonce: "Un ordre prévoyait 10 heures à 20 000 FCFA. Il a duré 13 heures, au même taux. Quel est l'écart de temps ?"
+    choix:
+      - "20 000 FCFA"
+      - "260 000 FCFA"
+      - "60 000 FCFA"
+      - "200 000 FCFA"
+    reponse: 2
+    explication: "3 heures de trop × 20 000 FCFA = 60 000 FCFA."
+  - id: v11b
+    cible: Conf
+    enonce: "Le coût d'un article a doublé à cause d'une quantité fausse dans la nomenclature. Quelle correction vient en premier ?"
+    choix:
+      - "Le coût de la fiche article"
+      - "La nomenclature"
+      - "Le prix de vente"
+      - "Le coût horaire du poste"
+    reponse: 1
+    explication: "Tant que la nomenclature est fausse, le prochain ordre recrée l'erreur."
+  - id: v15
+    cible: RSI
+    enonce: "Quel élément compare-t-on en premier pour choisir entre produire sur stock et produire à la commande ?"
+    choix:
+      - "Le nombre de machines et leur âge"
+      - "Le prix de vente et la TVA"
+      - "Le délai accepté par le client et le délai pour acheter et fabriquer"
+      - "Le nombre de fournisseurs"
+    reponse: 2
+    explication: "Si le client attend moins longtemps que le délai complet, il faut stocker quelque chose à l'avance."
+  - id: v15b
+    cible: RSI
+    enonce: "Une direction demande vingt indicateurs de production. Quel conseil donnez-vous ?"
+    choix:
+      - "En garder environ cinq, chacun avec un responsable et une décision associée"
+      - "Les afficher tous sur un grand écran"
+      - "Les calculer une fois par an"
+      - "Laisser chacun choisir le sien"
+    reponse: 0
+    explication: "Un indicateur sans décision ni responsable n'est pas suivi. Peu de chiffres, lus ensemble, suffisent."

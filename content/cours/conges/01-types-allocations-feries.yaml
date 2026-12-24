@@ -1,6 +1,7 @@
 id: conges-01
 module: conges
 niveau: debutant
+cible: Jr
 ordre: 1
 titre: Types de congés, allocations et jours fériés
 duree_minutes: 14

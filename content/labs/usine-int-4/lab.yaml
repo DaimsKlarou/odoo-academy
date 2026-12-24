@@ -1,0 +1,36 @@
+id: usine-int-4
+module: usine
+niveau: intermediaire
+cible: Dev
+titre: Développer un plan de charge par poste et par semaine
+xp: 600
+odoo_modules: [l10n_ci, mrp]
+versions: [19]
+
+# Espace de code : l'apprenant complète le module plan_de_charge (squelette dans starter/).
+workspace:
+  modules: [plan_de_charge]
+  starter: starter
+  ouvrir: plan_de_charge/models/plan.py
+
+ticket:
+  client: Cartonnages de la Mé
+  commune: Anyama
+  interlocuteur: Mme Solange Adou, responsable de production
+  priorite: P2
+  sla_minutes: 110
+  message: |
+    Bonjour,
+    En mars 2027, nous avons des commandes chaque semaine et je découvre toujours trop tard qu'un poste ne suivra pas. Votre collègue a préparé le squelette du module « plan_de_charge » (onglet « Code ») : le modèle, les écrans et le bouton « Calculer » sont là, les calculs sont vides. Il reste à le compléter :
+    1. les heures nécessaires : la durée prévue des opérations qui restent à faire, à la date de production. Un ordre annulé, terminé ou encore en brouillon ne compte pas, une opération déjà finie non plus ;
+    2. les heures disponibles : l'horaire de chaque poste, moins les arrêts saisis dans Odoo, qu'ils touchent une machine ou tout l'atelier. Une opération planifiée occupe le poste, mais ce n'est pas un arrêt ;
+    3. un plafond « plafond_charge » en pourcentage, propre à chaque poste, 85 par défaut, que je pourrai régler sur la fiche du poste ;
+    4. le taux de charge en pourcentage (0 si le poste est fermé toute la semaine) et l'alerte de dépassement dès que les heures nécessaires sont supérieures au plafond.
+    Je veux une ligne par poste et par semaine, du lundi au dimanche, même sans ordre, et le même résultat si je clique deux fois. Ne modifiez ni les ordres, ni les horaires, ni les arrêts.
+    Le « Poste d'essai » et son ordre de juin 2027 sont réservés au correcteur, qui changera leurs valeurs et calculera ses propres plans.
+
+objectifs:
+  - Additionner les heures des seules opérations qui restent à faire, par poste et par semaine
+  - Calculer les heures ouvertes de chaque poste, arrêts de la machine et de l'atelier déduits
+  - Ajouter un plafond de charge réglable sur la fiche du poste
+  - Signaler les dépassements, même quand un poste est fermé toute la semaine

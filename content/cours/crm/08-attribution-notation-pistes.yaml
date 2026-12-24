@@ -1,0 +1,175 @@
+id: crm-08
+module: crm
+niveau: intermediaire
+cible: Conf
+ordre: 8
+titre: "Attribution automatique et notation des pistes"
+duree_minutes: 30
+xp: 45
+lab: crm-deb-1
+contenu: |
+  ## Le besoin : 300 pistes, trois vendeurs, un sentiment d'injustice
+  Alarmes Bonzi, à Treichville, vend des systèmes de sécurité. La publicité rapporte environ 300 pistes par
+  mois. La responsable les distribue à la main, le soir. Les vendeurs se plaignent : « Il garde les bonnes, il
+  me donne les mauvaises. »
+
+  Odoo peut faire deux choses à sa place : **répartir** les pistes selon des règles connues de tous, et
+  **noter** les affaires selon leurs chances de réussite.
+
+  Ces outils sont utiles, mais ils obéissent à des calculs simples. Vous devez savoir les refaire à la main,
+  pour les expliquer et pour les défendre.
+
+  ## Le mécanisme : une capacité, des filtres, un ordre
+  Chaque membre d'une équipe a une **capacité** : le nombre de pistes qu'il peut traiter en 30 jours. Odoo en
+  tire un quota quotidien :
+  - capacité divisée par 30, arrondie au plus proche ;
+  - moins les pistes déjà reçues dans les dernières 24 heures.
+  Une capacité de 30 donne 1 piste par jour. Une capacité de 60 en donne 2. Une capacité de 45 donne 1,5,
+  arrondi à **2**.
+
+  La répartition se fait en deux temps. D'abord, les pistes sans équipe et sans vendeur rejoignent une
+  **équipe**, selon son filtre. Ensuite, les pistes de l'équipe sans vendeur vont aux **membres**, en
+  commençant par celles qui ont la plus forte probabilité.
+
+  L'exécution automatique ne regarde que les pistes créées depuis moins de sept jours. Une piste plus
+  ancienne, restée sans équipe, n'est donc plus reprise : le bouton de l'équipe, lui, la prend en compte.
+
+  Une piste attribuée devient une **opportunité**. Prévenez les équipes : le menu des pistes se vide, c'est
+  normal.
+
+  ## Activer l'attribution
+  1. Ouvrez *CRM › Configuration › Paramètres*, avec un compte administrateur.
+  2. Cochez **Assignation basée sur des règles**.
+  3. Laissez **Exécution** sur **Manuellement** pendant les essais.
+  4. Ouvrez *CRM › Configuration › Équipes commerciales*, puis votre équipe.
+  5. Dans **Domaine**, limitez les pistes de l'équipe, par exemple à un pays.
+  6. Sur chaque membre, réglez la **Capacité**.
+  7. Au besoin, ajoutez un **Filtre d'attribution des pistes** : ce que ce vendeur peut recevoir. Le **Filtre
+     de priorité des pistes** dit ce qu'il reçoit en premier.
+  8. Cliquez sur **Assigner des pistes** et lisez le résumé.
+  Attention au bouton : il force un quota complet à chaque clic, sans tenir compte des pistes déjà reçues le
+  jour même. Deux clics donnent deux fois la ration.
+
+  Quand le résultat convient, passez l'exécution à **De façon répétée**. Une tâche planifiée, quotidienne par
+  défaut, prend le relais. Elle est inactive avant ce choix.
+
+  ## Un essai chiffré
+  Dans notre essai, une équipe a trois membres : capacité 30, capacité 60, et un troisième en pause. Huit
+  pistes arrivent, avec des probabilités de 5 à 40 %.
+  - Quota du jour : 1 + 2 = 3 pistes. Le membre en pause n'a rien.
+  - Les trois pistes attribuées sont les plus probables : 40, 35 et 30 %.
+  - Les cinq autres rejoignent l'équipe et attendent.
+  - Une seconde exécution automatique le même jour n'attribue rien de plus.
+  - Le bouton, lui, a distribué trois pistes supplémentaires.
+  Conclusion : si 300 pistes arrivent par mois et que la capacité totale est de 135, il en restera au moins la
+  moitié en attente. L'outil ne crée pas du temps de travail.
+
+  ## La notation : comment Odoo calcule
+  La probabilité d'une affaire vient de votre **historique**. Odoo compte, parmi les affaires gagnées et
+  perdues, combien partageaient la même étape, la même source, le même pays, et d'autres critères au choix.
+
+  Exemple vérifié : 20 affaires gagnées et 20 perdues. Parmi elles, le **salon** compte 12 gagnées et 4
+  perdues, le **site web** 8 gagnées et 16 perdues. On compare deux nouvelles affaires, à la même étape :
+  - venue du salon : 12 ÷ (12 + 4) = 75 %. Odoo affiche 74,69 % ;
+  - venue du site : 8 ÷ (8 + 16) = 33 %. Odoo affiche 33,47 %.
+  Le petit écart vient d'une correction de 0,1 ajoutée à chaque compteur, pour éviter les zéros. Avec
+  plusieurs critères, Odoo multiplie leurs effets.
+
+  ## Régler la notation
+  1. Dans les paramètres du CRM, partie **Notation prédictive des pistes**, choisissez les critères.
+  2. Choisissez la date à partir de laquelle l'historique compte.
+  3. Cliquez sur **Mettre à jour les probabilités**.
+  Retenez peu de critères, bien remplis. Une source vide une fois sur deux n'apprend rien. Écartez une période
+  ancienne si l'offre a changé. Notez votre choix et sa raison : dans six mois, un vendeur demandera pourquoi
+  deux affaires semblables n'ont pas la même note.
+
+  La tâche planifiée qui recalcule les probabilités est inactive au départ. Décidez avec l'administrateur s'il
+  faut l'activer.
+
+  ## Les cas particuliers
+  - **Pas assez d'historique** : sans aucune affaire gagnée, ou sans aucune perdue, Odoo ne calcule rien
+    d'utile.
+  - **Affaires perdues non marquées** : si les vendeurs les laissent dormir, le modèle ne voit que des succès
+    et devient trop optimiste.
+  - **Probabilité saisie à la main** : elle coupe le calcul automatique de cette affaire. Un bouton permet d'y
+    revenir.
+  - **Règles activées** : les demandes du site et des e-mails ne vont plus d'office au chef d'équipe. Elles
+    attendent la répartition.
+
+  ## À vous de jouer
+  Alarmes Bonzi a trois vendeurs, de capacité 30, 60 et 45. Il arrive 10 pistes par jour. Combien sont
+  attribuées, et que proposez-vous ?
+
+  La correction : quotas de 1, 2 et 2, soit **5 par jour**. Les 5 autres attendent, donc 5 × 30 = 150 pistes
+  en retard au bout d'un mois. Trois réponses possibles : augmenter les capacités, si le travail suit
+  réellement ; recruter ; ou filtrer à l'entrée, pour écarter les demandes hors zone. Ne montez pas les
+  capacités à 100 « pour vider la liste » : les pistes changeraient de tiroir, sans être appelées.
+
+  ## Bonne pratique : publier les règles
+  Affichez les capacités, les filtres et l'heure de la répartition. Relisez-les chaque mois avec l'équipe. Un
+  vendeur en congé se met en **pause**, puis on réactive son compte de membre au retour.
+
+  ## Erreur à éviter : noter avec un historique sale
+  Symptôme : toutes les affaires affichent 90 %, et personne n'y croit. Les pertes n'ont jamais été
+  enregistrées. Nettoyez d'abord : marquez **Perdu** ce qui l'est, puis recalculez. Une note fausse est pire
+  qu'aucune note, car elle décide de l'ordre des appels. Fixez aussi une règle d'équipe : une affaire sans
+  échange depuis deux mois est relancée une dernière fois, puis fermée avec son motif.
+
+  ## Au client : comment lui expliquer
+  « La répartition suit une règle simple : à chacun selon sa capacité, les meilleures pistes d'abord. La note
+  vient de vos propres résultats, pas d'une boule de cristal. Elle vaut ce que valent vos données. Nous
+  commençons à la main, nous vérifions pendant deux semaines, puis nous automatisons. »
+
+  ## À retenir
+  - Quota quotidien : capacité divisée par 30, arrondie.
+  - L'équipe d'abord, le membre ensuite.
+  - Une piste attribuée devient une opportunité.
+  - Le bouton force un quota complet à chaque clic.
+  - La probabilité vient des affaires gagnées et perdues.
+  - Sans pertes enregistrées, la note ne vaut rien.
+questions:
+  - id: q1
+    enonce: "Un vendeur a une capacité de 45 et n'a rien reçu depuis 24 heures. Quel est son quota du jour ?"
+    choix:
+      - "1"
+      - "45"
+      - "2"
+      - "3"
+    reponse: 2
+    explication: "45 ÷ 30 = 1,5, arrondi à 2. Odoo retire ensuite ce qui a été reçu dans les dernières 24 heures."
+  - id: q2
+    enonce: "Après la première répartition, le menu Pistes est presque vide. Un vendeur s'inquiète. Que répondez-vous ?"
+    choix:
+      - "Les pistes attribuées sont devenues des opportunités, elles sont dans le pipeline"
+      - "Les pistes ont été supprimées"
+      - "Il faut restaurer la base"
+      - "Les pistes sont archivées pour 30 jours"
+    reponse: 0
+    explication: "L'attribution convertit la piste. Elle continue sa vie dans le pipeline du vendeur."
+  - id: q3
+    enonce: "Votre historique compte 12 affaires gagnées et 4 perdues venues d'un salon, avec autant de gagnées que de perdues au total. Quelle probabilité approximative Odoo donne-t-il à une nouvelle affaire du salon ?"
+    choix:
+      - "25 %"
+      - "50 %"
+      - "12 %"
+      - "75 %"
+    reponse: 3
+    explication: "12 ÷ (12 + 4) = 75 %. La valeur affichée diffère un peu, à cause d'une petite correction des compteurs."
+  - id: q4
+    enonce: "Un responsable clique trois fois sur « Assigner des pistes » dans la matinée. Quel est l'effet ?"
+    choix:
+      - "Rien après le premier clic"
+      - "Jusqu'à trois quotas complets sont distribués"
+      - "Les pistes reviennent à l'équipe"
+      - "La tâche planifiée se désactive"
+    reponse: 1
+    explication: "Le bouton force le quota sans déduire ce qui a déjà été reçu. Seule l'exécution automatique en tient compte."
+  - id: q5
+    enonce: "Toutes les affaires affichent plus de 90 % de probabilité. Quelle est la cause la plus probable ?"
+    choix:
+      - "Les vendeurs sont excellents"
+      - "Le serveur est trop lent"
+      - "Les affaires perdues ne sont pas marquées comme telles"
+      - "La capacité des membres est trop haute"
+    reponse: 2
+    explication: "Le calcul compare gains et pertes. Sans pertes enregistrées, il ne voit presque que des succès."

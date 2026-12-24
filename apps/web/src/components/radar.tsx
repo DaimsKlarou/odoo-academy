@@ -7,6 +7,8 @@ export type RadarAxis = { code: string; label: string; pourcentage: number; vali
 const SIZE = 320;
 const CENTER = SIZE / 2;
 const RADIUS = 104;
+/** Place réservée aux libellés, à gauche et à droite. */
+const MARGIN = 30;
 
 function point(index: number, count: number, ratio: number): [number, number] {
   const angle = -Math.PI / 2 + (2 * Math.PI * index) / count;
@@ -19,7 +21,7 @@ export function Radar({ axes }: { axes: RadarAxis[] }) {
     axes.map((axis, i) => point(i, count, ratio(axis)).join(",")).join(" ");
   return (
     <svg
-      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      viewBox={`${-MARGIN} 0 ${SIZE + 2 * MARGIN} ${SIZE}`}
       className="mx-auto w-full max-w-xs"
       role="img"
       aria-label={`Radar de compétences : ${axes.map((a) => `${a.label} ${a.pourcentage} %`).join(", ")}`}
@@ -45,7 +47,12 @@ export function Radar({ axes }: { axes: RadarAxis[] }) {
           <g key={axis.code}>
             <circle cx={px} cy={py} r="3.5" fill="var(--teal)" />
             <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="11" fill="var(--muted)">
-              {axis.label} {axis.pourcentage} %
+              <tspan x={lx} dy="-0.6em">
+                {axis.label}
+              </tspan>
+              <tspan x={lx} dy="1.2em">
+                {axis.pourcentage} %
+              </tspan>
             </text>
           </g>
         );

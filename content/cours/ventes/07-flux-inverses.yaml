@@ -1,6 +1,7 @@
 id: ventes-07
 module: ventes
 niveau: intermediaire
+cible: Jr
 ordre: 7
 titre: Annulations, retours et avoirs
 duree_minutes: 28
@@ -26,7 +27,7 @@ contenu: |
     devis** le rouvre.
   - **Commande confirmée** : **Annuler** annule les **factures en brouillon** et les **livraisons non
     terminées**. Il ne touche ni aux livraisons déjà terminées, ni aux factures déjà confirmées.
-  - Une commande **verrouillée** doit d'abord être débloquée par un Administrateur des ventes (leçon 1).
+  - Une commande **verrouillée** doit d'abord être débloquée par un Administrateur des ventes (leçon « Le cycle de vente et ses acteurs »).
 
   Arbre de décision : rien n'est parti ni facturé, on annule ; de la marchandise est partie, on fait un
   retour ; une facture est confirmée, on fait un avoir.
@@ -58,7 +59,7 @@ contenu: |
   de la différence, en brouillon.
 
   ## Que devient la commande après un retour et un avoir ?
-  Tout dépend de la politique de facturation (leçon 2) :
+  Tout dépend de la politique de facturation (leçon « Produits, variantes et unités ») :
   - **Quantités livrées** : après le retour (livré 180) et l'avoir (facturé 180), la ligne n'a plus rien à
     facturer, mais la quantité facturée est inférieure à la quantité commandée : le statut est **Rien à
     facturer**, pas *Entièrement facturé*. Pour afficher *Entièrement facturé*, ramenez la quantité
@@ -92,7 +93,7 @@ contenu: |
   - **Retour partiel de plusieurs lignes** : une quantité par ligne dans l'assistant ; un retour peut
     couvrir une partie seulement.
   - **Erreur de prix sur une facture** : **Extourner et créer une facture**, puis corrigez le prix sur le
-    nouveau brouillon (leçon 3 pour la source du prix).
+    nouveau brouillon (leçon « Listes de prix et remises » pour la source du prix).
   - **Facture pas encore confirmée** : pas d'avoir ; supprimez ou annulez le brouillon. La quantité redevient
     facturable.
   - **Retour d'une marchandise cassée** : le retour remet la quantité en stock ; la marchandise défectueuse

@@ -1,6 +1,7 @@
 id: achats-07
 module: achats
 niveau: intermediaire
+cible: Jr
 ordre: 7
 titre: "Flux inverses : retours, avoirs, annulations et litiges"
 duree_minutes: 30

@@ -1,0 +1,161 @@
+id: transit-11
+module: transit
+niveau: intermediaire
+cible: Conf
+ordre: 11
+titre: "Facturer en transitaire : débours et honoraires"
+duree_minutes: 30
+xp: 45
+lab: transit-int-1
+contenu: |
+  ## Le besoin : 8 millions encaissés, 350 000 francs gagnés
+  Ébrié Transit Conseil dédouane un conteneur pour un client. Il paie le fret, la douane et la manutention à
+  sa place : 7 950 000 FCFA. Il facture ensuite le tout, avec 350 000 FCFA d'honoraires.
+
+  Le gérant annonce fièrement un chiffre d'affaires de 8 300 000 FCFA. C'est faux : il a gagné 350 000 FCFA.
+  Le reste a seulement **traversé** sa caisse.
+
+  Votre mission de consultant confirmé est de configurer Odoo pour que cette distinction se fasse toute seule,
+  sur chaque facture. Le traitement fiscal et comptable des débours est **à valider avec l'expert-comptable**
+  du client.
+  ## Le mécanisme : payer pour le compte d'autrui
+  Un **débours** est une somme avancée au nom et pour le compte du client, puis réclamée au franc près. Les
+  **honoraires** rémunèrent le travail du transitaire.
+  - Le débours n'est ni un achat ni une vente du transitaire. Il passe par un **compte de tiers**.
+  - Les honoraires sont une vente de service. Ils vont en produit, avec la TVA.
+  En pratique, trois conditions reviennent toujours : un mandat du client, une pièce au nom du client et un
+  montant refacturé **exactement**. Leur portée fiscale en Côte d'Ivoire se vérifie avec l'expert-comptable.
+
+  Odoo n'a pas de type de ligne « débours ». C'est votre configuration des articles qui crée la différence.
+  ## Configuration pas à pas
+  Le plan comptable ivoirien livré avec Odoo contient des comptes `473` pour les opérations faites pour le
+  compte de tiers. Nous prenons `473100` en exemple. Le choix définitif revient à l'expert-comptable.
+  1. Ouvrez le compte dans *Comptabilité › Configuration › Comptabilité › Plan comptable* et vérifiez son
+     type.
+  2. Créez un article de service par nature : « Débours fret », « Débours douane », « Débours manutention ».
+  3. Sur chacun, retirez la taxe de vente et la taxe d'achat.
+  4. Dans l'onglet **Comptabilité**, mettez `473100` en compte de revenus **et** en compte de charges.
+  5. Créez l'article « Honoraires de transit », avec la taxe 18% et un compte de produits de services.
+  Le même compte des deux côtés est le cœur du montage. La facture du prestataire le débite, la facture au
+  client le crédite. Quand tout est refacturé, il revient à zéro.
+  ## Le parcours d'un dossier
+  1. Le client verse une **provision**. Vous l'enregistrez comme un paiement client.
+  2. Le prestataire envoie sa facture. Vous la saisissez avec l'article de débours, pour le montant **toutes
+     taxes comprises**, et le numéro du dossier en référence.
+  3. Vous payez le prestataire.
+  4. Le dossier est terminé : vous créez la facture client, une ligne par débours, puis les honoraires.
+  5. Vous joignez les copies des pièces payées.
+  6. Vous rapprochez la provision de la facture. Le client paie le solde.
+  Pourquoi toutes taxes comprises ? Parce que la TVA figurant sur la pièce appartient à l'opération du client.
+  Le transitaire ne la déduit pas pour lui-même. Point à confirmer avec l'expert-comptable.
+  ## Exemple chiffré : la facture du dossier
+  - Débours fret : 2 150 000.
+  - Débours douane, droits et TVA compris : 5 420 000.
+  - Débours manutention : 380 000.
+  - Total des débours : 7 950 000, sans taxe.
+  - Honoraires : 350 000, plus 18 % de TVA, soit 63 000.
+  - Total de la facture : 7 950 000 + 350 000 + 63 000 = 8 363 000 FCFA.
+  - Provision déjà reçue : 7 000 000. Reste à payer : 1 363 000 FCFA.
+  Dans notre essai, la facture crédite `473100` de 7 950 000, un compte de produits de 350 000 et la TVA de 63
+  000. Le compte de tiers, débité du même montant par les factures des prestataires, est soldé.
+
+  Si la TVA avait été appliquée à tout, le client aurait payé 1 431 000 FCFA de TVA en trop : 18 % de 7 950
+  000.
+  ## Le contrôle qui protège la marge
+  Ouvrez le grand livre et filtrez sur le compte `473100`, puis cherchez la référence du dossier. Trois cas se
+  présentent.
+  - **Solde nul** : tout ce qui a été payé a été refacturé.
+  - **Solde débiteur** : vous avez payé une pièce que le client n'a pas reçue. C'est de l'argent que vous
+    perdez.
+  - **Solde créditeur** : vous avez facturé plus que payé. Soit une pièce manque, soit vous avez pris une
+    marge cachée.
+  Faites ce contrôle **avant** de clore le dossier. Une distribution analytique par dossier rend la lecture
+  plus rapide quand les dossiers sont nombreux.
+  ## Quand le montant n'est plus un débours
+  Certains frais ressemblent à des débours et n'en sont pas.
+  - **Votre propre camion** livre la marchandise : c'est une prestation, avec TVA, pas une avance.
+  - **Un forfait** « manutention 400 000 » pour une pièce de 380 000 : le franc près n'est plus respecté.
+  - **Une pièce à votre nom** : vous êtes l'acheteur, vous revendez.
+  - **Des surestaries dues à votre retard** : elles restent à votre charge. Les passer au client demande son
+    accord.
+  Dans les trois premiers cas, facturez une vente de service, avec la taxe. Ne tordez pas l'article de
+  débours.
+  ## Droits et séparation des tâches
+  - Un déclarant saisit les frais du dossier. Il n'a pas besoin de confirmer des factures.
+  - Seul un utilisateur de la **Facturation** crée et confirme la facture client.
+  - Le choix des comptes sur les articles revient au responsable comptable. Un compte changé par erreur
+    transforme toutes les factures suivantes.
+  - Dans un groupe de plusieurs sociétés, les comptes d'un article se règlent **pour chaque société**.
+    Vérifiez-les en basculant d'une société à l'autre.
+  Testez le parcours avec un vrai compte de facturation, jamais seulement avec l'administrateur.
+  ## À vous de jouer
+  Un dossier contient une pièce de fret de 1 180 000 FCFA, facturée 1 200 000 au client en « débours ». Les
+  honoraires sont de 200 000 hors taxes. Que vaut le compte de débours après facturation ? Que corrigez-vous ?
+
+  La correction : le compte est débité de 1 180 000 et crédité de 1 200 000. Il reste 20 000 FCFA au crédit.
+  Le débours doit revenir à 1 180 000. Si les 20 000 FCFA rémunèrent un service, ils rejoignent les
+  honoraires, avec la TVA : 220 000 + 39 600 = 259 600. La facture totale devient 1 439 600 FCFA.
+  ## Bonne pratique : une ligne par pièce
+  Reprenez sur la facture le numéro de chaque pièce payée, une ligne chacune. La raison : le client contrôle
+  seul, il pose moins de questions, et il paie plus vite. Une ligne unique « Débours divers 7 950 000 »
+  déclenche toujours un appel.
+  ## Erreur à éviter : passer les débours en charges et en ventes
+  Symptôme : le chiffre d'affaires est vingt fois trop élevé, la marge semble de 4 %, et la TVA est calculée
+  sur les droits de douane. Le banquier et l'administration lisent des chiffres faux. Correctif : corrigez les
+  articles, puis faites reclasser les écritures passées par l'expert-comptable. Ne modifiez pas seul des
+  factures déjà déclarées.
+  ## Au client : comment lui expliquer
+  « Votre facture a deux parties. La première rend, au franc près, ce que nous avons payé pour vous : chaque
+  pièce est jointe. La seconde est notre travail. La TVA de notre facture ne porte que sur notre travail. »
+  ## À retenir
+  - Un débours est avancé pour le client et rendu au franc près.
+  - Même compte de tiers en revenus et en charges : il doit revenir à zéro.
+  - Les honoraires sont le vrai chiffre d'affaires, avec leur TVA.
+  - Un forfait, une marge ou un retard du transitaire n'est pas un débours.
+  - Compte, TVA et mentions : à valider avec l'expert-comptable.
+questions:
+  - id: q1
+    enonce: "Un transitaire avance 7 950 000 FCFA et facture 350 000 FCFA d'honoraires hors taxes. Quel est son chiffre d'affaires sur ce dossier ?"
+    choix:
+      - "8 300 000 FCFA"
+      - "350 000 FCFA"
+      - "7 950 000 FCFA"
+      - "8 363 000 FCFA"
+    reponse: 1
+    explication: "Les débours traversent un compte de tiers. Seuls les honoraires rémunèrent le transitaire."
+  - id: q2
+    enonce: "Après la facture au client, le compte de débours du dossier est débiteur de 380 000 FCFA. Que cherchez-vous ?"
+    choix:
+      - "Une provision reçue en trop"
+      - "Une erreur de TVA"
+      - "Un honoraire oublié"
+      - "Une pièce payée qui n'a pas été refacturée"
+    reponse: 3
+    explication: "Le débit vient des pièces payées. Ce qui reste n'a pas été réclamé au client."
+  - id: q3
+    enonce: "Quel réglage d'article fait revenir le compte de tiers à zéro ?"
+    choix:
+      - "Le même compte en revenus et en charges"
+      - "La case Est un coût logistique"
+      - "Une taxe de 18 % à l'achat et à la vente"
+      - "Un prix de vente égal à zéro"
+    reponse: 0
+    explication: "L'achat débite le compte, la vente le crédite. À montants égaux, il est soldé."
+  - id: q4
+    enonce: "Le transitaire livre avec son propre camion et veut facturer 150 000 FCFA en débours. Que conseillez-vous ?"
+    choix:
+      - "D'accord, c'est un frais du dossier"
+      - "D'accord, si le client a versé une provision"
+      - "Le facturer comme une prestation, avec la taxe"
+      - "Le retirer de la facture"
+    reponse: 2
+    explication: "Aucune somme n'a été avancée à un tiers pour le client. C'est un service vendu."
+  - id: q5
+    enonce: "Débours 7 950 000 FCFA, honoraires 350 000 FCFA avec 18 % de TVA, provision de 7 000 000 FCFA. Combien reste-t-il à payer ?"
+    choix:
+      - "1 300 000 FCFA"
+      - "2 794 000 FCFA"
+      - "8 363 000 FCFA"
+      - "1 363 000 FCFA"
+    reponse: 3
+    explication: "7 950 000 + 350 000 + 63 000 = 8 363 000, moins 7 000 000 de provision."

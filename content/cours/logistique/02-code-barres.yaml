@@ -1,0 +1,172 @@
+id: logistique-02
+module: logistique
+niveau: debutant
+cible: Jr
+ordre: 2
+titre: "Travailler avec le code-barres : codes, réglages, contrôles"
+duree_minutes: 25
+xp: 40
+lab: logistique-deb-2
+contenu: |
+  ## Le besoin : le bon produit, pas celui d'à côté
+  Les Pièces du Dokui vend des filtres pour camions. Deux filtres se ressemblent, à un chiffre près sur la
+  boîte. Chaque semaine, un garage renvoie une pièce : ce n'était pas la bonne. Le préparateur avait bien lu
+  la référence, mais il avait pris la boîte voisine.
+
+  Un lecteur de codes-barres règle ce genre d'erreur, à une condition : que les codes soient justes dans Odoo,
+  et que le réglage **oblige** à scanner. Sinon, on a acheté un lecteur pour valider plus vite les mêmes
+  fautes.
+
+  L'application **Code-barres** fait partie d'Odoo **Enterprise**. Elle s'ouvre sur un téléphone, une tablette
+  ou un terminal de dépôt. Un lecteur branché sur un ordinateur se comporte comme un clavier : il tape le code
+  à votre place.
+  ## Le mécanisme : un code, une fiche
+  Quand on scanne, Odoo cherche à quoi correspond le texte lu. Selon l'écran, ce peut être :
+  - un **transfert**, reconnu par sa référence, imprimée en code-barres sur le document de préparation ;
+  - un **type d'opération**, qui ouvre un nouveau transfert ;
+  - un **produit** ou l'un de ses **conditionnements**, par exemple le carton de 12 ;
+  - un **colis**, un **lot** ou un **emplacement**, si ces fonctions sont activées.
+  Le code n'est qu'une étiquette. Toute la valeur est dans la fiche qu'il désigne. Un code posé sur la
+  mauvaise fiche fait sortir le mauvais produit, avec l'assurance d'un bip de réussite.
+  ## Une seule fiche par code
+  Odoo refuse d'enregistrer le même code-barres sur deux articles, et le message cite l'article qui l'utilise
+  déjà. Il refuse aussi le code d'un article pour un carton, et l'inverse.
+
+  Ce refus est une aide. Il révèle souvent une ancienne fiche, oubliée, qui porte encore le code. Ne modifiez
+  pas le code pour « faire passer » : cherchez l'ancienne fiche, retirez-lui le code, puis archivez-la si
+  l'article n'existe plus.
+
+  En revanche, Odoo accepte un code fantaisiste, comme 123. Il ne vérifie pas que le code saisi est celui de
+  la boîte. Ce contrôle est le vôtre.
+  ## Installer et préparer les codes
+  1. *Inventaire › Configuration › Paramètres*, bloc **Code-barres** : cochez **Lecteur de codes-barres**,
+     puis enregistrez. L'application **Code-barres** apparaît sur l'écran d'accueil.
+  2. Au même endroit, ouvrez **Configurer les codes-barres des produits**. Une liste modifiable s'affiche :
+     placez le curseur dans la colonne, scannez la boîte, passez à la suivante.
+  3. Triez cette liste pour voir les articles **sans** code. Ce sont ceux que le préparateur ne pourra pas
+     scanner.
+  4. Pour un produit sans code du fabricant, créez un code interne et imprimez l'étiquette depuis la fiche de
+     l'article, avec **Imprimer les étiquettes**.
+  5. Imprimez aussi les **codes-barres des commandes et des types d'opération**, depuis les mêmes paramètres.
+     Cette feuille permet de valider ou de mettre en colis sans toucher l'écran.
+  ## Scanner un carton plutôt que douze pièces
+  Un carton de 12 filtres porte son propre code. Dans Odoo 19, le carton est une **unité** : on la crée dans
+  **Unités et conditionnements**, avec une quantité de 12. On l'ajoute ensuite à l'article. Si ce menu est
+  absent, activez **Unités de mesure et emballages** dans les paramètres.
+  1. Ouvrez l'article, onglet **Ventes**, et repérez le champ **Conditionnements**.
+  2. Ajoutez « Carton de 12 », puis enregistrez.
+  3. Cliquez sur cette étiquette : la fiche du conditionnement s'ouvre, avec un champ pour son code-barres.
+  4. Saisissez ou scannez le code du carton, différent de celui de la pièce.
+  Dans les versions 17 et 18, cela se réglait dans une liste d'emballages sur la fiche de l'article. Le
+  vocabulaire a changé, pas l'idée.
+
+  Un scan du carton compte alors pour un carton, donc 12 pièces.
+  ## Obliger à scanner
+  Le réglage se fait par type d'opération : *Inventaire › Configuration › Gestion de l'entrepôt › Types
+  d'opérations*, puis **Bons de livraison**, onglet **App Code-barres**.
+  - **Produit**, sous *Scan obligatoire* : une ligne ne se modifie qu'après le scan de son produit. C'est le
+    réglage qui évite la boîte voisine.
+  - **Autoriser la validation complète du transfert** : coché au départ, il permet de tout valider sans avoir
+    rien scanné. Il disparaît quand le scan du produit est obligatoire.
+  - **Autoriser des produits supplémentaires** : coché au départ, il laisse ajouter un article qui n'est pas
+    demandé, après une question. Décochez-le pour les livraisons.
+  - **Mettre en colis** : impose, ou non, la mise en colis pendant la préparation.
+  Les emplacements ont leur propre scan obligatoire, visible seulement si vous gérez plusieurs emplacements.
+
+  Ne copiez pas la même règle partout. À la **livraison**, l'erreur part chez le client : scan du produit
+  obligatoire, produits supplémentaires refusés. À la **réception**, un fournisseur livre parfois un article
+  non prévu : laissez les produits supplémentaires autorisés, on tranchera ensuite. Au **transfert interne**,
+  c'est l'emplacement d'arrivée qui compte : un produit bien identifié mais posé sur la mauvaise étagère est
+  un produit perdu.
+  ## Le processus au quotidien
+  1. Le préparateur ouvre **Code-barres** et scanne la référence du document : la livraison s'affiche.
+  2. Il scanne chaque pièce ou chaque carton. La ligne se remplit ; le compteur montre ce qui est fait et ce
+     qui reste.
+  3. Un code inconnu ou non prévu déclenche un message. Il s'arrête et vérifie la boîte : c'est le moment
+     utile du système.
+  4. S'il manque des pièces, il valide ce qu'il a. Odoo propose un reliquat pour le reste.
+  Le résultat est un transfert ordinaire. Le stock, la commande et la facturation réagissent comme pour une
+  saisie à la main.
+  ## Exemple chiffré : ce que coûte la boîte voisine
+  Le dépôt prépare 900 lignes par mois. Il se trompe sur 18 d'entre elles, soit 18 ÷ 900 = 2 %. Chaque erreur
+  coûte environ 6 500 FCFA de course et de temps : 18 × 6 500 = 117 000 FCFA par mois.
+
+  Avec le scan obligatoire, supposez que 2 erreurs subsistent, dues à des codes mal enregistrés. Le coût tombe
+  à 2 × 6 500 = 13 000 FCFA. Le gain mensuel est de 117 000 − 13 000 = 104 000 FCFA.
+
+  Ces chiffres sont un exemple. Mesurez les erreurs du client pendant un mois **avant** le changement : sans
+  ce point de départ, personne ne croira au gain.
+  ## À vous de jouer
+  Le responsable vous dit : « Nous scannons depuis une semaine, et un garage a encore reçu le mauvais filtre.
+  » Sur le type d'opération **Bons de livraison**, le scan du produit n'est pas obligatoire. La fiche du
+  filtre court porte le code imprimé sur la boîte du filtre long. Que corrigez-vous, et dans quel ordre ?
+
+  La correction : les codes d'abord. Comparez la boîte et la fiche pour les deux filtres. Comme Odoo refuse
+  les doublons, videz le code de la première fiche, donnez-le à la bonne, puis saisissez le code exact de la
+  première. Rendez ensuite le scan du produit obligatoire et refusez les produits supplémentaires. Dans
+  l'autre ordre, le scan obligatoire ferait sortir le mauvais filtre à chaque fois, avec un bip rassurant.
+  ## Bonne pratique : contrôler vingt codes avant l'ouverture
+  Prenez vingt boîtes au hasard dans le rayon, scannez-les, et vérifiez que la bonne fiche s'ouvre. Si une
+  seule est fausse, contrôlez toute la famille. La raison : un code faux ne provoque aucune alerte, il trompe
+  l'équipe en silence.
+  ## Erreur à éviter : acheter les lecteurs avant de nettoyer les fiches
+  Le client reçoit dix terminaux et ouvre lundi. Symptôme : un article sur trois affiche qu'aucun produit ne
+  correspond au code. L'équipe abandonne le scan dès midi et revient au papier. Correctif : commencez par les
+  codes, sur les articles qui tournent le plus, testez avec un téléphone, puis achetez les terminaux.
+  ## Au client : comment lui expliquer
+  « Le lecteur ne réfléchit pas, il compare. Il vous dit si la boîte que vous tenez est celle de la commande.
+  Pour cela, chaque boîte doit avoir le bon code dans Odoo, et l'écran doit exiger le scan. Nous préparons
+  donc les codes d'abord, et les appareils ensuite. »
+  ## À retenir
+  - L'application **Code-barres** est une fonction Enterprise ; elle produit des transferts ordinaires.
+  - Un code désigne une seule fiche ; le refus d'un doublon révèle souvent une ancienne fiche.
+  - Un carton a son propre code, sur le conditionnement de l'article.
+  - Le scan du produit n'est pas obligatoire au départ : on l'active par type d'opération.
+  - On règle chaque flux selon son risque : produit à la livraison, emplacement au rangement.
+  - On nettoie les codes avant d'acheter les appareils.
+questions:
+  - id: q1
+    enonce: "Odoo refuse un code-barres parce qu'un autre article l'utilise déjà. L'autre fiche est un ancien modèle qui n'est plus vendu. Que faites-vous ?"
+    choix:
+      - "Vous ajoutez un zéro devant le code"
+      - "Vous retirez le code de l'ancienne fiche, vous l'archivez, puis vous saisissez le code sur la bonne"
+      - "Vous laissez le nouvel article sans code"
+      - "Vous supprimez les mouvements de l'ancien article"
+    reponse: 1
+    explication: "Le code imprimé sur la boîte ne change pas. C'est l'ancienne fiche qui doit le libérer."
+  - id: q2
+    enonce: "L'équipe scanne, mais certains préparateurs valident une livraison entière sans rien scanner. Quel réglage l'explique ?"
+    choix:
+      - "Le module Ventes n'est pas installé"
+      - "Les emplacements ne sont pas activés"
+      - "Le stock est négatif"
+      - "Le scan du produit n'est pas obligatoire sur le type d'opération Bons de livraison"
+    reponse: 3
+    explication: "Au départ, la validation complète est autorisée sans scan. Rendre le scan du produit obligatoire supprime cette possibilité."
+  - id: q3
+    enonce: "Un carton de 24 bouteilles porte un autre code que la bouteille. Où enregistrez-vous le code du carton ?"
+    choix:
+      - "Sur le conditionnement « Carton de 24 » de l'article"
+      - "Sur la fiche de la bouteille, à la place de l'ancien"
+      - "Sur un second article nommé « Carton »"
+      - "Sur le type d'opération"
+    reponse: 0
+    explication: "Le conditionnement relie le carton à la bouteille. Un scan compte alors pour 24 pièces, sans créer deux stocks séparés."
+  - id: q4
+    enonce: "Quel réglage choisissez-vous d'abord pour un dépôt qui range souvent ses produits au mauvais endroit ?"
+    choix:
+      - "Refuser les produits supplémentaires à la livraison"
+      - "Couper les sons de l'application"
+      - "Exiger le scan de l'emplacement d'arrivée sur les transferts internes"
+      - "Imprimer le bon de livraison en double"
+    reponse: 2
+    explication: "L'erreur se produit au rangement. C'est donc là que le contrôle doit se trouver."
+  - id: q5
+    enonce: "Un code est accepté par Odoo, mais il ne correspond pas à celui de la boîte. Que se passera-t-il ?"
+    choix:
+      - "Odoo le corrige pendant la nuit"
+      - "Le transfert est bloqué dès sa création"
+      - "Rien ne le signale : le scan de la boîte ne trouvera pas l'article, ou en désignera un autre"
+      - "L'article est archivé"
+    reponse: 2
+    explication: "Odoo vérifie qu'un code est unique, pas qu'il est exact. On contrôle donc un échantillon de vraies boîtes."

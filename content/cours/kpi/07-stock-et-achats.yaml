@@ -1,0 +1,178 @@
+id: kpi-07
+module: kpi
+niveau: avance
+cible: RSI
+ordre: 7
+titre: "Indicateurs de stock et d'achats : rotation, couverture, ruptures, fournisseurs"
+duree_minutes: 35
+xp: 50
+lab: kpi-ava-1
+contenu: |
+  ## Le besoin : trop de stock, et pourtant il en manque
+  Sanitaires et Robinets de l'Ébrié garde 24 millions de FCFA de marchandises. La banque trouve que c'est
+  trop. Les vendeurs, eux, répètent que « le bon mitigeur n'est jamais là ». Les deux ont raison : l'argent
+  dort dans des articles que personne ne demande, et manque sur ceux qui partent vite.
+
+  Un seul indicateur ne peut pas montrer cela. Il en faut quatre, lus ensemble : la **rotation**, la
+  **couverture**, le **taux de rupture** et la **fiabilité des fournisseurs**.
+
+  Ce chapitre dit, pour chacun, où lire les termes dans Odoo 19, et ce qu'Odoo ne calcule pas à votre place.
+  ## Le mécanisme : quatre chiffres qui se surveillent
+  - La **rotation** dit si l'argent tourne. Elle parle à la finance.
+  - La **couverture** dit combien de jours on peut tenir. Elle parle au responsable du stock.
+  - Le **taux de rupture** dit ce que le client ne trouve pas. Il parle au commerce.
+  - La **fiabilité fournisseur** explique souvent les trois autres. Elle parle aux achats.
+  Si l'on pousse la rotation seule, on vide les rayons et les ruptures montent. Si l'on poursuit zéro rupture,
+  la couverture gonfle. Fixez toujours un seuil sur les deux côtés.
+  ## La rotation : combien de fois le stock se renouvelle
+  **Formule** : coût des ventes de l'année ÷ stock moyen, tous deux **au coût d'achat**.
+
+  Coût des ventes : 96 000 000 FCFA. Stock au début : 22 000 000 ; à la fin : 26 000 000. Le stock moyen est
+  de 24 000 000.
+
+  Rotation : 96 ÷ 24 = **4 fois par an**. Une marchandise reste donc environ 365 ÷ 4 = 91 jours.
+
+  Erreur fréquente : prendre le chiffre d'affaires au lieu du coût. Avec des ventes de 134 400 000, on
+  trouverait 5,6. Le stock paraîtrait plus rapide, uniquement parce que la marge est dans le calcul.
+
+  Deux points de stock sont un minimum. Avec une activité saisonnière, prenez la moyenne des douze fins de
+  mois.
+  ## Où lire les termes dans Odoo
+  - **Valeur du stock** : *Inventaire › Analyse › Stock*, colonne **Valeur totale**. Le bouton **Stock à
+    date** donne la situation à une date passée. Notez la valeur de chaque fin de mois.
+  - **Coût des ventes** : la comptabilité est la référence. Fixez avec le comptable les comptes retenus, par
+    exemple achats de marchandises et variation de stock.
+  - **Par article** : dans l'analyse des ventes, le coût se retrouve par différence entre le total hors taxes
+    et la marge, si la marge est activée.
+  **Ce que nous n'avons pas trouvé dans Odoo 19** : une mesure « rotation » toute prête dans ces écrans. La
+  division se fait dans une feuille de calcul. Le tableau de bord **Métriques d'entrepôt** montre la valeur,
+  l'ancienneté et la part réservée du stock, pas sa rotation.
+  ## La couverture : combien de jours tenir
+  **Formule** : quantité en stock ÷ consommation moyenne par jour.
+
+  Un mitigeur : 1 800 pièces en stock, 45 sorties par jour ouvré. Couverture : 1 800 ÷ 45 = **40 jours
+  ouvrés**. Si le fournisseur livre en 25 jours ouvrés, la marge est de 15 jours.
+  - La quantité se lit dans *Inventaire › Analyse › Stock*, colonne **Disponible**.
+  - Les sorties se lisent dans *Inventaire › Analyse › Analyse des mouvements*, avec les filtres **Terminé**
+    et **Sortant**, sur une période fixe.
+  Précisez toujours l'unité de temps. 40 jours ouvrés font près de huit semaines avec cinq jours de travail.
+  Et calculez **par article** : une moyenne sur tout le stock mélange le mitigeur qui part et la baignoire qui
+  dort.
+  ## Le taux de rupture : ce qui manque en rayon
+  **Formule** : références actives sans stock ÷ références actives suivies en stock.
+
+  Sur 350 références, 14 sont à zéro : 14 ÷ 350 = **4 %**. Mais si 6 des 14 font partie des 20 articles les
+  plus vendus, la rupture sur les articles essentiels est de 6 ÷ 20 = **30 %**. C'est ce second chiffre qu'il
+  faut montrer.
+
+  Pour le lire : *Inventaire › Analyse › Stock*, avec un filtre personnalisé sur la quantité disponible
+  inférieure ou égale à zéro.
+
+  Trois limites à écrire dans la fiche :
+  - c'est une **photo** : une rupture de trois jours, réglée avant la photo, n'apparaît pas ;
+  - les articles que l'on ne veut plus vendre faussent le compte, archivez-les ;
+  - la vente perdue, parce que le client est reparti, n'est enregistrée nulle part.
+  ## Les fournisseurs : deux chiffres d'Odoo, deux définitions
+  La fiche d'un fournisseur affiche un bouton **Taux dans les temps**. Il compare la quantité reçue au plus
+  tard à la date prévue avec la quantité commandée, sur les 365 derniers jours. Il ignore les lignes dont
+  **rien** n'a encore été reçu.
+
+  Nous avons fait l'essai : une commande de 1 000 pièces, 800 reçues à l'heure et 200 en retard. Le bouton
+  affiche 80 %. Ajoutons une commande de 500 pièces, jamais livrée. Le bouton affiche toujours **80 %**. Un
+  clic ouvre le graphique détaillé, qui compte aussi ces 500 pièces : 800 ÷ 1 500 = **53 %**.
+
+  Le fournisseur qui ne livre pas du tout garde donc une bonne note sur sa fiche. Dites-le avant la première
+  négociation.
+  ## À l'heure et complet, avec des dates justes
+  La plupart des directions pensent à autre chose : la part des réceptions **à l'heure et complètes**.
+
+  **Formule** : lignes de commande reçues en totalité au plus tard à la date prévue ÷ lignes attendues dans la
+  période.
+
+  Sur 40 lignes attendues en novembre, 34 arrivent à l'heure, mais 30 seulement sont complètes. Résultat : 30
+  ÷ 40 = **75 %**, alors que l'on aurait annoncé 85 % en oubliant les quantités.
+
+  Odoo donne les ingrédients : date prévue, date de réception, quantité commandée, quantité reçue.
+  L'assemblage par ligne se fait par export ou dans une feuille de calcul. Le tableau de bord **Analyse des
+  achats & des fournisseurs** aide à repérer les cas. Il montre les livraisons à l'heure et la quantité reçue
+  comparée à la quantité commandée, séparément.
+
+  Tous ces chiffres reposent sur la **date prévue** de la commande. Si l'acheteur garde la date proposée sans
+  l'accord du fournisseur, le taux mesure une promesse que personne n'a faite. S'il repousse la date à chaque
+  appel, le fournisseur est toujours à l'heure.
+
+  Écrivez une règle simple : la date prévue est celle que le fournisseur a confirmée. Un report demandé par le
+  fournisseur est noté dans la commande et compte comme un retard. Sans cette règle, ne publiez pas
+  l'indicateur.
+  ## À vous de jouer
+  Le responsable du stock propose de passer la rotation de 4 à 6 en un an, avec le même coût des ventes.
+  Quelle baisse de stock demande-t-il, et que surveillez-vous ?
+
+  La correction : 96 000 000 ÷ 6 = 16 000 000 FCFA de stock moyen, soit **8 000 000 de moins**. Ne coupez pas
+  partout d'un tiers. Commencez par les articles sans vente depuis douze mois. Surveillez en même temps le
+  taux de rupture sur les 20 meilleures ventes. S'il monte, vous avez retiré le mauvais stock.
+  ## Bonne pratique : une page, trois groupes d'articles
+  Présentez les quatre indicateurs pour trois groupes : les articles essentiels, les articles courants, les
+  articles qui dorment. La raison : chacun appelle une action différente. On protège les premiers, on règle
+  les seconds, on vend ou l'on arrête les troisièmes. Une moyenne générale ne déclenche aucune action.
+  ## Erreur à éviter : juger un fournisseur sur trois réceptions
+  On affiche « 67 % » pour un fournisseur livré trois fois. Symptôme : une seule livraison en retard le fait
+  passer de premier à dernier. Correctif : affichez le nombre de lignes à côté du taux, regroupez sur une
+  période plus longue, et ne classez pas sous dix lignes.
+  ## Au client : comment lui expliquer
+  « Votre stock fait quatre tours par an, il faut en moyenne trois mois pour le vendre. Le problème n'est pas
+  la quantité, c'est le choix. Six de vos vingt meilleures ventes sont à zéro, pendant que d'autres articles
+  n'ont pas bougé depuis un an. Commençons par déplacer l'argent des seconds vers les premiers. »
+  ## À retenir
+  - Rotation au coût d'achat, avec un vrai stock moyen.
+  - Couverture par article, avec une unité de temps écrite.
+  - Rupture sur les articles essentiels d'abord ; c'est une photo.
+  - Le bouton **Taux dans les temps** ignore ce qui n'a jamais été livré.
+  - « À l'heure et complet » se construit à partir des lignes.
+  - Pas de taux fournisseur sans règle sur la date prévue.
+questions:
+  - id: q1
+    enonce: "Le coût des ventes est de 60 millions FCFA par an. Le stock vaut 10 millions au début et 14 à la fin. Quelle est la rotation ?"
+    choix:
+      - "6 fois"
+      - "4,3 fois"
+      - "5 fois"
+      - "12 fois"
+    reponse: 2
+    explication: "Le stock moyen est de 12 millions : 60 ÷ 12 = 5."
+  - id: q2
+    enonce: "Un fournisseur n'a jamais livré une commande de 500 pièces. Quel effet sur le bouton « Taux dans les temps » de sa fiche ?"
+    choix:
+      - "Aucun tant que rien n'est reçu : la ligne est ignorée"
+      - "Le taux tombe à zéro"
+      - "Le fournisseur est archivé"
+      - "Le taux passe à 100 %"
+    reponse: 0
+    explication: "Le bouton ne garde que les lignes déjà reçues, au moins en partie. Le graphique détaillé, lui, compte aussi cette commande."
+  - id: q3
+    enonce: "Un article a 600 pièces en stock et en sort 20 par jour ouvré. Le fournisseur livre en 35 jours ouvrés. Que concluez-vous ?"
+    choix:
+      - "Le stock suffit largement"
+      - "La couverture est de 20 jours"
+      - "La rotation est de 30"
+      - "La couverture est de 30 jours : la rupture arrivera avant la livraison"
+    reponse: 3
+    explication: "600 ÷ 20 = 30 jours, moins que les 35 jours de livraison. Il fallait déjà commander."
+  - id: q4
+    enonce: "Le taux de rupture global est de 4 %, mais 6 des 20 meilleures ventes sont à zéro. Que montrez-vous à la direction ?"
+    choix:
+      - "Seulement les 4 %, sous l'objectif"
+      - "Les 30 % sur les articles essentiels, à côté du taux global"
+      - "La moyenne des deux, 17 %"
+      - "Rien, car les chiffres se contredisent"
+    reponse: 1
+    explication: "6 ÷ 20 = 30 %. Le taux global cache les manques qui coûtent des clients."
+  - id: q5
+    enonce: "L'acheteur repousse la date prévue à chaque retard annoncé. Quel est l'effet sur l'indicateur fournisseur ?"
+    choix:
+      - "Il devient trop sévère"
+      - "Il ne change pas"
+      - "Le fournisseur paraît presque toujours à l'heure"
+      - "Les commandes sont annulées"
+    reponse: 2
+    explication: "Le taux compare la réception à la date prévue. Si la date bouge, le retard disparaît du calcul."

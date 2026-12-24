@@ -1,0 +1,169 @@
+id: inventaire-11
+module: inventaire
+niveau: debutant
+cible: Stg
+ordre: 11
+titre: "Préparer, emballer et expédier une commande"
+duree_minutes: 20
+xp: 30
+lab: inventaire-deb-1
+contenu: |
+  ## Le besoin : le bon carton, au bon client
+  La Savonnerie Karité d'Azito vend à des boutiques de l'intérieur du pays. Les cartons partent par car, tôt
+  le matin. Une boutique de Man appelle : il manque dix pots de crème. L'équipe assure les avoir envoyés.
+  Étaient-ils dans le premier carton ou dans le second ? Personne ne l'a noté.
+
+  Préparer une commande, ce n'est pas seulement sortir des produits du rayon. C'est pouvoir dire, une semaine
+  plus tard, ce qui est parti, dans quel carton, quel jour et avec quel transporteur. Odoo garde cette trace
+  si chaque geste est enregistré **au moment** où il est fait.
+
+  ## Les trois gestes et leurs mots
+  - **Prélever** : prendre les articles à leur emplacement, dans la quantité demandée.
+  - **Emballer** : les mettre dans un **colis**. Dans Odoo, un colis porte un numéro, un contenu et un poids.
+  - **Expédier** : remettre les colis au transporteur. C'est la **validation** du transfert qui sort les
+    produits du stock.
+  Beaucoup d'entreprises font ces trois gestes sur un seul document, le **bon de livraison**. D'autres ont un
+  document par étape. Le principe reste le même : on commence par le document, jamais par le rayon.
+
+  ## Trouver le travail du jour
+  Ouvrez **Inventaire › Vue d'ensemble**. La carte des livraisons indique combien de transferts sont à traiter
+  et combien sont en retard. Un clic ouvre la liste. Vous pouvez aussi passer par **Inventaire › Opérations ›
+  Transferts › Livraisons**.
+
+  Sur un transfert, regardez dans l'ordre :
+  - le **contact** et son adresse ;
+  - la **date planifiée**, qui donne l'ordre de travail ;
+  - le **document d'origine**, c'est-à-dire la commande ;
+  - le statut : seul un transfert **prêt** a ses quantités réservées. S'il attend, cliquez sur **Vérifier la
+    disponibilité**. Si rien ne change, la marchandise manque : prévenez le vendeur.
+
+  ## Préparer pas à pas
+  1. Imprimez le document de préparation avec **Imprimer**, ou travaillez sur une tablette.
+  2. Prélevez produit par produit. Comptez deux fois les petites quantités : c'est là que l'on se trompe.
+  3. Reportez la quantité réellement prise sur chaque ligne. S'il manque deux pots, écrivez la vraie quantité,
+     pas celle de la commande.
+  4. Contrôlez l'ensemble devant la table d'emballage, avant de fermer le carton.
+  5. Rangez dans le carton le bon de livraison, ou collez-le dessus, selon l'usage de la maison.
+
+  ## Mettre en colis
+  Si l'entreprise suit les colis, le bouton **Mettre en colis** est visible sur le transfert. Il crée un colis
+  avec un numéro, par exemple PACK0000007.
+
+  Le bouton suit une règle simple, vérifiée sur Odoo 19 :
+  - si **aucune** ligne n'est marquée comme prélevée, **tout** le contenu part dans le même colis ;
+  - si une partie des lignes est marquée comme prélevée, seules ces lignes entrent dans le colis.
+  Pour deux cartons, travaillez donc en deux temps. Marquez les lignes du premier carton, cliquez sur **Mettre
+  en colis**. Marquez ensuite les lignes du second, et cliquez de nouveau.
+
+  Le bouton **Colis**, en haut du transfert, ouvre la liste. Vous pouvez y compléter le **type de colis** et
+  le **poids d'expédition**. Écrivez le numéro sur le carton, ou imprimez son étiquette : un colis sans numéro
+  visible ne sert à rien.
+
+  ## Exemple chiffré : deux cartons pour Man
+  La commande contient 24 savons de 0,5 kg et 10 pots de crème de 0,2 kg.
+
+  Premier carton, les savons : 24 × 0,5 = 12 kg. Second carton, les crèmes : 10 × 0,2 = 2 kg. Le poids des
+  produits est de 14 kg, et Odoo le calcule à partir des fiches.
+
+  Mais un carton vide pèse aussi. À 0,4 kg le carton : 12,4 kg et 2,4 kg, soit 14,8 kg à remettre au
+  transporteur. Au tarif de 250 FCFA le kilo : 14,8 × 250 = 3 700 FCFA, contre 3 500 avec le poids calculé.
+
+  L'écart paraît faible. Sur 300 envois par mois, il fait 60 000 FCFA. Pesez, puis saisissez le vrai poids
+  d'expédition.
+
+  ## Valider, et garder la preuve
+  Quand les colis sont fermés, cliquez sur **Valider**. Le stock diminue et la commande indique les quantités
+  livrées.
+
+  Si une partie seulement est prête, Odoo demande quoi faire du reste. **Créer un reliquat** garde un second
+  transfert pour la suite. **Aucun reliquat** abandonne le reste. Dans le doute, créez le reliquat : l'abandon
+  se décide avec le vendeur, car le client attend peut-être encore ses articles.
+
+  Si l'entreprise utilise les transporteurs dans Odoo, notez la **Référence de suivi** dans les informations
+  d'expédition : numéro du bordereau de car, ou numéro donné par le transporteur. Sinon, écrivez-la dans une
+  note. C'est elle que le client demandera.
+
+  Imprimez enfin le **Bon de livraison**, et faites signer l'exemplaire qui revient.
+
+  ## À vous de jouer
+  Une commande de 40 savons et 12 crèmes doit partir ce matin. Il n'y a que 30 savons en rayon. Vous disposez
+  d'un grand carton et d'un petit. Que faites-vous dans Odoo ?
+
+  La correction : saisissez 30 sur la ligne des savons et 12 sur celle des crèmes. Marquez la ligne des
+  savons, puis **Mettre en colis** ; marquez ensuite les crèmes, puis de nouveau **Mettre en colis**. Prévenez
+  le vendeur **avant** le départ du car : il demandera peut-être d'attendre. S'il donne son accord, validez et
+  créez un reliquat pour les 10 savons restants. Notez les deux numéros de colis et le numéro du bordereau.
+
+  ## Bonne pratique : une table, une commande
+  Sur la table d'emballage, une seule commande à la fois. Deux commandes ouvertes côte à côte produisent des
+  échanges d'articles que personne ne voit. Fermez le carton, collez l'étiquette, puis seulement ouvrez la
+  commande suivante.
+
+  Prenez aussi une photo du carton ouvert pour les commandes de valeur, et joignez-la au transfert. Elle règle
+  bien des discussions.
+
+  ## Erreur à éviter : valider avant d'emballer
+  Valider « pour prendre de l'avance » sort les produits du stock alors qu'ils sont encore sur la table. Si le
+  car part sans le carton, Odoo affirme que le client est livré. Le vendeur le lui répétera, de bonne foi. On
+  valide quand le colis est remis, ou au moment convenu avec le responsable du dépôt.
+
+  Autre erreur fréquente : saisir la quantité demandée au lieu de la quantité prise. Le stock est faux dès cet
+  instant, et le client le découvre avant vous.
+
+  ## Au client : comment lui expliquer
+  « Chaque carton a un numéro. Avec ce numéro, vous savez ce qu'il contient, quand il est parti et avec qui.
+  Le jour d'une réclamation, vous ne cherchez plus un souvenir, vous ouvrez une fiche. »
+
+  ## À retenir
+  - Prélever, emballer, expédier : trois gestes, à enregistrer au moment où on les fait.
+  - Un transfert se prépare quand il est prêt ; sinon, on vérifie la disponibilité et on prévient.
+  - **Mettre en colis** prend les lignes marquées comme prélevées ; si aucune ne l'est, il prend tout.
+  - Le poids calculé ne compte pas le carton : on pèse et on saisit le vrai poids.
+  - **Créer un reliquat** garde le reste à livrer ; l'abandon se décide avec le vendeur.
+  - La validation sort les produits du stock : on valide quand le colis part.
+questions:
+  - id: q1
+    enonce: "Vous n'avez marqué aucune ligne comme prélevée et vous cliquez sur **Mettre en colis**. Que se passe-t-il ?"
+    choix:
+      - "Odoo crée un colis par produit"
+      - "Rien, le bouton est inactif"
+      - "Tous les produits du transfert entrent dans le même colis"
+      - "Le transfert est validé"
+    reponse: 2
+    explication: "Sans ligne marquée, tout le contenu part dans un seul colis. Pour deux cartons, on procède en deux temps."
+  - id: q2
+    enonce: "Il manque 5 articles sur 20, et le client accepte d'attendre la suite. Que choisissez-vous à la validation ?"
+    choix:
+      - "Créer un reliquat"
+      - "Aucun reliquat"
+      - "Annuler le transfert"
+      - "Saisir 20 et corriger plus tard"
+    reponse: 0
+    explication: "Le reliquat garde un transfert ouvert pour les 5 articles restants."
+  - id: q3
+    enonce: "Un colis contient 18 articles de 0,5 kg. Le carton vide pèse 0,6 kg. Quel poids d'expédition saisissez-vous ?"
+    choix:
+      - "9 kg"
+      - "18,6 kg"
+      - "10,8 kg"
+      - "9,6 kg"
+    reponse: 3
+    explication: "18 × 0,5 = 9 kg de produits, plus 0,6 kg de carton : le transporteur facture le poids réel."
+  - id: q4
+    enonce: "Le transfert n'est pas prêt et **Vérifier la disponibilité** ne change rien. Quel est le bon réflexe ?"
+    choix:
+      - "Prendre les articles d'une autre commande"
+      - "Prévenir le vendeur, car la marchandise manque"
+      - "Valider quand même"
+      - "Modifier la quantité en stock"
+    reponse: 1
+    explication: "Sans quantité réservée, il n'y a rien à préparer : c'est au vendeur d'informer le client ou de choisir."
+  - id: q5
+    enonce: "Le car part dans une heure et le carton est encore ouvert. Un collègue veut valider tout de suite. Pourquoi refuser ?"
+    choix:
+      - "Le bon de livraison ne s'imprime qu'après le départ"
+      - "Le poids sera effacé"
+      - "Le stock et la commande diraient que c'est livré, alors que rien n'est parti"
+      - "La facture serait annulée"
+    reponse: 2
+    explication: "La validation déclare la sortie ; faite trop tôt, elle donne une information fausse à toute l'entreprise."

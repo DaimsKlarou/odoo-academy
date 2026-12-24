@@ -1,6 +1,7 @@
 id: ventes-10
 module: ventes
 niveau: intermediaire
+cible: Conf
 ordre: 10
 titre: "Crédit client et validation des remises"
 duree_minutes: 25
@@ -53,7 +54,7 @@ contenu: |
   champ client du devis ; cette option a disparu. Un avertissement informe, il n'empêche rien.
 
   Les **conditions de paiement** du client passent sur le devis puis sur la facture, qui en tire ses dates
-  d'échéance. Pour un client risqué, préférez des conditions courtes ou un acompte à la commande (leçon 6).
+  d'échéance. Pour un client risqué, préférez des conditions courtes ou un acompte à la commande (leçon « La facturation client »).
 
   Les **relances** (module `account_followup`, **Enterprise**) se règlent dans
   *Comptabilité › Configuration › Facturation › Niveaux de relance* : pour chaque niveau, un **Retard
@@ -68,9 +69,9 @@ contenu: |
   retaper le prix unitaire tant que la ligne n'est pas facturée.
 
   La gouvernance repose donc sur trois leviers :
-  - les **listes de prix** (leçon 3) pour toutes les remises récurrentes : décidées une fois, identiques
+  - les **listes de prix** (leçon « Listes de prix et remises ») pour toutes les remises récurrentes : décidées une fois, identiques
     pour tous les vendeurs ;
-  - les **programmes de promotion** (leçon 9) pour les opérations commerciales datées ;
+  - les **programmes de promotion** (leçon « Promotions, coupons et fidélité ») pour les opérations commerciales datées ;
   - une **validation** pour les remises exceptionnelles, au-delà d'un seuil.
 
   ## Règle de validation Studio sur la confirmation (Enterprise)

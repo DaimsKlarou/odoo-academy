@@ -3,7 +3,7 @@
 # des fuites de marge, puis un plan de croissance chiffré. Entreprise, recruteur et clients sont fictifs.
 # Les bonnes réponses ne quittent jamais le serveur.
 grade: 7
-modules_requis: [gestion-projet, compta, crm]
+modules_requis: [gestion-projet, compta, crm, donnees, kpi, analyse, pilotage]
 versions: [19]  # le lab gestion-projet-int-2 n'existe qu'en Odoo 19
 recruteur:
   initiales: FK

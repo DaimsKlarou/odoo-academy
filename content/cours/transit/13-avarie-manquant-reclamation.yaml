@@ -1,0 +1,169 @@
+id: transit-13
+module: transit
+niveau: intermediaire
+cible: Conf
+ordre: 13
+titre: "Avarie ou manquant : constater, réclamer, corriger le stock"
+duree_minutes: 30
+xp: 45
+lab: transit-int-1
+contenu: |
+  ## Le besoin : 25 cartons manquent, et personne n'a rien écrit
+  Le conteneur de Faïences du Moronou arrive un vendredi soir. L'équipe décharge vite. Le lundi, on compte :
+  775 cartons au lieu de 800, et 60 cartons mouillés. Le bon de livraison est signé, sans remarque. Le
+  transporteur répond : « Vous avez tout accepté. »
+
+  L'argent se perd rarement en mer. Il se perd **au moment de la livraison**, quand rien n'est constaté. Votre
+  mission est d'installer une façon de faire qui protège le client, puis de garder dans Odoo un stock et des
+  comptes justes.
+
+  Les délais, les responsabilités et la valeur des réserves dépendent du contrat de transport et des
+  conventions applicables. **Tout cela est à faire valider par un juriste** et par l'assureur.
+  ## Le mécanisme : trois dossiers en un
+  Un sinistre à l'importation ouvre trois sujets, que l'on confond trop souvent.
+  - **La preuve** : réserves écrites, photos, plomb, rapport d'expert. Sans elle, le reste ne vaut rien.
+  - **Le stock** : ce qui est vraiment entré, ce qui est vendable, ce qui est perdu.
+  - **L'argent** : ce que l'on doit au fournisseur, ce que l'on réclame, ce que l'on reçoit.
+  Chacun a son rythme. Le stock se corrige le jour même. L'indemnité arrive des mois plus tard. Ne laissez
+  jamais le premier attendre le troisième.
+  ## Le jour de la livraison
+  1. Relevez le numéro du plomb **avant** l'ouverture et comparez-le au connaissement. Un plomb différent se
+     note tout de suite.
+  2. Photographiez les portes, l'ouverture, puis chaque anomalie, avec le numéro du conteneur visible.
+  3. Comptez pendant le déchargement, avec la liste de colisage, pas après.
+  4. Écrivez des réserves **précises** sur le bon de livraison : « 25 cartons manquants, 60 cartons mouillés,
+     plomb intact ». La formule « sous réserve de déballage » ne décrit rien.
+  5. Prévenez le jour même le transitaire, le transporteur et l'assureur, par écrit.
+  6. Gardez la marchandise abîmée. L'expert doit la voir.
+  Le délai pour réclamer est court, surtout quand le dommage ne se voit pas de l'extérieur. Demandez le délai
+  exact au juriste et affichez-le au quai.
+  ## Dans le dossier de transit
+  Odoo n'a pas d'application de transit. Dans l'application de nos labs, le dossier porte les documents, les
+  frais et une discussion. Utilisez-les ainsi :
+  - un **document** pour la lettre de réserves, avec sa date ;
+  - un **document** pour la réclamation, à l'état *Attendu* tant que l'assureur n'a pas répondu ;
+  - la **remarque** de ce document pour le montant réclamé ;
+  - la **discussion** pour les faits, dans l'ordre, sans jugement.
+  Écrivez des faits : « 25 cartons manquants au comptage de 16 h ». Évitez « le transporteur a volé 25 cartons
+  ». Ce texte sera peut-être lu par l'autre partie.
+  ## Dans le stock d'Odoo
+  1. Sur la réception, saisissez la quantité **réellement reçue** : 775, et non 800.
+  2. À la validation, Odoo demande s'il faut créer un reliquat. Répondez non si les 25 cartons ne viendront
+     jamais.
+  3. Déplacez les 60 cartons mouillés vers un emplacement à part, « Litige », pour que personne ne les vende.
+  4. Après l'expertise, mettez au rebut ce qui est détruit et remettez en stock ce qui est vendable.
+  Les cartons détruits restent en stock jusqu'à leur mise au rebut. Le rebut sort leur valeur. Le chapitre «
+  Inventaire physique, rebuts et retours » du module Inventaire montre le geste.
+  ## Ce que devient le coût
+  Le fournisseur facture souvent les 800 cartons : selon l'incoterm, le risque était déjà passé à l'acheteur.
+  Voyez le chapitre sur les Incoterms, et relisez le contrat.
+
+  Dans notre essai, une facture de 1 000 unités pour 950 reçues ne valorise que les 950 au prix unitaire. Le
+  montant des 50 manquantes **n'entre pas** dans le stock : il reste en charge. C'est cohérent, puisqu'il n'y
+  a pas de marchandise en face.
+
+  Les coûts d'approche, eux, sont répartis sur ce qui est entré. Le fret d'un conteneur de 1 000 unités,
+  réparti sur 950, augmente donc un peu le coût de chacune. Faites valider ce traitement par
+  l'expert-comptable quand le manquant est important.
+  ## Exemple chiffré : calculer la réclamation
+  Valeur d'un carton, fret et assurance compris : 30 000 FCFA. Franchise du contrat d'assurance, fictive : 300
+  000.
+  - 25 cartons manquants : 25 x 30 000 = 750 000.
+  - 20 cartons détruits : 20 x 30 000 = 600 000.
+  - 40 cartons vendables à 40 % de leur valeur : perte de 60 %, soit 40 x 18 000 = 720 000.
+  - Perte totale : 750 000 + 600 000 + 720 000 = 2 070 000.
+  - Moins la franchise : 1 770 000 FCFA à réclamer.
+  Le **sauvetage** compte : ce qui se revend diminue la perte. Réclamer la valeur entière des 40 cartons
+  serait refusé, et le reste du dossier perdrait son crédit.
+
+  Lisez aussi la valeur assurée sur le certificat. Elle peut différer de la valeur de la facture.
+  ## Après la réclamation : indemnité et clôture
+  Le jour de la réclamation, rien n'est gagné. N'enregistrez pas un produit parce que vous avez envoyé une
+  lettre. Suivez la demande dans le dossier.
+
+  Quand l'assureur accepte par écrit, ou paie, le comptable enregistre l'indemnité. Le plan comptable livré
+  avec Odoo contient un compte pour les indemnités d'assurance reçues, `758200`. Le bon moment et le bon
+  compte sont **à valider avec l'expert-comptable**.
+
+  Ne diminuez pas la facture du fournisseur du montant réclamé à l'assureur. Ce sont deux personnes et deux
+  contrats.
+
+  Un dossier peut être clos quand la livraison est faite, les frais réels saisis, la facture émise et la
+  réclamation envoyée. La réclamation continue de vivre, avec son document, sa date et un responsable.
+
+  Attendre l'indemnité pour clore fausse les délais. Clore sans réclamation envoyée, c'est l'oublier. Écrivez
+  la règle avec le client.
+  ## À vous de jouer
+  Un conteneur de 500 sacs à 12 000 FCFA arrive. Dix sacs manquent. Trente sont déchirés et se revendent à
+  moitié prix. La franchise fictive est de 100 000 FCFA. Combien réclamez-vous ? Quelle quantité
+  saisissez-vous à la réception ?
+
+  La correction : manquants, 10 x 12 000 = 120 000. Déchirés, 30 x 6 000 = 180 000. La perte est de 300 000,
+  moins 100 000 de franchise : 200 000 FCFA. À la réception, vous saisissez **490** sacs, puis vous isolez les
+  30 sacs déchirés.
+  ## Bonne pratique : une fiche de réserves prête au quai
+  Imprimez une fiche avec les six vérifications, les numéros à appeler et trois exemples de réserves bien
+  écrites. La raison : un vendredi à 18 heures, personne ne rédige bien sous la pression. Une fiche simple
+  vaut mieux qu'une procédure de dix pages dans un classeur.
+  ## Erreur à éviter : recevoir la quantité prévue « pour avancer »
+  Le magasinier valide 800 cartons, puisque c'est la commande. Symptôme : trois semaines plus tard, un vendeur
+  promet 25 cartons qui n'existent pas. L'inventaire révèle l'écart, mais le délai de réclamation est passé et
+  le bon de livraison dit que tout allait bien. Correctif : on saisit ce que l'on compte, toujours, et l'écart
+  se voit le jour même.
+  ## Au client : comment lui expliquer
+  « Il vous manque 25 cartons et 60 sont mouillés. Les réserves sont écrites, les photos sont au dossier, et
+  l'assureur a votre demande de 1 770 000 francs. Votre stock montre déjà la vérité : vos vendeurs ne
+  promettront pas ce qui n'est pas là. L'indemnité sera enregistrée quand elle sera acceptée. »
+  ## À retenir
+  - Preuve, stock, argent : trois sujets, trois rythmes.
+  - Une réserve utile est écrite, précise et immédiate.
+  - On saisit la quantité comptée, et on isole l'abîmé.
+  - Réclamation = manquant + détruit + perte de valeur - franchise.
+  - Une réclamation envoyée n'est pas un produit.
+  - Délais et responsabilités : à faire valider par un juriste.
+questions:
+  - id: q1
+    enonce: "Le bon de livraison doit porter une réserve. Laquelle est la plus utile ?"
+    choix:
+      - "« Sous réserve de déballage »"
+      - "« Marchandise reçue en mauvais état »"
+      - "« 25 cartons manquants, 60 mouillés, plomb intact »"
+      - "« Voir photos »"
+    reponse: 2
+    explication: "Une réserve précise décrit ce qui est constaté : nombre, nature du dommage, état du plomb."
+  - id: q2
+    enonce: "800 cartons commandés, 775 comptés. Que saisissez-vous sur la réception ?"
+    choix:
+      - "775"
+      - "800, puis une correction d'inventaire plus tard"
+      - "800, avec une note"
+      - "Rien avant la réponse de l'assureur"
+    reponse: 0
+    explication: "Le stock doit montrer ce qui existe. L'écart est alors visible le jour même, et la preuve reste cohérente."
+  - id: q3
+    enonce: "25 cartons manquants et 20 détruits à 30 000 FCFA, 40 autres vendables à 40 % de leur valeur, franchise de 300 000 FCFA. Que réclamez-vous ?"
+    choix:
+      - "2 070 000 FCFA"
+      - "2 250 000 FCFA"
+      - "1 350 000 FCFA"
+      - "1 770 000 FCFA"
+    reponse: 3
+    explication: "750 000 + 600 000 + 720 000 = 2 070 000, moins la franchise de 300 000 FCFA."
+  - id: q4
+    enonce: "La lettre de réclamation est partie ce matin. Le directeur veut voir l'indemnité dans le résultat du mois. Que répondez-vous ?"
+    choix:
+      - "D'accord, le montant est connu"
+      - "Pas encore : on attend l'acceptation, et l'expert-comptable confirme le moment"
+      - "D'accord, en diminuant la facture du fournisseur"
+      - "Il faut l'ajouter à la valeur du stock"
+    reponse: 1
+    explication: "Une demande n'est pas un droit acquis. L'assureur peut refuser ou réduire le montant."
+  - id: q5
+    enonce: "Les 60 cartons mouillés attendent l'expert. Que faites-vous dans Odoo ?"
+    choix:
+      - "Vous les mettez au rebut tout de suite"
+      - "Vous les laissez avec les autres"
+      - "Vous les déplacez vers un emplacement à part"
+      - "Vous les retournez au fournisseur"
+    reponse: 2
+    explication: "Ils existent encore et l'expert doit les voir. L'emplacement à part évite de les vendre par erreur."

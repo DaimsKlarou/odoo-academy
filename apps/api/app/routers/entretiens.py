@@ -64,7 +64,7 @@ def _conditions(db: Session, user: User, version: str, courses: Courses, intervi
         conditions.append(
             {
                 "label": f"Niveau débutant du module {module} validé (leçons ou test de niveau)",
-                "ok": module_validated(db, user, version, courses, module),
+                "ok": module_validated(db, user, version, courses, module, target.level),
             }
         )
     return conditions
@@ -130,7 +130,10 @@ def _report(attempt: InterviewAttempt, interview: Interview, courses: Courses) -
     a_revoir = []
     if any(e["score"] < 70 for e in epreuves if e["code"] != "pratique"):
         for module in interview.modules_requis:
-            a_revoir += [{"label": les.titre, "href": f"/academie/{les.id}"} for les in courses.module_lessons(module)]
+            a_revoir += [
+                {"label": les.titre, "href": f"/academie/{les.id}"}
+                for les in courses.module_lessons(module, interview.grade)
+            ]
     if (scores.get("pratique") or 0) < 70:
         a_revoir.append({"label": "Refaire le lab de l'épreuve pratique", "href": f"/labs/{interview.pratique_lab}"})
     return {

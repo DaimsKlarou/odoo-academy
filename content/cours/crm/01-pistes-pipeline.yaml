@@ -1,6 +1,7 @@
 id: crm-01
 module: crm
 niveau: debutant
+cible: Stg
 ordre: 1
 titre: Pistes, opportunités et pipeline
 duree_minutes: 15

@@ -1,0 +1,183 @@
+id: fabrication-04
+module: fabrication
+niveau: debutant
+cible: Stg
+ordre: 4
+titre: "Suivre un ordre de fabrication et déclarer sa production à l'atelier"
+duree_minutes: 20
+xp: 30
+lab: fabrication-deb-2
+contenu: |
+  ## Le besoin : dire à Odoo ce que l'atelier a vraiment fait
+  Plastiques d'Abobo Sud moule des seaux de 10 litres. Ce matin, l'atelier devait en sortir 800. À 17 heures,
+  le chef d'équipe vous tend sa feuille : « 520 seaux bons, un peu plus de granulés que prévu, la presse a
+  tourné 4 h 20. On finit demain. »
+
+  Votre travail d'assistant consiste à traduire cette feuille dans Odoo. Si vous validez 800 seaux, le
+  commercial en promettra 280 qui n'existent pas. Si vous ne validez rien, le magasin croira ses rayons vides.
+  Une déclaration juste, faite le jour même, évite ces deux erreurs.
+
+  Ce chapitre vous apprend à lire un ordre, à suivre ses étapes et à enregistrer la production du jour. Vous
+  ne réglez rien : la nomenclature et les postes sont l'affaire du responsable.
+
+  ## Retrouver le bon ordre
+  Allez dans *Fabrication › Opérations › Ordres de fabrication*. Chaque ligne est un ordre. Son numéro
+  ressemble à `WH/MO/00032`.
+
+  Pour ne pas vous tromper, contrôlez trois choses avant de saisir quoi que ce soit :
+  - le **produit** et sa variante (seau bleu ou seau blanc ?) ;
+  - la **quantité** demandée ;
+  - la **source**, qui indique souvent la commande ou le motif de l'ordre.
+
+  Deux ordres pour le même article le même jour, cela arrive souvent. Demandez alors le numéro imprimé sur la
+  fiche de l'atelier.
+
+  ## Lire un ordre comme une fiche de travail
+  En haut, le **statut** dit où l'on en est : *Brouillon*, *Confirmé*, *En cours*, *À clôturer*, *Terminé* ou
+  *Annulé*.
+
+  Plus bas, deux onglets vous servent chaque jour :
+  - **Composants** : ce qu'il faut consommer. La colonne *A consommer* donne le prévu, la colonne *Consommé*
+    le réel.
+  - **Ordres de travail** : les étapes, dans l'ordre, avec leur poste, leur **durée prévue** et leur **durée
+    réelle**. Cet onglet n'apparaît que si l'entreprise travaille avec des postes.
+
+  Le **statut des composants** annonce *Disponible*, *Pas disponible* ou une date prévue. S'il manque quelque
+  chose, prévenez le magasin avant que l'équipe n'installe le moule.
+
+  ## Suivre les étapes de l'atelier
+  Un ordre de travail a son propre statut. *À faire* : l'étape peut commencer. *En cours* : quelqu'un y
+  travaille. *Terminé* : c'est fini. *Bloqué* : l'étape attend la fin de la précédente.
+
+  Ce mot surprend toujours les débutants. Une étape « Bloqué » n'est pas en panne. Elle attend simplement son
+  tour. Quand le moulage est terminé, la pose des anses passe toute seule de *Bloqué* à *À faire*.
+
+  Dans l'onglet, le bouton vert **démarre** l'étape et le bouton avec une coche la **termine**. Dès la
+  première étape démarrée, l'ordre passe à *En cours*. Quand toutes les étapes sont terminées, il passe à *À
+  clôturer*.
+
+  Avec Odoo Enterprise, l'application **Atelier** offre les mêmes gestes sur une tablette : une carte par
+  étape, et le bouton **Marquer comme terminé**.
+
+  ## Déclarer la production du jour
+  1. Ouvrez l'ordre et vérifiez le produit et la quantité.
+  2. Dans le champ **Quantité**, à gauche de la barre oblique, saisissez la quantité réellement bonne : `520`.
+  3. Onglet **Composants** : Odoo a recalculé les consommations pour 520 seaux. Corrigez celles qui diffèrent
+     de la feuille.
+  4. Onglet **Ordres de travail** : corrigez la **durée réelle** si elle a été relevée.
+  5. Cliquez sur **Produire**.
+  6. Répondez à la question du reliquat, puis contrôlez le statut *Terminé*.
+
+  Quand tout s'est passé comme prévu, le bouton **Tout produire** suffit : Odoo prend la quantité demandée et
+  les consommations de la nomenclature.
+
+  ## Exemple chiffré : 520 seaux sur 800
+  La nomenclature prévoit, pour 100 seaux, 50 kg de granulés, 2 kg de colorant et 100 anses.
+
+  Pour 520 seaux, Odoo propose donc 260 kg de granulés, 10,4 kg de colorant et 520 anses. La feuille indique
+  268 kg de granulés. Vous remplacez 260 par 268.
+
+  L'écart est de 8 kg, soit environ 3 % de plus que prévu. À 900 FCFA le kilo, il coûte 7 200 FCFA. Le
+  responsable veut voir ce chiffre : ne le cachez pas en laissant 260.
+
+  Il reste 800 moins 520, soit 280 seaux. Le reliquat demandera 140 kg de granulés.
+
+  ## Répondre aux questions d'Odoo
+  Deux fenêtres peuvent s'ouvrir quand vous cliquez sur **Produire**.
+  - **Alerte de consommation** : ce que vous déclarez diffère de la nomenclature. Relisez la ligne. Si elle
+    est vraie, confirmez. Si c'est une faute de frappe, revenez en arrière.
+  - **Créer un reliquat ?** : vous avez produit moins que prévu. Si le reste sera fait plus tard, créez le
+    reliquat. Si personne ne le fera, choisissez la clôture sans reliquat.
+
+  Avec un reliquat, l'ordre de départ devient `WH/MO/00032-001`, terminé à 520. Un nouvel ordre
+  `WH/MO/00032-002` attend les 280 seaux.
+
+  Une production **supérieure** au prévu passe sans question. Si vous tapez 5200 au lieu de 520, Odoo
+  l'accepte. Relisez donc toujours la quantité.
+
+  ## Et si le temps n'a pas été relevé ?
+  Personne n'a noté la durée ? Odoo reprend la durée prévue quand l'étape se termine. Le coût reste
+  raisonnable, mais on ne saura jamais que la presse a peiné.
+
+  Demandez donc une seule information à chaque équipe : l'heure de début et l'heure de fin. Pour 4 h 20, la
+  durée réelle est de 260 minutes.
+
+  ## À vous de jouer
+  Un ordre porte sur 300 bassines. Pour 100 bassines, la nomenclature prévoit 70 kg de granulés. L'équipe a
+  sorti 240 bassines, a consommé 171 kg et ne fera pas le reste : le client a réduit sa commande. Que
+  saisissez-vous ?
+
+  La correction : quantité 240. Odoo propose 168 kg, vous corrigez à 171. L'alerte de consommation s'ouvre,
+  vous confirmez, car les 3 kg de plus sont réels. À la question du reliquat, vous clôturez **sans** reliquat.
+  L'ordre est terminé et 240 bassines entrent en stock.
+
+  ## Bonne pratique : saisir le jour même, feuille en main
+  Déclarez chaque ordre avant de partir. La raison : le lendemain, les seaux sont déjà rangés ou vendus, et
+  plus personne ne se souvient des 8 kg. Une feuille d'atelier avec quatre cases suffit : numéro de l'ordre,
+  quantité bonne, consommation, heures.
+
+  ## Erreur à éviter : « Tout produire » par habitude
+  Le bouton est tentant. Symptôme : l'ordre est terminé à 800, le stock annonce 280 seaux de trop et la
+  livraison du lendemain échoue. Un ordre terminé ne s'annule pas. Prévenez aussitôt le responsable : lui seul
+  décide de la déconstruction ou de la correction du stock.
+
+  Même vigilance avec les composants : Odoo laisse terminer un ordre dont les composants manquent. Le stock
+  devient alors négatif, signe qu'une réception n'a pas été saisie.
+
+  ## Au client : comment lui expliquer
+  « Chaque soir, votre équipe nous donne quatre chiffres : le numéro de l'ordre, les pièces bonnes, la matière
+  utilisée et les heures. Cinq minutes de saisie, et votre commercial sait ce qu'il peut vendre demain. Ce qui
+  n'est pas fini n'est pas perdu : Odoo ouvre tout seul un ordre pour le reste. »
+
+  ## À retenir
+  - Vérifiez toujours produit, quantité et source avant de saisir.
+  - On déclare la quantité bonne et la consommation réelle, pas le prévu.
+  - « Bloqué » sur une étape veut dire qu'elle attend la précédente.
+  - Le reliquat garde le reste à produire ; sans reliquat, l'ordre s'arrête là.
+  - Odoo accepte une quantité trop grande sans prévenir : relisez.
+questions:
+  - id: q1
+    enonce: "L'atelier a fait 520 seaux sur 800 et finira demain. Que faites-vous ?"
+    choix:
+      - "Vous cliquez sur Tout produire"
+      - "Vous annulez l'ordre et en créez un autre"
+      - "Vous saisissez 520, vous cliquez sur Produire et vous créez un reliquat"
+      - "Vous attendez demain pour tout saisir"
+    reponse: 2
+    explication: "Le stock reçoit ce qui existe vraiment, et le reliquat garde les 280 seaux restants."
+  - id: q2
+    enonce: "Dans l'onglet Ordres de travail, l'étape « Pose des anses » est au statut Bloqué. Qu'est-ce que cela signifie ?"
+    choix:
+      - "Elle attend la fin de l'étape précédente"
+      - "La machine est en panne"
+      - "Un administrateur l'a verrouillée"
+      - "L'ordre est annulé"
+    reponse: 0
+    explication: "Une étape est bloquée tant que la précédente n'est pas terminée ; elle passe ensuite à « À faire »."
+  - id: q3
+    enonce: "La nomenclature prévoit 260 kg, l'atelier en a consommé 268. Que déclarez-vous ?"
+    choix:
+      - "260 kg, pour éviter l'alerte de consommation"
+      - "264 kg, la moyenne"
+      - "Rien, Odoo le devine"
+      - "268 kg, puis vous confirmez l'alerte"
+    reponse: 3
+    explication: "Le stock et le coût doivent refléter la réalité ; l'alerte sert à relire, pas à interdire."
+  - id: q4
+    enonce: "Vous tapez 5200 au lieu de 520 sur un ordre de 800. Que se passe-t-il ?"
+    choix:
+      - "Odoo refuse la quantité"
+      - "Odoo l'accepte : c'est à vous de relire"
+      - "Odoo crée un reliquat"
+      - "L'ordre est annulé"
+    reponse: 1
+    explication: "Une production supérieure au prévu ne déclenche pas de question sur la quantité."
+  - id: q5
+    enonce: "Le client a réduit sa commande : 240 bassines faites sur 300, le reste ne sera jamais produit. Quel choix ?"
+    choix:
+      - "Créer un reliquat de 60"
+      - "Déclarer 300"
+      - "Laisser l'ordre ouvert"
+      - "Produire 240 et clôturer sans reliquat"
+    reponse: 3
+    explication: "Un reliquat que personne ne produira encombre le planning et réserve des composants pour rien."

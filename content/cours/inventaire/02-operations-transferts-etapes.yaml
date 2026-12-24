@@ -1,6 +1,7 @@
 id: inventaire-02
 module: inventaire
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Types d'opérations, transferts et statuts
 duree_minutes: 25

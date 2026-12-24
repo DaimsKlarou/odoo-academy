@@ -1,0 +1,178 @@
+id: ventes-16
+module: ventes
+niveau: intermediaire
+cible: Conf
+ordre: 16
+titre: "Vente à l'export : incoterm, devise, documents"
+duree_minutes: 30
+xp: 45
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : la même vente, avec trois questions en plus
+  Karité Comoé Export vend du beurre de karité à Abidjan, et vient de signer avec un importateur français. Le
+  vendeur prépare un devis comme les autres. L'importateur répond : « Votre prix comprend-il le bateau ? Dans
+  quelle monnaie ? Quels papiers m'envoyez-vous ? »
+
+  Une vente à l'export reste une vente : devis, livraison, facture. Mais trois sujets deviennent décisifs.
+  **Qui paie et qui risque quoi** pendant le voyage : c'est l'incoterm. **Quelle monnaie**, et qui supporte sa
+  variation : c'est la devise. **Quelles preuves** accompagnent la marchandise : ce sont les documents.
+
+  Odoo aide sur les trois. Il ne remplace ni le transitaire, ni la banque, ni l'expert-comptable.
+
+  ## L'incoterm : une lettre qui vaut des millions
+  Un incoterm est un code de trois lettres, publié par la Chambre de commerce internationale. Il dit jusqu'où
+  le vendeur s'occupe de la marchandise. Trois exemples courants :
+  - **EXW** : l'acheteur vient chercher dans vos locaux et s'occupe du reste.
+  - **FOB** : vous livrez à bord du navire, au port de départ. Le fret maritime est pour l'acheteur.
+  - **CIF** : vous payez aussi le fret et une assurance jusqu'au port d'arrivée.
+  Un incoterm sans lieu ne veut rien dire. On écrit « FOB Port d'Abidjan ». Le choix se fait avec le
+  transitaire et l'assureur, pas dans Odoo.
+
+  Dans Odoo, sur la commande, l'onglet **Autres informations** contient les champs **Incoterm** et **Lieu
+  Incoterm**. Ils sont repris sur la facture. Dans notre essai, ils s'impriment aussi sur le bon de livraison.
+  Le vendeur ne les saisit donc qu'une fois. Un **Incoterm par défaut** peut être fixé dans les paramètres de
+  la comptabilité.
+
+  ## La devise : une liste de prix par marché
+  1. Dans **Comptabilité › Configuration › Comptabilité › Devises**, activez l'euro et vérifiez son taux.
+  2. Activez les listes de prix dans les paramètres des ventes, puis créez « Export EUR », dans cette devise.
+  3. Affectez-la à la fiche du client. Ses devis s'ouvriront en euros.
+  Deux politiques s'opposent. Convertir le prix en francs au taux du jour garantit votre montant en FCFA, mais
+  le client voit un prix étrange, comme 4,573 €. Fixer un prix rond en euros est plus lisible, mais il faut le
+  revoir quand vos coûts changent.
+
+  L'euro a une parité fixe avec le franc CFA, 655,957 FCFA, ce qui réduit le risque de change. Le dollar n'en
+  a pas : entre le devis et le paiement, le montant reçu en FCFA peut varier. Dites-le au client avant de
+  signer un contrat de six mois.
+
+  ## Exemple chiffré : 2 000 kg de beurre de karité
+  Prix intérieur : 3 000 FCFA le kilo hors taxes. Pour 2 000 kg : 6 000 000 FCFA.
+
+  Prix converti : 3 000 ÷ 655,957 = 4,5735 €. Pour 2 000 kg, Odoo affiche **9 146,94 €**.
+
+  Le vendeur préfère un prix à deux décimales et saisit 4,57 €. Total : 2 000 × 4,57 = **9 140,00 €**. La
+  facture est enregistrée pour 9 140 × 655,957 = **5 995 447 FCFA**. L'arrondi coûte 4 553 FCFA. Avec 4,60 €,
+  le total serait de 9 200 €, soit 6 034 804 FCFA : 34 804 FCFA de plus.
+
+  Ajoutez ce que le prix intérieur ne contient pas : emballage export, transport jusqu'au port, frais de
+  transitaire, frais de banque. S'ils font 540 000 FCFA, c'est 270 FCFA par kilo, soit 0,41 €. Un prix FOB qui
+  oublie ces frais transforme une belle vente en vente à perte.
+
+  ## La taxe : la position fiscale
+  La localisation ivoirienne d'Odoo contient deux positions fiscales, détectées automatiquement : **National**
+  pour la Côte d'Ivoire, et **International** pour les autres pays. La seconde remplace la TVA de 18 % par une
+  taxe à 0 %, nommée « 0% EX ».
+
+  Le détail qui surprend : Odoo regarde l'adresse de **livraison**, pas la nationalité du client. Nos essais
+  le confirment.
+  - Client ivoirien, livré en France : position **International**.
+  - Client français, livré à Abidjan : position **National**, donc TVA à 18 %.
+  - Client **sans pays** : aucune position. Le devis part avec les taxes ordinaires de l'article.
+  Remplissez donc toujours le pays, sur le client et sur l'adresse de livraison.
+
+  Odoo applique une règle technique. Le droit d'exonérer, les preuves de sortie du territoire et les mentions
+  de la facture sont à valider avec l'expert-comptable. Dans notre essai, la vente export est restée sur le
+  compte 701100, prévu pour les ventes « dans la région », alors que le plan contient un compte 701200 pour
+  les ventes hors de la région. Montrez-lui ce point : la position fiscale permet de faire correspondre les
+  comptes.
+
+  ## Les documents : qui fait quoi
+  **Odoo produit** :
+  - la **facture pro forma**, si l'option est activée dans les paramètres des ventes. Le client s'en sert
+    souvent pour sa banque. Ce n'est pas une facture comptable ;
+  - la facture commerciale, en devise, avec l'incoterm ;
+  - le bon de livraison, avec le poids total, l'incoterm et le **Code SH** de l'article ;
+  - la liste des colis et de leur contenu, si l'entreprise suit les colis.
+  **Odoo ne produit pas** la déclaration en douane, le certificat d'origine, le document de transport ni le
+  certificat sanitaire. Ils viennent du transitaire, des organismes compétents ou du transporteur. Joignez-les
+  à la commande : tout le dossier sera au même endroit.
+
+  Le Code SH et l'**Origine des marchandises** se renseignent sur la fiche de l'article, si les modes de
+  livraison sont installés. Le code exact se demande au transitaire : une erreur peut bloquer un conteneur.
+
+  ## Suivre la vente jusqu'au paiement
+  Confirmez, préparez, validez la livraison, facturez. Trois dates comptent ensuite : le départ, l'arrivée,
+  l'échéance. Écrivez-les dans des activités.
+
+  Quand le client paie en euros, saisissez le paiement dans la même devise, à sa date réelle. S'il manque
+  quelques euros, ce sont souvent des frais de banque : ne les laissez pas traîner comme un reste à payer, et
+  demandez au comptable sur quel compte les passer.
+
+  ## À vous de jouer
+  Un client de Dakar commande 500 kg à 3 200 FCFA, livrés à son transitaire, à Abidjan. Le vendeur a indiqué
+  l'adresse du transitaire comme adresse de livraison. Il s'étonne de voir 18 % de TVA. Est-ce une erreur ?
+
+  La correction : techniquement, non. L'adresse de livraison est en Côte d'Ivoire, donc Odoo applique la
+  position **National** : 1 600 000 + 288 000 = 1 888 000 FCFA. Si la marchandise sort réellement du
+  territoire, le traitement peut être différent, mais ce n'est pas au vendeur d'en décider. Demandez à
+  l'expert-comptable quelle règle et quelles preuves s'appliquent, puis indiquez la bonne adresse ou
+  choisissez la position fiscale sur la commande. Ne supprimez pas la taxe à la main sur les lignes.
+
+  ## Bonne pratique : un modèle de devis export
+  Préparez un modèle : mentions en anglais si besoin, conditions de paiement, liste des documents fournis,
+  durée de validité courte. Avant le premier envoi réel, faites relire un devis, une facture et un bon de
+  livraison d'essai par le transitaire. Il verra en cinq minutes ce que la douane refusera.
+
+  ## Erreur à éviter : vendre CIF au prix FOB
+  Le vendeur accepte « CIF Marseille » pour faire plaisir, sans changer le prix. Il vient d'offrir le fret et
+  l'assurance. Le code tient en trois lettres dans Odoo, et rien n'avertit que le prix n'a pas suivi. Faites
+  valider tout changement d'incoterm par la personne qui calcule le prix.
+
+  ## Au client : comment lui expliquer
+  « Pour l'export, Odoo garde sur un seul dossier le prix en euros, l'incoterm, la taxe et les documents. Le
+  transitaire et l'expert-comptable gardent leur rôle. Mon travail est de faire en sorte que chacun lise la
+  même information. »
+
+  ## À retenir
+  - Incoterm et lieu se saisissent sur la commande, et suivent sur la livraison et la facture.
+  - Une liste de prix en devise, affectée au client ; attention aux arrondis sur les grandes quantités.
+  - La position fiscale dépend de l'adresse de **livraison** ; sans pays, aucune n'est détectée.
+  - Un prix export contient les frais jusqu'au point fixé par l'incoterm.
+  - La pro forma n'est pas une facture ; les documents de douane ne viennent pas d'Odoo.
+  - Exonération, preuves et comptes d'export se valident avec l'expert-comptable.
+questions:
+  - id: q1
+    enonce: "Un client français fait livrer sa commande dans un entrepôt de Yopougon. Quelle position fiscale Odoo propose-t-il ?"
+    choix:
+      - "International, car le client est français"
+      - "Aucune"
+      - "National, car la livraison est en Côte d'Ivoire"
+      - "Les deux, au choix du client"
+    reponse: 2
+    explication: "La détection regarde le pays de livraison, et non la nationalité du client."
+  - id: q2
+    enonce: "Un devis pour l'étranger sort avec 18 % de TVA. L'adresse de livraison n'a pas de pays. Que faites-vous d'abord ?"
+    choix:
+      - "Supprimer la taxe ligne par ligne"
+      - "Renseigner le pays, puis vérifier la position fiscale du devis"
+      - "Changer la devise"
+      - "Créer un nouvel article sans taxe"
+    reponse: 1
+    explication: "Sans pays, aucune position n'est détectée, et l'article garde sa taxe ordinaire."
+  - id: q3
+    enonce: "1 000 kg sont vendus 5,00 € le kilo, au taux de 655,957. Quel montant est comptabilisé, hors taxes ?"
+    choix:
+      - "655 957 FCFA"
+      - "5 000 000 FCFA"
+      - "3 000 000 FCFA"
+      - "3 279 785 FCFA"
+    reponse: 3
+    explication: "1 000 × 5 = 5 000 €, et 5 000 × 655,957 = 3 279 785 FCFA."
+  - id: q4
+    enonce: "L'importateur demande de passer de « FOB Abidjan » à « CIF Marseille », au même prix. Quelle est la conséquence ?"
+    choix:
+      - "Le vendeur prend à sa charge le fret et l'assurance, sans être payé pour cela"
+      - "Aucune, seul le libellé change"
+      - "La TVA passe à 18 %"
+      - "La facture passe en francs CFA"
+    reponse: 0
+    explication: "L'incoterm fixe qui paie le transport : s'il change, le prix doit être recalculé."
+  - id: q5
+    enonce: "Le client attend de vous le certificat d'origine. Que répondez-vous ?"
+    choix:
+      - "Odoo l'imprime avec la facture"
+      - "Il remplace la facture pro forma"
+      - "Il vient de l'organisme compétent ou passe par le transitaire ; on le joint ensuite à la commande"
+      - "Il n'existe pas pour les ventes en euros"
+    reponse: 2
+    explication: "Odoo produit les documents commerciaux et logistiques, pas les documents officiels."

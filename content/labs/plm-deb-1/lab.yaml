@@ -1,0 +1,31 @@
+id: plm-deb-1
+module: plm
+niveau: debutant
+cible: Conf
+titre: Faire évoluer un bureau sans toucher aux commandes lancées
+xp: 550
+odoo_modules: [l10n_ci, mrp, mrp_plm]
+versions: [19]
+
+ticket:
+  client: Ébène & Rotin de Locodjro
+  commune: Attécoubé
+  interlocuteur: Mme Rachel Ehouman, directrice technique
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Les pieds en bois du « Bureau Lagune » cassent au transport. Le bureau d'études a trouvé la solution, à compter du prochain ordre de fabrication :
+    - les 4 pieds en bois sont remplacés par 4 pieds en métal ;
+    - il faut 20 vis au lieu de 16 ;
+    - le montage passe de 45 à 40 minutes ;
+    - le document « Plan de montage V1 » ne doit plus être proposé à l'atelier. Le nouveau plan arrivera plus tard, mais je veux pouvoir retrouver l'ancien dans l'ordre de modification.
+    Les commandes 2041 et 2042 sont déjà lancées et leurs pieds en bois sont découpés : elles se terminent avec l'ancienne nomenclature. Une fois la modification en vigueur, préparez et confirmez l'ordre de la commande 2043 : 10 bureaux nouvelle version.
+    Un dernier point m'inquiète. Nous avions prévu une validation obligatoire de la qualité sur les modifications, et l'an dernier une nomenclature a changé sans que personne n'ait donné son accord. Trouvez pourquoi et corrigez le circuit avant de commencer. Le responsable qualité est en congé : c'est votre utilisateur qui valide à sa place, et je veux voir cette validation dans l'historique.
+
+objectifs:
+  - Corriger le circuit pour qu'aucune modification ne s'applique sans validation
+  - Faire évoluer le Bureau Lagune par un ordre de modification validé
+  - Retirer l'ancien plan du produit en gardant sa trace
+  - Lancer la commande 2043 avec la nouvelle version
+  - Laisser les commandes 2041 et 2042 sur l'ancienne nomenclature

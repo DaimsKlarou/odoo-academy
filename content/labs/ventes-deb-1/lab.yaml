@@ -1,6 +1,7 @@
 id: ventes-deb-1
 module: ventes
 niveau: debutant
+cible: Jr
 titre: Cycle de vente complet et ses flux inverses
 xp: 400
 odoo_modules: [l10n_ci, sale_management]

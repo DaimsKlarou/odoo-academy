@@ -1,6 +1,7 @@
 id: postgresql-03
 module: postgresql
 niveau: intermediaire
+cible: Exp
 ordre: 3
 titre: "Index et lecture d'un plan avec EXPLAIN ANALYZE"
 duree_minutes: 18

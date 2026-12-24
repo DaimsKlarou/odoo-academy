@@ -1,6 +1,7 @@
 id: inventaire-10
 module: inventaire
 niveau: intermediaire
+cible: Conf
 ordre: 10
 titre: "Matériel confié aux clients : numéros de série, emplacement dédié et entretien"
 duree_minutes: 25

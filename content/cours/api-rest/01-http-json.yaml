@@ -1,6 +1,7 @@
 id: api-rest-01
 module: api-rest
 niveau: debutant
+cible: Conf
 ordre: 1
 titre: "HTTP et JSON : les bases de toute API"
 duree_minutes: 15

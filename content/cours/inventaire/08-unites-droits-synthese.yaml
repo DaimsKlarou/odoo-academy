@@ -1,6 +1,7 @@
 id: inventaire-08
 module: inventaire
 niveau: intermediaire
+cible: Conf
 ordre: 8
 titre: Unités, droits, multi-sociétés, rapports et configuration complète
 duree_minutes: 30
@@ -51,7 +52,8 @@ contenu: |
   ## Configuration complète pas à pas
   1. *Paramètres* : activez Emplacements de stockage, Routes en plusieurs étapes si nécessaire, Lots & Numéros de série, Unités de mesure, Coûts logistiques. Enregistrez.
   2. *Entrepôts* : créez chaque entrepôt avec son nom court, puis réglez réceptions et expéditions (1, 2 ou 3 étapes).
-  3. *Emplacements* : créez la structure (allées, racks, zones de quarantaine) sous `VRI/Stock`.
+  3. *Emplacements* : créez les allées et les racks sous `VRI/Stock`. Placez la quarantaine **à côté**, directement
+     sous `VRI` : rangée sous `VRI/Stock`, elle resterait réservable par les livraisons.
   4. *Catégories de produits* : méthode de coût, valorisation, comptes de stock. Stratégie d'enlèvement si besoin.
   5. *Unités et conditionnements*, puis les produits : *Suivre l'inventaire*, suivi par lots, conditionnements, fournisseurs avec délais.
   6. Règles de rangement, routes et règles de réapprovisionnement.

@@ -1,0 +1,29 @@
+id: ventes-avances-deb-2
+module: ventes-avances
+niveau: debutant
+cible: Jr
+titre: Avances, acomptes et remboursements d'une menuiserie
+xp: 450
+odoo_modules: [l10n_ci, sale_management, accountant]
+versions: [19]
+
+ticket:
+  client: Menuiserie Bingerville
+  commune: Bingerville
+  interlocuteur: M. Paul-Arnaud Gnamba, gérant
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nous venons d'ouvrir la caisse dans Odoo et plusieurs dossiers sont bloqués :
+    - Un paiement en espèces se confirme, mais aucune écriture n'apparaît en comptabilité. À la banque, tout va bien. Merci de régler la caisse de la même façon, pour les encaissements et pour les remboursements.
+    - M. Assi Yapo a versé 300 000 FCFA en espèces aujourd'hui. Il a déjà une facture ouverte de 236 000 FCFA (une porte) : réglez-la avec son avance. Rendez-lui ensuite le reste en espèces, il ne commandera rien d'autre. Son compte doit finir à zéro, sans ligne ouverte.
+    - La Résidence Les Filaos a confirmé sa commande de 2 000 000 FCFA hors taxes. Nous avons convenu d'un acompte de 30 % : créez et comptabilisez la facture d'acompte. Elle devra se déduire toute seule à la fin.
+    - L'Hôtel Ébrié abandonne sa commande. Il avait payé un acompte de 590 000 FCFA. Annulez l'acompte dans les règles, remboursez l'hôtel par la banque et annulez la commande. Ne supprimez rien.
+
+objectifs:
+  - Régler les comptes en suspens de la caisse, à l'entrée et à la sortie
+  - Enregistrer l'avance de M. Assi Yapo et l'utiliser sur sa facture
+  - Lui rendre le reste et solder son compte sans ligne ouverte
+  - Créer la facture d'acompte de 30 % depuis la commande de la Résidence Les Filaos
+  - Établir l'avoir de l'acompte de l'Hôtel Ébrié, le rembourser et annuler la commande

@@ -1,0 +1,181 @@
+id: achats-09
+module: achats
+niveau: debutant
+cible: Stg
+ordre: 9
+titre: "Suivre une commande en retard et relancer le fournisseur"
+duree_minutes: 20
+xp: 30
+lab: achats-deb-1
+contenu: |
+  ## Le besoin : savoir avant que le client ne réclame
+  La Papeterie Attoban prépare la rentrée. Elle a commandé 400 cartons de cahiers, attendus le 18 août. Le 20
+  août, un directeur d'école appelle : « Où sont mes cahiers ? » Le magasinier cherche, l'acheteuse fouille
+  ses messages, personne ne sait répondre. Le retard n'est pas la faute de la papeterie. Mais apprendre ce
+  retard par le client, si.
+
+  Suivre les commandes, c'est répondre chaque matin à trois questions simples : qu'est-ce qui devait arriver
+  et n'est pas arrivé ? Le fournisseur a-t-il bien reçu la commande ? Que lui avons-nous demandé la dernière
+  fois ?
+
+  Ce travail revient souvent au stagiaire ou à l'assistante des achats. Il ne demande aucun réglage : il
+  demande de la régularité, et de bien écrire ce que l'on a appris.
+
+  ## Les dates à ne pas confondre
+  Une commande porte plusieurs dates, et la moitié des malentendus vient de là.
+  - **Échéance de commande** : sur une demande de prix, la date limite pour confirmer. Dépassée, c'est
+    **nous** qui sommes en retard.
+  - **Arrivée prévue** : la date à laquelle la marchandise doit arriver. Dépassée, c'est le **fournisseur**
+    qui est en retard.
+  - L'arrivée prévue existe aussi **sur chaque ligne** de la commande. Deux produits d'une même commande
+    peuvent donc avoir deux dates.
+  Ouvrez toujours les lignes avant d'appeler. Un fournisseur à qui l'on reproche un retard sur un article
+  prévu le mois suivant n'écoutera plus la suite.
+
+  ## Où voir les retards dans Odoo
+  Ouvrez **Achats › Commandes › Bons de commande fournisseur**. En haut de la liste, un tableau de bord montre
+  des compteurs. Un clic sur un compteur filtre la liste. Deux vous intéressent ici.
+  - **Non confirmé** : la commande est passée, mais le fournisseur n'a pas encore accusé réception. Il ne l'a
+    peut-être jamais lue.
+  - **Réception en retard** : l'arrivée prévue est dépassée et il manque de la marchandise. Le filtre **Reçus
+    en retard** de la barre de recherche donne la même liste.
+  Le tableau distingue les commandes de toute l'équipe et les vôtres. Commencez par les vôtres. L'étoile
+  **Favoris**, sur une commande, signale les dossiers urgents : elle est comptée à part dans chaque compteur.
+
+  Ne confondez pas avec le compteur des demandes de prix en retard : il parle de demandes que nous n'avons pas
+  encore confirmées. Dans ce cas, il ne faut pas relancer le fournisseur, il faut prévenir l'acheteur.
+
+  ## L'accusé de réception : la première relance
+  Une commande envoyée n'est pas une commande lue. Quand le fournisseur vous confirme par téléphone ou par
+  message qu'il a bien la commande, ouvrez-la et cliquez sur **Accuser réception**. Elle quitte alors la liste
+  **Non confirmé**.
+
+  Le fournisseur peut aussi le faire lui-même, depuis le lien contenu dans l'e-mail, si l'entreprise utilise
+  cette possibilité. Et si la marchandise arrive, la validation de la réception vaut accusé.
+
+  Ne cliquez pas pour vider la liste. Un accusé enregistré sans réponse réelle du fournisseur fait disparaître
+  une commande que personne, en face, ne prépare.
+
+  ## Relancer pas à pas
+  1. Ouvrez la commande et lisez les lignes : quantité commandée, quantité reçue, arrivée prévue.
+  2. Ouvrez le bouton **Réception** en haut de la commande : une partie est peut-être déjà arrivée.
+  3. Lisez l'historique sous la commande. Une collègue a peut-être appelé hier.
+  4. Appelez, ou utilisez **Envoyer message** sous la commande. Vérifiez le destinataire : le texte part au
+     fournisseur et reste attaché au dossier.
+  5. Posez une question fermée : « Les 150 cartons restants partent-ils jeudi ? » Pas : « Où en êtes-vous ? »
+  6. Écrivez la réponse avec **Note** : date, nom de la personne, engagement pris. Une note reste interne.
+  7. Planifiez la suite avec **Activité** : un appel, à la date promise.
+  La différence entre message et note est essentielle. Un message part chez le fournisseur. Une remarque du
+  genre « il ment encore » n'a rien à faire dans un message, et ne devrait pas non plus figurer dans une note.
+
+  ## Exemple chiffré : 400 cartons, deux livraisons
+  La Papeterie Attoban a commandé 400 cartons pour le 18 août. Le 16 août, elle en reçoit 250. Le magasinier
+  valide et garde un reliquat de 400 − 250 = 150 cartons.
+
+  Le 20 août, la commande apparaît parmi les réceptions en retard : la date est dépassée et 150 cartons
+  manquent. Le fournisseur promet le 26.
+
+  Sur la fiche du fournisseur, le bouton **Taux dans les temps** compare les quantités arrivées à la date
+  prévue, ou avant, aux quantités commandées. Pour cette commande, une fois tout reçu le 26 : 250 ÷ 400 = 62,5
+  %.
+
+  Mais si quelqu'un remplace l'arrivée prévue du 18 par le 26 sur la ligne, les 400 cartons deviennent « à
+  l'heure », et le taux affiche 100 %. Le retard a existé, le client l'a subi, et Odoo ne le montre plus.
+
+  ## Faut-il changer la date ?
+  Deux besoins s'opposent. Le magasin et les vendeurs veulent la **nouvelle date**, pour s'organiser. La
+  direction veut garder la **date promise**, pour juger le fournisseur.
+
+  Demandez donc à votre responsable quelle est la règle de l'entreprise, et ne modifiez pas une date de votre
+  propre initiative. Si la règle est de changer la date, écrivez d'abord l'ancienne dans une note : « Promis
+  le 18, reporté au 26 par téléphone ».
+
+  Le fournisseur peut aussi modifier les dates depuis le lien de sa commande. L'acheteur reçoit alors une
+  activité **Date de mise à jour**, qui donne l'ancienne et la nouvelle date. Lisez-la : c'est un retard
+  annoncé, et une information à transmettre aux ventes.
+
+  ## À vous de jouer
+  Lundi, vous trouvez trois commandes. La première : 60 ramettes, arrivée prévue vendredi dernier, rien reçu,
+  accusé enregistré. La deuxième : 20 calculatrices, confirmée depuis neuf jours, arrivée prévue dans deux
+  jours, sans accusé. La troisième : une demande de prix dont l'échéance était hier. Par quoi commencez-vous,
+  et que faites-vous ?
+
+  La correction : commencez par les ramettes, c'est un vrai retard. Appelez, obtenez une date, notez-la,
+  planifiez une activité et prévenez le vendeur concerné. Passez ensuite aux calculatrices : la date n'est pas
+  dépassée, mais personne ne sait si la commande a été lue. Un appel aujourd'hui évite un retard mercredi.
+  Pour la demande de prix, ne relancez pas le fournisseur : c'est à l'acheteur de décider s'il confirme.
+
+  ## Bonne pratique : dix minutes chaque matin
+  Ouvrez les deux compteurs chaque jour à la même heure : **Non confirmé**, puis **Réception en retard**.
+  Traitez les commandes de la plus ancienne à la plus récente. Terminez par vos activités du jour.
+
+  Prévenez aussi l'intérieur de l'entreprise. Une relance réussie dont le vendeur n'est pas informé ne sert
+  qu'à moitié : c'est lui qui parle au client.
+
+  ## Erreur à éviter : relancer hors d'Odoo
+  Un message envoyé depuis votre téléphone personnel n'existe que pour vous. Le jour où vous êtes absent,
+  votre collègue recommence de zéro, et le fournisseur reçoit deux fois la même question. Si l'échange a lieu
+  par téléphone, ce n'est pas grave : écrivez une note de deux lignes juste après.
+
+  Autre erreur : valider une réception « pour faire disparaître le retard » alors que les cartons ne sont pas
+  là. Le stock devient faux et les vendeurs promettent des cahiers absents.
+
+  ## Au client : comment lui expliquer
+  « Odoo ne fera pas arriver le camion plus vite. En revanche, il vous dira chaque matin quelles commandes
+  sont en retard, qui a été relancé, et ce qui a été promis. Vous préviendrez votre client avant qu'il
+  n'appelle. »
+
+  ## À retenir
+  - L'échéance de commande nous concerne ; l'arrivée prévue concerne le fournisseur.
+  - Deux compteurs à ouvrir chaque matin : **Non confirmé** et **Réception en retard**.
+  - **Accuser réception** seulement quand le fournisseur a vraiment répondu.
+  - Un message part au fournisseur, une note reste interne ; dans les deux cas, le dossier garde la trace.
+  - Changer l'arrivée prévue efface le retard du taux : on suit la règle de l'entreprise, et on note
+    l'ancienne date.
+  - Une relance finit toujours par une activité et par une information au vendeur.
+questions:
+  - id: q1
+    enonce: "Une commande est confirmée depuis huit jours et apparaît dans **Non confirmé**. Que devez-vous vérifier ?"
+    choix:
+      - "Que la facture du fournisseur est bien payée"
+      - "Que le magasinier a validé la réception"
+      - "Que le fournisseur a bien reçu et lu la commande"
+      - "Que l'acheteur a confirmé la demande de prix"
+    reponse: 2
+    explication: "Ce compteur montre les commandes passées pour lesquelles aucun accusé de réception n'est enregistré."
+  - id: q2
+    enonce: "Le fournisseur annonce au téléphone un report au 26. Où écrivez-vous cette information interne ?"
+    choix:
+      - "Dans une note sous la commande, avec la date et le nom de la personne"
+      - "Dans le nom du produit"
+      - "Dans un message, pour que le fournisseur la relise"
+      - "Sur votre carnet, pour ne pas encombrer Odoo"
+    reponse: 0
+    explication: "La note reste interne et attachée au dossier ; un message partirait chez le fournisseur."
+  - id: q3
+    enonce: "300 sacs sont commandés pour le 10. 180 arrivent le 9, les autres le 15, et personne ne change la date. Quel taux dans les temps pour cette commande ?"
+    choix:
+      - "40 %"
+      - "100 %"
+      - "50 %"
+      - "60 %"
+    reponse: 3
+    explication: "180 ÷ 300 = 60 % : seules les quantités arrivées à la date prévue, ou avant, comptent."
+  - id: q4
+    enonce: "Une demande de prix a dépassé son échéance de commande. Qui faut-il prévenir d'abord ?"
+    choix:
+      - "Le transporteur"
+      - "L'acheteur, car la commande n'est pas encore confirmée"
+      - "Le fournisseur, car il est en retard de livraison"
+      - "Le client final"
+    reponse: 1
+    explication: "L'échéance de commande est notre propre date limite pour confirmer."
+  - id: q5
+    enonce: "Un collègue propose de valider la réception pour que la commande sorte des retards, alors que rien n'est arrivé. Que répondez-vous ?"
+    choix:
+      - "D'accord, si l'on corrige le stock en fin de mois"
+      - "D'accord, si le fournisseur a promis une date"
+      - "Non : le stock deviendrait faux et les vendeurs promettraient des articles absents"
+      - "Oui, mais seulement pour la moitié de la quantité"
+    reponse: 2
+    explication: "Une réception se valide quand la marchandise est là ; le retard se traite par une relance."

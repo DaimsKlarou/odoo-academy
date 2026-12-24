@@ -1,6 +1,7 @@
 id: inventaire-05
 module: inventaire
 niveau: debutant
+cible: Jr
 ordre: 5
 titre: Retrait, rangement, lots et traçabilité
 duree_minutes: 30

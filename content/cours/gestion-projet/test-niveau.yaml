@@ -1,5 +1,6 @@
 module: gestion-projet
 niveau: debutant
+cible: Conf
 questions:
 - id: t01
   enonce: Que signifie fit-gap ?

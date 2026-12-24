@@ -1,6 +1,7 @@
 id: ventes-04
 module: ventes
 niveau: debutant
+cible: Stg
 ordre: 4
 titre: "Le devis : construire, personnaliser et faire valider"
 duree_minutes: 25
@@ -19,15 +20,14 @@ contenu: |
   consultant doit maîtriser chacun de ces éléments et savoir configurer le bon niveau de formalité.
 
   ## Anatomie d'un devis : l'en-tête
-  Le devis est un `sale.order` au statut Devis. L'en-tête reprend ce que la fiche client lui fournit (leçon
-  1) et ajoute des champs qui engagent le vendeur :
+  Le devis est un `sale.order` au statut Devis. L'en-tête reprend ce que la fiche client lui fournit (leçon « Le cycle de vente et ses acteurs ») et ajoute des champs qui engagent le vendeur :
   - **Client**, **Adresse de facturation** et **Adresse de livraison** ;
   - **Expiration** : date limite de validité. Elle se calcule à partir de **Validité par défaut du devis**
     (30 jours par défaut) ; passé ce jour, le client ne peut plus signer ni payer en ligne ;
-  - **Liste de prix** et **Conditions de paiement** (leçon 3) ;
+  - **Liste de prix** et **Conditions de paiement** (leçon « Listes de prix et remises ») ;
   - **Référence client** : le numéro de dossier ou de bon de commande du client ;
   - **Date de livraison** : l'engagement donné au client. Si elle est renseignée, la livraison se planifie
-    sur cette date plutôt que sur les délais des produits (leçon 5) ;
+    sur cette date plutôt que sur les délais des produits (leçon « Confirmation et livraison ») ;
   - **Modèle de devis**, visible si la fonction est activée.
 
   Les **Conditions générales** s'affichent en bas du devis imprimé. Un modèle de devis qui contient des
@@ -36,8 +36,7 @@ contenu: |
   ## Les lignes : produits, sections, notes et options
   Dans l'onglet des lignes, trois boutons permettent d'ajouter : **Ajouter un produit**, **Ajouter une
   section** et **Ajouter une note**. Le bouton **Catalogue** ouvre une grille de produits où l'on règle les
-  quantités d'un clic. Chaque ligne de produit porte la **description**, la **quantité**, l'**unité** (leçon
-  2), le **prix unitaire**, la **Rem.%** si les remises sont actives et les **taxes**.
+  quantités d'un clic. Chaque ligne de produit porte la **description**, la **quantité**, l'**unité** (leçon « Produits, variantes et unités »), le **prix unitaire**, la **Rem.%** si les remises sont actives et les **taxes**.
 
   Les **sections** et les **notes** n'ont pas de prix : elles structurent le devis (« Carrelage », « Colle »,
   « Pose ») et se voient dans le PDF. Une section peut être **rendue optionnelle** avec **Rendre
@@ -48,16 +47,14 @@ contenu: |
   Une ligne sans produit, qui n'est ni une section ni une note, bloque la confirmation : Odoo demande de
   la corriger avant d'aller plus loin.
 
-  ## Les modèles de devis : standardiser les offres
-  Un modèle (`sale.order.template`) enregistre des lignes types, des conditions, une **Durée du devis**, la
-  **Signature en ligne**, le **Paiement en ligne** avec son **Pourcentage de l'acompte**, et un **E-mail de
-  confirmation** envoyé à la validation. Le menu *Ventes › Configuration › Modèles de devis* apparaît quand
-  le réglage **Modèles de devis** est coché. Un **Modèle par défaut** peut être imposé à tous les nouveaux
-  devis.
+  ## Les modèles de devis : ce que le vendeur doit savoir
+  Un **modèle de devis** contient des lignes types, des conditions et une durée de validité. Le vendeur le
+  choisit dans le champ **Modèle de devis**, et le devis se remplit seul. Les modèles sont préparés par le
+  consultant ; à l'assistance, deux comportements suffisent pour répondre à la plupart des questions.
 
-  Deux comportements à connaître. Choisir un modèle sur un devis **remplace toutes les lignes existantes**
-  par celles du modèle. La **Durée du devis** du modèle, si elle est supérieure à zéro, remplace la validité
-  par défaut de la société.
+  Choisir un modèle sur un devis **remplace toutes les lignes existantes** par celles du modèle. La durée
+  du modèle, si elle existe, remplace la validité habituelle de la société : deux devis du même jour peuvent
+  donc expirer à des dates différentes.
 
   ## Envoyer et faire valider
   Le devis se partage avec trois boutons de l'en-tête :
@@ -71,17 +68,16 @@ contenu: |
   (**Paiement en ligne**, qui demande un prestataire de paiement configuré). Quand il signe, la commande est
   confirmée sans action du vendeur ; ces options peuvent être modifiées sur chaque devis ou chaque modèle.
 
-  ## Configuration pas à pas : un modèle de devis pour les chantiers
-  1. *Ventes › Configuration › Paramètres › Devis & Commandes* : cochez **Modèles de devis**, réglez
-     **Validité par défaut du devis** (30 jours), vérifiez **Signature en ligne**, puis enregistrez.
-  2. *Ventes › Configuration › Modèles de devis › Nouveau* : nommez « Chantier carrelage », fixez **Durée du
-     devis** à 15 jours.
-  3. Ajoutez les lignes types : section « Carrelage », produit carrelage (quantité 1), section « Colle »,
-     section « Pose » et le service de pose. Ajoutez une section « Plinthes » rendue optionnelle.
-  4. Renseignez les **Conditions générales** et, si utile, le **Paiement en ligne** avec un acompte de 30 %.
-  5. Créez un devis de test : choisissez le **Modèle de devis** **avant** de saisir les lignes, puis
-     ajustez les quantités.
-  6. Cliquez sur **Aperçu**, relisez la page, puis sur **Envoyer**.
+  ## Pas à pas : préparer et envoyer un devis
+  1. *Ventes › Commandes › Devis › Nouveau* : choisissez le **Client**. Vérifiez les adresses, la liste de
+     prix et les conditions de paiement qui viennent de sa fiche.
+  2. Choisissez le **Modèle de devis**, s'il y en a un, **avant** de saisir les lignes.
+  3. Ajoutez les produits et ajustez les quantités. Créez une section par partie du chantier.
+  4. Pour une option, ajoutez une section « Plinthes », ouvrez le menu de la ligne et choisissez **Rendre
+     optionnel**.
+  5. Contrôlez la date d'**Expiration** et le total.
+  6. Cliquez sur **Aperçu**, relisez la page comme le ferait le client, puis cliquez sur **Envoyer**.
+  7. Vérifiez que le statut est passé à **Envoyé**.
 
   ## Exemple chiffré : le devis du promoteur
   Le devis est bâti avec le modèle « Chantier carrelage ». Trois sections obligatoires :
@@ -103,7 +99,7 @@ contenu: |
     les taxes des lignes.
   - **Modification après envoi** : tant que la commande n'est pas confirmée, le devis reste modifiable.
     Renvoyez-le : le client doit voir la version à jour.
-  - **Devis refusé** : **Annuler** garde la trace (leçon 1).
+  - **Devis refusé** : **Annuler** garde la trace (leçon « Le cycle de vente et ses acteurs »).
 
   ## Bonne pratique : un modèle par type d'offre, et l'aperçu avant l'envoi
   Créez un modèle pour chaque offre récurrente (chantier, revendeur, dépannage) avec ses lignes, ses
@@ -158,15 +154,6 @@ questions:
       - "Désactiver la signature en ligne dans les paramètres"
     reponse: 0
     explication: "Passé la date d'Expiration, la signature et le paiement en ligne sont bloqués ; le vendeur prolonge la validité sur le devis et le renvoie."
-  - id: q4
-    enonce: "La société fixe la validité par défaut à 30 jours. Le modèle « Chantier carrelage » indique une Durée du devis de 15 jours. Dans combien de jours un devis créé avec ce modèle expire-t-il ?"
-    choix:
-      - "30 jours"
-      - "45 jours"
-      - "15 jours"
-      - "Jamais"
-    reponse: 2
-    explication: "Si la Durée du devis du modèle est supérieure à zéro, elle remplace la validité par défaut de la société."
   - id: q5
     enonce: "La Signature en ligne est active. Le client signe le devis depuis le lien reçu par e-mail. Que se passe-t-il côté Odoo, sans aucune action du vendeur ?"
     choix:

@@ -1,6 +1,7 @@
 id: contacts-deb-1
 module: contacts
 niveau: debutant
+cible: Stg
 titre: Organiser le carnet d'adresses d'un distributeur
 xp: 300
 odoo_modules: [contacts]

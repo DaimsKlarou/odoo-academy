@@ -1,0 +1,174 @@
+id: transit-01
+module: transit
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Une importation à Abidjan : les acteurs et les documents"
+duree_minutes: 20
+xp: 30
+lab: transit-deb-1
+contenu: |
+  ## Le besoin : suivre la conversation dès le premier jour
+  Vous commencez votre stage chez un transitaire de Vridi. À 8 h, un collègue lance : « Le connaissement est
+  là, le BSC est validé, on attend le RFCV pour déclarer. Pas de camion avant le BAE. » Quatre sigles en deux
+  phrases, et le téléphone sonne déjà.
+
+  Derrière ces mots, il y a une histoire simple. Une marchandise voyage, et des papiers voyagent en parallèle.
+  Si un papier manque, la marchandise attend au port, et l'attente coûte de l'argent.
+
+  Ce chapitre vous donne le vocabulaire et l'ordre des étapes. À la fin, vous saurez dire à quoi sert chaque
+  document et qui le délivre. Les règles douanières évoluent : ce résumé est à faire valider par un
+  commissionnaire en douane avant toute décision.
+  ## Les acteurs : qui fait quoi
+  Suivons une commande. Papiers Peints Mirador, à Cocody, achète des rouleaux à un fabricant étranger.
+  - **L'importateur** : il achète et paie. C'est votre client.
+  - **L'expéditeur**, ou chargeur : il fabrique ou vend, et remet la marchandise au départ.
+  - **La compagnie maritime** : elle transporte le conteneur sur son navire. À Abidjan, un agent la
+    représente.
+  - **Le manutentionnaire** : il décharge le navire et garde les conteneurs sur le terminal.
+  - **Le commissionnaire en douane agréé** : il prépare et dépose la déclaration en douane pour l'importateur.
+    On dit souvent « le transitaire ».
+  - **La douane** : elle contrôle, calcule les droits et taxes, puis autorise la sortie.
+  - **Le transporteur routier** : il livre le conteneur et ramène le vide.
+  Une même société peut tenir plusieurs rôles. Demandez toujours : « Dans ce dossier, qui fait quoi ? »
+  ## Les documents du commerce : la vente et le voyage
+  Quatre documents viennent du vendeur et du transport. On les retrouve partout dans le monde.
+  - **La réservation** (*booking*) : la place retenue sur le navire.
+  - **La facture commerciale** : qui vend, à qui, quoi, à quel prix, dans quelle devise.
+  - **La liste de colisage** : le contenu de chaque colis, avec les quantités, les poids et les volumes.
+  - **Le connaissement** : le document du transport maritime. Il dit ce qui a été chargé, sur quel navire, et
+    à qui le remettre.
+  S'y ajoutent parfois un certificat d'assurance, un certificat d'origine ou un certificat sanitaire, selon la
+  marchandise.
+  ## Les documents ivoiriens : quatre sigles à connaître
+  - **FDI, fiche de déclaration à l'importation**. L'importateur y annonce ce qu'il compte acheter. Elle se
+    demande **à la commande**, sur le portail du Guichet unique du commerce extérieur, le GUCE. La banque et
+    le ministère chargé du Commerce interviennent dans le circuit.
+  - **BSC, bordereau de suivi de cargaison**. Il concerne le transport **maritime**. Il relève de l'Office
+    Ivoirien des Chargeurs. L'expéditeur ou son transitaire l'établit **depuis le pays de départ**.
+  - **RFCV, rapport final de classification et de valeur**. Il se demande **après l'embarquement**, avec les
+    documents définitifs. L'administration y indique le classement de la marchandise et la valeur qu'elle
+    retient. Il est transmis par le GUCE.
+  - **BAE, bon à enlever**. La douane le délivre **à la fin**, quand la déclaration a passé les contrôles.
+    Sans lui, le conteneur ne sort pas.
+  Il existe des seuils de valeur et des exemptions pour la FDI et le RFCV. Ils changent : ne les citez jamais
+  de mémoire, le commissionnaire les vérifie.
+  ## Le parcours complet, dans l'ordre
+  1. **Commande** : l'importateur passe commande et demande la FDI.
+  2. **Départ** : le conteneur est rempli, fermé par un plomb, puis chargé. Le connaissement est émis, le BSC
+     est établi.
+  3. **En mer** : les documents définitifs arrivent. On demande le RFCV sans attendre le navire.
+  4. **Arrivée** : le conteneur est déchargé. Le compteur des jours gratuits démarre, selon le contrat de la
+     compagnie.
+  5. **Déclaration** : le commissionnaire agréé dépose la déclaration en détail. Elle s'appuie sur la valeur
+     du RFCV.
+  6. **Paiement et contrôle** : les droits et taxes sont réglés. La douane peut contrôler les papiers, passer
+     le conteneur au scanner ou l'ouvrir.
+  7. **Bon à enlever** : la sortie est autorisée. La compagnie doit aussi avoir donné son accord et reçu ce
+     qu'on lui doit.
+  8. **Livraison** : le camion livre, puis rapporte le conteneur vide.
+  Retenez surtout les étapes 3 et 4. Un RFCV demandé tôt, c'est un conteneur qui sort tôt.
+  ## Où lire tout cela dans Odoo
+  **Odoo n'a pas d'application de transit.** Les achats, le stock et la comptabilité sont natifs, mais le
+  dossier d'importation, lui, se construit. Chaque client peut donc avoir un écran différent.
+
+  Dans nos exercices, vous utilisez une petite application créée pour la formation. Le menu **Transit**
+  contient quatre listes : **Dossiers**, **Conteneurs**, **Documents** et **Frais**.
+  1. Ouvrez **Transit › Dossiers**, puis un dossier. En haut à droite, une barre montre l'état : *Ouvert*, *En
+     mer*, *Arrivé au port*, *En douane*, *Bon à enlever*, *Livré*, *Clos*.
+  2. Au centre, lisez le client, la marchandise, le navire et les dates.
+  3. Dans l'onglet **Documents**, chaque ligne porte un type et un état : *Attendu*, *Reçu* ou *À corriger*.
+  4. Lisez la colonne **Remarque**. C'est là que se trouve souvent l'explication.
+  Attention, la barre d'état est cliquable. Un clic déplace le dossier : pour consulter, regardez sans
+  cliquer.
+  ## Exemple chiffré : le prix d'un papier en retard
+  Papiers Peints Mirador attend un conteneur. Il est déchargé un lundi 7. Le contrat donne 10 jours gratuits,
+  comptés dès le lendemain : du 8 au 17.
+
+  Le RFCV a été demandé seulement le jour de l'arrivée. Il arrive le 14. La déclaration part le 15, le bon à
+  enlever tombe le 18, le camion passe le 19, et le vide revient le 20.
+
+  Du 18 au 20, cela fait **3 jours payants**. Avec une grille fictive à 35 000 FCFA par jour, l'addition est
+  de 3 × 35 000 = **105 000 FCFA**.
+
+  Si le RFCV avait été demandé cinq jours plus tôt, tout aurait glissé d'autant : vide rendu le 15, aucun
+  frais. Personne n'a fait d'erreur grave. Un papier est juste parti trop tard.
+  ## À vous de jouer
+  Votre collègue vous montre un dossier *Arrivé au port*. Les documents : facture, liste de colisage,
+  connaissement, FDI et BSC sont *Reçus*. Le RFCV est *À corriger*. La déclaration et le BAE sont *Attendus*.
+  Le client veut envoyer son camion. Que lui dites-vous, et que faut-il traiter d'abord ?
+
+  La correction : pas de camion. Le BAE manque, mais ce n'est pas la cause. Remontez la chaîne : pas de BAE
+  sans déclaration contrôlée, pas de déclaration sans RFCV. **Le document à traiter est donc le RFCV**, et la
+  remarque dit pourquoi il a été refusé.
+  ## Bonne pratique : chercher le premier maillon qui manque
+  Quand plusieurs documents manquent, ne récitez pas la liste. Cherchez le **premier** dans l'ordre du
+  parcours. C'est lui qui bloque les autres, et c'est lui qu'on peut faire avancer aujourd'hui.
+
+  Dites au client une seule action : « Nous attendons la liste de colisage corrigée. » Il sait alors quoi
+  faire.
+  ## Erreur à éviter : confondre arrivé et disponible
+  Un stagiaire voit *Arrivé au port* et répond : « Oui, votre conteneur est là, venez. » Le client paie un
+  camion et un chauffeur. À la grille, on leur refuse la sortie, faute de bon à enlever.
+
+  **Correctif** : avant de parler d'enlèvement, contrôlez toujours la ligne *Bon à enlever* dans l'onglet
+  **Documents** et la date **Bon à enlever obtenu le**.
+  ## Au client : comment lui expliquer
+  « Votre marchandise voyage avec un dossier de papiers. Certains se préparent à la commande, d'autres pendant
+  le voyage. À l'arrivée, nous déclarons à la douane, qui contrôle puis donne le bon à enlever. À partir de là
+  seulement, le camion peut venir. Plus vous nous envoyez tôt la facture et la liste de colisage définitives,
+  plus le conteneur sort vite. »
+  ## À retenir
+  - La marchandise et ses papiers voyagent en parallèle ; le plus lent des deux fixe la date de sortie.
+  - FDI à la commande, BSC depuis le pays de départ, RFCV après l'embarquement, BAE à la fin.
+  - Le BSC relève de l'Office Ivoirien des Chargeurs, le BAE de la douane ; la FDI et le RFCV passent par le
+    GUCE.
+  - Seul un commissionnaire en douane agréé dépose la déclaration en détail.
+  - *Arrivé au port* ne veut pas dire *disponible*.
+  - Odoo n'a pas d'application de transit : l'écran du dossier dépend du client.
+questions:
+  - id: q1
+    enonce: "Un client vous demande qui délivre le bon à enlever. Que répondez-vous ?"
+    choix:
+      - "La compagnie maritime, dès que le navire est à quai"
+      - "La douane, quand la déclaration a passé les contrôles"
+      - "La banque, après le paiement du fournisseur"
+      - "L'expéditeur, au moment du chargement"
+    reponse: 1
+    explication: "Le BAE est l'autorisation de sortie donnée par la douane. La compagnie a son propre accord à donner, mais ce n'est pas le BAE."
+  - id: q2
+    enonce: "Le navire est encore en mer et les documents définitifs viennent d'arriver. Quel document faut-il demander sans attendre ?"
+    choix:
+      - "Le bon à enlever"
+      - "La réservation du navire"
+      - "Le RFCV"
+      - "La quittance de la livraison"
+    reponse: 2
+    explication: "Le RFCV se demande après l'embarquement, avec les documents définitifs. Le demander pendant la traversée fait gagner des jours au port."
+  - id: q3
+    enonce: "Dans un dossier arrivé au port, le RFCV, la déclaration et le BAE ne sont pas prêts. Par quoi commencez-vous ?"
+    choix:
+      - "Par le RFCV, car les deux autres en dépendent"
+      - "Par le BAE, car c'est lui que le client réclame"
+      - "Par la livraison, pour réserver le camion"
+      - "Par les trois à la fois, l'ordre ne compte pas"
+    reponse: 0
+    explication: "La déclaration s'appuie sur le RFCV et le BAE vient après la déclaration. On traite le premier maillon qui manque."
+  - id: q4
+    enonce: "Un collègue cherche l'application « Transit » dans la liste officielle des applications d'Odoo. Que lui dites-vous ?"
+    choix:
+      - "Elle existe seulement dans l'édition Enterprise"
+      - "Elle s'appelle Inventaire en français"
+      - "Elle s'installe avec la comptabilité ivoirienne"
+      - "Elle n'existe pas : le dossier d'importation se construit selon le client"
+    reponse: 3
+    explication: "Achats, stock et comptabilité sont natifs, pas le dossier de transit. L'écran des exercices a été créé pour la formation."
+  - id: q5
+    enonce: "Qui établit normalement le bordereau de suivi de cargaison, et quand ?"
+    choix:
+      - "L'importateur, après la livraison dans son dépôt"
+      - "L'expéditeur ou son transitaire, depuis le pays de départ"
+      - "Le transporteur routier, à la sortie du port"
+      - "La douane, pendant la visite du conteneur"
+    reponse: 1
+    explication: "Le BSC accompagne le transport maritime. Il est établi au départ et relève de l'Office Ivoirien des Chargeurs."

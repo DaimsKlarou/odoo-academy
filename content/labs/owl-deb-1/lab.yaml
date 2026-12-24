@@ -1,6 +1,7 @@
 id: owl-deb-1
 module: owl
 niveau: debutant
+cible: Conf
 titre: Un compteur de colis dans l'interface avec OWL
 xp: 450
 odoo_modules: [base]

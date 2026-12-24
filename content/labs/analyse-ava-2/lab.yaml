@@ -1,0 +1,45 @@
+id: analyse-ava-2
+module: analyse
+niveau: avance
+cible: RSI
+titre: Une clinique attend son argent
+xp: 700
+odoo_modules: [l10n_ci, accountant, project, knowledge]
+versions: [19]
+
+ticket:
+  client: Clinique de l'Anse Bleue
+  commune: Port-Bouët
+  interlocuteur: M. Landry Beugré, directeur administratif
+  priorite: P2
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Nos paiements arrivent trop tard et la trésorerie est tendue. Nous facturons trois types de payeurs, chacun dans son journal : des organismes (mutuelles et assurances), des entreprises et des particuliers. J'ai demandé à un assistant d'IA. Il répond : « Les particuliers sont la cause principale de vos retards, car ils représentent 56 % des factures ouvertes. » Avant de réorganiser l'accueil, je veux que vous vérifiiez.
+    Travaillez sur les factures clients comptabilisées du 1er janvier au 30 juin 2026. La base est arrêtée au 30 juin : aucun paiement plus récent n'y figure. Il n'y a ni taxe ni avoir dans ces factures.
+    Trois informations utiles :
+    - Transit de la Baie nous a prouvé qu'elle a payé sa facture de mars en avril. Elle apparaît pourtant ouverte. Réglez ce point dans Odoo avant de calculer.
+    - Pour un organisme, le champ « Référence client » doit contenir le numéro de prise en charge, de la forme PEC-2601-0001. Sans lui, l'organisme nous renvoie la facture. Je soupçonne que l'écran est parfois validé avec un texte quelconque. N'inventez aucun numéro : comptez seulement ce qui manque.
+    - Le vendeur indiqué sur la facture est le poste qui l'a saisie, jamais une personne.
+    Écrivez une note de synthèse dans l'application Connaissances. Son titre doit contenir « Note de synthèse » et « créances ». Une page : 600 mots au plus. Sections demandées, avec ces titres : Question, Constat, Cause, Conséquence, Recommandations, Vérification de l'assistant, Limites.
+    Reprenez ces libellés mot pour mot, un par ligne, suivis de deux-points et du chiffre complet :
+    - Créances ouvertes au 30/06/2026
+    - Délai de paiement global (créances ouvertes ÷ montant facturé × 181 jours)
+    - Part des organismes dans les créances (en montant)
+    - Part des particuliers dans les créances (en montant)
+    - Factures d'organismes sans numéro valable (le nombre, payées ou non)
+    - Montant ouvert sans numéro valable (organismes)
+    - Part impayée sans numéro valable (organismes, factures de janvier à avril : montant ouvert ÷ montant facturé)
+    - Part impayée avec numéro valable (même calcul)
+    - Part du poste Accueil soir (dans le nombre de factures d'organismes sans numéro valable)
+    - Cause retenue (une phrase)
+    Enfin, transformez vos recommandations en tâches dans le projet « Plan d'action — créances » : trois au moins, chacune avec une personne assignée, une date limite entre le 1er juillet et le 30 septembre 2026, et une description qui contient « Indicateur : ». L'une d'elles doit traiter la cause.
+    Les montants sont acceptés à 0,5 % près, les délais à une journée près et les parts à un point près. Votre style n'est pas noté : seuls les chiffres, les sections, les tâches et la cohérence de la conclusion sont vérifiés automatiquement.
+
+objectifs:
+  - Corriger dans Odoo la facture payée qui reste ouverte
+  - Mesurer les créances et le délai de paiement, au total et par type de payeur
+  - Vérifier l'affirmation de l'assistant, en nombre et en montant
+  - Repérer les numéros de prise en charge vides ou remplis au hasard, sans rien inventer
+  - Démontrer la cause en comparant des factures du même âge
+  - Rédiger une note d'une page et un plan d'action dans Odoo

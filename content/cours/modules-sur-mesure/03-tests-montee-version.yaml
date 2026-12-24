@@ -1,6 +1,7 @@
 id: modules-sur-mesure-03
 module: modules-sur-mesure
 niveau: avance
+cible: Dev
 ordre: 3
 titre: Tests automatiques et montée de version
 duree_minutes: 20

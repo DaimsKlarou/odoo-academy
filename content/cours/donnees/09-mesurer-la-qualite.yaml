@@ -1,0 +1,167 @@
+id: donnees-09
+module: donnees
+niveau: intermediaire
+cible: Conf
+ordre: 9
+titre: "Mesurer la qualité : complétude, unicité, exactitude, cohérence, fraîcheur"
+duree_minutes: 30
+xp: 45
+lab: donnees-int-2
+contenu: |
+  ## Le besoin : « notre fichier est propre », vraiment ?
+  Parfumerie en gros Belle Rive possède trois agences et 1 200 fiches clients. La directrice veut lancer une
+  campagne par téléphone. Le responsable commercial assure que le fichier est propre. L'assistante répond
+  qu'il est « plein d'erreurs ». Les deux sont sincères, mais aucun n'a mesuré.
+
+  « Propre » n'est pas une mesure. Avant de nettoyer, il faut savoir de quel défaut on parle, combien de
+  fiches il touche et d'où elles viennent. Sans ce point de départ, vous ne saurez pas non plus prouver que
+  votre travail a servi.
+
+  Le chapitre « Doublons, formats, champs vides » a montré comment corriger. Ici, vous apprenez à **noter** un
+  fichier, avec des critères que n'importe qui peut recalculer.
+  ## Le mécanisme : cinq questions différentes
+  - **Complétude** : les informations nécessaires sont-elles présentes ?
+  - **Unicité** : une même réalité n'a-t-elle qu'une seule fiche ?
+  - **Exactitude** : la fiche dit-elle la vérité ? Un numéro bien écrit peut appartenir à quelqu'un d'autre.
+  - **Cohérence** : deux informations se contredisent-elles ? Un indicatif +226 avec le pays Côte d'Ivoire,
+    par exemple.
+  - **Fraîcheur** : l'information a-t-elle été vérifiée récemment ?
+
+  Ces questions sont indépendantes. Une fiche peut être complète et fausse, exacte et en double, cohérente et
+  vieille de six ans. C'est pourquoi un seul chiffre ne suffit jamais.
+  ## Définir avant de compter
+  Chaque critère s'écrit comme une fraction. Il faut donc fixer le haut, le bas et le périmètre.
+  - **Le périmètre** : quelles fiches ? Tous les contacts, ou seulement les clients actifs ? Les fournisseurs
+    et les contacts internes fausseraient le résultat.
+  - **Les champs attendus** : seulement ceux qui servent. Pour une campagne par téléphone : téléphone, ville
+    et agence. Exiger vingt champs donne une note basse et inutile.
+  - **Le seuil** : à partir de quelle date une fiche est-elle fraîche ?
+  - **Le responsable** : qui répond du résultat ?
+
+  Faites valider ces définitions par écrit. Un critère modifié en cours de route rend la comparaison avec le
+  mois suivant impossible.
+  ## Mesurer la complétude et l'unicité pas à pas
+  1. Ouvrez *Contacts*, en vue liste, et filtrez le périmètre. Notez le nombre total de fiches.
+  2. Ajoutez un **Filtre personnalisé...** avec une règle par champ attendu : *n'est pas défini*. En tête des
+     règles, choisissez **au moins un**, et non **tous**. Vous obtenez les fiches incomplètes.
+  3. Calculez : (total − incomplètes) ÷ total.
+  4. Pour l'unicité, retirez ce filtre et regroupez par **E-mail** avec **Groupe personnalisé**.
+  5. Lisez le nombre de groupes dans le compteur de pages. Retirez le groupe **Aucun** s'il existe. Divisez
+     par le nombre de fiches qui ont un e-mail.
+
+  La tentation est d'additionner les trois filtres, un par champ. Une fiche sans téléphone ni ville serait
+  alors comptée deux fois.
+  ## Mesurer la cohérence, la fraîcheur et l'exactitude
+  - **Cohérence** : écrivez la contradiction sous forme de filtre. « Téléphone contient +226 **et** pays
+    différent de Burkina Faso ». Un filtre compare un champ à une valeur, pas à un autre champ. Pour comparer
+    deux champs, exportez la liste et faites le test dans le tableur.
+  - **Fraîcheur** : il faut une date de vérification. Le champ **Mis à jour le** ne convient pas : une simple
+    modification en lot le remet à aujourd'hui, sans que personne ait rien vérifié. Demandez un champ de date
+    dédié, par exemple « Vérifiée le ».
+  - **Exactitude** : Odoo ne peut pas la calculer. Il ignore la vérité. On tire un **échantillon**, on
+    appelle, on compare et on compte les écarts.
+
+  Pour l'échantillon, posez une étiquette sur les fiches tirées et une seconde sur celles qui sont fausses. Le
+  calcul se refait ainsi à tout moment.
+  ## Exemple chiffré : la note de Belle Rive
+  Sur 1 200 fiches clients actives :
+  - incomplètes : 150, donc complétude = 1 050 ÷ 1 200 = 87,5 % ;
+  - adresses e-mail différentes : 1 164, donc unicité = 1 164 ÷ 1 200 = 97,0 % ;
+  - échantillon de 50 appels, 5 fiches fausses : exactitude = 45 ÷ 50 = 90,0 % ;
+  - contradictions : 24, donc cohérence = 1 176 ÷ 1 200 = 98,0 % ;
+  - fiches vérifiées depuis un an : 780, donc fraîcheur = 780 ÷ 1 200 = 65,0 %.
+
+  La campagne peut-elle partir ? Pas encore. Le problème n'est pas celui que l'assistante croyait. Les
+  doublons sont rares, mais une fiche sur trois n'a pas été vérifiée depuis plus d'un an.
+  ## Chercher où naissent les défauts
+  Une note globale dit s'il y a un problème. Le **découpage** dit où il se trouve. Regroupez les 150 fiches
+  incomplètes par agence :
+  - agence A : 20 sur 400, soit 95 % de complétude ;
+  - agence B : 90 sur 300, soit 70 % ;
+  - agence C : 40 sur 500, soit 92 %.
+
+  L'agence B possède un quart des fiches et 60 % des défauts (90 ÷ 150). Avant de parler de négligence, allez
+  voir. À l'agence B, la saisie se fait peut-être au comptoir, avec dix clients qui attendent. Regroupez aussi
+  par mois de création : un défaut qui commence en mars désigne souvent un changement survenu en mars.
+
+  Utilisez ce découpage pour aider une équipe, jamais pour publier un classement de personnes.
+  ## Les pièges de la mesure
+  - **L'échantillon choisi** : prendre les cinquante premiers clients de la liste, c'est mesurer les noms en
+    A. Tirez-les dans chaque agence, sans choisir.
+  - **L'échantillon trop petit** : 50 appels donnent une estimation, pas une certitude. Écrivez toujours « 90
+    % sur 50 fiches contrôlées ».
+  - **Les fiches archivées** : la liste ne les montre pas par défaut. Gardez la même règle chaque mois.
+  - **La mesure après coup** : notez les cinq valeurs **avant** toute correction. Une fois le fichier nettoyé,
+    le point de départ est perdu.
+  ## À vous de jouer
+  Une agence a 240 clients. 18 n'ont pas de téléphone, 12 n'ont pas de ville, et 6 de ces fiches n'ont ni l'un
+  ni l'autre. Quelle est la complétude sur ces deux champs ?
+
+  La correction : 18 + 12 − 6 = 24 fiches incomplètes. La complétude vaut 216 ÷ 240 = **90 %**. Celui qui
+  additionne 18 et 12 trouve 87,5 % et compte six fiches deux fois. Dans Odoo, le filtre réglé sur **au moins
+  un** donne directement 24.
+  ## Bonne pratique : une carte par critère, relue chaque mois
+  Pour chaque critère, écrivez sa définition, le filtre utilisé, le périmètre, le seuil et le responsable.
+  Enregistrez le filtre en favori partagé. La raison : le mois suivant, une autre personne refait la mesure en
+  dix minutes et obtient un chiffre comparable.
+  ## Erreur à éviter : la note moyenne
+  La moyenne des cinq critères de Belle Rive vaut (87,5 + 97 + 90 + 98 + 65) ÷ 5 = 87,5 %. Symptôme : la
+  direction lit « 87,5 %, c'est bien » et lance la campagne sur un tiers de fiches jamais revues. Correctif :
+  présentez les cinq valeurs côte à côte et commentez la plus faible, en disant ce qu'elle empêche de faire.
+  ## Au client : comment lui expliquer
+  « Votre fichier n'est ni propre ni sale. Il a cinq notes. Les doublons sont rares, vos équipes ont bien
+  travaillé. En revanche, une fiche sur trois n'a pas été vérifiée depuis un an, et six défauts sur dix
+  viennent de l'agence B. Je vous propose de commencer par là, puis de refaire la même mesure dans un mois. »
+  ## À retenir
+  - Cinq critères, cinq questions, cinq résultats : jamais une moyenne.
+  - Une fraction demande un périmètre, des champs attendus, un seuil et un responsable.
+  - Une fiche à deux champs vides ne compte qu'une fois.
+  - L'exactitude se mesure sur un échantillon, en allant vérifier.
+  - **Mis à jour le** ne prouve pas qu'une fiche a été vérifiée.
+  - On mesure avant de corriger, puis on découpe pour trouver l'origine.
+questions:
+  - id: q1
+    enonce: "Une fiche contient un téléphone bien écrit, mais il appartient à une autre personne. Quel critère est en cause ?"
+    choix:
+      - "La complétude"
+      - "La cohérence"
+      - "L'unicité"
+      - "L'exactitude"
+    reponse: 3
+    explication: "Le champ est rempli et bien formé, rien ne se contredit dans la fiche. Seule une vérification auprès du client révèle l'erreur."
+  - id: q2
+    enonce: "Sur 500 fiches, 40 n'ont pas d'e-mail, 30 n'ont pas de ville et 10 n'ont ni l'un ni l'autre. Quelle est la complétude sur ces deux champs ?"
+    choix:
+      - "86 %"
+      - "88 %"
+      - "90 %"
+      - "84 %"
+    reponse: 1
+    explication: "40 + 30 − 10 = 60 fiches incomplètes. (500 − 60) ÷ 500 = 88 %. Additionner sans retirer les 10 communes les compterait deux fois."
+  - id: q3
+    enonce: "Vous mesurez la fraîcheur avec « Mis à jour le ». Hier, un collègue a changé le vendeur de 800 fiches en lot. Que se passe-t-il ?"
+    choix:
+      - "Les 800 fiches paraissent fraîches alors que personne ne les a vérifiées"
+      - "Rien, ce champ ne bouge que si le téléphone change"
+      - "Les 800 fiches passent dans les archives"
+      - "La date affichée devient celle de la création"
+    reponse: 0
+    explication: "Toute écriture met ce champ à jour. Il faut une date de vérification dédiée, remplie par la personne qui a contrôlé."
+  - id: q4
+    enonce: "L'agence Nord a 60 fiches incomplètes sur 600, l'agence Sud 45 sur 150. Où commencez-vous ?"
+    choix:
+      - "Au Nord, elle a le plus de fiches incomplètes"
+      - "Partout à la fois, avec la même consigne"
+      - "Au Sud : 30 % de ses fiches sont incomplètes, contre 10 % au Nord"
+      - "Nulle part, la moyenne générale est correcte"
+    reponse: 2
+    explication: "La part compte autant que le nombre : 45 ÷ 150 = 30 %. Un taux trois fois plus élevé signale une cause locale à comprendre."
+  - id: q5
+    enonce: "Le client demande une seule note de qualité, « pour aller vite ». Que répondez-vous ?"
+    choix:
+      - "La moyenne des cinq critères"
+      - "Les cinq valeurs, avec un commentaire sur la plus faible et ce qu'elle empêche"
+      - "La meilleure des cinq, pour encourager l'équipe"
+      - "Seulement la complétude, la plus facile à calculer"
+    reponse: 1
+    explication: "Une moyenne cache le critère qui bloque. Une fraîcheur de 65 % disparaît derrière quatre bons résultats."

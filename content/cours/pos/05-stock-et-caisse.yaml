@@ -1,6 +1,7 @@
 id: pos-05
 module: pos
 niveau: intermediaire
+cible: Jr
 ordre: 5
 titre: "Stock et caisse : emplacement, sorties de stock et réassort"
 duree_minutes: 25

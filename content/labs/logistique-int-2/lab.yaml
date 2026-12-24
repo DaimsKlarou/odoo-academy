@@ -1,0 +1,36 @@
+id: logistique-int-2
+module: logistique
+niveau: intermediaire
+cible: Conf
+titre: "Stock théorique et stock réel divergents : mener l'enquête"
+xp: 550
+odoo_modules: [l10n_ci, stock, sale_management, purchase]
+versions: [19]
+
+ticket:
+  client: Cash Beauté de Blockhauss
+  commune: Cocody
+  interlocuteur: Mme Rosine Tanoh, responsable du dépôt
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Nous avons tout compté le samedi 14/11/2026, dépôt fermé, à deux personnes. Rien n'a bougé depuis. Voici ce qu'il y a vraiment en rayon :
+    - Lait de corps karité 400 ml : 288
+    - Savon noir 250 g : 280
+    - Crème visage 50 ml : 110
+    - Crème visage 100 ml : 54
+    - Huile de coco 200 ml : 130
+    - Parfum d'intérieur 100 ml : 30
+    - Gel douche 500 ml : 80
+    Odoo ne dit pas la même chose. L'an dernier, on a simplement remplacé les chiffres, et les écarts sont revenus en un mois. En plus, nous facturons les quantités livrées et nous payons les quantités reçues : une erreur de stock devient une erreur de facture.
+    Cette fois, je veux que chaque écart soit corrigé là où l'erreur est née : les commandes de nos clients et de notre fournisseur doivent dire ce qui a vraiment été livré et reçu. Les équipes notent ce qu'elles savent en bas de chaque bon.
+    Un ajustement d'inventaire ne sera accepté que si rien n'explique l'écart, ou pour annuler un ajustement qui n'aurait pas dû exister. Son motif dira toujours quel comptage est en cause (sa date suffit).
+    Dernier point : un vendeur affirme qu'il manque 30 gels douche. Vérifiez avant de toucher à quoi que ce soit.
+
+objectifs:
+  - Retrouver, dans l'historique des mouvements, la cause de chaque écart
+  - Corriger le document en erreur, pour que commandes de vente et d'achat redeviennent justes
+  - Réserver l'ajustement d'inventaire à l'écart que rien n'explique, avec un motif daté
+  - Annuler l'ajustement passé à tort
+  - Ne pas corriger un stock qui est juste

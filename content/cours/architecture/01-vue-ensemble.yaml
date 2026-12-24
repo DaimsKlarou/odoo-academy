@@ -1,6 +1,7 @@
 id: architecture-01
 module: architecture
 niveau: debutant
+cible: Stg
 ordre: 1
 titre: "Vue d'ensemble : du clic à la base de données"
 duree_minutes: 15

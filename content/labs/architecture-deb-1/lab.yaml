@@ -1,6 +1,7 @@
 id: architecture-deb-1
 module: architecture
 niveau: debutant
+cible: Conf
 titre: Remettre d'aplomb les actions planifiées et l'adresse du serveur
 xp: 350
 odoo_modules: [contacts]

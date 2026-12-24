@@ -1,0 +1,187 @@
+id: assurance-11
+module: assurance
+niveau: intermediaire
+cible: Conf
+ordre: 11
+titre: "Vie d'un sinistre : provision, offre, règlement, rejet, recours"
+duree_minutes: 30
+xp: 45
+lab: assurance-int-1
+contenu: |
+  ## Le besoin : savoir où en est chaque dossier, et ce qu'il coûtera
+  Le directeur technique pose deux questions chaque lundi : « Combien de sinistres sont ouverts ? » et «
+  Combien vont-ils nous coûter ? » On lui répond avec les règlements du mois. C'est la mauvaise réponse : le
+  plus gros dossier n'est pas encore payé.
+
+  Un sinistre vit plusieurs semaines, parfois plusieurs années. Entre la déclaration et la clôture, son coût
+  estimé change, une offre part, un tiers peut rembourser. Votre mission est de donner à chaque étape un
+  responsable, une date et une trace.
+
+  ## Le mécanisme : six états, une seule direction
+  Odoo n'a pas d'application de sinistres. Dans l'application sur mesure de nos exemples, un dossier passe par
+  ces états :
+  1. **Déclaré** : l'événement est enregistré, rien n'est promis.
+  2. **En instruction** : on réunit les pièces, on vérifie la garantie, on mandate un expert.
+  3. **Accepté** : le droit et le montant sont établis, l'offre peut partir.
+  4. **Réglé** : l'argent est versé.
+  5. **Rejeté** : la garantie ne joue pas, avec un motif écrit.
+  6. **Clos** : plus aucune action n'est attendue, ni paiement, ni recours.
+
+  « Réglé » n'est donc pas « Clos ». Un dossier payé dont on attend un recours reste à suivre.
+
+  ## La provision : estimer dès le premier jour
+  La **provision** est le coût que l'on pense encore devoir payer. Elle se saisit sur le sinistre dès
+  l'instruction, puis elle est revue à chaque information nouvelle.
+
+  Prenons le camion de Transport Gnangui, accidenté le 4 juin 2026, franchise de 100 000 FCFA :
+  - 5 juin, photos et déclaration : provision de 1 800 000 ;
+  - 18 juin, rapport de l'expert, dommage de 1 450 000 : provision ramenée à 1 450 000 - 100 000 = 1 350 000 ;
+  - 2 juillet, paiement de 1 350 000 : la provision tombe à **zéro**.
+
+  Coût total d'un dossier : déjà payé + provision. Si l'on oublie de remettre la provision à zéro, le
+  directeur lit 2 700 000 FCFA au lieu de 1 350 000. Ici, le champ est un outil de suivi. L'écriture comptable
+  des provisions suit des règles propres à l'assurance, à valider avec l'expert-comptable.
+
+  ## Instruire sans laisser dormir
+  Pour chaque dossier ouvert, trois questions : qu'attend-on ? de qui ? pour quand ? Un dossier sans réponse à
+  ces questions est un dossier oublié.
+
+  Dans notre application, un sinistre a une discussion, mais pas d'activité planifiée. Notez donc l'attente
+  dans la discussion et posez l'activité, avec sa date, sur la fiche de l'assuré dans *Contacts*. Si l'équipe
+  suit cent dossiers, demandez au développeur d'ajouter les activités au modèle des sinistres : c'est une
+  petite évolution, très rentable.
+
+  Des délais existent dans les textes selon la branche. En incendie, par exemple, l'article 46 du code CIMA
+  donne à l'assuré un droit d'agir si l'expertise n'est pas finie trois mois après la remise de l'état des
+  pertes. Les blessures causées par un véhicule suivent une procédure d'offre à part. Faites valider la liste
+  des délais par un juriste.
+
+  ## L'offre, puis le règlement
+  L'offre dit à l'assuré ce qu'il recevra et pourquoi. Elle contient le dommage retenu, chaque étape du calcul
+  dans l'ordre du contrat, l'indemnité, le reste à charge, et la façon de répondre.
+
+  Une offre refusée ne s'efface pas. Notez le refus, les arguments et la nouvelle pièce, puis recalculez. Si
+  l'expertise est contestée, suivez la voie prévue au contrat.
+
+  Une fois l'offre acceptée, il faut payer une seule fois, et la bonne personne :
+  1. Vérifiez l'accord écrit et l'état « Accepté ».
+  2. Vérifiez à qui l'on paie : l'assuré, un garage, une clinique, un tiers lésé ou un créancier.
+  3. Cherchez un paiement existant avec le même numéro de sinistre.
+  4. Créez le paiement dans *Comptabilité › Fournisseurs › Paiements*, avec ce numéro en mémo, et
+     confirmez-le.
+  5. Sur le sinistre : indemnité, date de règlement, état « Réglé », provision à zéro.
+
+  Si le garage est payé directement, sa facture s'enregistre comme facture fournisseur, et l'assuré lui règle
+  la franchise. Le traitement de la TVA est à valider avec l'expert-comptable.
+
+  ## Rejeter, c'est expliquer
+  « Votre dossier ne rentre pas dans nos conditions » n'est pas un motif. Un rejet utile tient en quatre
+  phrases : le fait constaté, la clause du contrat, le lien entre les deux, et la voie de contestation.
+
+  Exemple : « Le vol a eu lieu le 9 mars. Votre garantie Vol exige une porte fermée à clé, à l'article 12 de
+  vos conditions. La déclaration indique que la porte était ouverte. Vous pouvez contester par écrit et
+  joindre toute pièce nouvelle. »
+
+  Prudence avec les déclarations tardives. D'après l'article 20 du code CIMA, une clause de déchéance pour
+  retard ne peut être opposée que si l'assureur prouve un préjudice, et jamais en cas de force majeure. Un
+  rejet automatique « hors délai » est donc risqué : passez par un juriste.
+
+  Remplissez *Motif du rejet*, remettez la provision à zéro, et faites relire par une seconde personne.
+
+  ## Le recours : récupérer auprès du responsable
+  L'assureur qui a payé peut se retourner contre le tiers responsable, **jusqu'à la somme versée** : c'est la
+  subrogation de l'article 42 (à faire valider). En assurance de personnes, l'article 57 l'écarte en principe
+  après le versement de la somme assurée.
+
+  Pour le camion, l'autre conducteur est responsable à 70 %. L'assureur a payé 1 350 000 et réclame 70 %, soit
+  945 000 FCFA. Son coût net devient 1 350 000 - 945 000 = **405 000 FCFA**. La franchise de 100 000 reste une
+  perte de l'assuré : précisez qui la réclame, et comment.
+
+  Tant que l'argent n'est pas reçu, on ne déduit rien du coût. Un recours espéré n'est pas une recette.
+  Demandez aussi à l'assuré de ne signer aucun abandon de réclamation : il pourrait faire perdre ce recours.
+
+  ## Clôturer et rouvrir
+  Avant « Clos », vérifiez : montant payé et inscrit, provision nulle, recours terminé ou abandonné par écrit,
+  courrier envoyé. Un dossier peut être rouvert si une pièce nouvelle arrive. On repart alors de
+  l'instruction, avec une note datée et une nouvelle provision.
+
+  Gardez en tête la prescription : deux ans en règle générale, dix ans dans certains contrats de personnes
+  (article 28, à faire valider). Un dossier rejeté n'est donc pas un dossier à supprimer.
+
+  ## À vous de jouer
+  Trois dossiers sont ouverts : A, payé 600 000, provision 0, recours de 200 000 en cours. B, en instruction,
+  provision 2 400 000. C, payé 900 000, provision restée à 900 000. Quel est le coût estimé du portefeuille,
+  et que corrigez-vous ?
+
+  La correction : A coûte 600 000 tant que le recours n'est pas encaissé. B coûte 2 400 000. La provision de C
+  doit être remise à zéro : il coûte 900 000. Total : **3 900 000 FCFA**, et non 4 800 000. Le dossier A reste
+  « Réglé », pas « Clos ».
+
+  ## Bonne pratique : une revue courte des dossiers âgés
+  Chaque semaine, ouvrez *Assurance › Sinistres*, écartez les dossiers clos et triez par date de survenance.
+  Traitez les dix plus anciens : une action, un nom, une date. La raison : un dossier vieillit en silence, et
+  la première alerte ne doit pas venir de l'assuré.
+
+  ## Erreur à éviter : changer l'état sans laisser de trace
+  Un gestionnaire clique sur « Rejeté », puis revient à « Accepté » après un appel. Symptôme : trois mois plus
+  tard, personne ne sait qui a décidé, car cette application n'enregistre pas seule les changements d'état.
+  Correctif : une note à chaque décision, puis l'activation du suivi sur le champ État par l'administrateur.
+
+  ## Au client : comment lui expliquer
+  « Votre dossier passe par quatre étapes : déclaration, vérification, offre, paiement. Vous êtes à la
+  deuxième. Il nous manque le devis du garage. Dès sa réception, nous vous envoyons une offre avec le détail
+  du calcul, et vous pourrez l'accepter ou la discuter. »
+
+  ## À retenir
+  - La provision est ce qui reste à payer : on la révise, puis on la remet à zéro.
+  - Coût d'un dossier = déjà payé + provision, moins les recours encaissés.
+  - « Réglé » et « Clos » sont deux états différents.
+  - Un rejet cite un fait, une clause, et une voie de contestation.
+  - Le recours est limité à ce que l'assureur a payé.
+  - Chaque décision laisse une note datée.
+questions:
+  - id: q1
+    enonce: "L'expert fixe le dommage à 1 200 000 FCFA, franchise 150 000. La provision était de 2 000 000 et rien n'est payé. Que devient-elle ?"
+    choix:
+      - "Elle reste à 2 000 000 jusqu'au paiement"
+      - "Elle passe à 1 200 000"
+      - "Elle passe à 1 050 000"
+      - "Elle passe à zéro"
+    reponse: 2
+    explication: "La provision suit la meilleure estimation de ce qui reste à payer : 1 200 000 - 150 000."
+  - id: q2
+    enonce: "Un sinistre payé 800 000 FCFA garde une provision de 800 000. Quelle est la conséquence ?"
+    choix:
+      - "Son coût est compté deux fois dans le suivi"
+      - "L'assuré sera payé deux fois automatiquement"
+      - "Le recours devient impossible"
+      - "Aucune, la provision est un historique"
+    reponse: 0
+    explication: "Coût = payé + provision, donc 1 600 000 au lieu de 800 000. La provision revient à zéro au paiement."
+  - id: q3
+    enonce: "Un assuré déclare son sinistre trois jours après la limite du contrat. Que recommandez-vous ?"
+    choix:
+      - "Rejeter sans explication"
+      - "Rejeter en citant seulement la date"
+      - "Payer sans instruire"
+      - "Instruire, chercher si le retard a causé un préjudice et consulter le juriste"
+    reponse: 3
+    explication: "D'après l'article 20, à faire valider, la déchéance suppose un préjudice prouvé par l'assureur."
+  - id: q4
+    enonce: "L'assureur a versé 2 000 000 FCFA. Le tiers est responsable à 60 %, son assureur promet de payer. Quel coût net affichez-vous aujourd'hui ?"
+    choix:
+      - "800 000 FCFA"
+      - "2 000 000 FCFA"
+      - "1 200 000 FCFA"
+      - "0 FCFA"
+    reponse: 1
+    explication: "Un recours promis n'est pas encaissé. Le coût net passera à 800 000 à la réception de 1 200 000."
+  - id: q5
+    enonce: "Le garage est payé, l'assuré est satisfait, un recours est en cours contre l'autre conducteur. Quel état choisir ?"
+    choix:
+      - "Clos"
+      - "En instruction"
+      - "Réglé"
+      - "Rejeté"
+    reponse: 2
+    explication: "Une action reste attendue : le dossier est réglé mais pas clos."

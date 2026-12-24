@@ -1,0 +1,175 @@
+id: ventes-15
+module: ventes
+niveau: intermediaire
+cible: Conf
+ordre: 15
+titre: "Dépôt chez le client (consignation)"
+duree_minutes: 30
+xp: 45
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : vendre ce qui est déjà chez le client
+  Huiles du Bélier place ses bidons dans des supérettes. La supérette ne paie rien à la livraison : elle paie
+  ce qu'elle a vendu, à la fin du mois. Le reste appartient toujours à Huiles du Bélier.
+
+  Sans méthode, deux mauvaises solutions apparaissent. Soit on facture tout au départ, et l'on corrige chaque
+  mois avec des avoirs. Soit on ne note rien, et personne ne sait combien de bidons dorment dans vingt
+  magasins.
+
+  Le besoin tient en trois phrases. La marchandise change de lieu, pas de propriétaire. La vente naît du
+  comptage. Et le dépôt doit rester visible, magasin par magasin.
+
+  Ce sujet diffère du matériel prêté, comme une vitrine ou une fontaine : ici, les articles sont destinés à
+  être vendus, et ils ne sont pas suivis un par un.
+
+  ## Le faux ami : le réglage « Consignation »
+  Dans les paramètres de l'Inventaire, une case s'appelle **Consignation**. Elle sert à indiquer un
+  **propriétaire** sur du stock, c'est-à-dire à garder chez vous des articles qui appartiennent à quelqu'un
+  d'autre.
+
+  C'est la situation inverse. Pour Huiles du Bélier, la case est inutile. Pour la supérette, si elle utilisait
+  Odoo, elle aurait du sens. Demandez toujours : « À qui appartient la marchandise, et chez qui se
+  trouve-t-elle ? » avant d'ouvrir les paramètres.
+
+  ## Le montage retenu
+  Odoo n'a pas d'écran « dépôt-vente ». On l'assemble avec des briques standard, testées ensemble sur Odoo 19.
+  - Un emplacement **interne** par client, regroupé sous un emplacement virtuel « Dépôts clients », placé
+    **hors** de l'entrepôt.
+  - Un type d'opération « Mise en dépôt », de type transfert interne.
+  - Un type d'opération « Vente en dépôt », de type livraison.
+  - Une **route** par client, choisie sur la ligne de commande, qui prend la marchandise dans son dépôt.
+  Pourquoi hors de l'entrepôt ? Parce que les bidons confiés ne doivent pas être promis à un autre client.
+  Pourquoi interne ? Parce qu'ils restent à nous, donc dans la valeur de notre stock.
+
+  ## Configuration pas à pas
+  1. Dans **Inventaire › Configuration › Paramètres**, activez les **Emplacements de stockage** et les
+     **Routes en plusieurs étapes**.
+  2. Dans **Emplacements**, créez « Dépôts clients », de type **Virtuel**, sans emplacement parent. Créez
+     dessous un emplacement **Interne** par supérette.
+  3. Dans **Types d'opérations**, créez « Mise en dépôt » et « Vente en dépôt », avec une séquence propre à
+     chacun.
+  4. Dans **Routes**, créez « Vente supérette Palmier ». Rendez-la sélectionnable dans les lignes de ventes,
+     et pas sur les produits.
+  5. Ajoutez une règle : action **Tirer depuis**, origine le dépôt de la supérette, destination l'emplacement
+     des clients, type « Vente en dépôt », méthode **Prendre dans le stock**.
+  Au-delà d'une trentaine de clients, créer une route par client devient lourd. Il faut alors chiffrer un
+  petit développement qui choisit le dépôt d'après le client.
+
+  ## Le cycle du mois
+  1. **Mettre en dépôt.** Un transfert « Mise en dépôt », du stock vers la supérette. La supérette signe le
+     bon.
+  2. **Compter.** En fin de mois, le commercial compte avec le gérant, et les deux signent la feuille.
+  3. **Vendre.** On crée une commande pour la quantité vendue, avec la route de la supérette sur la ligne. La
+     livraison sort du dépôt : on la valide.
+  4. **Facturer.** La facture suit la livraison, comme pour toute vente.
+  5. **Compléter ou reprendre.** Un nouveau transfert remet du stock, ou un transfert inverse ramène les
+     invendus.
+  La quantité vendue se calcule ainsi : dépôt au début + mises en dépôt − reprises − comptage.
+
+  ## Exemple chiffré : un mois à la supérette Palmier
+  Le stock est de 200 bidons, au coût de 3 000 FCFA, soit 600 000 FCFA. On en dépose 60.
+
+  Après la mise en dépôt, notre essai montre : 140 disponibles dans l'entrepôt, 60 au dépôt, et une valeur
+  totale toujours de **600 000 FCFA**. Aucune vente, aucune charge : la marchandise a seulement bougé.
+
+  Fin du mois, il reste 15 bidons. Vendus : 60 − 15 = **45**. La commande de 45 à 5 000 FCFA fait 225 000 hors
+  taxes, soit 265 500 FCFA avec 18 % de TVA. Après la livraison, il reste 140 bidons à l'entrepôt et 15 au
+  dépôt. La valeur du stock est de 155 × 3 000 = **465 000 FCFA**. La marge du mois : 45 × (5 000 − 3 000) =
+  90 000 FCFA.
+
+  ## Quand le comptage ne tombe pas juste
+  Le gérant dit avoir vendu 42 bidons, mais il en manque 45. Les trois autres sont volés, cassés ou offerts.
+  Qui les paie ? La réponse n'est pas dans Odoo : elle doit figurer dans le contrat de dépôt.
+  - Le client répond des manquants : on facture 45.
+  - Le fournisseur les supporte : on facture 42, et l'on enregistre 3 au rebut, depuis l'emplacement du dépôt.
+  Le contrat de dépôt, la responsabilité en cas de vol, l'assurance et le moment où la vente est réalisée sont
+  à valider avec le juriste et l'expert-comptable.
+
+  Autre alerte : si vous commandez plus que le dépôt ne contient, Odoo ne réserve que ce qui existe. Dans
+  notre essai, une vente de 30 sur un dépôt de 15 n'en a réservé que 15. C'est un bon signal : le comptage, ou
+  la mise en dépôt, a été mal saisi.
+
+  ## L'autre montage : un entrepôt par dépôt
+  On peut créer un **entrepôt** pour un gros client. Le vendeur le choisit alors sur la commande, sans route
+  particulière, et le réapprovisionnement peut se piloter à part. En contrepartie, chaque entrepôt apporte ses
+  propres types d'opérations et alourdit les écrans.
+
+  Repère simple : quelques gros dépôts, avec leur propre réassort, justifient un entrepôt chacun. Beaucoup de
+  petits dépôts justifient des emplacements.
+
+  ## À vous de jouer
+  Une boutique avait 24 bidons en dépôt le 1er. Elle en a reçu 36 le 12, en a rendu 6 abîmés le 20, et il en
+  reste 19 le 31. Combien facturez-vous, et quels documents devez-vous trouver dans Odoo ?
+
+  La correction : 24 + 36 − 6 − 19 = **35** vendus. À 5 000 FCFA : 175 000 hors taxes. Dans Odoo : une mise en
+  dépôt de 36, un transfert de reprise de 6, une commande de 35 avec la route de la boutique, sa livraison
+  validée et sa facture. L'emplacement de la boutique doit afficher 19. S'il affiche autre chose, un document
+  manque : cherchez-le avant de corriger l'inventaire.
+
+  ## Bonne pratique : un comptage signé, à date fixe
+  Le comptage signé est la pièce qui justifie la vente. Fixez un jour, une feuille unique, deux signatures, et
+  joignez la feuille à la commande. Tournez les commerciaux : la même personne ne devrait pas toujours
+  déposer, compter et encaisser.
+
+  ## Erreur à éviter : livrer le dépôt par une commande de vente
+  Avec une commande normale, la mise en dépôt sort du stock et devient « à facturer ». La valeur des bidons
+  quitte vos livres alors que vous en êtes toujours propriétaire, et un collègue finit par facturer les 60.
+  Une mise en dépôt est un **transfert**, jamais une commande.
+
+  ## Au client : comment lui expliquer
+  « Vos bidons chez la supérette sont encore à vous : Odoo les compte chez elle, avec leur valeur. La vente
+  commence le jour du comptage. Chaque mois, vous savez ce qui a été vendu, ce qui reste, et où. »
+
+  ## À retenir
+  - Le réglage **Consignation** concerne la marchandise des autres chez vous, pas l'inverse.
+  - Un emplacement interne par client, hors de l'entrepôt : la valeur reste, la disponibilité baisse.
+  - Mise en dépôt par transfert ; vente par commande, avec la route du dépôt sur la ligne.
+  - Vendu = début + dépôts − reprises − comptage.
+  - Les manquants se règlent par le contrat, à valider avec le juriste.
+  - Une route par client convient à quelques dizaines de dépôts, pas à des centaines.
+questions:
+  - id: q1
+    enonce: "Un grossiste garde dans son dépôt des articles qui appartiennent à son fournisseur. Quel outil d'Odoo correspond ?"
+    choix:
+      - "Une route sur la ligne de commande"
+      - "Le réglage **Consignation**, avec un propriétaire sur le stock"
+      - "Un emplacement par client hors de l'entrepôt"
+      - "Une commande de vente ordinaire"
+    reponse: 1
+    explication: "Ce réglage gère le stock d'autrui chez soi ; le dépôt chez le client est la situation inverse."
+  - id: q2
+    enonce: "Après une mise en dépôt de 60 bidons, la comptable s'inquiète : la valeur du stock n'a pas changé. Que lui dites-vous ?"
+    choix:
+      - "Il faut passer une écriture de vente"
+      - "Le transfert a échoué"
+      - "Il faut facturer immédiatement"
+      - "C'est normal : les bidons ont changé de lieu, mais ils nous appartiennent toujours"
+    reponse: 3
+    explication: "L'emplacement du dépôt est interne : la marchandise reste dans la valeur du stock jusqu'à la vente."
+  - id: q3
+    enonce: "Dépôt au début : 40. Déposés : 30. Repris : 5. Comptés : 22. Combien facturez-vous ?"
+    choix:
+      - "43"
+      - "48"
+      - "53"
+      - "22"
+    reponse: 0
+    explication: "40 + 30 − 5 − 22 = 43 articles vendus."
+  - id: q4
+    enonce: "Le vendeur crée la commande du mois, mais la livraison prend les bidons dans l'entrepôt principal. Qu'a-t-il oublié ?"
+    choix:
+      - "Le prix de vente"
+      - "La signature du client"
+      - "La route du dépôt sur la ligne de commande"
+      - "Le comptage physique"
+    reponse: 2
+    explication: "Sans la route, la commande suit le chemin habituel et réserve dans le stock de l'entrepôt."
+  - id: q5
+    enonce: "Le contrat dit que le fournisseur supporte les bidons volés. Il en manque 3 au comptage, en plus des 50 vendus. Que faites-vous ?"
+    choix:
+      - "Facturer 53 et prévenir plus tard"
+      - "Facturer 50 et mettre 3 au rebut depuis l'emplacement du dépôt"
+      - "Ne rien enregistrer"
+      - "Refaire une mise en dépôt de 3"
+    reponse: 1
+    explication: "La vente porte sur 50 ; la perte est enregistrée à part, à l'endroit où elle a eu lieu."

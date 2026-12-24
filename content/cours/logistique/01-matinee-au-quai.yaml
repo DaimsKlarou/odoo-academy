@@ -1,0 +1,175 @@
+id: logistique-01
+module: logistique
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Une matinée au quai : prioriser, compter, signaler un écart"
+duree_minutes: 20
+xp: 30
+lab: logistique-deb-1
+contenu: |
+  ## Le besoin : tout arrive en même temps
+  Il est 8 heures chez Épices et Grains d'Abobo, un grossiste. Un car part pour Bouaké à 9 heures. Un camion
+  de riz attend d'être déchargé. Deux restaurants veulent les mêmes sacs d'arachide. Et un préparateur annonce
+  qu'il manque des cartons dans le rayon.
+
+  Le responsable est en réunion. C'est vous qui tenez le quai. Votre travail n'est pas de courir plus vite :
+  c'est de choisir l'ordre, de compter juste et de laisser une trace.
+
+  Les gestes de base sont expliqués dans « Préparer, emballer et expédier une commande » et « Recevoir un
+  retour et le diriger au bon endroit ». Ici, nous apprenons à les organiser quand il y en a dix à la fois.
+  ## Le mécanisme : ce qu'Odoo sait, ce qu'il ignore
+  Pour chaque transfert, Odoo connaît la **Date planifiée**, les quantités demandées et les quantités
+  réservées. Réserver, c'est mettre de côté sur l'écran : une quantité réservée pour une commande n'est plus
+  proposée aux autres.
+
+  Odoo ignore l'heure du car, l'humeur du client et le carton tombé derrière une étagère. C'est vous qui
+  apportez ces informations. Un bon début de matinée consiste donc à rapprocher deux listes : celle de l'écran
+  et celle du quai.
+  ## Lire sa matinée en cinq minutes
+  1. Ouvrez **Inventaire › Vue d'ensemble**. Chaque carte donne le nombre de transferts à traiter, ceux **En
+     attente** et ceux **En retard**.
+  2. Cliquez sur la carte des livraisons, puis sur celle des réceptions. Triez la liste par **Date
+     planifiée**.
+  3. Ouvrez les livraisons importantes et comparez la demande et la quantité réservée. Un transfert peut être
+     **Prêt** alors qu'une partie seulement est disponible.
+  4. Notez les heures que l'écran ne donne pas : départ des cars, passage du transporteur, fermeture d'un
+     client.
+  5. Annoncez l'ordre à l'équipe, à voix haute, avant le premier carton.
+  ## Choisir l'ordre : trois questions
+  - **Qu'est-ce qui part sans nous attendre ?** Un car a une heure fixe. Un camion de livraison peut patienter
+    dix minutes.
+  - **Qu'est-ce qui bloque quelqu'un d'autre ?** Une réception qui contient l'article attendu par trois
+    commandes passe avant une réception de papier à lettres.
+  - **Qu'est-ce qui peut attendre sans dommage ?** Un transfert interne de rangement se fait à midi.
+  L'étoile à gauche de la référence d'un transfert indique une **Priorité** : *Normal* ou *Urgent*. Dans la
+  liste, les transferts étoilés remontent en premier. Une étoile sert si elle est rare. Avec quinze étoiles
+  sur vingt livraisons, il n'y a plus de priorité.
+  ## Quand deux clients veulent les mêmes sacs
+  Il y a 40 sacs d'arachide. Le premier restaurant en a réservé 30, pour la semaine prochaine. Le second en
+  veut 35 ce matin : Odoo ne peut lui en réserver que 40 − 30 = 10.
+
+  L'étoile ne suffit pas : elle ne reprend rien à une commande déjà servie. Il faut libérer, puis réserver de
+  nouveau, dans cet ordre.
+  1. Obtenez l'accord du vendeur ou du responsable. Ce n'est pas au quai de choisir quel client attendra.
+  2. Dans la liste des transferts, cochez celui qui peut attendre et cliquez sur **Annuler la réservation**.
+     La commande n'est pas annulée : elle attend.
+  3. Ouvrez le transfert pressé et cliquez sur **Vérifier la disponibilité**. Il réserve maintenant ses 35
+     sacs.
+  4. Revenez au premier et vérifiez sa disponibilité : il lui reste 40 − 35 = 5 sacs réservés sur 30.
+  Prévenez ensuite le vendeur du premier client, avec ce chiffre.
+  ## Compter une réception : à deux, à voix haute
+  Le chauffeur est pressé, et c'est normal. Mais dès que vous validez, la quantité saisie devient votre stock.
+  1. Comptez avec le chauffeur, **avant** de regarder la quantité attendue. Un compteur qui connaît la réponse
+     la trouve toujours.
+  2. Si le résultat diffère du bon, comptez une seconde fois, en commençant par l'autre bout.
+  3. Écrivez l'écart sur le bon papier, et faites-le signer.
+  4. Dans Odoo, remplacez la quantité proposée par la quantité comptée. Odoo a rempli la colonne avec la
+     quantité **attendue** : ce n'est pas un comptage.
+  5. Cliquez sur **Valider**.
+  ## Exemple chiffré : le camion de riz
+  Le bon annonce 120 sacs. Vous en comptez 112, deux fois. Il manque 120 − 112 = 8 sacs.
+
+  Vous saisissez 112 et vous validez. Odoo demande quoi faire du reste. **Créer un reliquat** prépare une
+  seconde réception de 8 sacs, liée à la première : les achats savent ainsi que le fournisseur doit encore 8
+  sacs. **Aucun reliquat** clôt l'affaire : plus personne ne les attendra.
+
+  À 18 000 FCFA le sac, la différence vaut 8 × 18 000 = 144 000 FCFA. Si vous validez 120 sans regarder,
+  l'entreprise paie ces sacs, les propose à la vente, puis les cherche pendant l'inventaire.
+  ## Signaler un écart : la phrase en quatre morceaux
+  Un écart non écrit n'existe pas. Ouvrez le transfert et, dans le fil de discussion, cliquez sur **Note**.
+  Écrivez toujours quatre choses :
+  - **attendu** : 120 sacs sur le bon ;
+  - **trouvé** : 112, comptés deux fois ;
+  - **avec qui** : le chauffeur, qui a signé ;
+  - **la suite proposée** : reliquat de 8 créé, les achats doivent relancer.
+  Si quelqu'un doit agir, ajoutez une **activité** à son nom, avec une date. Une note informe, une activité
+  réclame une réponse. Joignez une photo si un emballage est abîmé.
+
+  Même méthode quand le rayon ne contient pas ce que dit l'écran. Odoo annonce 25 balais, vous en trouvez 18.
+  Ne livrez pas 25 « puisque l'écran le dit ». Livrez 18, créez le reliquat de 7, et signalez.
+
+  Que reste-t-il dans Odoo après la livraison ? 25 − 18 = 7 balais, qui n'existent peut-être pas. C'est
+  exactement ce que le responsable doit savoir : le rayon est à recompter. Vous ne corrigez pas ce chiffre
+  vous-même. Une correction faite trop vite efface l'indice : une livraison mal saisie, une casse oubliée, un
+  carton rangé ailleurs.
+  ## À vous de jouer
+  Il est 9 heures. Vous avez quatre dossiers. Une livraison complète pour le car de 9 h 30. Une réception de
+  60 bidons d'huile, dont deux fuient. Une livraison de 20 cartons pour un client qui passe « dans la journée
+  ». Une réception de 200 sacs de riz, attendue par trois livraisons bloquées. Dans quel ordre
+  travaillez-vous, et que signalez-vous ?
+
+  La correction : le car d'abord, car il part sans vous. Puis le riz, qui débloque trois commandes. Ensuite
+  l'huile : le chauffeur doit être présent pour constater les deux bidons, donc demandez-lui de patienter et
+  photographiez-les tout de suite. Enfin le client qui passera dans la journée. Vous signalez les bidons par
+  une note sur la réception, avec la photo et l'accord du chauffeur, et vous demandez au responsable s'il faut
+  les accepter ou les refuser.
+  ## Bonne pratique : fermer la matinée à midi
+  Avant la pause, reprenez **Inventaire › Vue d'ensemble**. Trois vérifications suffisent : aucun transfert
+  parti sans être validé, aucun transfert validé alors que le carton est encore là, et chaque reliquat du
+  matin accompagné d'une note. Cinq minutes à midi évitent une heure de recherche le soir, quand plus personne
+  ne se souvient.
+  ## Erreur à éviter : choisir « Aucun reliquat » pour aller vite
+  La fenêtre s'affiche, le car klaxonne, on clique. Conséquence : la livraison est terminée, et les 7 balais
+  restants ne sont plus dans aucune liste. Le symptôme arrive une semaine plus tard, quand le client demande
+  la suite et que personne n'a rien à préparer. Le correctif : une nouvelle livraison, créée avec le vendeur.
+  En cas de doute, gardez toujours le reliquat : on peut l'annuler plus tard, tandis qu'un reste abandonné
+  s'oublie.
+  ## Au client : comment lui expliquer
+  « Votre quai ne perd pas de temps à cause d'Odoo, il en perd quand chacun choisit son ordre. Le matin,
+  l'écran donne la liste, le responsable donne les heures, et l'équipe suit un seul ordre. Quand un compte ne
+  tombe pas juste, on écrit ce qu'on a trouvé, tout de suite, sur le document. »
+  ## À retenir
+  - On rapproche la liste d'Odoo et les heures du quai avant de toucher un carton.
+  - D'abord ce qui part sans nous, puis ce qui bloque les autres, puis le reste.
+  - L'étoile classe les transferts, mais ne reprend pas une marchandise déjà réservée : on annule la
+    réservation, puis on vérifie la disponibilité.
+  - On compte avant de lire la quantité attendue, et on saisit ce que l'on a compté.
+  - **Créer un reliquat** garde le reste visible ; en cas de doute, c'est le bon choix.
+  - Un écart s'écrit : attendu, trouvé, avec qui, suite proposée. On ne corrige pas le stock soi-même.
+questions:
+  - id: q1
+    enonce: "Une livraison urgente attend 20 cartons. Ils sont tous réservés pour une commande de la semaine prochaine. Le responsable est d'accord pour servir l'urgence. Que faites-vous ?"
+    choix:
+      - "Vous mettez une étoile sur la livraison urgente et vous attendez"
+      - "Vous annulez la commande de la semaine prochaine"
+      - "Vous annulez la réservation du second transfert, puis vous vérifiez la disponibilité du premier"
+      - "Vous validez la livraison urgente sans réservation"
+    reponse: 2
+    explication: "Il faut d'abord libérer les cartons. La commande de la semaine prochaine reste ouverte, elle attend seulement la prochaine arrivée."
+  - id: q2
+    enonce: "Le bon annonce 80 cartons, vous en comptez 74 deux fois. Le fournisseur promet le reste demain. Que faites-vous à la validation ?"
+    choix:
+      - "Saisir 74 et créer un reliquat"
+      - "Saisir 80, puisque le reste arrive demain"
+      - "Saisir 74 et choisir « Aucun reliquat »"
+      - "Ne rien valider avant demain"
+    reponse: 0
+    explication: "80 − 74 = 6 cartons restent attendus dans le reliquat. Les 74 reçus sont disponibles tout de suite pour les livraisons."
+  - id: q3
+    enonce: "Odoo annonce 30 lampes, le rayon en contient 22. Le client en a commandé 30. Quelle est la bonne réaction ?"
+    choix:
+      - "Corriger le stock à 22, puis livrer"
+      - "Livrer 30 dans Odoo et 22 dans le carton"
+      - "Refuser toute la livraison"
+      - "Livrer 22, créer le reliquat de 8 et signaler l'écart par écrit"
+    reponse: 3
+    explication: "Le client reçoit ce qui existe, le reste demeure visible, et le responsable décide du recomptage."
+  - id: q4
+    enonce: "Quel dossier traitez-vous en premier à 8 h 45 ?"
+    choix:
+      - "Le rangement d'une allée"
+      - "La livraison complète qui part par le car de 9 heures"
+      - "Une réception de fournitures de bureau"
+      - "Un client qui passera dans l'après-midi"
+    reponse: 1
+    explication: "Le car n'attend pas. Les autres dossiers peuvent se décaler sans dommage."
+  - id: q5
+    enonce: "Laquelle de ces notes est utile au responsable qui la lira à midi ?"
+    choix:
+      - "« Problème sur la réception, à voir »"
+      - "« Le chauffeur n'était pas content »"
+      - "« Bon : 120 sacs. Comptés deux fois avec le chauffeur : 112. Reliquat de 8 créé, à relancer par les achats »"
+      - "« Réception terminée »"
+    reponse: 2
+    explication: "Attendu, trouvé, avec qui, suite proposée : le responsable peut agir sans vous rappeler."

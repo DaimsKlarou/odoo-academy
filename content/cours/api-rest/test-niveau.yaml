@@ -1,5 +1,6 @@
 module: api-rest
 niveau: debutant
+cible: Conf
 questions:
   - {id: t01, enonce: "Quelle méthode HTTP sert à créer une ressource ?", choix: ["POST", "GET", "HEAD", "OPTIONS"], reponse: 0, explication: "POST crée ou déclenche une action ; GET lit."}
   - {id: t02, enonce: "Que signifie le code 404 ?", choix: ["Accès refusé", "Ressource introuvable", "Succès", "Erreur interne"], reponse: 1, explication: "404 : la ressource demandée n'existe pas."}
@@ -16,6 +17,6 @@ questions:
   - {id: t13, enonce: "Quelle méthode XML-RPC appelle une méthode de modèle ?", choix: ["execute_kw", "call_model", "run_method", "rpc_exec"], reponse: 0, explication: "execute_kw sur /xmlrpc/2/object prend base, uid, clé, modèle, méthode, args, kwargs."}
   - {id: t14, enonce: "Que renvoie JSON-2 quand une méthode retourne un recordset ?", choix: ["Un fichier", "La liste des identifiants", "Une erreur", "Une page HTML"], reponse: 1, explication: "Le recordset est converti en liste d'identifiants."}
   - {id: t15, enonce: "Quel en-tête choisit la base quand le serveur en héberge plusieurs ?", choix: ["Host-Database", "Content-Type", "X-Odoo-Database", "Accept"], reponse: 2, explication: "X-Odoo-Database indique la base visée par l'appel JSON-2."}
-  - {id: t16, enonce: "Quelles méthodes HTTP sont idempotentes par nature ?", choix: ["POST seulement", "Aucune", "POST et PATCH", "GET, PUT et DELETE"], reponse: 3, explication: "Les rejouer donne le même résultat ; POST ne l'est pas."}
-  - {id: t17, enonce: "Pourquoi paginer une liste renvoyée par une API ?", choix: ["Pour limiter la taille des réponses et la charge du serveur", "Parce que JSON limite à 50 éléments", "Pour chiffrer les données", "Par obligation légale"], reponse: 0, explication: "Renvoyer des milliers de lignes d'un coup surcharge le serveur et le client."}
-  - {id: t18, enonce: "Quel code renvoyer après la création réussie d'une ressource REST ?", choix: ["204", "201", "302", "500"], reponse: 1, explication: "201 Created confirme la création."}
+  - {id: t16, cible: Exp, enonce: "Quelles méthodes HTTP sont idempotentes par nature ?", choix: ["POST seulement", "Aucune", "POST et PATCH", "GET, PUT et DELETE"], reponse: 3, explication: "Les rejouer donne le même résultat ; POST ne l'est pas."}
+  - {id: t17, cible: Exp, enonce: "Pourquoi paginer une liste renvoyée par une API ?", choix: ["Pour limiter la taille des réponses et la charge du serveur", "Parce que JSON limite à 50 éléments", "Pour chiffrer les données", "Par obligation légale"], reponse: 0, explication: "Renvoyer des milliers de lignes d'un coup surcharge le serveur et le client."}
+  - {id: t18, cible: Exp, enonce: "Quel code renvoyer après la création réussie d'une ressource REST ?", choix: ["204", "201", "302", "500"], reponse: 1, explication: "201 Created confirme la création."}

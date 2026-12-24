@@ -1,0 +1,167 @@
+id: crm-10
+module: crm
+niveau: intermediaire
+cible: Conf
+ordre: 10
+titre: "Droits commerciaux : qui voit quelles opportunités"
+duree_minutes: 30
+xp: 45
+lab: crm-deb-1
+contenu: |
+  ## Le besoin : protéger les portefeuilles sans bloquer l'équipe
+  Vérandas Assinia, à Port-Bouët, emploie trois vendeurs payés à la commission et une cheffe des ventes. La
+  direction dit : « Chacun doit voir ses affaires. La cheffe voit tout. Et personne n'efface rien. »
+
+  La demande paraît simple. Pourtant, dès le premier jour, un vendeur se plaint : « Je vois des affaires qui
+  ne sont pas à moi. » Un autre : « Je suis abonné à ce dossier et je ne peux pas l'ouvrir. »
+
+  Les deux comportements sont **normaux**. Ce chapitre explique les règles exactes, vérifiées avec un compte
+  par rôle.
+
+  ## Le mécanisme : trois rôles, une règle chacun
+  - **Utilisateur : mes documents seulement** : le vendeur voit ses affaires **et celles qui n'ont pas de
+    vendeur**.
+  - **Utilisateur : tous les documents** : il voit toutes les affaires, de **toutes** les équipes.
+  - **Administrateur** : il voit tout, configure le CRM, et peut supprimer.
+  Un collaborateur sans rôle Ventes n'a pas accès aux opportunités.
+
+  Deux idées fausses circulent. « Tous les documents » ne veut pas dire « tous ceux de mon équipe » : l'équipe
+  n'intervient pas. Et le titre de **chef d'équipe** ne donne aucun droit de lecture. Un chef qui a le premier
+  rôle ne voit pas les affaires de ses vendeurs.
+
+  ## Compter pour comprendre
+  Vérandas Assinia a 120 opportunités : Awa 30, Idriss 25, Mireille 35, la cheffe 20, et 10 sans vendeur.
+  Vérifions : 30 + 25 + 35 + 20 + 10 = 120.
+  - Awa, avec « mes documents seulement », voit 30 + 10 = **40**.
+  - Idriss voit 25 + 10 = **35**.
+  - Mireille voit 35 + 10 = **45**.
+  - La cheffe, avec « tous les documents », voit **120**.
+  La somme des trois vendeurs, 40 + 35 + 45 = 120, est un hasard trompeur : les 10 affaires sans vendeur sont
+  comptées trois fois, et celles de la cheffe jamais.
+
+  Voilà pourquoi le premier vendeur voyait « des affaires qui ne sont pas à lui » : elles n'étaient à
+  **personne**.
+
+  ## Régler les rôles
+  1. Ouvrez *Paramètres › Utilisateurs & Sociétés › Utilisateurs*, avec un compte administrateur.
+  2. Ouvrez l'utilisateur et son onglet des droits d'accès.
+  3. Sur la ligne **Ventes**, choisissez l'un des trois rôles.
+  4. Demandez à la personne de recharger sa page.
+  5. Vérifiez avec un compte de test du même rôle.
+  Le même choix agit sur les **devis et commandes** : un vendeur limité à ses documents ne lit pas le devis
+  d'un collègue. Il peut en revanche lire la fiche du **client**, car les contacts ne suivent pas cette règle.
+  La confidentialité des affaires n'est donc pas celle du fichier clients.
+
+  ## Ce que l'on peut faire, et ce que l'on ne peut pas
+  Dans nos essais, un vendeur limité à ses documents :
+  - **ne peut pas supprimer**, même sa propre affaire. Il la marque **Perdu** ;
+  - **peut donner** son affaire à un collègue. Dès cet instant, il ne la voit plus ;
+  - **n'accède pas** à une affaire dont il est simplement **abonné** ;
+  - **voit une activité** qui lui est confiée sur l'affaire d'un autre, sans pouvoir ouvrir l'affaire.
+  Le dernier point crée une situation absurde : on demande à Awa d'appeler un client dont elle ne peut pas
+  lire le dossier. Si vos vendeurs s'entraident souvent, le rôle « tous les documents » est plus adapté.
+
+  ## Choisir : confidentialité ou entraide
+  Posez quatre questions au client :
+  1. Les vendeurs sont-ils concurrents entre eux ?
+  2. Qui reprend les affaires pendant un congé ?
+  3. Qui distribue les affaires sans vendeur ?
+  4. La cheffe vend-elle aussi ?
+  Pour une petite équipe, « tous les documents » simplifie la vie : chacun peut répondre au client d'un
+  absent. La limitation à ses documents se justifie quand les commissions créent un vrai conflit. Elle demande
+  alors une organisation pour les congés. Faites écrire la réponse de la direction : ce choix touche à la paie
+  variable et à l'ambiance de l'équipe, pas seulement à Odoo. Le jour où un vendeur conteste, vous montrez la
+  décision, pas un réglage technique.
+
+  Voir les affaires d'une **seule équipe** n'est pas proposé en standard. Cela demande une règle d'accès sur
+  mesure, à écrire, à tester et à maintenir. Ne la promettez pas comme un simple réglage.
+
+  ## Les cas particuliers
+  - **Plusieurs sociétés** : une affaire réservée à une société est invisible pour qui n'y travaille pas, même
+    administrateur des ventes. Une affaire sans société est visible par toutes.
+  - **Départ d'un vendeur** : ses affaires restent à son nom. Réattribuez-les **avant** de désactiver son
+    compte.
+  - **Affaire perdue** : elle est archivée, mais les mêmes règles s'appliquent quand on la cherche.
+  - **Export** : le droit **Exporter** est séparé. Un vendeur qui l'a reçu peut exporter tout ce qu'il voit,
+    et rien de plus.
+
+  ## À vous de jouer
+  Mireille part en congé trois semaines. Ses 35 affaires doivent être suivies par Idriss, qui a le rôle « mes
+  documents seulement ». Que proposez-vous ?
+
+  La correction : l'abonner ne sert à rien. Lui confier des activités ne suffit pas : il ne pourrait pas
+  ouvrir les dossiers. Deux solutions tiennent. Donner temporairement à Idriss le rôle « tous les documents »,
+  avec une date de retour notée. Ou lui transférer les affaires urgentes seulement, et les rendre ensuite. La
+  seconde respecte mieux la confidentialité, mais elle modifie les statistiques par vendeur.
+
+  ## Bonne pratique : zéro affaire sans vendeur le soir
+  Les affaires sans vendeur sont visibles par tous. C'est voulu : quelqu'un doit pouvoir les prendre. Mais si
+  elles s'accumulent, la confidentialité et la réactivité souffrent. Désignez une personne qui les distribue
+  chaque jour, et mesurez : combien d'affaires sans vendeur le vendredi soir ? L'objectif est zéro. Pensez
+  aussi aux entrées automatiques, comme le site web et l'adresse e-mail de l'équipe, car ce sont elles qui
+  créent le plus de fiches sans vendeur.
+
+  ## Erreur à éviter : donner Administrateur à la cheffe des ventes
+  Symptôme : une étape disparaît, des affaires sont supprimées, le pipeline change d'aspect. La cheffe voulait
+  seulement **voir** l'équipe. Le rôle « tous les documents » suffisait. Réservez **Administrateur** à la
+  personne qui configure réellement, et prévoyez un second compte de secours. Relisez la liste des rôles deux
+  fois par an, et à chaque départ ou changement de poste.
+
+  ## Au client : comment lui expliquer
+  « Vous avez trois niveaux. Le premier voit ses affaires et celles qui attendent un vendeur. Le deuxième voit
+  tout. Le troisième règle le CRM et peut supprimer. Être chef d'équipe ou abonné à un dossier ne change pas
+  ces droits. Choisissez selon votre façon de travailler, puis testons ensemble avec un compte par rôle. »
+
+  ## À retenir
+  - « Mes documents » inclut les affaires sans vendeur.
+  - « Tous les documents » dépasse l'équipe : c'est tout.
+  - Chef d'équipe et abonné ne sont pas des droits.
+  - Seul l'administrateur des ventes supprime une affaire.
+  - Le rôle vaut aussi pour les devis, pas pour les contacts.
+  - On teste chaque rôle avec un vrai compte.
+questions:
+  - id: q1
+    enonce: "Awa a 30 affaires et le rôle « mes documents seulement ». Il existe 10 affaires sans vendeur. Combien en voit-elle ?"
+    choix:
+      - "30"
+      - "40"
+      - "10"
+      - "120"
+    reponse: 1
+    explication: "La règle laisse voir ses affaires et celles qui n'ont pas de vendeur : 30 + 10 = 40."
+  - id: q2
+    enonce: "Une cheffe d'équipe a le rôle « mes documents seulement ». Voit-elle les affaires de ses vendeurs ?"
+    choix:
+      - "Oui, grâce à son titre de cheffe"
+      - "Oui, mais en lecture seule"
+      - "Seulement celles qui sont gagnées"
+      - "Non, le titre ne donne aucun droit de lecture"
+    reponse: 3
+    explication: "La visibilité dépend du rôle Ventes, pas de l'équipe. Il lui faut « tous les documents »."
+  - id: q3
+    enonce: "Vous abonnez Idriss à l'affaire de Mireille. Il a le rôle « mes documents seulement ». Que se passe-t-il ?"
+    choix:
+      - "Il peut l'ouvrir et la modifier"
+      - "Il devient son vendeur"
+      - "Il ne peut toujours pas l'ouvrir"
+      - "Mireille perd l'accès"
+    reponse: 2
+    explication: "L'abonnement concerne les notifications. Il n'ouvre pas une affaire que la règle d'accès cache."
+  - id: q4
+    enonce: "Un vendeur « mes documents seulement » donne son affaire à une collègue. Quelle est la conséquence pour lui ?"
+    choix:
+      - "Il ne la voit plus"
+      - "Il la garde en lecture seule"
+      - "Il peut encore la supprimer"
+      - "Il devient chef d'équipe"
+    reponse: 0
+    explication: "L'affaire porte désormais un autre vendeur. La règle la lui cache dès l'enregistrement."
+  - id: q5
+    enonce: "Le client veut que chaque vendeur voie seulement les affaires de son équipe. Que répondez-vous ?"
+    choix:
+      - "C'est le rôle « tous les documents »"
+      - "Il suffit de créer deux équipes"
+      - "Ce n'est pas un choix standard : il faut une règle d'accès sur mesure, testée"
+      - "Il faut abonner chacun à toutes les affaires"
+    reponse: 2
+    explication: "Les rôles livrés ne connaissent pas l'équipe. Une règle spécifique est possible, mais elle a un coût d'entretien."

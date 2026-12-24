@@ -1,0 +1,172 @@
+id: ventes-13
+module: ventes
+niveau: debutant
+cible: Jr
+ordre: 13
+titre: "Faire signer et payer un devis en ligne"
+duree_minutes: 25
+xp: 40
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : un accord clair, sans aller-retour
+  Salons d'Ébrié fabrique des canapés sur commande. Le client dit oui au téléphone, l'atelier coupe le tissu,
+  puis le client change d'avis. Aucun papier signé, aucun acompte. La gérante veut une règle simple : pas de
+  production sans accord écrit et sans 30 % versés.
+
+  Odoo permet au client d'ouvrir son devis depuis un lien, de le signer sur son téléphone et de payer un
+  acompte. La commande se confirme alors sans ressaisie. Reste à choisir ce que l'on exige, et à savoir ce que
+  l'outil garantit vraiment.
+
+  ## Deux exigences indépendantes
+  Dans **Ventes › Configuration › Paramètres**, deux cases fixent la règle des **nouveaux** devis.
+  - **Signature en ligne** : le client signe pour accepter.
+  - **Paiement en ligne** : le client paie pour accepter. On précise alors le pourcentage d'acompte.
+  Sur chaque devis, l'onglet **Autres informations** reprend ces deux choix. Le vendeur peut donc les adapter
+  : la signature seule pour un client fidèle, la signature et le paiement pour un inconnu. L'**Expiration** du
+  devis compte aussi : après cette date, le client ne peut plus ni signer, ni payer.
+
+  Changer les paramètres ne modifie pas les devis existants. Ouvrez ceux qui sont en cours si la règle doit
+  s'y appliquer.
+
+  ## Quand la commande se confirme
+  C'est le point à maîtriser avant toute démonstration.
+  - **Signature seule** : la commande se confirme dès la signature.
+  - **Paiement seul** : elle se confirme quand le montant demandé est reçu.
+  - **Les deux** : le client signe, puis paie. La signature seule ne suffit pas, et le devis reste en attente
+    du paiement.
+  - **Aucune des deux** : le client peut lire et commenter le devis, mais c'est le vendeur qui confirme.
+  Un pourcentage à zéro n'a pas de sens : pour ne pas demander d'argent, on décoche le paiement.
+
+  ## Ce que voit le client
+  Le vendeur clique sur **Envoyer**. Le client reçoit un e-mail avec un lien, et n'a pas besoin de créer un
+  compte. Sur la page, il lit le devis, le télécharge, pose une question dans les commentaires, puis accepte.
+
+  S'il signe, son nom, la date et l'image de la signature sont enregistrés, et un PDF signé est joint à la
+  commande. Il peut aussi **refuser** le devis, en donnant une raison : le devis est alors annulé, et le motif
+  reste dans l'historique. Lisez-le, il vaut un appel.
+
+  Avant tout envoi, utilisez **Aperçu**. Vous verrez exactement la page du client, dans la même langue et avec
+  les mêmes boutons.
+
+  ## Le moyen de paiement
+  Le paiement passe par un **fournisseur de paiement**, dans **Ventes › Configuration › Paiements en ligne ›
+  Fournisseurs de paiement**. Trois familles à connaître.
+  - **Virement bancaire** : le client reçoit les coordonnées et une référence. L'argent n'arrive pas dans Odoo
+    : le devis reste au statut « Devis envoyé », et une personne confirme après avoir vu le virement sur le
+    compte.
+  - **Un prestataire en ligne** : par carte ou par un autre moyen, selon le contrat. Flutterwave, par exemple,
+    déclare accepter le franc CFA d'Afrique de l'Ouest dans le module d'Odoo.
+  - **Démo** : un faux prestataire, pour les essais.
+  Ne promettez pas un moyen de paiement mobile local avant d'avoir vérifié trois choses : le prestataire
+  l'accepte, il accepte le pays de l'entreprise, et un module existe pour cette version d'Odoo.
+
+  Un prestataire peut être désactivé, en **Mode test** ou activé. En mode test, aucun argent ne circule. Notez
+  sur votre liste de mise en service la date du passage en mode réel.
+
+  ## Exemple chiffré : un canapé à 1 000 000
+  Le devis est de 1 000 000 FCFA hors taxes. Avec 18 % de TVA : 1 180 000 FCFA. L'acompte est réglé à 30 %,
+  avec signature.
+
+  Le client signe : le devis attend toujours. Il paie 1 180 000 × 30 % = **354 000 FCFA** : la commande se
+  confirme. Il lui reste 1 180 000 − 354 000 = **826 000 FCFA**.
+
+  Notez que le pourcentage s'applique au total **toutes taxes comprises**. Un vendeur qui annonce « 300 000
+  d'acompte » en pensant au hors taxes sera contredit par la page de paiement.
+
+  Dans notre essai avec le prestataire Démo, le paiement de 354 000 a été enregistré et la commande confirmée,
+  sans aucun clic du vendeur.
+
+  ## Après le paiement
+  Le paiement est rattaché à la commande. Une option des paramètres, **Facture automatique**, crée la facture
+  dès que le paiement en ligne est confirmé. Ne l'activez pas sans l'accord du comptable : la forme de la
+  facture d'acompte et sa TVA sont à valider avec l'expert-comptable.
+
+  Pour un client qui a déjà commandé, l'action **Générer un lien de paiement** envoie une demande de règlement
+  sans refaire de devis.
+
+  ## La signature gardée après une modification
+  Voici une limite que nous avons observée sur Odoo 19. Un devis demande signature **et** paiement. Le client
+  signe, mais n'a pas encore payé. Le vendeur modifie ensuite la quantité : la signature **reste** sur le
+  devis, et Odoo n'en demande pas une nouvelle.
+
+  Le client aurait donc « signé » une quantité qu'il n'a jamais vue. La règle à enseigner : après signature,
+  on ne modifie plus. On duplique le devis, la copie n'a pas de signature, et on la renvoie.
+
+  ## À vous de jouer
+  Une menuiserie veut : un simple accord écrit sous 500 000 FCFA, un accord et 40 % au-delà. Elle n'a pas de
+  contrat avec un prestataire de paiement en ligne. Que réglez-vous, et que dites-vous ?
+
+  La correction : activez la **Signature en ligne** par défaut. Pour les gros devis, le vendeur coche aussi
+  **Paiement en ligne**, avec 40 %. Sans prestataire, publiez le **Virement bancaire**. Prévenez clairement :
+  ces commandes ne se confirmeront pas seules, une personne doit contrôler la banque puis confirmer. Pour un
+  devis de 800 000 FCFA TTC, l'acompte affiché sera de 320 000 FCFA. Un modèle de devis pour les gros montants
+  évitera les oublis.
+
+  ## Bonne pratique : faire le parcours comme le client
+  Envoyez-vous un devis d'essai et ouvrez-le sur un téléphone, avec le réseau mobile, sans être connecté à
+  Odoo. Signez, payez avec **Démo**, puis regardez la commande. Testez aussi un devis expiré et un refus. Le
+  client de votre client fera ces gestes sans vous.
+
+  ## Erreur à éviter : promettre une valeur juridique
+  « C'est signé, donc c'est inattaquable » : ne le dites pas. Odoo enregistre un nom, une image et une date.
+  La valeur de cette signature en cas de litige dépend du droit applicable et du contrat : elle est à valider
+  avec le juriste du client, surtout pour les gros montants.
+
+  ## Au client : comment lui expliquer
+  « Votre client reçoit un lien, lit, signe et paie son acompte en deux minutes. Vous ne lancez l'atelier que
+  lorsque la commande est confirmée. Et si le paiement se fait par virement, c'est vous qui donnez le feu
+  vert, après avoir vu l'argent. »
+
+  ## À retenir
+  - Signature et paiement sont deux exigences séparées, réglées par défaut et ajustables sur le devis.
+  - Si les deux sont demandées, seul le paiement, après la signature, confirme la commande.
+  - L'acompte se calcule sur le montant TTC.
+  - Un virement ne confirme rien tout seul : une personne contrôle, puis confirme.
+  - Après signature, on duplique le devis au lieu de le modifier.
+  - Valeur de la signature et facture d'acompte : à valider avec le juriste et l'expert-comptable.
+questions:
+  - id: q1
+    enonce: "Un devis demande la signature et 30 % d'acompte. Le client vient de signer. Quel est l'état de la commande ?"
+    choix:
+      - "Confirmée, puisque le client a signé"
+      - "Annulée, faute de paiement immédiat"
+      - "Facturée"
+      - "Toujours en attente : le paiement manque"
+    reponse: 3
+    explication: "Quand les deux sont exigés, la signature seule ne confirme pas la commande."
+  - id: q2
+    enonce: "Un devis de 500 000 FCFA hors taxes, à 18 % de TVA, demande 40 % d'acompte. Combien le client doit-il payer en ligne ?"
+    choix:
+      - "200 000 FCFA"
+      - "236 000 FCFA"
+      - "218 000 FCFA"
+      - "590 000 FCFA"
+    reponse: 1
+    explication: "500 000 × 1,18 = 590 000, et 40 % de 590 000 = 236 000 : le calcul se fait sur le TTC."
+  - id: q3
+    enonce: "Un client choisit le virement bancaire sur la page du devis. Que doit faire le vendeur ?"
+    choix:
+      - "Attendre que le virement soit vu en banque, puis confirmer la commande"
+      - "Rien, la commande se confirme seule"
+      - "Supprimer le devis"
+      - "Demander une deuxième signature"
+    reponse: 0
+    explication: "Le virement se fait hors d'Odoo ; le devis reste en attente jusqu'à la confirmation par une personne."
+  - id: q4
+    enonce: "Le client a signé, mais pas encore payé. Il demande un canapé de plus. Quelle est la bonne méthode ?"
+    choix:
+      - "Modifier la quantité, la signature reste valable"
+      - "Confirmer, puis ajouter le canapé"
+      - "Dupliquer le devis, corriger la copie et la faire signer"
+      - "Effacer la date de signature"
+    reponse: 2
+    explication: "Notre essai montre que la signature reste après une modification : la copie, elle, repart sans signature."
+  - id: q5
+    enonce: "Un client ne voit plus le bouton pour signer son devis, reçu il y a deux mois. Quelle cause vérifiez-vous d'abord ?"
+    choix:
+      - "Sa version de téléphone"
+      - "La date d'expiration du devis"
+      - "Le stock du produit"
+      - "Le nom du vendeur"
+    reponse: 1
+    explication: "Un devis expiré ne peut plus être signé ni payé ; il faut prolonger la date ou refaire l'offre."

@@ -1,5 +1,6 @@
 module: fabrication
 niveau: debutant
+cible: Jr
 questions:
   - id: t01
     enonce: Quel modèle décrit la recette d'un produit fini ?
@@ -7,10 +8,10 @@ questions:
     reponse: 1
     explication: La nomenclature (mrp.bom) liste les composants et quantités.
   - id: t02
-    enonce: Quel modèle représente un ordre de fabrication ?
-    choix: [mrp.production, mrp.bom, mrp.workcenter, sale.order]
-    reponse: 0
-    explication: Les ordres de fabrication sont des mrp.production.
+    enonce: Quel modèle représente un poste de travail ?
+    choix: [mrp.production, mrp.bom, mrp.workcenter, hr.employee]
+    reponse: 2
+    explication: Les postes de travail sont des mrp.workcenter ; ils portent la capacité, l'horaire et le coût horaire.
   - id: t03
     enonce: Une nomenclature de type Kit…
     choix:
@@ -143,3 +144,123 @@ questions:
       - Un retour client
     reponse: 1
     explication: Les mouvements de consommation et de production mettent le stock à jour.
+  - id: v04
+    cible: Stg
+    enonce: "Une nomenclature prévoit 50 kg de granulés pour 100 seaux. Vous saisissez 360 seaux produits. Quelle consommation Odoo propose-t-il ?"
+    choix:
+      - "50 kg"
+      - "180 kg"
+      - "360 kg"
+      - "720 kg"
+    reponse: 1
+    explication: "Odoo recalcule les composants selon la quantité produite : 3,6 fois 50 kg."
+  - id: v04b
+    cible: Stg
+    enonce: "Vous venez de produire 520 pièces sur 800 avec un reliquat. Que trouvez-vous dans la liste des ordres ?"
+    choix:
+      - "Un seul ordre de 800, toujours en cours"
+      - "Un ordre annulé et un ordre de 520"
+      - "Un ordre terminé à 520 et un nouvel ordre confirmé de 280"
+      - "Deux ordres terminés"
+    reponse: 2
+    explication: "L'ordre est scindé : le premier porte le suffixe -001, le reliquat le suffixe -002."
+  - id: v05
+    cible: Stg
+    enonce: "Un opérateur veut démarrer une étape et lit « Débloquez le poste de travail pour lancer l'ordre de travail ». Pourquoi ?"
+    choix:
+      - "L'étape précédente n'est pas terminée"
+      - "Les composants sont insuffisants"
+      - "L'ordre est encore en brouillon"
+      - "Quelqu'un a déclaré le poste arrêté, avec un motif"
+    reponse: 3
+    explication: "Un poste bloqué refuse tout démarrage jusqu'à ce qu'on le débloque."
+  - id: v05b
+    cible: Stg
+    enonce: "La chaîne s'arrête parce qu'il n'y a plus de vis. Quel motif d'arrêt choisissez-vous ?"
+    choix:
+      - "Disponibilité des composants"
+      - "Défaillance de l'équipement"
+      - "Défaut de processus"
+      - "Configuration et ajustements"
+    reponse: 0
+    explication: "La machine fonctionne : c'est la matière qui manque, et le responsable doit pouvoir le lire."
+  - id: v06
+    cible: Jr
+    enonce: "Vous confirmez un ordre de 10 tables avec 4 piétements en stock. Aucun réglage d'approvisionnement n'existe pour le piétement. Que fait Odoo ?"
+    choix:
+      - "Il crée un ordre de 6 piétements"
+      - "Il refuse la confirmation"
+      - "Il transforme le piétement en kit"
+      - "Il signale le manque et propose les 6 piétements dans le Réassort"
+    reponse: 3
+    explication: "Sans règle ni route à la commande, le sous-ensemble manquant n'est pas lancé tout seul."
+  - id: v06b
+    cible: Jr
+    enonce: "Que devient un sous-ensemble dont la nomenclature est de type Kit dans l'ordre du produit fini ?"
+    choix:
+      - "Il a son propre ordre de fabrication"
+      - "Ses composants apparaissent directement dans l'ordre du produit fini"
+      - "Il est acheté au fournisseur"
+      - "Il bloque la production"
+    reponse: 1
+    explication: "Un kit n'a ni ordre ni stock : Odoo le remplace par son contenu."
+  - id: v07
+    cible: Jr
+    enonce: "Un poste a une efficacité de 50 %. Une opération dure 10 minutes par cycle, sans réglage. Quelle durée Odoo prévoit-il pour un cycle ?"
+    choix:
+      - "5 minutes"
+      - "10 minutes"
+      - "15 minutes"
+      - "20 minutes"
+    reponse: 3
+    explication: "La durée est divisée par l'efficacité : 10 ÷ 0,5."
+  - id: v07b
+    cible: Jr
+    enonce: "Vous avez saisi un réglage de 30 minutes sur le poste, mais l'ordre de travail en compte 15. Où regardez-vous d'abord ?"
+    choix:
+      - "Dans le calendrier du poste"
+      - "Dans l'onglet Capacités par produit, dont la ligne a son propre temps de configuration"
+      - "Dans la liste de prix"
+      - "Dans la fiche du fournisseur"
+    reponse: 1
+    explication: "Quand une ligne de capacité s'applique, ses temps remplacent ceux du poste."
+  - id: v08
+    cible: Jr
+    enonce: "Une taille de lot de 10 est active sur la nomenclature et le besoin est de 25 pièces. Que crée Odoo ?"
+    choix:
+      - "Un ordre de 25"
+      - "Deux ordres de 10 et un de 5"
+      - "Trois ordres de 10"
+      - "Un ordre de 10"
+    reponse: 2
+    explication: "Chaque ordre fait la taille du lot ; Odoo couvre donc le besoin avec 30 pièces."
+  - id: v08b
+    cible: Jr
+    enonce: "Une commande de 5 portails, fabriqués à la commande, est ramenée à 4 après confirmation. Que devient l'ordre de fabrication ?"
+    choix:
+      - "Il reste à 5 et l'équipe doit décider"
+      - "Il passe à 4"
+      - "Il est annulé et recréé"
+      - "Il est scindé en deux"
+    reponse: 0
+    explication: "Une hausse est répercutée sur l'ordre, une baisse ne l'est pas."
+  - id: v09
+    cible: Jr
+    enonce: "Vous activez le suivi par lots sur la farine alors que 80 kg sont déjà en stock. Que faut-il faire avant la prochaine production ?"
+    choix:
+      - "Rien, Odoo invente un lot pour l'ancien stock"
+      - "Compter ces 80 kg et leur attribuer un lot par un inventaire physique"
+      - "Supprimer l'article"
+      - "Désactiver la nomenclature"
+    reponse: 1
+    explication: "Le stock existant n'a pas de numéro, et Odoo exige un lot pour consommer un composant suivi."
+  - id: v09b
+    cible: Jr
+    enonce: "Un lot fini de 100 paquets : 3 au rebut, 40 livrés. Un rappel est décidé. Combien de paquets isolez-vous dans votre stock ?"
+    choix:
+      - "100"
+      - "60"
+      - "97"
+      - "57"
+    reponse: 3
+    explication: "100 − 3 − 40 ; les 40 livrés sont à rappeler chez le client."

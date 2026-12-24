@@ -1,6 +1,7 @@
 id: presence-02
 module: presence
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Heures travaillées et heures supplémentaires
 duree_minutes: 14

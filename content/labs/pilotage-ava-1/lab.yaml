@@ -1,0 +1,33 @@
+id: pilotage-ava-1
+module: pilotage
+niveau: avance
+cible: RSI
+titre: "Écrire la note de cadrage d'une coopérative agricole"
+xp: 700
+odoo_modules: [l10n_ci, project, knowledge]
+versions: [19]
+
+ticket:
+  client: Coopérative Les Trois Semences
+  commune: Songon
+  interlocuteur: Mme Rokia Bamba, présidente
+  priorite: P2
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Notre conseil veut signer le projet Odoo, mais chacun a sa version du budget, de la date et du contenu. Tout est dans Connaissances, sous « Dossier de cadrage » : quatre entretiens, la proposition du prestataire et le procès-verbal du conseil. Les dix besoins sont des tâches du projet « Projet Odoo - Les Trois Semences ». Quand deux documents se contredisent, le procès-verbal signé l'emporte.
+    1. Mettez sur chaque besoin l'étiquette « Dans le périmètre » ou « Hors périmètre ».
+    2. Fixez la date de fin du projet (c'est la mise en production) et créez deux jalons datés : « Fin de recette » et « Mise en production ».
+    3. Créez au moins quatre tâches étiquetées « Risque », tirées des entretiens. Chacune a un responsable, une date limite avant la mise en production et une parade dans sa description.
+    4. Écrivez dans Connaissances un article dont le titre commence par « Note de cadrage », avec ces titres : Besoin, Objectif, Périmètre, Hors périmètre, Budget, Planning, Risques, Rôles.
+    5. Dans cet article, reprenez ces libellés, un par ligne, suivis de deux-points et de la valeur : « Enveloppe votée TTC », « Réserve », « Budget du projet TTC », « Reste disponible », « Fin de recette », « Mise en production », « Propriétaire des données planteurs ». Le reste disponible est ce qu'il reste une fois la réserve et le budget déduits de l'enveloppe.
+    6. Appliquez dès maintenant la décision du conseil sur l'article « Liste des planteurs ». Vous pouvez garder votre propre accès.
+    Ne modifiez ni les documents du dossier, ni les noms des besoins. La correction vérifie les chiffres, les dates et la cohérence, à 1 000 FCFA près. Elle ne note pas votre style.
+
+objectifs:
+  - Classer les dix besoins dans le périmètre ou en dehors, selon la décision du conseil et l'enveloppe
+  - Dater le projet et ses deux jalons en respectant toutes les contraintes
+  - Enregistrer au moins quatre risques avec un responsable, une échéance et une parade
+  - Écrire la note de cadrage avec ses huit titres et un objectif mesurable
+  - Donner un budget toutes taxes comprises qui tient dans l'enveloppe, réserve déduite
+  - Limiter l'accès à la liste des planteurs aux personnes désignées

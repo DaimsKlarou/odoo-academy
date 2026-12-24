@@ -1,0 +1,178 @@
+id: assurance-13
+module: assurance
+niveau: intermediaire
+cible: Conf
+ordre: 13
+titre: "Primes impayées : relancer, suspendre, résilier sans se tromper"
+duree_minutes: 30
+xp: 45
+lab: assurance-int-3
+contenu: |
+  ## Le besoin : une procédure, pas une réaction
+  Les Assurances du Vieux Phare ont 42 primes en retard. Un agent résilie dès le premier mois, un autre attend
+  un an. La semaine dernière, un client a eu un accident : son contrat était « résilié », alors que son
+  virement dormait à la banque depuis trois semaines.
+
+  En assurance, un impayé n'est pas seulement de l'argent qui manque. Il touche à la garantie elle-même. Une
+  erreur dans un sens laisse une personne sans couverture ; dans l'autre sens, l'assureur couvre un risque
+  sans prime.
+
+  Le chapitre « Relancer les impayés automatiquement » montre les niveaux de relance d'Odoo. Ici, nous
+  ajoutons ce qu'une relance ordinaire ne sait pas faire : agir sur le **contrat**.
+  ## Le cadre : ce que dit le code, ce que dit la police
+  D'après l'article 13 du code CIMA (transcription non officielle, à faire valider par un juriste), hors
+  assurance vie :
+  - la prise d'effet du contrat est subordonnée au **paiement** de la prime ;
+  - l'assureur ne peut ni souscrire ni renouveler un contrat dont la prime n'est pas payée ;
+  - un délai d'au plus 60 jours peut être accordé pour de grosses primes, avec un engagement signé, mais
+    jamais en automobile, maladie ou marchandises transportées ;
+  - sans paiement dans ce délai, le contrat est résilié de plein droit, et la portion courue reste acquise à
+    l'assureur.
+  Cet article ne mentionne pas d'étape de « suspension » pour impayé. Si votre client utilise ce mot,
+  demandez où il est écrit : dans la police, dans une procédure interne, ou seulement dans les habitudes.
+  ## Les preuves à réunir avant d'agir
+  Une résiliation se défend avec des documents. Trois questions reviennent toujours.
+  - **L'avis d'échéance est-il parti ?** D'après l'article 14, pour un contrat à tacite reconduction,
+    l'assureur avise au moins 45 jours à l'avance. D'après l'article 21, l'assureur qui ne l'a pas envoyé ne
+    peut pas se prévaloir du non-paiement de la prime de renouvellement.
+  - **Un chèque est-il revenu impayé ?** L'article 13-1 prévoit une mise en demeure de régulariser sous huit
+    jours ouvrés après sa réception.
+  - **La mise en demeure est-elle classée ?** Date d'envoi, mode d'envoi, accusé de réception.
+  Dans Odoo, ces preuves vivent dans la **discussion de la police** : une note datée et la pièce jointe. Un
+  courrier qui existe seulement dans un classeur n'aidera pas le collègue qui décide.
+  ## Le mécanisme dans Odoo : trois objets à garder d'accord
+  Odoo n'a pas d'application d'assurance. L'impayé se lit donc à trois endroits.
+  - La **facture** : échéance, reste dû, statut de paiement.
+  - La **police** (application sur mesure) : En vigueur, Suspendue ou Résiliée.
+  - L'**abonnement** (Enterprise) : il fabrique les prochaines factures.
+  Changer l'état de la police n'arrête pas l'abonnement, et l'inverse est vrai aussi. Tant qu'aucun
+  développement ne les relie, c'est la procédure qui les tient ensemble.
+
+  Attention au réglage **Résiliation automatique** du plan récurrent, à 15 jours par défaut. Une tâche
+  planifiée peut fermer un abonnement impayé au-delà, sans mise en demeure ni regard humain. En assurance,
+  fixez ce délai avec le juriste, assez long pour que la décision reste humaine.
+  ## Premier geste : chercher l'argent déjà reçu
+  1. *Comptabilité › Clients › Factures* : filtrez les factures en retard, puis regroupez par client.
+  2. Pour chaque client, ouvrez *Clients › Paiements* et cherchez un versement non rattaché. Lisez son
+     **Mémo**.
+  3. Ouvrez la facture que le Mémo désigne. Sous le total, **Crédits en circulation** propose le versement :
+     cliquez sur **Ajouter**.
+  4. Vérifiez aussi les lignes du relevé bancaire encore à rapprocher.
+  5. Demandez au courtier ce qu'il a encaissé et pas encore reversé.
+  Deux factures du même montant chez le même client ? Seul le Mémo, ou un appel, dit laquelle est payée. Le
+  montant ne prouve rien.
+
+  N'enregistrez **jamais** un second paiement pour solder la facture. L'argent est déjà dans Odoo : il lui
+  manque un lien.
+  ## Pas à pas : dérouler la procédure
+  1. Fixez la **date de situation**, par exemple le 30 novembre 2026. Rapprochez d'abord les paiements en
+     attente.
+  2. Calculez le retard : date de situation moins échéance de la facture.
+  3. Lisez la discussion de chaque police : accord d'échelonnement, contestation, mise en demeure. Mettez de
+     côté les contrats **vie**.
+  4. **Relancer** : sur la facture, planifiez une **activité** de type **Appeler**, avec une date et un
+     responsable. L'écran de la police de notre application n'a pas d'activités.
+  5. **Suspendre** : passez la police à **Suspendue**, avec une note qui cite la règle. Décidez du sort de
+     l'abonnement : dans son menu d'actions, **Mettre l'abonnement en pause** arrête la facturation, et le
+     bouton **Reprendre** la relance.
+  6. **Résilier** : passez la police à **Résiliée**, saisissez la **Date de résiliation** et le **Motif de
+     résiliation**. Ouvrez ensuite l'abonnement et cliquez sur **Résilier**, motif « Abonnement impayé ».
+  7. Prévenez la comptabilité. La facture ouverte n'est pas annulée : la portion courue reste due.
+  L'ordre compte. Un agent qui commence par l'étape 6 résilie des clients qui ont payé.
+  ## Exemple chiffré : quatre dossiers au 30 novembre
+  La procédure du Vieux Phare : appel jusqu'à 30 jours, suspension au-delà, résiliation après 60 jours si une
+  mise en demeure est classée.
+  - Échéance 18 novembre : 12 jours. **Appel**, la police reste en vigueur.
+  - Échéance 14 octobre : 17 + 30 = 47 jours. **Suspension**.
+  - Échéance 1er septembre : 29 + 31 + 30 = 90 jours, mise en demeure classée. **Résiliation**.
+  - Échéance 1er septembre : 90 jours, mais aucun courrier. **Suspension**, et la mise en demeure part
+    aujourd'hui.
+  Les deux derniers clients ont le même retard et la même dette. Seule la preuve change la décision.
+  ## Cas particuliers
+  - **Accord d'échelonnement** : tant qu'il est respecté, la procédure s'arrête. Notez sa date de fin, sinon
+    il devient éternel.
+  - **Assurance vie** : d'après l'article 73, l'assureur ne peut pas exiger la prime. Il adresse une lettre
+    recommandée ; quarante jours après, le contrat est résilié ou **réduit**, selon sa valeur de rachat.
+  - **Client avec plusieurs polices** : chaque police a son propre retard. On ne suspend pas l'habitation
+    parce que l'auto est impayée.
+  - **Paiement après résiliation** : ne remettez pas la police en vigueur d'un clic. Il s'agit peut-être d'un
+    nouveau contrat ; faites trancher.
+  - **Sinistre pendant l'impayé** : transmettez au responsable, avec les dates exactes.
+  ## À vous de jouer
+  Au 30 novembre, avec la même procédure, que faites-vous de ces trois dossiers ?
+  - Une école : échéance 25 septembre, mise en demeure classée le 20 octobre. Un virement de la semaine
+    dernière, sans Mémo, a le montant exact de la prime.
+  - Un artisan : échéance 28 octobre, il promet de payer « bientôt ».
+  - Une retraitée : contrat vie, échéance 5 septembre.
+  La correction. L'école a 66 jours de retard, mais un paiement attend : on l'appelle pour confirmer, on
+  rattache, et **on ne résilie pas**. L'artisan a 33 jours : **suspension**, car une promesse orale n'est pas
+  un accord. La retraitée sort de cette procédure : on **transmet** au service Vie.
+  ## Bonne pratique : une revue hebdomadaire, une seule date
+  Traitez le portefeuille le même jour chaque semaine, à une date de situation commune, après le rapprochement
+  bancaire. La raison : deux clients dans la même situation reçoivent la même réponse, et vous pouvez le
+  démontrer.
+
+  Faites valider chaque résiliation par une seconde personne. C'est la seule action de la liste qui prive
+  quelqu'un de garantie.
+  ## Erreur à éviter : résilier la police et oublier l'abonnement
+  L'agent passe la police à Résiliée et ferme le dossier. Symptôme : un an plus tard, le client reçoit une
+  nouvelle prime pour un contrat qui n'existe plus, puis une relance. Correctif : résiliez l'abonnement et
+  faites établir l'avoir de la facture en trop. Pour l'éviter, contrôlez chaque mois la liste des polices
+  résiliées dont l'abonnement est encore en cours.
+  ## Au client : comment lui expliquer
+  « Un retard ne déclenche pas une sanction automatique. Nous vérifions d'abord si votre argent est arrivé.
+  Ensuite nous vous appelons, puis nous vous écrivons. Si rien n'est réglé, le contrat s'arrête, à une date
+  que vous connaissez à l'avance. »
+  ## À retenir
+  - Cherchez l'argent reçu avant de compter les jours.
+  - Hors vie, la garantie dépend du paiement de la prime : article 13, à faire valider.
+  - La suspension n'existe que si la police ou la procédure la prévoit.
+  - Pas de résiliation sans preuve classée : avis d'échéance, mise en demeure.
+  - Police, facture et abonnement se traitent ensemble.
+  - Les contrats vie suivent une autre procédure.
+questions:
+  - id: q1
+    enonce: "Une prime a 80 jours de retard. Vous trouvez un paiement du même client, non rattaché, dont le Mémo cite cette police. Que faites-vous en premier ?"
+    choix:
+      - "J'envoie la mise en demeure pour respecter la procédure"
+      - "Je rattache le paiement à la facture citée"
+      - "J'enregistre un nouveau paiement sur la facture"
+      - "Je suspends la police le temps de vérifier"
+    reponse: 1
+    explication: "L'argent est déjà enregistré, il manque le lien. Un second paiement fausserait la banque."
+  - id: q2
+    enonce: "Un client a 75 jours de retard. La procédure résilie après 60 jours si une mise en demeure est classée. Vous n'en trouvez aucune. Que décidez-vous ?"
+    choix:
+      - "Résilier : 75 est supérieur à 60"
+      - "Antidater une lettre pour compléter le dossier"
+      - "Suspendre et envoyer la mise en demeure"
+      - "Annuler la facture"
+    reponse: 2
+    explication: "Les deux conditions sont nécessaires. Sans preuve, on s'arrête à l'étape précédente."
+  - id: q3
+    enonce: "Vous passez une police à Résiliée dans l'application sur mesure. Que devient son abonnement ?"
+    choix:
+      - "Il continue de facturer tant qu'on ne le résilie pas aussi"
+      - "Il est résilié automatiquement"
+      - "Il passe en pause"
+      - "Il est supprimé"
+    reponse: 0
+    explication: "La police et l'abonnement sont deux objets séparés. Seule la procédure, ou un développement, les tient d'accord."
+  - id: q4
+    enonce: "Au comité, un agent propose d'appliquer la même procédure d'impayés aux contrats vie. Que répondez-vous ?"
+    choix:
+      - "D'accord, une prime est une prime"
+      - "D'accord, mais avec un délai doublé"
+      - "Impossible, les contrats vie n'ont pas de prime"
+      - "Non : la vie suit une autre règle, avec lettre recommandée puis résiliation ou réduction"
+    reponse: 3
+    explication: "D'après l'article 73, l'assureur n'a pas d'action pour exiger la prime vie. À faire valider par un juriste."
+  - id: q5
+    enonce: "Le plan récurrent garde sa résiliation automatique à 15 jours. Quel est le risque pour un assureur ?"
+    choix:
+      - "Les factures sont payées deux fois"
+      - "La prime augmente toute seule"
+      - "Un abonnement impayé peut être fermé sans mise en demeure ni décision humaine"
+      - "Les activités disparaissent"
+    reponse: 2
+    explication: "Une tâche planifiée ferme les abonnements qui dépassent ce délai. Il faut l'aligner sur la procédure validée."

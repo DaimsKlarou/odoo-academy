@@ -1,0 +1,175 @@
+id: transit-08
+module: transit
+niveau: debutant
+cible: Jr
+ordre: 8
+titre: "Suivre un dossier d'importation par étapes"
+duree_minutes: 25
+xp: 40
+lab: transit-deb-2
+contenu: |
+  ## Le besoin : dix-huit dossiers dans la tête d'une seule personne
+  Chez Transit Cap Vridi, Mme Adjoua connaît tous ses dossiers par cœur. Elle prend trois jours de congé. Le
+  lendemain, un conteneur sort du port avec du retard, parce que personne ne savait qu'il manquait une liste
+  de colisage corrigée.
+
+  L'information existait, mais dans un carnet. L'équipe a besoin d'un tableau où chaque dossier occupe une
+  place visible, avec sa prochaine action et son responsable.
+
+  Odoo n'a **pas d'application de transit**. Avant de commander un développement, on peut organiser ce suivi
+  avec l'application **Projet**. C'est ce que vous allez construire. Vous saurez aussi dire où s'arrête cette
+  solution.
+  ## Le mécanisme : un tableau, des étapes, des tâches
+  - **Un projet** « Importations » rassemble tous les dossiers.
+  - **Une tâche** représente **un dossier**.
+  - **Les étapes** sont les colonnes du tableau. Le dossier avance de gauche à droite.
+  - **Les sous-tâches** sont les documents et les actions à obtenir.
+  - **Les activités** disent qui fait quoi, et pour quel jour.
+  Le reste d'Odoo ne change pas. La commande, la réception, les coûts logistiques et les factures vivent dans
+  leurs applications. Le tableau ne les remplace pas : il dit où en est le dossier.
+  ## Choisir les étapes avec l'équipe
+  Une étape décrit une **situation**, pas une personne ni un document. Voici une base de travail :
+  - **Commandé** : la FDI est demandée, on attend le départ.
+  - **En mer** : le navire est parti, on prépare le RFCV.
+  - **Au port** : le conteneur est déchargé, la franchise court.
+  - **En douane** : la déclaration est déposée.
+  - **Bon à enlever** : la sortie est autorisée, on organise le camion.
+  - **Livré** : la marchandise est au dépôt, le vide n'est pas encore rendu.
+  - **Clos** : vide rendu, frais reçus, coûts saisis.
+  Pour chaque étape, écrivez **ce qui permet d'en sortir**. On quitte *Au port* quand la déclaration est
+  déposée, pas quand « on pense qu'elle le sera ». Sans cette règle, deux collègues rangeront le même dossier
+  dans deux colonnes. L'ordre des formalités est à faire valider par un commissionnaire en douane.
+  ## Pas à pas : construire le tableau
+  1. Ouvrez **Projet › Projets** et créez le projet « Importations ».
+  2. Dans le tableau, ajoutez une colonne par étape, dans l'ordre.
+  3. Modifiez l'étape *Clos* et cochez **Replié** : les dossiers finis n'encombrent plus l'écran.
+  4. Sur *Au port* et *En douane*, réglez **Jours avant inactivité**, par exemple 3. Un dossier qui dort dans
+     la colonne sera signalé.
+  5. Laissez vide le **Modèle d'e-mail** des étapes. S'il est rempli, le client reçoit un message dès qu'un
+     dossier entre dans la colonne, même par erreur.
+  6. Créez quelques **étiquettes** utiles : *Produit sanitaire*, *Urgent*, *Client nouveau*.
+  Commencez avec sept étapes au plus. Une huitième se justifie quand quelqu'un la réclame, pas avant.
+  ## Pas à pas : un dossier modèle
+  Saisir douze sous-tâches à chaque importation, personne ne le fera longtemps. Préparez un modèle.
+  1. Créez une tâche « Dossier type maritime ».
+  2. Ajoutez les **sous-tâches** : FDI, facture définitive, liste de colisage, connaissement, BSC, RFCV,
+     déclaration, bon à enlever, sortie du port, retour du vide, coûts logistiques.
+  3. Dans le menu des actions de la tâche, choisissez **Convertir en modèle**.
+  4. Pour un nouveau dossier, ouvrez la liste du bouton **Nouveau** dans le projet et prenez ce modèle. Les
+     sous-tâches sont recopiées.
+  Donnez ensuite un titre que l'on peut chercher : « IMP-2027-018, Verreries Ozoua, LGNU3349028 ». Numéro,
+  client et conteneur : les trois mots que vos interlocuteurs utiliseront.
+  ## Faire avancer un dossier au quotidien
+  Chaque matin, l'équipe lit le tableau **de droite à gauche**. Les dossiers les plus proches de la sortie
+  sont ceux qui coûtent le plus vite.
+  - **Date limite** de la tâche : mettez-y la prochaine échéance réelle, par exemple le dernier jour de
+    franchise.
+  - **Activité** : « Relancer le fournisseur pour la liste corrigée, jeudi, Mme Adjoua ». Une seule action, un
+    seul nom, une date.
+  - **Note** : ce qui a été dit et par qui.
+  - **Pièces jointes** : le connaissement et la facture se déposent dans l'historique du dossier.
+  Quand une activité est faite, planifiez la suivante tout de suite. Un dossier **sans activité** est un
+  dossier oublié.
+  ## Exemple chiffré : ce que le tableau révèle
+  En fin de mois, Transit Cap Vridi relève la durée entre le déchargement et la sortie du port pour cinq
+  dossiers : 6, 7, 8, 9 et 20 jours.
+  - Moyenne : (6 + 7 + 8 + 9 + 20) ÷ 5 = 50 ÷ 5 = **10 jours**.
+  - Valeur du milieu, la médiane : **8 jours**.
+  Avec 10 jours de franchise, la moyenne semble dire « nous sommes à la limite partout ». C'est faux. Quatre
+  dossiers sur cinq sont sortis à temps. Un seul a dérapé, à cause d'un RFCV refusé.
+
+  La bonne question n'est pas « comment aller plus vite ? », mais « pourquoi ce dossier est-il resté 12 jours
+  de plus que la médiane, et qui aurait pu le voir ? ». L'alerte d'inactivité, réglée à 3 jours, l'aurait
+  signalé dès la première semaine.
+  ## Relier le dossier à Odoo, et connaître les limites
+  Le numéro de dossier sert de fil. Écrivez-le partout :
+  - sur la **commande d'achat**, dans la référence ou les notes ;
+  - dans la description du **coût logistique** ou sur la facture du prestataire ;
+  - dans le titre de la **tâche**.
+  Une recherche sur `IMP-2027-018` retrouve alors les documents. Ce lien reste manuel : changer l'étape du
+  dossier ne valide pas la réception, et valider la réception ne fait pas avancer le dossier.
+
+  **Où s'arrête cette solution ?** Le tableau suffit pour une équipe qui importe quelques conteneurs par mois.
+  Il ne sait pas :
+  - gérer plusieurs conteneurs avec chacun ses dates de déchargement et de retour ;
+  - calculer des jours de franchise ou des surestaries ;
+  - comparer des frais estimés et réels ;
+  - interdire de passer à *Bon à enlever* sans la déclaration.
+  Quand ces besoins deviennent quotidiens, il est temps de construire une vraie fiche de dossier.
+  L'application **Transit** de nos exercices en est un exemple simple. Le tableau n'aura pas été inutile : il
+  aura prouvé quelles étapes l'équipe utilise vraiment.
+  ## À vous de jouer
+  Le directeur propose ces colonnes : *Mme Adjoua*, *M. Kpan*, *RFCV*, *Urgent*, *Terminé*. Que lui
+  répondez-vous ?
+
+  La correction : aucune, sauf la dernière, n'est une **situation** du dossier. Une personne se met dans
+  **Assignés**. Le RFCV est un document : une **sous-tâche**. *Urgent* est une **étiquette** ou une priorité,
+  car un dossier urgent peut être en mer comme en douane. On garde *Terminé*, renommé *Clos*, avec sa règle :
+  vide rendu et coûts saisis.
+  ## Bonne pratique : une règle de sortie par étape
+  Écrivez les règles sur une demi-page, affichée près du bureau : « On quitte *En mer* quand la date de
+  déchargement est connue. » Relisez-la avec l'équipe après un mois. Supprimez l'étape où personne ne s'arrête
+  jamais.
+  ## Erreur à éviter : clore dès la livraison
+  La marchandise est au dépôt, tout le monde est soulagé, on passe à *Clos*. Trois semaines plus tard arrive
+  une facture de détention : le conteneur vide n'a jamais été rendu. Et les frais n'ont pas été ajoutés au
+  coût des articles. **Correctif** : gardez une étape *Livré* distincte, et ne fermez qu'après le retour du
+  vide et la saisie des coûts.
+  ## Au client : comment lui expliquer
+  « Chaque importation devient une carte sur un tableau. Vous voyez d'un coup d'œil ce qui est en mer, au port
+  ou en douane, et ce qui n'a pas bougé depuis trois jours. La carte rappelle les papiers à obtenir et la
+  personne qui s'en occupe. C'est une solution simple, à essayer tout de suite. Si vous avez besoin de
+  calculer les jours et les frais par conteneur, nous construirons un écran dédié. »
+  ## À retenir
+  - Odoo n'a pas d'application de transit ; le suivi peut commencer dans Projet.
+  - Un dossier est une tâche, un document est une sous-tâche, une situation est une étape.
+  - Chaque étape a une règle de sortie écrite.
+  - Un modèle de tâche évite de ressaisir les documents à obtenir.
+  - Un dossier sans activité planifiée est un dossier oublié.
+  - On clôt après le retour du vide et la saisie des coûts, pas à la livraison.
+questions:
+  - id: q1
+    enonce: "Dans votre tableau, où placez-vous le RFCV à obtenir ?"
+    choix:
+      - "En colonne, entre En mer et Au port"
+      - "En sous-tâche du dossier"
+      - "En projet séparé"
+      - "En étiquette rouge"
+    reponse: 1
+    explication: "Une étape décrit la situation du dossier. Un document à obtenir est une action à l'intérieur du dossier."
+  - id: q2
+    enonce: "Un dossier est livré, mais le conteneur vide est encore chez le client. Dans quelle étape le laissez-vous ?"
+    choix:
+      - "Clos"
+      - "Bon à enlever"
+      - "Au port"
+      - "Livré"
+    reponse: 3
+    explication: "Tant que le vide n'est pas rendu, des frais de détention peuvent courir. Le dossier n'est pas clos."
+  - id: q3
+    enonce: "Vous validez la réception dans l'Inventaire. Que devient la tâche du dossier ?"
+    choix:
+      - "Rien, il faut la déplacer soi-même"
+      - "Elle passe à Livré automatiquement"
+      - "Elle est supprimée"
+      - "Elle passe à Clos et prévient le client"
+    reponse: 0
+    explication: "Le tableau et le stock ne sont pas liés en standard. Le numéro de dossier sert de fil entre les deux."
+  - id: q4
+    enonce: "À quoi sert le réglage « Jours avant inactivité » d'une étape ?"
+    choix:
+      - "À calculer la franchise du conteneur"
+      - "À archiver les dossiers anciens"
+      - "À signaler les dossiers qui ne bougent plus dans cette colonne"
+      - "À facturer le stockage au client"
+    reponse: 2
+    explication: "C'est une alerte visuelle sur un dossier qui dort. La franchise dépend du contrat de la compagnie."
+  - id: q5
+    enonce: "Des dossiers passent 5, 6, 6, 7 et 26 jours au port. Le directeur veut « accélérer partout », car la moyenne est de 10 jours. Que lui montrez-vous ?"
+    choix:
+      - "Que la moyenne est fausse"
+      - "Que la médiane est de 6 jours et qu'un seul dossier est en cause"
+      - "Qu'il faut supprimer l'étape Au port"
+      - "Qu'il faut recruter"
+    reponse: 1
+    explication: "Un cas extrême tire la moyenne vers le haut. On étudie d'abord ce dossier-là."

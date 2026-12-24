@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les réglages et les trois dossiers de Rônier Assurances. Tout est fictif. -->
+<odoo noupdate="1">
+    <record id="garantie_incendie" model="indemnite.garantie">
+        <field name="name">Habitation : incendie</field>
+        <field name="regle_proportionnelle" eval="True"/>
+        <field name="taux">90</field>
+        <field name="franchise">250000</field>
+        <field name="plafond">5000000</field>
+    </record>
+    <record id="garantie_auto" model="indemnite.garantie">
+        <field name="name">Automobile : dommages</field>
+        <field name="taux">100</field>
+        <field name="franchise">75000</field>
+        <field name="plafond">0</field>
+    </record>
+    <record id="garantie_sante" model="indemnite.garantie">
+        <field name="name">Santé : soins</field>
+        <field name="taux">80</field>
+        <field name="franchise">5000</field>
+        <field name="plafond">1500000</field>
+    </record>
+
+    <record id="contrat_habitation" model="indemnite.contrat">
+        <field name="name">HAB-2027-014</field>
+        <field name="date_effet">2027-01-01</field>
+        <field name="date_echeance">2027-12-31</field>
+        <field name="valeur_assuree">30000000</field>
+        <field name="prime_annuelle">365000</field>
+        <field name="prime_payee">365000</field>
+    </record>
+    <record id="contrat_auto" model="indemnite.contrat">
+        <field name="name">AUTO-2027-031</field>
+        <field name="date_effet">2027-02-01</field>
+        <field name="date_echeance">2028-01-31</field>
+        <field name="valeur_assuree">9000000</field>
+        <field name="prime_annuelle">292000</field>
+        <field name="prime_payee">292000</field>
+        <field name="date_resiliation">2027-08-01</field>
+    </record>
+
+    <record id="sinistre_incendie" model="indemnite.sinistre">
+        <field name="name">SIN-2027-001</field>
+        <field name="contrat_id" ref="contrat_habitation"/>
+        <field name="garantie_id" ref="garantie_incendie"/>
+        <field name="date_survenance">2027-03-15</field>
+        <field name="montant_dommage">8000000</field>
+        <field name="valeur_reelle">40000000</field>
+    </record>
+    <record id="sinistre_auto" model="indemnite.sinistre">
+        <field name="name">SIN-2027-002</field>
+        <field name="contrat_id" ref="contrat_auto"/>
+        <field name="garantie_id" ref="garantie_auto"/>
+        <field name="date_survenance">2027-05-04</field>
+        <field name="montant_dommage">640000</field>
+    </record>
+    <record id="sinistre_auto_tardif" model="indemnite.sinistre">
+        <field name="name">SIN-2027-003</field>
+        <field name="contrat_id" ref="contrat_auto"/>
+        <field name="garantie_id" ref="garantie_auto"/>
+        <field name="date_survenance">2027-08-01</field>
+        <field name="montant_dommage">410000</field>
+    </record>
+</odoo>

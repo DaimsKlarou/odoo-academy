@@ -1,6 +1,7 @@
 id: achats-06
 module: achats
 niveau: debutant
+cible: Jr
 ordre: 6
 titre: Réapprovisionnement et achats automatiques
 duree_minutes: 25

@@ -1,5 +1,6 @@
 module: crm
 niveau: debutant
+cible: Jr
 questions:
   - id: t01
     enonce: Quel modèle stocke pistes et opportunités ?
@@ -151,3 +152,83 @@ questions:
       - Seulement si elle a été créée par erreur
     reponse: 3
     explication: Une affaire réelle non conclue est perdue ; la suppression est réservée aux erreurs de saisie.
+  - id: v04
+    cible: Stg
+    enonce: "Vous venez d'avoir le client au téléphone et il décidera mardi. Quel bouton est le plus adapté ?"
+    choix:
+      - "Annuler"
+      - "Perdu"
+      - "Archiver"
+      - "Terminé & Planifier suivant"
+    reponse: 3
+    explication: "Il enregistre le compte rendu de l'appel et vous fait noter tout de suite le rappel de mardi."
+  - id: v05
+    cible: Stg
+    enonce: "Une piste contient le besoin, la société et le téléphone, mais aucune activité. Que manque-t-il ?"
+    choix:
+      - "Une facture"
+      - "Un entrepôt"
+      - "Une prochaine action, avec une date et un responsable"
+      - "Une étiquette de couleur"
+    reponse: 2
+    explication: "Sans action datée, personne n'est chargé de rappeler. La piste a toutes les chances d'être oubliée."
+  - id: v06
+    cible: Jr
+    enonce: "Odoo refuse de supprimer une étape du pipeline. Quelle est la raison la plus probable ?"
+    choix:
+      - "Elle a une couleur"
+      - "Le mode développeur est actif"
+      - "Elle a été créée par un collègue"
+      - "Des affaires s'y trouvent encore"
+    reponse: 3
+    explication: "Il faut d'abord déplacer toutes les affaires de l'étape, sans oublier celles qui sont perdues, donc archivées."
+  - id: v07
+    cible: Jr
+    enonce: "Comment tester correctement un formulaire de contact après sa publication ?"
+    choix:
+      - "En lisant la page dans l'éditeur"
+      - "En l'envoyant depuis une fenêtre privée, puis en cherchant l'affaire dans le CRM"
+      - "En demandant au client d'attendre une vraie demande"
+      - "En vérifiant le menu Facturation"
+    reponse: 1
+    explication: "Seul un envoi complet, comme un vrai visiteur, prouve que la demande arrive avec la bonne équipe."
+  - id: v08
+    cible: Conf
+    enonce: "Dans quel ordre Odoo distribue-t-il les pistes d'une équipe à ses membres ?"
+    choix:
+      - "Par ordre alphabétique"
+      - "De la plus ancienne à la plus récente"
+      - "Au hasard"
+      - "De la plus probable à la moins probable, dans la limite des quotas"
+    reponse: 3
+    explication: "Les pistes sont triées par probabilité décroissante. Une bonne notation améliore donc aussi la répartition."
+  - id: v09
+    cible: Conf
+    enonce: "Pourquoi une affaire n'apparaît-elle dans aucune colonne de mois de la page Prévision ?"
+    choix:
+      - "Sa probabilité est trop basse"
+      - "Sa date de clôture prévue est vide"
+      - "Son client est une société"
+      - "Elle a trop d'activités"
+    reponse: 1
+    explication: "La page range les affaires selon la date de clôture prévue. Sans date, une affaire n'appartient à aucun mois."
+  - id: v10
+    cible: Conf
+    enonce: "Un vendeur a créé une affaire par erreur et veut la supprimer. Il a le rôle « tous les documents ». Quel est le résultat ?"
+    choix:
+      - "La suppression réussit"
+      - "Elle réussit si l'affaire est récente"
+      - "Odoo refuse : il la marque Perdu ou demande à l'administrateur des ventes"
+      - "L'affaire est transférée à son chef"
+    reponse: 2
+    explication: "Voir tout ne permet pas de supprimer. Ce droit est réservé à l'administrateur des ventes."
+  - id: v11
+    cible: RSI
+    enonce: "Pourquoi présenter les indicateurs commerciaux toujours depuis le même compte utilisateur ?"
+    choix:
+      - "Pour économiser une licence"
+      - "Parce que les graphiques n'ont qu'un propriétaire"
+      - "Pour éviter le mode développeur"
+      - "Parce que chacun ne voit que les affaires permises par ses droits, donc des totaux différents"
+    reponse: 3
+    explication: "Un vendeur limité à ses affaires et une directrice ne lisent pas la même base. Les totaux divergent sans erreur."

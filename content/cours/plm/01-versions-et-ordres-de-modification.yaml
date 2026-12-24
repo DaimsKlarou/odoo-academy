@@ -1,0 +1,168 @@
+id: plm-01
+module: plm
+niveau: intermediaire
+cible: Conf
+ordre: 1
+titre: "Versions de nomenclature et ordres de modification"
+duree_minutes: 30
+xp: 45
+lab: plm-deb-1
+contenu: |
+  ## Le besoin : « quelle recette était la bonne ? »
+  Mobilier Scolaire d'Anonkoua fabrique des chaises d'école. Un client rapporte trente chaises dont l'assise
+  se décolle. L'atelier jure avoir suivi la nomenclature. Le bureau d'études répond qu'il l'a corrigée en
+  mars. Personne ne sait dire laquelle était en vigueur le jour de la fabrication.
+
+  Dans Odoo Community, une nomenclature se modifie directement. L'ancienne valeur disparaît. L'application
+  **GCVP** (gestion du cycle de vie des produits), réservée à l'édition Enterprise, ajoute ce qui manque : des
+  versions numérotées et une trace de chaque changement.
+
+  ## Le mécanisme : on ne modifie pas, on remplace
+  Le principe tient en une phrase : la nomenclature en vigueur ne bouge plus ; on prépare sa remplaçante à
+  côté.
+  - L'**ordre de modification technique**, ou **OMT**, porte la demande : quoi, pourquoi, qui.
+  - La **révision** est une copie de la nomenclature, avec le numéro de version suivant. Elle est archivée
+    tant qu'elle n'est pas appliquée : l'atelier ne la voit pas.
+  - L'**application** échange les deux : la version 2 devient active, la version 1 est archivée.
+  Rien n'est effacé. La version 1 garde ses lignes et reste consultable.
+
+  ## Où se trouvent les choses
+  - *GCVP › Vue d'ensemble* : les types de modification, avec leurs ordres en cours.
+  - *GCVP › Modifications* : tous les OMT.
+  - *GCVP › Données de base* : **Produits** et **Nomenclatures**.
+  - *GCVP › Configuration* : **Étapes OMT** et **Types OMT**, pour l'administrateur.
+  À l'installation, le type « Mises à jour de la nomenclature » contient quatre étapes : **Nouveau**, **En
+  cours**, **Validé** et **Effectif**. L'application est permise à partir de Validé. Effectif est l'étape
+  finale.
+
+  Sur la nomenclature, un bouton **OMT** montre l'historique des modifications.
+
+  ## Pas à pas : de la demande à la version 2
+  1. Créez l'OMT. Donnez un titre clair, choisissez le **Type**, **Appliquer sur** : *Nomenclatures*, puis le
+     **Produit** et la **Nomenclature**.
+  2. Expliquez la raison dans l'onglet **Note**.
+  3. Cliquez sur **Commencer la révision**. Odoo crée la version 2.
+  4. Ouvrez-la par le bouton **Révision** et modifiez ses composants ou ses opérations.
+  5. Revenez à l'OMT. L'onglet **Changements de composants** affiche les écarts ; **Changements d'opérations**
+     montre les temps.
+  6. Faites avancer l'ordre jusqu'à Validé, puis cliquez sur **Appliquer les modifications**.
+  L'OMT passe à Effectif et son état devient **Terminé**.
+
+  ## Lire les écarts comme un contrôleur
+  L'onglet des changements compare la version 2 à la version 1, ligne par ligne : ajouté, retiré, quantité
+  mise à jour. C'est la page à relire avec le demandeur avant d'appliquer.
+
+  Une ligne inattendue est un signal. Vous vouliez changer une vis et la colle apparaît aussi ? Quelqu'un a
+  touché à autre chose. Un bon OMT porte **un seul sujet**, qu'on peut expliquer en une phrase.
+
+  ## Les ordres déjà lancés
+  C'est la question que tout client pose. Quand la version 2 s'applique :
+  - les ordres de fabrication existants, brouillons compris, **restent sur la version 1** avec leurs
+    composants ;
+  - les nouveaux ordres prennent la version 2 ;
+  - sur un ordre en brouillon ou confirmé, un bouton **Mettre à jour la nomenclature** apparaît. Il passe
+    **cet ordre** à la version 2.
+  Rien n'est automatique, et c'est heureux : si le bois est déjà découpé, changer la recette n'a plus de sens.
+  Établissez la liste des ordres ouverts et décidez, un par un, avec l'atelier.
+
+  ## Exemple chiffré : la chaise renforcée
+  La version 1 demande 8 vis à 40 FCFA et 12 minutes de montage. La version 2 demande 12 vis et 14 minutes. Le
+  poste coûte 6 000 FCFA l'heure, soit 100 FCFA la minute.
+  - Vis : 4 de plus, 4 × 40 = 160 FCFA.
+  - Montage : 2 minutes de plus, 200 FCFA.
+  - Surcoût : **360 FCFA par chaise**.
+  Trois ordres sont ouverts : 60 chaises terminées à moitié, 100 confirmées et 40 en brouillon. On laisse les
+  60. On met à jour les 140 autres : surcoût 140 × 360 = 50 400 FCFA et 560 vis de plus à prévoir.
+  Reprendre trente chaises livrées, à 3 500 FCFA pièce, a déjà coûté 105 000 FCFA. La décision se défend avec
+  ces deux chiffres.
+
+  ## Cas particuliers
+  - **Une idée venue de l'atelier** : depuis un ordre de fabrication où un composant a été remplacé, le menu
+    **Actions** propose **Créer un OMT**. La révision reprend les composants prévus sur l'ordre, ramenés à une
+    pièce. Relisez les écarts : un remplacement dû à une rupture de stock n'est pas une amélioration.
+  - **Date effective** : le choix « À la date » est indicatif. Odoo n'applique rien tout seul ce jour-là.
+    Prévoyez un rappel.
+  - **Deux OMT en même temps** : si l'un s'applique, l'autre passe en **Refonte**, puis parfois en
+    **Conflit**. Après résolution, relisez toutes les lignes : dans notre essai, la révision gardait les
+    siennes et aurait annulé le premier changement.
+  - **Version du produit** : elle est distincte de celle de la nomenclature. Un OMT de type *Produit
+    uniquement* la fait avancer ; un OMT de nomenclature non.
+  - **Droits** : un utilisateur GCVP crée l'ordre et lance la révision, mais modifier la nomenclature et
+    appliquer demandent aussi Fabrication / Administrateur.
+
+  ## À vous de jouer
+  Une table a la version 1. L'OMT « Plateau plus épais » est appliqué lundi. Mardi, un vendeur se plaint :
+  l'ordre confirmé la semaine dernière montre toujours l'ancien plateau. Le bois n'est pas encore sorti du
+  stock. Est-ce une panne, et que faites-vous ?
+
+  La correction : ce n'est pas une panne, l'ordre a gardé la version de sa création. Comme rien n'est
+  consommé, l'atelier peut accepter le changement. Ouvrez l'ordre, cliquez sur **Mettre à jour la
+  nomenclature**, puis vérifiez la disponibilité du nouveau plateau. Si l'épais manque en stock, mieux vaut
+  finir avec l'ancien et tenir la date.
+
+  ## Bonne pratique : une raison mesurable dans chaque note
+  Écrivez pourquoi, avec un chiffre : « 30 chaises revenues sur 400 livrées ». La raison : dans deux ans,
+  quelqu'un voudra revenir à huit vis pour économiser. La note lui dira ce que cette économie a déjà coûté.
+
+  ## Erreur à éviter : corriger la nomenclature active « juste cette fois »
+  GCVP n'interdit pas à un administrateur de Fabrication de modifier la version en vigueur. Symptôme : la
+  version 1 de l'historique ne correspond plus à ce qui a été fabriqué. Correctif : réservez ce droit à très
+  peu de personnes, et faites passer tout le monde par l'OMT, même pour une vis.
+
+  ## Au client : comment lui expliquer
+  « Votre recette est un document signé. On ne gomme pas une ligne : on prépare la version suivante, on la
+  relit, puis on l'affiche à l'atelier. Les commandes déjà commencées finissent avec l'ancienne, sauf si vous
+  dites le contraire. Et vous saurez toujours quelle version était au mur tel jour. »
+
+  ## À retenir
+  - Les ordres de modification et leurs révisions appartiennent à l'application GCVP, en Enterprise.
+  - Commencer la révision crée une copie invisible pour l'atelier ; appliquer échange les versions.
+  - Les ordres existants gardent leur version ; le changement se décide ordre par ordre.
+  - La date effective est une information, pas un déclencheur.
+  - Un OMT porte un seul sujet et une raison chiffrée.
+questions:
+  - id: q1
+    enonce: "Que fait le bouton **Commencer la révision** ?"
+    choix:
+      - "Il modifie la nomenclature active"
+      - "Il crée une copie archivée, avec le numéro de version suivant"
+      - "Il arrête les ordres en cours"
+      - "Il supprime la version 1"
+    reponse: 1
+    explication: "La version 1 reste en vigueur pendant tout le travail. L'atelier ne voit pas encore la révision."
+  - id: q2
+    enonce: "La version 2 vient d'être appliquée. Que devient un ordre confirmé la veille ?"
+    choix:
+      - "Il passe seul à la version 2"
+      - "Il est annulé"
+      - "Il se bloque"
+      - "Il garde la version 1, sauf si on clique sur **Mettre à jour la nomenclature**"
+    reponse: 3
+    explication: "Odoo ne change jamais un ordre lancé sans décision. Le bouton apparaît quand une version plus récente existe."
+  - id: q3
+    enonce: "Un OMT porte une date effective au 1er du mois. Que se passe-t-il ce jour-là ?"
+    choix:
+      - "Rien d'automatique : quelqu'un doit appliquer les modifications"
+      - "La version 2 devient active à minuit"
+      - "Les ordres sont recalculés"
+      - "L'OMT est clôturé"
+    reponse: 0
+    explication: "La date est indicative. Il faut un rappel et une personne chargée d'appliquer."
+  - id: q4
+    enonce: "Un utilisateur GCVP reçoit une erreur d'accès en modifiant la révision. Quelle est la cause ?"
+    choix:
+      - "La version 2 est verrouillée"
+      - "Son navigateur est trop ancien"
+      - "Il lui manque le droit d'administrer la Fabrication"
+      - "L'OMT n'a pas de note"
+    reponse: 2
+    explication: "Le droit GCVP permet de créer l'ordre. Modifier une nomenclature reste un droit de Fabrication / Administrateur."
+  - id: q5
+    enonce: "La version 2 ajoute 4 vis à 40 FCFA et 2 minutes à 100 FCFA. Quel est le surcoût pour 140 chaises ?"
+    choix:
+      - "360 FCFA"
+      - "22 400 FCFA"
+      - "50 400 FCFA"
+      - "28 000 FCFA"
+    reponse: 2
+    explication: "Par chaise : 160 + 200 = 360 FCFA. Pour 140 chaises : 50 400 FCFA."

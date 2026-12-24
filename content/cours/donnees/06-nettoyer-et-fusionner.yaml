@@ -1,0 +1,163 @@
+id: donnees-06
+module: donnees
+niveau: debutant
+cible: Jr
+ordre: 6
+titre: "Doublons, formats, champs vides : nettoyer et fusionner sans rien perdre"
+duree_minutes: 25
+xp: 40
+lab: donnees-deb-3
+contenu: |
+  ## Le besoin : des rapports justes sur un fichier propre
+  Agri-Intrants Anyama vend des semences et des engrais. Son fichier vient de trois anciens tableurs : 412
+  clients, dont 14 en double, 96 téléphones écrits de toutes les façons et 52 articles sans catégorie. Un
+  client apparaît avec 640 000 FCFA d'impayés sur une fiche et 385 000 sur l'autre. Il dépasse la limite de 1
+  000 000 fixée par la direction, mais personne ne le voit : 640 000 + 385 000 = 1 025 000.
+
+  Un tableau de bord posé sur ces données serait faux. On nettoie donc avant de mesurer. Le chapitre «
+  Doublons, étiquettes et archivage » du module Contacts présente la fusion fiche par fiche. Ici, nous
+  traitons un fichier **entier**, par lots.
+  ## Le mécanisme : trois familles de défauts, trois outils
+  - **Les formats** : espaces en trop, téléphones irréguliers. Outil : **Nettoyage des champs**.
+  - **Les doublons** : plusieurs fiches pour le même client. Outil : **Déduplication**.
+  - **Les vides** : catégorie, ville, vendeur manquants. Outil : un filtre et la **modification en lot** dans
+    la liste.
+  Les deux premiers se trouvent dans l'application *Nettoyage de données*, une fonction **Enterprise**
+  réservée aux administrateurs. Elle **propose**, et vous validez. La modification en lot existe dans toutes
+  les éditions.
+  ## Dans quel ordre travailler
+  1. **Sauvegarde ou base d'essai** : une fusion ne s'annule pas. Faites un premier passage sur une copie.
+  2. **Compter** : notez le nombre de clients, d'articles, de factures et leur total avant de commencer.
+  3. **Formats** : la recherche de doublons compare souvent les textes à l'identique. Une espace en trop
+     suffit à cacher un doublon.
+  4. **Doublons**.
+  5. **Champs vides**.
+  6. **Recompter** : les factures doivent être aussi nombreuses, avec le même total.
+  Les étapes 2 et 6 prennent cinq minutes. Ce sont elles qui prouvent que rien n'a été perdu.
+  ## Nettoyer les formats pas à pas
+  1. Ouvrez *Nettoyage de données › Configuration › Règles › Nettoyage des champs*, puis la règle **Contact**.
+  2. Relisez les actions livrées : espaces superflus dans le nom, espaces dans l'e-mail et le N° TVA, format
+     du **Téléphone**.
+  3. Gardez le mode **Manuelle**, puis cliquez sur **Nettoyer**.
+  4. La liste des propositions s'ouvre. Comparez les colonnes **Actuel** et **Suggéré**.
+  5. Cochez les lignes correctes, puis **Valider**. Utilisez **Ignorer** pour celles à laisser.
+  Exemple : `07-07-12-34-56` devient `+225 07 07 12 3456`. Les espaces sont placés par Odoo, le numéro reste
+  le même. Le pays de la fiche décide de l'indicatif. Si la fiche n'a pas de pays, Odoo prend celui de votre
+  société : pour un client étranger, vérifiez donc le pays d'abord.
+
+  **Ce qui n'est pas proposé** compte aussi. Un numéro à huit chiffres, ou deux numéros dans la même case, ne
+  donne aucune suggestion. Ne complétez jamais un numéro au hasard : faites rappeler le client.
+  ## Préparer la règle de déduplication
+  Dans *Configuration › Règles › Déduplication*, la règle **Contact** a deux particularités à connaître.
+  - Son **Domaine** ne garde que les personnes. Les fiches cochées *Société* ne sont **pas** examinées. Pour
+    des clients professionnels, modifiez ce domaine.
+  - Elle compare plusieurs champs : e-mail, nom, référence, N° TVA. **Un seul** champ en commun suffit pour
+    proposer un groupe.
+  Selon l'installation, la comparaison peut être **exacte** : une majuscule ou un accent de différence cache
+  alors le doublon. Un e-mail identique le retrouvera. Gardez là aussi le mode manuel, puis cliquez sur
+  **Dédupliquer**.
+  ## Fusionner pas à pas
+  1. Chaque groupe montre les fiches, leurs valeurs et la colonne **Utilisé dans** : pièces comptables,
+     commandes, etc.
+  2. Demandez-vous d'abord : est-ce **la même entreprise** ? Deux clients peuvent porter le même nom dans deux
+     villes.
+  3. Si non, cliquez sur **Ignorer**. Le groupe ne sera plus proposé.
+  4. Si oui, activez **Est principal** sur la fiche à garder. Odoo propose la plus ancienne, pas la meilleure.
+  5. Cliquez sur **Fusionner** et confirmez.
+  La fiche principale garde ses valeurs et complète ses champs vides avec ceux des autres. Les factures,
+  commandes et messages sont rattachés à elle. Les autres fiches sont **supprimées**. Un groupe de plus de
+  trois fiches se traite en plusieurs fois.
+
+  Attention aux **articles en double** : ne les fusionnez pas comme des contacts. La fusion générique d'Odoo,
+  activable par l'administrateur, ne rassemble pas l'historique de leurs variantes. Pour un article en double,
+  on garde la bonne fiche, on termine les commandes et le stock de l'autre avec le magasinier, puis on
+  **archive** la fiche en trop.
+  ## Remplir les champs vides par lot
+  1. Ouvrez *Ventes › Produits › Produits*, en vue liste.
+  2. Affichez la colonne **Catégorie de produits** avec le bouton des colonnes, à droite de l'en-tête.
+  3. Ajoutez un **Filtre personnalisé...** : catégorie *n'est pas défini*.
+  4. Cherchez un sous-ensemble sûr, par exemple les références qui commencent par `SEM`.
+  5. Cochez toutes les lignes, modifiez la catégorie sur l'une d'elles, puis lisez le nombre annoncé et
+     confirmez.
+  Travaillez par petits lots homogènes. Une modification en lot s'applique à toutes les lignes cochées, même
+  celles que vous ne voyez plus à l'écran.
+  ## Exemple chiffré : le bilan avant et après
+  Avant : 412 clients, 1 260 factures, 86 400 000 FCFA. Vous fusionnez 14 groupes de deux fiches.
+  - Clients après : 412 − 14 = 398.
+  - Factures après : 1 260, sans changement.
+  - Total facturé après : 86 400 000 FCFA, sans changement.
+  Sur 96 téléphones irréguliers, 89 sont validés et 7 restent à rappeler. Sur 52 articles sans catégorie, 52
+  sont classés. Ce bilan tient en quatre lignes et le client peut le vérifier lui-même.
+  ## À vous de jouer
+  La déduplication propose un groupe : « Coopérative Espoir », Agboville, 12 factures, et « Coopérative Espoir
+  », Divo, 3 factures. Les e-mails et les téléphones sont différents. Que faites-vous ?
+
+  La correction : le nom seul ne prouve rien. Deux villes, deux e-mails et deux téléphones indiquent deux
+  entreprises. Vous cliquez sur **Ignorer** et vous proposez au client d'ajouter la ville dans le nom. En cas
+  de doute, vous l'appelez avant de fusionner, jamais après.
+  ## Bonne pratique : empêcher le retour du désordre
+  Un nettoyage sans règle est à refaire dans six mois. Écrivez trois règles de saisie : chercher avant de
+  créer, remplir le pays et l'e-mail, choisir la catégorie dès la création de l'article. Désignez un
+  responsable du fichier et ouvrez les propositions de nettoyage chaque semaine.
+  ## Erreur à éviter : tout valider d'un clic
+  Vous cochez tous les groupes et vous fusionnez. Symptôme : deux coopératives différentes n'ont plus qu'une
+  fiche, et la relance de l'une part chez l'autre. Aucun bouton ne les sépare. Correctif : restaurer une
+  sauvegarde ou recréer la fiche et reprendre chaque document avec le comptable. Lisez donc groupe par groupe.
+  ## Au client : comment lui expliquer
+  « Nous avons compté avant et après. Vous aviez 412 fiches, il en reste 398 : quatorze étaient des doublons.
+  Aucune facture n'a disparu et le total est le même. Sept numéros sont incomplets : voici la liste, nous ne
+  les avons pas inventés. Pour que le fichier reste propre, une personne doit maintenant en être responsable.
+  »
+  ## À retenir
+  - Compter, nettoyer les formats, fusionner, remplir, recompter.
+  - La règle de déduplication livrée ignore les sociétés : adaptez son domaine.
+  - Même nom ne veut pas dire même entreprise.
+  - Choisissez la fiche principale ; les autres sont supprimées.
+  - Un numéro incomplet se signale, il ne s'invente pas.
+  - On corrige dans Odoo, par lots relus, jamais en SQL.
+questions:
+  - id: q1
+    enonce: "La déduplication ne trouve aucun doublon parmi vos clients professionnels, alors que vous en voyez. Que vérifiez-vous ?"
+    choix:
+      - "La langue de l'interface"
+      - "Le nombre de factures"
+      - "Le domaine de la règle Contact, qui ne garde que les personnes"
+      - "La version du navigateur"
+    reponse: 2
+    explication: "La règle livrée écarte les fiches Société. Il faut modifier son domaine."
+  - id: q2
+    enonce: "Deux fiches portent le même nom, mais la ville, l'e-mail et le téléphone sont différents. Que faites-vous ?"
+    choix:
+      - "Vous ignorez le groupe, ou vous interrogez le client en cas de doute"
+      - "Vous fusionnez vers la plus ancienne"
+      - "Vous archivez les deux"
+      - "Vous supprimez la moins récente"
+    reponse: 0
+    explication: "Le nom seul ne prouve pas que c'est la même entreprise. Une fusion ne s'annule pas."
+  - id: q3
+    enonce: "Un téléphone à huit chiffres n'apparaît pas dans les propositions de nettoyage. Que faites-vous ?"
+    choix:
+      - "Vous ajoutez deux chiffres au début"
+      - "Vous effacez le numéro"
+      - "Vous le remplacez par celui de la société"
+      - "Vous le laissez et vous le mettez sur la liste des clients à rappeler"
+    reponse: 3
+    explication: "Odoo ne propose rien quand le numéro n'est pas valide. Inventer un numéro crée une nouvelle erreur."
+  - id: q4
+    enonce: "Pourquoi nettoyer les formats avant de chercher les doublons ?"
+    choix:
+      - "Parce que la fusion efface les téléphones"
+      - "Parce qu'une comparaison exacte manque deux textes qui diffèrent d'une espace"
+      - "Parce que l'ordre est imposé par Odoo"
+      - "Parce que les doublons ralentissent la liste"
+    reponse: 1
+    explication: "Des textes harmonisés se retrouvent plus facilement dans le même groupe."
+  - id: q5
+    enonce: "Après la fusion de 14 doublons, quel contrôle prouve que rien n'a été perdu ?"
+    choix:
+      - "Le nombre de clients n'a pas changé"
+      - "La liste s'ouvre plus vite"
+      - "Le nombre et le total des factures sont les mêmes qu'avant"
+      - "Les fiches en trop sont archivées"
+    reponse: 2
+    explication: "Les clients diminuent de 14, mais les factures sont rattachées aux fiches gardées, sans changement de total."

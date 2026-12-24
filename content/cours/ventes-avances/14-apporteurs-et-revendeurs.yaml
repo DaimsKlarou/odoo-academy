@@ -1,0 +1,178 @@
+id: ventes-avances-14
+module: ventes-avances
+niveau: intermediaire
+cible: Conf
+ordre: 14
+titre: "Apporteurs d'affaires et revendeurs : les payer sans les traiter comme des salariés"
+duree_minutes: 30
+xp: 45
+lab: ventes-avances-deb-3
+contenu: |
+  ## Le besoin : récompenser ceux qui ne sont pas salariés
+  Une décoratrice d'intérieur envoie trois clients à Équip'Bureau Marcory. Elle attend 5 % des ventes. Un
+  revendeur de Bouaké amène deux écoles et demande la même chose. Le directeur veut les ajouter au plan de
+  commission des vendeurs.
+
+  Ce n'est pas possible, et ce n'est pas souhaitable. Un apporteur n'est pas un salarié : il n'a pas de
+  bulletin, il présente une **facture**. Sa commission est un achat de service. Il faut donc un autre circuit.
+
+  ## Le mécanisme : trois personnes, trois circuits
+  - **Le vendeur salarié** : plan de commission, puis paie.
+  - **L'apporteur d'affaires** : il présente un client. Il facture sa commission, et on la paie comme à un
+    **fournisseur**.
+  - **Le revendeur** : il achète, puis revend à son compte. Il n'a pas de commission mais un **prix** plus
+    bas, donc une liste de prix.
+
+  La première question n'est donc jamais « quel taux ? », mais « qui facture le client final ? ». Si c'est le
+  partenaire, c'est un revendeur. Si c'est vous, c'est un apporteur.
+
+  ## Ce que propose Odoo
+  Un module Enterprise gère les commissions de partenaires, pensé d'abord pour les ventes d'**abonnements**.
+  Il s'appuie sur les niveaux de partenaires, et fonctionne ainsi :
+  - la commande porte un champ **Référent** : le partenaire qui a amené la vente ;
+  - un **plan de commission** propre aux partenaires contient des règles par catégorie, avec un taux et, si
+    besoin, un plafond ;
+  - quand la facture du client est **payée**, Odoo ajoute la commission sur une demande de prix au nom du
+    référent.
+
+  Le déclencheur est intéressant : la commission naît au **paiement**, et non à la facture. L'entreprise ne
+  paie donc jamais une commission sur un client qui n'a pas réglé.
+
+  Ce plan n'a rien à voir avec celui des vendeurs : ce sont deux objets différents, dans deux menus, malgré le
+  même nom.
+
+  ## Installer ce module, ou faire simple ?
+  Le module installe aussi les abonnements, les partenaires et une partie du site web. Pour trois apporteurs,
+  c'est lourd. Posez trois questions :
+  - Combien de commissions de partenaires par mois ?
+  - Les abonnements sont-ils déjà utilisés ?
+  - Le client veut-il gérer des niveaux de partenaires ?
+
+  Moins de dix commissions par mois et aucun abonnement : le circuit simple suffit.
+
+  ## Pas à pas : le circuit simple, sans module
+  1. Créez une étiquette de contact « Apporteur d'affaires » et la fiche fournisseur de chacun.
+  2. Créez un article de type **service** : « Commission d'apport », acheté mais non vendu.
+  3. Sur la commande du client, notez l'apporteur. Le champ **Source** ou une étiquette de commande permet de
+     filtrer.
+  4. En fin de mois, listez les factures **payées** des commandes concernées.
+  5. Pour chaque apporteur, créez une commande fournisseur : l'article, le montant, et la référence des
+     factures dans la description.
+  6. À réception de sa facture, rapprochez-la de la commande fournisseur, puis payez.
+
+  La commande fournisseur vaut accord sur le montant. L'apporteur sait ce qu'il peut facturer, et personne ne
+  discute au moment du paiement.
+
+  ## Le contrat avant le réglage
+  Le taux n'est qu'une ligne. Faites préciser par écrit :
+  - ce qui déclenche la commission : commande, facture ou paiement du client ;
+  - la base : hors taxes, avec ou sans la pose et le transport ;
+  - la durée : première commande seulement, ou toutes pendant un an ;
+  - le sort d'un avoir ou d'une annulation ;
+  - le régime fiscal de l'apporteur : TVA et retenue à la source dépendent de sa situation. C'est à
+    l'expert-comptable de le dire.
+
+  ## Exemple chiffré : la décoratrice
+  Trois ventes hors taxes : 1 200 000, 800 000 et 2 000 000 FCFA. Taux de 5 %, dû au paiement du client.
+  - Fin novembre, les deux premières sont payées : 2 000 000 × 5 % = 100 000 FCFA. On émet une commande
+    fournisseur de 100 000.
+  - La troisième est payée à moitié. Le contrat dit « facture entièrement payée » : rien n'est dû pour elle.
+  - En décembre, elle est soldée : 2 000 000 × 5 % = 100 000 FCFA de plus.
+
+  Sans cette précision dans le contrat, elle réclamerait 50 000 FCFA en novembre pour la moitié payée. Elle
+  aurait un argument valable.
+
+  ## Le revendeur : un prix, pas une commission
+  Le revendeur de Bouaké achète un bureau et le revend. Accordez-lui une liste de prix « Revendeurs » avec 12
+  % de remise. Il est votre client : vous lui facturez 88 000 FCFA au lieu de 100 000. Sa marge ne passe
+  jamais par votre comptabilité.
+
+  S'il amène en plus un client que **vous** facturez, il devient apporteur pour cette vente. Les deux rôles
+  peuvent coexister, à condition de ne jamais donner les deux avantages sur la même vente.
+
+  ## Cas particuliers
+  - **Un salarié d'un client demande une commission** : prudence. C'est parfois une rétrocommission illégale.
+    Transmettez à la direction, par écrit.
+  - **Deux apporteurs pour un client** : le contrat doit dire lequel est retenu. En général, le premier
+    enregistré.
+  - **L'apporteur est aussi client** : ne compensez pas ses factures avec sa commission sans accord écrit.
+  - **Avoir après versement** : prévoyez une déduction sur la commission suivante.
+
+  ## À vous de jouer
+  Un cabinet d'architectes vous propose : « Nous vous amenons des clients, vous nous donnez 4 %. Pour nos
+  propres bureaux, nous voulons aussi un bon prix. » Combien de rôles voyez-vous, et comment les
+  configurez-vous ?
+
+  La correction : deux rôles. Pour les clients amenés, le cabinet est un **apporteur** : fiche fournisseur,
+  contrat, commande fournisseur mensuelle. Pour ses propres achats, il est un **client**, avec sa liste de
+  prix. Il ne touche pas de commission sur ses propres achats : écrivez-le dans le contrat, car la question
+  viendra.
+
+  Une seule fiche de contact suffit. Odoo accepte qu'une même société soit cliente et fournisseur.
+
+  ## Bonne pratique : enregistrer l'apporteur à la première rencontre
+  Notez-le sur l'opportunité ou le devis, dès le premier contact. La raison : après la signature, deux
+  personnes peuvent affirmer avoir amené le client. Une date dans Odoo tranche sans dispute.
+
+  ## Erreur à éviter : créer un utilisateur vendeur pour l'apporteur
+  Pour réutiliser le plan existant, un consultant crée un utilisateur « Décoratrice ». Symptôme : une licence
+  payée pour rien, un accès aux ventes ouvert à une personne extérieure, et des statistiques de vendeurs
+  faussées. Correctif : désactivez cet utilisateur et passez au circuit fournisseur.
+
+  ## Au client : comment lui expliquer
+  « Vos vendeurs sont payés par la paie. Vos apporteurs vous envoient une facture, comme n'importe quel
+  prestataire. Vos revendeurs ont un prix. Trois circuits simples valent mieux qu'un seul système compliqué où
+  tout se mélange. »
+
+  ## À retenir
+  - Qui facture le client final ? La réponse sépare l'apporteur du revendeur.
+  - L'apporteur se paie comme un fournisseur, sur facture.
+  - Le module des partenaires déclenche la commission quand la facture du client est payée.
+  - Pour un petit volume, une commande fournisseur mensuelle suffit.
+  - Un apporteur n'est jamais un utilisateur vendeur.
+questions:
+  - id: q1
+    enonce: "Un partenaire achète vos bureaux et les revend sous son propre nom. Que lui accordez-vous ?"
+    choix:
+      - "Une commission de vendeur"
+      - "Une liste de prix avec une remise"
+      - "Un bulletin de paie"
+      - "Une commande fournisseur"
+    reponse: 1
+    explication: "Il facture lui-même le client final : c'est un revendeur. Sa marge vient de son prix d'achat."
+  - id: q2
+    enonce: "Le directeur veut ajouter une décoratrice extérieure au plan de commission des vendeurs. Pourquoi refuser ?"
+    choix:
+      - "Le plan est limité à trois personnes"
+      - "Son taux est trop élevé"
+      - "Odoo ne connaît pas son métier"
+      - "Il faudrait lui créer un compte utilisateur, alors qu'elle est un prestataire qui facture"
+    reponse: 3
+    explication: "Elle aurait une licence et un accès aux données de vente. Elle relève du circuit fournisseur."
+  - id: q3
+    enonce: "Dans le module Odoo des commissions de partenaires, quand la commission du référent est-elle créée ?"
+    choix:
+      - "Quand la facture du client est payée"
+      - "À la création du devis"
+      - "À la livraison"
+      - "À la fin de l'année"
+    reponse: 0
+    explication: "Odoo ajoute alors une ligne sur une demande de prix au nom du référent."
+  - id: q4
+    enonce: "Un client a deux apporteurs d'affaires par mois et aucun abonnement. Que conseillez-vous ?"
+    choix:
+      - "Installer le module des partenaires et les abonnements"
+      - "Développer un module sur mesure"
+      - "Une commande fournisseur mensuelle avec un article « Commission d'apport »"
+      - "Payer en espèces sans document"
+    reponse: 2
+    explication: "Le volume ne justifie ni un module lourd, ni un développement. La trace reste complète."
+  - id: q5
+    enonce: "Le contrat dit : « 5 % dus quand la facture est entièrement payée ». Une facture de 2 000 000 FCFA hors taxes est payée à moitié. Que doit-on ?"
+    choix:
+      - "50 000 FCFA"
+      - "100 000 FCFA"
+      - "25 000 FCFA"
+      - "0 FCFA pour l'instant"
+    reponse: 3
+    explication: "La condition n'est pas remplie. Les 100 000 FCFA seront dus au solde de la facture."

@@ -1,5 +1,6 @@
 module: controleurs
 niveau: debutant
+cible: Exp
 questions:
 - id: t01
   enonce: De quelle classe hérite un contrôleur Odoo ?

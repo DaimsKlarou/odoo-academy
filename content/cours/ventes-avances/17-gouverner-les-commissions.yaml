@@ -1,0 +1,178 @@
+id: ventes-avances-17
+module: ventes-avances
+niveau: avance
+cible: RSI
+ordre: 17
+titre: "Gouverner les commissions : règles écrites, litiges et comportements"
+duree_minutes: 35
+xp: 50
+lab: ventes-avances-deb-3
+contenu: |
+  ## Le besoin : un système que personne ne conteste
+  Équip'Bureau Marcory a un plan, un rapport et un export signé. Pourtant, deux vendeurs ne se parlent plus,
+  le commercial de Yopougon facture tout le 30 du mois et la marge baisse. Le calcul est juste. C'est la
+  **règle** qui produit ces effets.
+
+  Un responsable du système d'information n'est pas chargé de fixer les primes. Mais c'est lui qui voit les
+  données, qui configure la règle et qui recueille les plaintes. Son rôle est d'aider la direction à décider
+  les yeux ouverts, puis de faire tenir la décision.
+
+  ## Le mécanisme : on obtient ce que l'on paie
+  Une commission est une consigne de travail. Le vendeur optimise ce qui est mesuré, et c'est normal.
+  - Payer le **chiffre d'affaires** encourage les remises : elles font vendre plus vite et coûtent à
+    l'entreprise, pas au vendeur.
+  - Payer la **facturation** encourage à facturer tôt, parfois avant la livraison.
+  - Payer l'**encaissement** encourage à relancer, mais décourage les gros clients qui paient à 60 jours.
+  - Payer un **objectif** avec un seuil encourage à reporter une vente au mois suivant, quand le seuil est
+    hors de portée.
+  - Payer l'**équipe** encourage l'entraide, et parfois le passager clandestin.
+
+  Aucune base n'est neutre. La question à poser à la direction n'est pas « quelle base est juste ? », mais «
+  quel comportement voulons-nous, et lequel acceptons-nous de risquer ? ».
+
+  ## La note de cadrage : une page, huit décisions
+  1. **Objectif** : ce que la prime doit encourager cette année.
+  2. **Bénéficiaires** : qui, à partir de quelle date.
+  3. **Base** : vendu, facturé ou encaissé, hors taxes.
+  4. **Taux ou paliers**, avec plafond.
+  5. **Avoirs, annulations, impayés** : ce qu'on reprend, et comment.
+  6. **Ventes partagées** : la règle de partage par défaut.
+  7. **Calendrier** : arrêté, contestation, paiement.
+  8. **Décideur** : qui tranche un litige, et sous quel délai.
+
+  Faites-la signer avant de configurer. Les ressources humaines doivent la relire : une prime versée
+  régulièrement peut devenir un droit acquis, et la reprise sur salaire est encadrée.
+
+  ## Pas à pas : lancer un nouveau plan sans crise
+  1. Rejouez les douze derniers mois avec la nouvelle règle, dans une base de test.
+  2. Présentez à la direction qui gagne, qui perd et le coût total.
+  3. Ajustez la règle, pas les personnes.
+  4. Présentez aux vendeurs avec **leurs** chiffres passés, un par un.
+  5. Faites tourner l'ancien et le nouveau calcul en parallèle pendant deux mois.
+  6. Payez le plus favorable des deux pendant cette période, si la direction l'accepte.
+  7. Basculez, puis relisez les indicateurs au bout d'un trimestre.
+
+  L'étape 2 évite la plupart des échecs. Une règle qui fait perdre 30 % à la meilleure vendeuse a peu de
+  chances de survivre à sa première paie.
+
+  ## Traiter un litige
+  Un litige bien traité tient en une page et en cinq jours.
+  - **Fait** : la vente, la date, le montant.
+  - **Règle** : la ligne de la note de cadrage qui s'applique.
+  - **Écart** : ce que le vendeur attend, ce que le calcul donne.
+  - **Décision** : celle du décideur désigné, avec sa date.
+  - **Trace** : un ajustement dans Odoo, avec le numéro du litige en note.
+
+  Tenez un registre. Trois litiges sur le même point ne sont pas trois problèmes de personnes : c'est une
+  règle ambiguë. Corrigez la note de cadrage.
+
+  ## Les indicateurs qui protègent
+  - **Coût** : commissions versées ÷ chiffre d'affaires hors taxes.
+  - **Remise moyenne** par vendeur, avant et après le plan.
+  - **Part facturée les trois derniers jours** du mois.
+  - **Taux d'avoirs** dans les 30 jours après la facture.
+  - **Impayés à 90 jours** par vendeur.
+  - **Nombre d'ajustements** par mois : au-delà de 5 % des lignes, la règle est mal écrite.
+
+  Un indicateur seul se contourne. Regardez-les par paire : chiffre d'affaires et remise, facturation et
+  avoirs.
+
+  ## Exemple chiffré : l'effet d'une base mal choisie
+  Avant le plan : 80 000 000 FCFA de ventes par mois, remise moyenne de 4 %, marge de 25 %, soit 20 000 000
+  FCFA.
+
+  Après un plan à 3 % du chiffre d'affaires : ventes de 88 000 000, remise moyenne de 9 %, marge de 21 %.
+  - Marge : 88 000 000 × 21 % = 18 480 000 FCFA.
+  - Commissions : 88 000 000 × 3 % = 2 640 000 FCFA.
+  - Marge après commissions : 15 840 000 FCFA, contre 20 000 000 avant.
+
+  Les ventes ont progressé de 10 %, et l'entreprise a perdu 4 160 000 FCFA par mois. Le tableau de bord
+  affichait une hausse. C'est pourquoi le RSI présente toujours la marge à côté du chiffre d'affaires.
+
+  ## Cas particuliers
+  - **Conflit d'intérêts** : celui qui règle les plans ne doit pas en bénéficier. Séparez les rôles, et tracez
+    chaque changement.
+  - **Confidentialité** : un vendeur voit son relevé, pas celui des autres. Vérifiez-le avec un vrai compte de
+    vendeur.
+  - **Vente exceptionnelle** : prévoyez un plafond ou une clause dès la note, jamais après la vente.
+  - **Départ d'un vendeur** : décidez à l'avance du sort des ventes signées mais non facturées.
+  - **Changement de logiciel** : conservez les exports signés pendant la durée légale de conservation des
+    documents de paie.
+
+  ## À vous de jouer
+  La direction vous demande : « Nous voulons plus de nouveaux clients, sans perdre les anciens, et sans
+  augmenter le budget des primes. » Proposez une règle en trois phrases, puis l'indicateur qui dira si elle
+  fonctionne.
+
+  Une réponse possible : « 3 % du facturé pour un client de moins de douze mois. 1,5 % pour les autres. Rien
+  au-delà de 15 % de remise. » L'indicateur : la part des nouveaux clients dans le chiffre d'affaires, lue
+  avec la remise moyenne. La limite à annoncer : le plan natif ne distingue pas les clients récents, il faudra
+  un ajustement ou un développement. Un bon cadrage dit aussi ce que l'outil ne fait pas.
+
+  ## Bonne pratique : une règle qui tient en trois phrases
+  Si un vendeur ne peut pas calculer sa prime sur un papier, la règle est trop compliquée. La raison : une
+  prime motive seulement quand on sait ce que rapporte la prochaine vente. Un calcul opaque crée des doutes,
+  puis des litiges.
+
+  ## Erreur à éviter : corriger par exceptions
+  La direction accorde un arrangement à un vendeur, puis à un autre. Symptôme : au bout d'un an, sept plans
+  pour neuf personnes, et personne ne sait qui a droit à quoi. Correctif : repartez de la note de cadrage,
+  fusionnez les plans et donnez une date de fin aux exceptions restantes.
+
+  ## Au client : comment présenter le sujet à la direction
+  « Odoo calculera exactement ce que vous déciderez. La vraie question est ce que cette règle va changer dans
+  le travail de vos vendeurs. Voici trois scénarios, avec leur coût sur vos douze derniers mois. Choisissez
+  celui dont vous acceptez les effets secondaires. »
+
+  ## À retenir
+  - Une commission oriente les comportements : aucune base n'est neutre.
+  - La note de cadrage fixe huit décisions, signées avant toute configuration.
+  - On simule sur douze mois avant d'annoncer.
+  - Trois litiges sur un même point révèlent une règle ambiguë.
+  - Le chiffre d'affaires se lit toujours avec la marge.
+questions:
+  - id: q1
+    enonce: "Un plan paie 3 % du chiffre d'affaires. Six mois plus tard, les ventes montent et la marge baisse. Quelle est l'explication la plus probable ?"
+    choix:
+      - "Odoo calcule mal la marge"
+      - "Les vendeurs accordent plus de remises pour vendre plus vite"
+      - "La TVA a augmenté"
+      - "Les clients paient en retard"
+    reponse: 1
+    explication: "La remise coûte à l'entreprise, presque rien au vendeur. La base choisie encourage ce comportement."
+  - id: q2
+    enonce: "Trois vendeurs contestent, le même trimestre, le partage d'une vente à deux. Que faites-vous ?"
+    choix:
+      - "Convoquer les trois vendeurs"
+      - "Supprimer les ventes partagées"
+      - "Préciser la règle de partage dans la note de cadrage"
+      - "Augmenter tous les taux"
+    reponse: 2
+    explication: "Des litiges répétés sur un même point viennent d'une règle ambiguë, pas des personnes."
+  - id: q3
+    enonce: "Qui ne devrait pas pouvoir modifier les plans de commission ?"
+    choix:
+      - "Une personne qui en bénéficie"
+      - "Un consultant externe"
+      - "Le responsable du système d'information"
+      - "Personne, tout le monde peut les modifier"
+    reponse: 0
+    explication: "C'est un conflit d'intérêts. On sépare celui qui règle de celui qui touche."
+  - id: q4
+    enonce: "Ventes de 88 000 000 FCFA, marge de 21 %, commissions de 3 % des ventes. Quelle est la marge après commissions ?"
+    choix:
+      - "18 480 000 FCFA"
+      - "2 640 000 FCFA"
+      - "20 000 000 FCFA"
+      - "15 840 000 FCFA"
+    reponse: 3
+    explication: "88 000 000 × 21 % = 18 480 000, moins 2 640 000 de commissions."
+  - id: q5
+    enonce: "Avant d'annoncer un nouveau plan aux vendeurs, quelle étape évite le plus d'échecs ?"
+    choix:
+      - "L'imprimer en couleur"
+      - "Rejouer les douze derniers mois pour voir qui gagne, qui perd et le coût total"
+      - "Le publier directement en production"
+      - "Demander à chaque vendeur le taux qu'il souhaite"
+    reponse: 1
+    explication: "La simulation montre les effets avant qu'ils touchent une paie, quand la règle peut encore changer."

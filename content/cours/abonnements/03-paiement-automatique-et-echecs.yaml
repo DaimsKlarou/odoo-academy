@@ -1,0 +1,163 @@
+id: abonnements-03
+module: abonnements
+niveau: debutant
+cible: Jr
+ordre: 3
+titre: "Le paiement automatique et ses échecs"
+duree_minutes: 25
+xp: 40
+lab: abonnements-deb-1
+contenu: |
+  ## Le besoin : ne plus courir après cent petites sommes
+  Fontaines d'Abatta loue des fontaines à eau aux bureaux, 25 000 FCFA par mois. Cent vingt clients, cent
+  vingt petites factures. Chaque mois, une assistante passe une semaine au téléphone à relancer.
+
+  Le gérant vous demande : « Odoo peut-il débiter mes clients tout seul ? » La réponse honnête tient en deux
+  temps. Odoo sait **déclencher** un paiement automatique. Il lui faut pour cela un **fournisseur de paiement
+  en ligne** capable de garder le moyen de paiement du client. Sans ce fournisseur, Odoo facture seul, mais ne
+  débite personne.
+
+  Votre travail consiste à savoir dans quelle situation se trouve le client, puis à traiter les échecs. Rappel
+  : Abonnements est une application **Enterprise**.
+  ## Le mécanisme : trois niveaux d'automatisation
+  Une tâche planifiée passe **chaque jour** sur les contrats dont la prochaine facture est arrivée. Ensuite,
+  trois cas :
+  1. **Pas de paiement en ligne exigé.** Odoo crée la facture, la valide et l'envoie si le plan a un modèle
+     d'e-mail. Le client paie comme d'habitude : virement, espèces, chèque.
+  2. **Un moyen de paiement est enregistré.** Odoo crée la facture, demande le paiement, et ne garde la
+     facture que si le paiement n'est pas refusé.
+  3. **Paiement en ligne exigé, mais aucun moyen enregistré.** Odoo ne crée **pas** de facture. Il envoie des
+     rappels pour que le client vienne payer lui-même.
+  Le moyen enregistré s'appelle un **jeton de paiement**. C'est une référence donnée par le fournisseur. Odoo
+  ne stocke ni le numéro de carte complet, ni le code secret.
+  ## Vérifier ce qui existe chez le client
+  1. Ouvrez *Ventes › Configuration › Paiements en ligne › Fournisseurs de paiement*.
+  2. Regardez l'état de chaque fournisseur. À l'installation, tous les vrais fournisseurs sont **désactivés**.
+  3. Ouvrez celui que le client veut utiliser. Vérifiez qu'il accepte le franc CFA et qu'il permet
+     d'enregistrer les moyens de paiement.
+  4. Ouvrez *Jetons de paiement*, dans le même menu : une liste vide signifie qu'aucun client ne peut être
+     débité.
+  Le contrat avec le fournisseur, les frais et les pays couverts ne se devinent pas dans Odoo. Demandez une
+  **réponse écrite** au fournisseur avant de promettre quoi que ce soit.
+
+  Pour une démonstration, Odoo propose le fournisseur **Démo**. Il simule un succès ou un échec, et aucun
+  argent ne bouge. Il n'a rien à faire dans une base réelle.
+  ## Configurer un contrat pour le paiement en ligne
+  1. Ouvrez le devis d'abonnement, onglet **Autres informations**.
+  2. Cochez **Paiement en ligne**.
+  3. Envoyez le devis au client. Il l'ouvre depuis son lien et paie la première période.
+  4. En payant un abonnement en ligne, son moyen de paiement est enregistré pour les périodes suivantes.
+  5. Le contrat passe **En cours**, et les factures suivantes sont débitées sans lui.
+  Si aucun fournisseur n'est actif, laissez **Paiement en ligne** décoché. Le contrat facturera normalement,
+  et le client paiera par ses moyens habituels.
+  ## Le quotidien : la tournée du matin
+  1. Ouvrez *Abonnements › Abonnements › Abonnements*.
+  2. Filtre **À facturer** : les contrats dont la date est arrivée. Le lendemain du passage de la tâche, la
+     liste doit être presque vide.
+  3. Filtre **Paiements automatiques** : les contrats qui ont un jeton. **Paiement manuel** : les autres.
+  4. Ouvrez les contrats en retard et lisez les messages, en bas ou à droite de la fiche. Odoo y écrit chaque
+     tentative.
+  Un paiement peut aussi rester **en attente** : le fournisseur n'a pas encore répondu. La facture reste en
+  brouillon, et Odoo ne relance pas de débit. N'intervenez pas : un deuxième débit serait bien pire qu'un jour
+  d'attente.
+  ## Exemple daté : un débit refusé
+  Contrat mensuel à 25 000 FCFA hors taxes, 29 500 TTC. Prochaine facture : 1er décembre. Le plan a une
+  résiliation automatique de 15 jours. Le moyen de paiement est refusé.
+  - **1er décembre** : tentative, refus. Odoo supprime la facture préparée. La prochaine facture reste au 1er
+    décembre.
+  - **Chaque jour suivant** : nouvelle tentative, et un message sur le contrat.
+  - **3, 8 et 15 décembre** : un courriel de relance part au client, soit 2, 7 et 14 jours après la date.
+  - **16 décembre** : dernier échec. Le contrat passe en **Perte**, motif « Échec du renouvellement
+    automatique », et le client reçoit un courriel.
+  Si le client règle son problème le 5 décembre, la tentative suivante réussit : une facture validée de 29 500
+  FCFA, un paiement, et une prochaine facture au 1er janvier.
+  ## Exemple daté : une facture ordinaire impayée
+  Même contrat, sans jeton. La facture du 1er novembre est validée, à payer le jour même.
+
+  Odoo la laisse en place : elle reste **due**. Quand plus de 15 jours ont passé après l'échéance, donc à
+  partir du 17 novembre, le contrat peut être fermé avec le motif « Abonnement impayé ». La tâche qui ferme
+  ces contrats passe **une fois par semaine** : la fermeture peut donc tomber quelques jours plus tard.
+
+  Si le client paie ensuite dans le délai prévu, le contrat est rouvert tout seul.
+  ## Cas particuliers
+  - **Un délai trop long** : sur un plan mensuel payable à réception, avec 30 jours de délai, nous n'avons
+    observé aucune fermeture. Odoo regarde la dernière facture, et une nouvelle arrive avant la fin du délai.
+    Gardez un délai plus court que la période.
+  - **Carte expirée** : le client enregistre un nouveau moyen de paiement depuis son espace en ligne, pas par
+    téléphone.
+  - **Jeton archivé** : il est retiré des contrats qui l'utilisaient. Ces contrats ne sont plus débités.
+  - **Facture restée en brouillon** : la tâche saute ce contrat. Validez ou supprimez le brouillon.
+  ## À vous de jouer
+  Chez Fontaines d'Abatta, un contrat mensuel avec jeton devait être facturé le 10 mars. Le débit est refusé
+  chaque jour. Le délai du plan est de 15 jours. À quelles dates le client reçoit-il un courriel de relance ?
+  Quand le contrat est-il fermé ? Combien de factures impayées reste-t-il ?
+
+  La correction : les relances partent 2, 7 et 14 jours après le 10 mars, donc les **12, 17 et 24 mars**. La
+  fermeture arrive au quinzième jour, le **25 mars**. Il ne reste **aucune facture** pour cette période :
+  chaque facture refusée a été supprimée. Si la fontaine a servi pendant ces quinze jours, c'est au gérant de
+  décider s'il facture cette période à la main.
+  ## Bonne pratique : appeler au deuxième échec
+  N'attendez pas la fermeture. Le lendemain de la première relance, appelez. La raison : un refus vient
+  souvent d'un simple oubli, comme un compte vide ou une carte périmée. Un appel de deux minutes sauve un
+  client que la machine aurait fermé.
+  ## Erreur à éviter : exiger le paiement en ligne sans fournisseur
+  Quelqu'un coche **Paiement en ligne** « pour plus tard ». Symptôme : le contrat est en cours, mais aucune
+  facture ne part. Le client reçoit des rappels qu'il ne peut pas honorer, puis le contrat se ferme pour échec
+  de renouvellement. Correctif : décochez l'option sur les contrats concernés, rouvrez ceux qui ont été
+  fermés, et vérifiez la date de prochaine facture.
+  ## Au client : comment lui expliquer
+  « Odoo peut lancer le débit chaque mois, mais il faut un fournisseur de paiement qui l'accepte. Tant que
+  vous n'avez pas ce contrat, Odoo prépare et envoie vos factures, et vos clients paient comme aujourd'hui.
+  Vous gagnez déjà la saisie. Le débit automatique sera l'étape suivante. »
+  ## À retenir
+  - Pas de fournisseur avec jeton, pas de débit automatique.
+  - Aucun vrai fournisseur n'est actif à l'installation ; le fournisseur Démo ne sert qu'aux essais.
+  - Débit refusé : la facture disparaît, Odoo réessaie chaque jour et relance le client.
+  - Facture ordinaire impayée : elle reste due, et le contrat peut se fermer après le délai.
+  - Paiement en attente : on ne relance pas un débit.
+questions:
+  - id: q1
+    enonce: "Un client a coché Paiement en ligne sur ses contrats, mais aucun moyen de paiement n'est enregistré. Que fait la tâche quotidienne ?"
+    choix:
+      - "Elle crée et valide la facture"
+      - "Elle débite le dernier compte connu"
+      - "Elle ne crée pas de facture ; des rappels sont envoyés"
+      - "Elle ferme le contrat le jour même"
+    reponse: 2
+    explication: "Odoo attend que le client paie en ligne. Sans fournisseur actif, il ne pourra jamais le faire."
+  - id: q2
+    enonce: "Un débit automatique est refusé le 1er décembre. Que devient la facture préparée ce jour-là ?"
+    choix:
+      - "Elle est supprimée, et la date de prochaine facture ne bouge pas"
+      - "Elle reste validée et impayée"
+      - "Elle est remplacée par un avoir"
+      - "Elle passe au 1er janvier"
+    reponse: 0
+    explication: "Odoo recommence le lendemain avec une nouvelle facture, tant que le délai n'est pas atteint."
+  - id: q3
+    enonce: "Un paiement reste « en attente » depuis deux jours. Quelle est la bonne réaction ?"
+    choix:
+      - "Relancer un débit à la main"
+      - "Supprimer le contrat"
+      - "Créer une deuxième facture"
+      - "Attendre la réponse du fournisseur, sans second débit"
+    reponse: 3
+    explication: "Le premier débit peut encore réussir. Un second ferait payer le client deux fois."
+  - id: q4
+    enonce: "Une facture mensuelle ordinaire est due le 5 mai, avec un délai de résiliation de 15 jours. À partir de quand le contrat peut-il être fermé ?"
+    choix:
+      - "Le 6 mai"
+      - "Le 21 mai, et la fermeture peut arriver quelques jours après"
+      - "Le 5 juin"
+      - "Jamais, sans jeton"
+    reponse: 1
+    explication: "Il faut plus de 15 jours après l'échéance. La tâche de fermeture ne passe qu'une fois par semaine."
+  - id: q5
+    enonce: "Le gérant veut un débit automatique par un opérateur local. Quelle est votre première démarche ?"
+    choix:
+      - "Activer le fournisseur Démo en production"
+      - "Lui promettre la fonction pour le mois suivant"
+      - "Demander au fournisseur une réponse écrite sur la devise et l'enregistrement du moyen de paiement"
+      - "Cocher Paiement en ligne sur tous les contrats"
+    reponse: 2
+    explication: "Sans ces deux capacités, Odoo ne peut rien débiter seul. On vérifie avant de promettre."

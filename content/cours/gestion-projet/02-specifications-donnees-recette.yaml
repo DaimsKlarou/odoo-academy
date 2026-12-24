@@ -1,6 +1,7 @@
 id: gestion-projet-02
 module: gestion-projet
 niveau: intermediaire
+cible: Conf
 ordre: 2
 titre: Spécifications, reprise de données et recette
 duree_minutes: 18

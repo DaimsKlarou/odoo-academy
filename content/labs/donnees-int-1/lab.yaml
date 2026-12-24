@@ -1,0 +1,37 @@
+id: donnees-int-1
+module: donnees
+niveau: intermediaire
+cible: Dev
+titre: Deux ans de ventes à préparer pour l'analyse
+xp: 600
+odoo_modules: [l10n_ci, accountant]
+versions: [19]
+
+# Espace de code : l'apprenant corrige et complète le module analyse_ventes (squelette dans starter/).
+workspace:
+  modules: [analyse_ventes]
+  starter: starter
+  ouvrir: analyse_ventes/models/rapport.py
+
+ticket:
+  client: Thés et Infusions du Vallon
+  commune: Cocody
+  interlocuteur: Mme Prisca Amani, directrice commerciale
+  priorite: P2
+  sla_minutes: 110
+  message: |
+    Bonjour,
+    Nous préparons notre budget à partir des ventes de 2024 et 2025. Votre collègue a commencé le module « analyse_ventes » (onglet « Code ») : un rapport dans Odoo et un fichier pour notre analyste. Les écrans sont prêts, mais les chiffres du rapport ne correspondent pas à la comptabilité, et le fichier est vide. Voici notre définition des ventes, une ligne du rapport par ligne de facture :
+    1. les factures clients comptabilisées, à leur date de facture, moins les avoirs comptabilisés. Un avoir compte en négatif partout, quantité comprise. Le transport, facturé sans article, fait partie des ventes ;
+    2. la reprise de l'ancien logiciel a créé des factures en double : même client, même référence, même date et même montant total. Une seule doit compter, la plus ancienne dans Odoo. Une même référence avec un autre montant est une vraie facture, et deux factures sans référence ne sont jamais des doublons ;
+    3. les montants sont hors taxes et en FCFA, même pour nos clients facturés en euros : le brut (avant remise), la remise et le net ;
+    4. les quantités sont en unités, l'unité de la fiche article. Nous vendons aussi par carton de 12. Pour le transport, gardez la quantité de la ligne.
+    Le fichier (menu Export des ventes, bouton « Exporter ») est un CSV en UTF-8, séparé par des points-virgules, avec cet en-tête exact : mois;famille;quantite;brut;remise;net. Une ligne par mois (2024-01) et par famille d'articles, « Sans famille » pour le transport, des montants arrondis au franc, sans espace ni symbole. Notre analyste le relit avec un programme : une famille dont le nom contient un point-virgule ne doit pas décaler les colonnes.
+    Ne corrigez aucune facture : notre comptable traitera les doublons après l'audit. Le mois de mars 2027 est réservé au correcteur, qui y créera sa propre facture.
+
+objectifs:
+  - Ne garder que les factures et les avoirs comptabilisés, avec le bon signe
+  - Écarter les factures en double sans écarter les vraies factures
+  - Présenter le brut, la remise et le net en FCFA, et les quantités en unités
+  - Produire un fichier CSV par mois et par famille, égal au rapport
+  - Ne modifier aucune facture

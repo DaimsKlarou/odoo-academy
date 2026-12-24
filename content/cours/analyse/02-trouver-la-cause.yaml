@@ -1,0 +1,172 @@
+id: analyse-02
+module: analyse
+niveau: avance
+cible: RSI
+ordre: 2
+titre: "Trouver la cause : Pareto, segmentation, 5 pourquoi"
+duree_minutes: 35
+xp: 50
+lab: analyse-ava-1
+contenu: |
+  ## Le besoin : tout le monde a une explication
+  Literie Douce Nuit vend des matelas. Au 1er semestre 2026, 240 matelas sont revenus. Chaque retour coûte en
+  moyenne 35 000 FCFA, soit 8 400 000 FCFA. En réunion, l'usine accuse les clients, le commercial accuse
+  l'usine, le dépôt accuse la pluie.
+
+  Chacun dit vrai pour un cas qu'il a vu. Aucun ne dit combien. Votre travail est de passer des anecdotes à
+  une **cause démontrée** : une cause chiffrée, qui explique la plus grande part du problème et qui résiste à
+  la contradiction.
+
+  Trois outils suffisent, dans cet ordre : Pareto dit **où** regarder, la segmentation dit **ce qui diffère**,
+  les 5 pourquoi disent **jusqu'où remonter**.
+  ## Pareto : commencer par ce qui pèse
+  On classe les motifs du plus lourd au plus léger, puis on cumule. Chez Literie Douce Nuit :
+  - housse déchirée : 132 retours, 55 % ;
+  - mauvaise dimension : 48 retours, 20 %, cumul 75 % ;
+  - affaissement : 36 retours, 15 %, cumul 90 % ;
+  - autres : 24 retours, 10 %, cumul 100 %.
+  Le premier motif pèse plus que tous les autres réunis. On commence par lui. L'affaissement, dont tout le
+  monde parle, vient en troisième.
+
+  Attention au choix de la mesure. Un classement en **nombre** et un classement en **valeur** peuvent
+  s'inverser : cent petites factures impayées comptent moins qu'une grosse. Choisissez la mesure qui
+  correspond à la décision, et dites laquelle.
+  ## Segmenter : comparer des taux, pas des quantités
+  Segmenter, c'est découper le problème selon une caractéristique : article, client, lieu, équipe,
+  fournisseur, période. On cherche le groupe où le **taux** est anormal.
+
+  Sur les 132 housses déchirées, 112 viennent d'un transporteur externe et 20 de nos camions. Est-ce la preuve
+  ? Pas encore. Il faut diviser par les livraisons de chacun :
+  - transporteur externe : 112 ÷ 800 livraisons = 14 % ;
+  - nos camions : 20 ÷ 2 000 livraisons = 1 %.
+  Le taux est quatorze fois plus élevé chez le transporteur. Sans cette division, un groupe qui livre beaucoup
+  paraît toujours coupable.
+  ## Chercher le groupe témoin
+  Le transporteur livre peut-être plus loin, et la distance abîmerait les housses. Il faut donc comparer **à
+  conditions égales**. Hors d'Abidjan seulement :
+  - transporteur externe : 70 housses sur 500 livraisons, soit 14 % ;
+  - nos camions : 4 housses sur 400 livraisons, soit 1 %.
+  Même zone, même matelas, même période : seul le transporteur change, et l'écart reste. La distance est
+  écartée. Le second groupe s'appelle un **groupe témoin** : il montre ce qui se passe quand la cause supposée
+  est absente.
+
+  Cherchez toujours ce groupe. Une évolution « avant et après » ne suffit pas, car beaucoup d'autres choses
+  ont changé entre-temps.
+  ## Segmenter dans Odoo, pas à pas
+  1. Ouvrez l'écran d'analyse qui porte la mesure, puis la vue *Tableau croisé*.
+  2. Filtrez la période et le statut. Vérifiez les filtres posés d'office.
+  3. Dans *Mesures*, choisissez le montant ou la quantité **et** le nombre qui servira de diviseur.
+  4. Placez en lignes la caractéristique testée, en colonnes la période par trimestre.
+  5. Lisez le groupe qui s'écarte des autres, puis ouvrez sa cellule pour retrouver les documents.
+  6. Ajoutez un second niveau de regroupement pour comparer à conditions égales.
+  Pour une marge qui bouge, *Ventes › Analyse › Ventes* propose les mesures *Marge*, *Montant de la remise* et
+  *Total hors taxes*. La mesure *Marge* existe si les marges sont activées dans les réglages des ventes.
+  ## Remonter d'un coût jusqu'à l'atelier
+  Quand la segmentation désigne un article dont le **coût** a changé, continuez hors des ventes :
+  - *Achats › Analyse* : le prix payé pour chaque matière, par trimestre. Un prix qui monte est visible ici.
+  - *Fabrication › Analyse › Analyse de la production* (Enterprise) : le coût total des composants et la
+    quantité produite, par article et par mois. Divisez l'un par l'autre.
+  - *Inventaire › Analyse › Analyse des mouvements* : les quantités de matière réellement sorties. Filtrez sur
+    l'article matière, puis divisez par la quantité fabriquée.
+  - *Fabrication › Opérations › Ordres de fabrication* : la recherche par **Composant** isole les ordres qui
+    ont utilisé telle matière.
+  Un coût de matière est toujours un produit : **prix × quantité consommée**. Regardez les deux facteurs. Un
+  acheteur ne voit que le prix, un chef d'atelier ne voit que la quantité. Vous êtes la personne qui les
+  multiplie.
+
+  Méfiez-vous aussi des mesures « coût par unité » : Odoo affiche la **moyenne des ordres**, sans tenir compte
+  de leur taille. Pour un total juste, divisez le coût total par la quantité totale.
+  ## Les 5 pourquoi : du symptôme à la cause traitable
+  On part du fait démontré, et chaque réponse doit être vérifiée.
+  1. Pourquoi les housses se déchirent-elles ? Les matelas frottent contre le plancher du camion.
+  2. Pourquoi frottent-ils ? Ils voyagent sans film de protection.
+  3. Pourquoi sans film ? Le transporteur n'en fournit pas.
+  4. Pourquoi ? Son contrat ne le demande pas.
+  5. Pourquoi ? Le contrat type vient du transport de cartons, et personne ne l'a relu.
+  La cause traitable est la dernière : un contrat sans exigence d'emballage. S'arrêter au premier pourquoi
+  mène à acheter des housses plus solides. On paierait plus cher pour garder le problème.
+
+  Arrêtez-vous dès que la réponse est une chose que l'entreprise peut changer. Cinq est un repère, pas une
+  règle.
+  ## Exemple chiffré : combien coûte cette cause ?
+  Une cause sans montant ne déclenche aucune décision. On calcule l'**excès**, pas le total. Avec le taux
+  normal de 1 %, le transporteur aurait déchiré 800 × 1 % = 8 housses. Il en a déchiré 112.
+  - Excès : 112 − 8 = 104 retours.
+  - Coût : 104 × 35 000 = 3 640 000 FCFA sur le semestre.
+  - Part du problème : 3 640 000 ÷ 8 400 000 = 43 %.
+  Dites aussi ce que la cause n'explique **pas** : 57 % des retours restent à traiter, à commencer par les
+  erreurs de dimension.
+  ## À vous de jouer
+  Une boulangerie industrielle jette 900 kg de pâte par mois. L'équipe de nuit en jette 540 kg, celle de jour
+  360 kg. Le directeur veut avertir l'équipe de nuit. La nuit pétrit 18 000 kg, le jour 9 000 kg. Que lui
+  répondez-vous ?
+
+  La correction : nuit, 540 ÷ 18 000 = 3 % ; jour, 360 ÷ 9 000 = 4 %. L'équipe de nuit jette plus parce
+  qu'elle produit deux fois plus. Son taux est meilleur. Avant tout avertissement, on compare à recette égale,
+  et on parle de l'organisation des postes, pas des personnes.
+  ## Bonne pratique : écrire aussi les pistes écartées
+  Gardez une liste : « Distance : écartée, le taux reste de 1 % avec nos camions hors d'Abidjan. » La raison :
+  celui qui défendait cette piste sera dans la salle. S'il voit qu'elle a été testée, il écoute la suite. S'il
+  ne la voit pas, il la relance.
+  ## Erreur à éviter : s'arrêter au premier écart visible
+  Un écart réel peut être une cause mineure. Symptôme : on corrige, et l'indicateur global ne bouge presque
+  pas. Exemple : une remise trop forte sur un client coûte 300 000 FCFA alors que la marge en a perdu 6 000
+  000. Correctif : comparez toujours le montant expliqué au montant total à expliquer. Tant qu'il en manque la
+  plus grande part, continuez.
+  ## Au client : comment lui expliquer
+  « Tout le monde avait raison sur un cas. J'ai compté tous les cas. Plus de la moitié des retours sont des
+  housses déchirées, et elles viennent presque toutes de livraisons sans film. À distance égale, nos camions
+  n'ont pas ce problème. Il manque une ligne dans un contrat. »
+  ## À retenir
+  - Pareto classe : on commence par le motif qui pèse le plus.
+  - On compare des taux : toujours diviser par le volume de chaque groupe.
+  - Un groupe témoin, à conditions égales, fait la différence entre un soupçon et une preuve.
+  - Un coût de matière se lit en deux facteurs : prix et quantité consommée.
+  - Les 5 pourquoi s'arrêtent à la cause que l'entreprise peut changer.
+  - Chiffrez l'excès, et dites ce qui reste inexpliqué.
+questions:
+  - id: q1
+    enonce: "112 housses déchirées viennent du transporteur, 20 de nos camions. Que faut-il vérifier avant de conclure ?"
+    choix:
+      - "La marque des camions"
+      - "Le nombre de livraisons de chacun, pour comparer des taux"
+      - "Le nom des chauffeurs"
+      - "Le montant total des ventes"
+    reponse: 1
+    explication: "Un groupe qui livre plus a mécaniquement plus de retours. Seul le taux permet de comparer."
+  - id: q2
+    enonce: "À quoi sert un groupe témoin ?"
+    choix:
+      - "À doubler la taille de l'échantillon"
+      - "À vérifier l'orthographe du rapport"
+      - "À désigner l'équipe responsable"
+      - "À montrer ce qui se passe quand la cause supposée est absente, toutes choses égales"
+    reponse: 3
+    explication: "Si l'écart disparaît sans la cause et persiste avec elle, à conditions égales, le soupçon devient une preuve."
+  - id: q3
+    enonce: "Une matière coûte 10 % moins cher au kilo, mais il en faut 30 % de plus par unité produite. Que devient le coût de matière par unité ?"
+    choix:
+      - "Il augmente de 17 %"
+      - "Il baisse de 10 %"
+      - "Il baisse de 20 %"
+      - "Il augmente de 40 %"
+    reponse: 0
+    explication: "0,90 × 1,30 = 1,17. Le prix seul montre une économie, le produit des deux facteurs montre une perte."
+  - id: q4
+    enonce: "Une remise anormale explique 300 000 FCFA sur une baisse de marge de 6 000 000 FCFA. Que faites-vous ?"
+    choix:
+      - "Vous concluez que la remise est la cause"
+      - "Vous supprimez toutes les remises"
+      - "Vous la notez comme cause mineure et vous continuez à chercher"
+      - "Vous l'effacez du rapport"
+    reponse: 2
+    explication: "Elle explique 5 % de l'écart. Elle est réelle et mérite d'être citée, mais la cause principale reste à trouver."
+  - id: q5
+    enonce: "Dans une démarche des 5 pourquoi, quand s'arrête-t-on ?"
+    choix:
+      - "Toujours au cinquième pourquoi"
+      - "Quand la réponse est une chose vérifiée que l'entreprise peut changer"
+      - "Dès que l'on a trouvé un responsable"
+      - "Quand la réunion est terminée"
+    reponse: 1
+    explication: "Le but est une cause traitable. Trois questions suffisent parfois, il en faut six dans d'autres cas."

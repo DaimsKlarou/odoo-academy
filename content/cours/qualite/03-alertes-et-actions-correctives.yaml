@@ -1,0 +1,176 @@
+id: qualite-03
+module: qualite
+niveau: intermediaire
+cible: Conf
+ordre: 3
+titre: "Alertes, non-conformités et actions correctives"
+duree_minutes: 30
+xp: 45
+lab: qualite-deb-1
+contenu: |
+  ## Le besoin : la même erreur, trois fois en deux mois
+  La Laiterie des Rosiers, à Bingerville, fabrique des yaourts. Trois fois en deux mois, des pots mal fermés
+  sont partis chez un client. À chaque fois, on a remplacé les pots et présenté des excuses. Personne n'a
+  cherché pourquoi le défaut revenait.
+
+  La directrice vous demande un « suivi des non-conformités ». Elle ne demande pas un écran de plus. Elle veut
+  que chaque problème ait un responsable, une cause et une action vérifiée. L'alerte qualité, dans
+  l'application Qualité (**Enterprise**), peut porter ce suivi, si l'entreprise fixe ses règles.
+  ## Corriger, empêcher, prévenir : trois mots à séparer
+  La **correction immédiate** traite le lot présent : on trie, on isole, on remplace.
+
+  L'**action corrective** traite la cause, pour que ce défaut ne revienne pas : régler la thermoscelleuse à
+  chaque changement de format.
+
+  L'**action préventive** traite un risque voisin, avant tout défaut : faire la même vérification sur la
+  deuxième ligne.
+
+  Odoo propose deux onglets dans l'alerte : **Mesures correctives** et **Mesures préventives**. Il n'y a pas
+  de champ pour la correction immédiate. Écrivez-la dans la **Description**, et fixez cette règle avec le
+  client.
+  ## Le mécanisme : le parcours d'une alerte
+  Une alerte avance par étapes. Sur une base neuve : **Nouveau**, **Confirmé**, **Action proposée**,
+  **Résolu**. L'arrivée dans **Résolu** enregistre la date de clôture.
+
+  Elle porte un produit, un lot, un transfert, une équipe, un responsable, des étiquettes, une priorité et une
+  **Cause première**. Quatre causes existent au départ : Défaillance du poste de charge, Qualité des
+  composants, Opération de travail, Autres.
+
+  Donnez un sens précis à chaque étape. Par exemple : « Confirmé » veut dire que le défaut est réel et que le
+  lot est isolé. « Action proposée » veut dire qu'une action a un responsable et une date. « Résolu » veut
+  dire que l'action a été vérifiée, et pas seulement faite.
+  ## Ce qu'Odoo ne bloque pas
+  Dites-le clairement au client : une alerte ne bloque ni le lot, ni le produit, ni le fournisseur. Un
+  contrôle en échec ne bloque pas non plus la validation. Un ordre de fabrication se termine avec une mesure
+  hors limites, une fois le contrôle fait.
+
+  La protection vient de l'emplacement. Un lot douteux part en **Quarantaine**, par l'emplacement de
+  défaillance du point de contrôle ou par un transfert interne. Placez cet emplacement en dehors du stock que
+  les livraisons utilisent.
+
+  Attention au total affiché : un emplacement interne de l'entrepôt compte dans la quantité en stock de
+  l'article. Le commercial voit 1 000 pots, dont 400 en Quarantaine. Prévenez-le, ou montrez-lui le détail par
+  emplacement.
+  ## Le cas chiffré : 400 pots mal fermés
+  Un lot compte 1 000 pots. Le contrôle en trouve 400 mal fermés. Chaque pot coûte 180 FCFA à produire.
+
+  La perte de matière est 400 × 180 = 72 000 FCFA. Le tri a pris 6 heures à 2 500 FCFA, soit 15 000 FCFA. Le
+  remplacement chez le client a demandé une tournée à 28 000 FCFA. Total : 72 000 + 15 000 + 28 000 = 115 000
+  FCFA.
+
+  Trois incidents semblables font 345 000 FCFA. L'action corrective proposée, un gabarit de réglage, coûte 90
+  000 FCFA. La décision devient facile. Elle ne l'était pas tant que chaque incident restait seul.
+
+  Odoo ne calcule pas ce coût dans l'alerte. Écrivez-le dans la description, avec sa méthode.
+  ## La cause : aller plus loin que la première réponse
+  « L'opérateur n'a pas fait attention » n'est pas une cause utile. Demandez pourquoi, plusieurs fois.
+
+  Pourquoi les pots étaient-ils mal fermés ? La soudure était trop froide. Pourquoi ? La température n'avait
+  pas été changée. Pourquoi ? Le format avait changé à midi, et rien ne rappelait ce réglage.
+
+  La cause est donc un changement de format sans vérification. L'action : un point de contrôle de type Mesure
+  à l'étape de fermeture, plus une consigne affichée. Ici, l'alerte fait naître un nouveau contrôle. C'est le
+  signe d'un suivi qui fonctionne.
+  ## Le geste : traiter l'alerte de bout en bout
+  1. Ouvrez le contrôle en échec et cliquez sur **Créer une alerte**.
+  2. Décrivez le défaut et la correction immédiate : lot, quantité, emplacement.
+  3. Choisissez l'équipe, le responsable et la priorité.
+  4. Isolez le reste du lot par un transfert interne vers Quarantaine.
+  5. Cherchez la cause et renseignez **Cause première**.
+  6. Écrivez l'action dans **Mesures correctives**, puis planifiez une **activité** avec une date et un nom.
+  7. Vérifiez l'effet sur les fabrications suivantes.
+  8. Passez l'alerte à **Résolu**.
+  L'activité de l'étape 6 est essentielle. Un texte dans un onglet ne rappelle rien à personne.
+  ## Les droits et les sociétés
+  Le groupe **Utilisateur** de Qualité fait les contrôles et crée des alertes. Le groupe **Administrateur**
+  crée les points, les équipes, et peut changer un résultat enregistré. Gardez cette séparation : celui qui
+  contrôle ne doit pas réécrire l'histoire.
+
+  Un magasinier qui valide des réceptions doit pouvoir faire les contrôles. Testez son parcours complet avec
+  son compte : ouvrir la réception, échouer un contrôle, créer l'alerte.
+
+  Une équipe qualité peut avoir une adresse e-mail. Un message envoyé à cette adresse crée une alerte. C'est
+  pratique pour les réclamations, à condition que quelqu'un trie : une boîte ouverte à tous reçoit aussi du
+  bruit.
+
+  En multi-société, un point appartient à une société. Deux usines ont donc deux séries de points. Ne
+  promettez pas une règle commune modifiée une seule fois.
+  ## À vous de jouer
+  Une alerte « Pots mal fermés » est à l'étape Résolu depuis hier. Vous lisez : cause « Autres », mesure
+  corrective « Rappel fait à l'équipe », aucune activité, et le lot est toujours dans le stock normal.
+  Acceptez-vous cette clôture ?
+
+  La correction : non. Le lot n'est pas isolé, donc le risque est encore là : c'est la première urgence. «
+  Autres » ne dit rien. Un rappel oral ne change pas la situation qui a produit l'erreur. Et rien ne prouve
+  que le défaut a disparu. Ramenez l'alerte à **Confirmé**, isolez le lot, cherchez la cause, proposez une
+  action vérifiable, puis fixez la date de vérification.
+  ## Bonne pratique : peu d'alertes, toutes suivies
+  Fixez un seuil avec le client. Un défaut isolé et déjà corrigé reste dans la note du contrôle. Une alerte
+  s'ouvre quand il faut chercher une cause, quand un client est touché ou quand la sécurité est en jeu.
+
+  Tenez une revue courte chaque semaine. Trois questions suffisent : quelles alertes sont nouvelles,
+  lesquelles n'avancent pas, lesquelles peuvent être closes avec une preuve ?
+  ## Erreur à éviter : fermer pour embellir les chiffres
+  Si la direction juge l'équipe sur le nombre d'alertes ouvertes, l'équipe les fermera. Suivez plutôt les
+  défauts qui reviennent. Une alerte rouverte pour la même cause est un signal bien plus utile qu'une liste
+  vide.
+
+  Pour une question de sécurité alimentaire ou de rappel de produits, les obligations dépendent de la
+  réglementation. Faites-les valider par un spécialiste avant de les écrire dans la procédure.
+  ## Au client : comment lui expliquer
+  Dites-lui : « Odoo garde le dossier : le défaut, le lot, la cause, l'action, les dates. Il ne trouve pas la
+  cause et il ne retient pas la marchandise à votre place. Votre règle, c'est : on isole d'abord, on comprend
+  ensuite, on vérifie avant de fermer. »
+  ## À retenir
+  - Correction immédiate, action corrective et action préventive sont trois choses différentes.
+  - Une alerte ne bloque pas un lot. L'isolement passe par un emplacement.
+  - La Quarantaine compte dans le stock total de l'article : prévenez les commerciaux.
+  - Une action a un nom, une date et une vérification.
+  - « Résolu » veut dire vérifié.
+  - Celui qui contrôle ne doit pas pouvoir réécrire les résultats.
+questions:
+  - id: q1
+    enonce: "Une alerte est ouverte sur le lot L-204. Le commercial livre quand même ce lot. Pourquoi Odoo ne l'a-t-il pas empêché ?"
+    choix:
+      - "L'alerte n'avait pas assez d'étoiles"
+      - "Une alerte ne bloque pas un lot : il fallait l'isoler dans un autre emplacement"
+      - "L'alerte n'était pas à l'étape « Résolu »"
+      - "Le commercial avait trop de droits"
+    reponse: 1
+    explication: "L'alerte est un dossier de suivi. La protection physique et informatique vient de l'emplacement."
+  - id: q2
+    enonce: "Laquelle de ces réponses est une action corrective ?"
+    choix:
+      - "Remplacer les pots chez le client"
+      - "Trier les 1 000 pots du lot"
+      - "Ajouter une mesure de température à chaque changement de format"
+      - "Présenter des excuses par écrit"
+    reponse: 2
+    explication: "L'action corrective agit sur la cause. Les trois autres réponses traitent le lot ou la relation."
+  - id: q3
+    enonce: "Une alerte est close avec la mesure « rappel fait à l'équipe ». Le défaut revient dix jours plus tard. Que proposez-vous ?"
+    choix:
+      - "Reprendre l'analyse de la cause et choisir une action vérifiable"
+      - "Créer une étape « Résolu bis »"
+      - "Demander à l'équipe d'être plus attentive"
+      - "Augmenter la priorité de la prochaine alerte"
+    reponse: 0
+    explication: "Le retour du défaut montre que la cause n'a pas été traitée. Un rappel seul se vérifie mal."
+  - id: q4
+    enonce: "Un magasinier demande à pouvoir corriger lui-même ses résultats de contrôle. Que recommandez-vous ?"
+    choix:
+      - "Lui donner le groupe Administrateur de Qualité"
+      - "Supprimer les contrôles des réceptions"
+      - "Partager le mot de passe du responsable"
+      - "Garder la correction au responsable qualité, avec une procédure de signalement simple"
+    reponse: 3
+    explication: "Séparer celui qui contrôle et celui qui corrige protège la valeur des résultats."
+  - id: q5
+    enonce: "Le client a deux sociétés dans la même base et veut les mêmes points de contrôle. Que lui dites-vous ?"
+    choix:
+      - "Les points sont toujours communs à toutes les sociétés"
+      - "C'est impossible, il faut deux bases"
+      - "Chaque société a ses points : il faut prévoir deux séries et une règle de mise à jour"
+      - "Il suffit de laisser le produit vide"
+    reponse: 2
+    explication: "Un point appartient à une société. La cohérence entre les deux séries est une règle d'organisation."

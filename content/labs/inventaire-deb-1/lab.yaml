@@ -1,6 +1,7 @@
 id: inventaire-deb-1
 module: inventaire
 niveau: debutant
+cible: Jr
 titre: Organiser un entrepôt et traiter réceptions, livraisons et retours
 xp: 400
 profil: gestion

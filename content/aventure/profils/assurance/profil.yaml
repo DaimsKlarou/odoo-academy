@@ -1,0 +1,2 @@
+# Profil « assurance » : application fictive de contrats et de sinistres, partagée par les labs du module `assurance`.
+odoo_modules: [l10n_ci, sale_subscription, accountant]

@@ -1,6 +1,7 @@
 id: python-01
 module: python
 niveau: debutant
+cible: Dev
 ordre: 1
 titre: "Environnement, types et compréhensions"
 duree_minutes: 15

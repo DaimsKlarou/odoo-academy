@@ -1,6 +1,7 @@
 id: api-rest-deb-1
 module: api-rest
 niveau: debutant
+cible: Exp
 titre: Importer les commandes d'une boutique en ligne par l'API
 xp: 450
 odoo_modules: [sale_management]

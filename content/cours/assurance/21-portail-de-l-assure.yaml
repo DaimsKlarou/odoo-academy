@@ -1,0 +1,186 @@
+id: assurance-21
+module: assurance
+niveau: avance
+cible: Exp
+ordre: 21
+titre: "Portail de l'assuré : montrer ses contrats, et seulement les siens"
+duree_minutes: 35
+xp: 50
+lab: assurance-ava-1
+contenu: |
+  ## Le besoin : moins d'appels, sans fuite
+  Assurances Hibiscus reçoit 300 appels par jour. La moitié pose la même question : « Mon contrat est-il à
+  jour ? » La direction veut un espace en ligne où l'assuré lit ses contrats, ses échéances et l'avancement de
+  ses sinistres.
+
+  Le lendemain de l'ouverture, un assuré curieux change un chiffre dans l'adresse de la page. Il voit le
+  contrat de son voisin, son adresse et la valeur de ses biens.
+
+  Ce chapitre construit le portail dans l'ordre inverse de l'habitude : d'abord **prouver** qu'un assuré ne
+  voit que ses contrats, ensuite seulement soigner la page.
+  ## Ce que le portail d'Odoo fournit
+  Le module `portal` donne un espace `/my` aux personnes qui ont un compte *Portail*. On l'ouvre depuis la
+  fiche du contact, avec l'action *Donner accès au portail*. Ces comptes appartiennent au groupe
+  `base.group_portal`, qui n'ouvre pas l'interface de gestion.
+
+  Le chapitre « CSRF, formulaires et portail client » présente la classe `CustomerPortal`. Nous l'utilisons
+  pour l'assurance, où chaque ligne est personnelle.
+
+  Rien de vos modèles sur mesure n'apparaît tout seul. C'est une bonne chose : vous décidez, champ par champ,
+  de ce qui sort.
+  ## Premier verrou : la règle d'enregistrement
+  La protection vit dans le modèle, pas dans la page.
+  1. Dans `ir.model.access.csv`, donnez au groupe Portail la **lecture seule** sur la police et le sinistre.
+  2. Pour la police, créez une règle pour ce groupe : `[("assure_id", "=", user.partner_id.id)]`.
+  3. Pour le sinistre : `[("contrat_id.assure_id", "=", user.partner_id.id)]`.
+  4. Recommencez pour **chaque** modèle lié que vous ouvrez : garanties, échéances, reçus.
+  Dès l'étape 1, sans l'étape 2, tout le portefeuille est lisible. Notre essai l'a montré : la règle
+  désactivée, un compte portail a lu tous les contrats de la base par un appel direct, sans passer par nos
+  pages. Livrez donc toujours les deux ensemble.
+  ## Qui est « l'assuré » ? Une décision avant le code
+  Beaucoup de modules natifs utilisent un autre filtre : `child_of` sur `user.commercial_partner_id`. Il
+  montre à une personne tout ce qui concerne sa société. C'est parfait pour des commandes entre entreprises.
+
+  En assurance, c'est dangereux. Avec un contrat de groupe, chaque salarié verrait les dossiers santé de ses
+  collègues. Posez donc ces questions au client, par écrit :
+  - le souscripteur voit-il les contrats qu'il paie pour d'autres ?
+  - voit-il les **sinistres** de ces personnes, ou seulement l'état du contrat ?
+  - que voit le bénéficiaire d'une assurance vie, qui ignore peut-être sa désignation ?
+  - à quel moment un parent cesse-t-il de voir les dossiers d'un enfant devenu majeur ?
+  Les réponses touchent aux données personnelles et de santé : à valider avec un juriste.
+  ## Deuxième verrou : le contrôleur
+  Une règle protège les lectures faites **au nom de l'utilisateur**. Un `sudo()` la contourne. Le contrôleur
+  vérifie donc l'accès, puis continue sans droits élevés :
+  1. `@http.route("/my/polices/<int:contrat_id>", type="http", auth="user", website=True)`
+  2. `try: self._document_check_access("indemnite.contrat", contrat_id)`
+  3. `except (AccessError, MissingError): return request.redirect("/my")`
+  4. `contrat = request.env["indemnite.contrat"].browse(contrat_id)`
+  5. `return request.render("mon_module.portal_police", {"contrat": contrat})`
+  Regardez bien l'étape 4. La méthode `_document_check_access` rend un enregistrement en **sudo**. C'est
+  commode, et c'est un piège : depuis cet objet, la page peut lire les sinistres, les notes et les contacts
+  liés, sans aucun filtre. En relisant avec `request.env`, chaque lien reste contrôlé.
+
+  La même redirection pour « interdit » et « n'existe pas » évite de révéler quels numéros existent.
+  ## Choisir ce qui sort : les champs et le compteur
+  Avoir le droit de lire une ligne donne accès à tous ses champs, y compris par un appel direct. Cacher un
+  champ dans la page ne protège rien.
+
+  Posez donc `groups="base.group_user"` sur ce qui reste interne : note du gestionnaire, soupçon de fraude,
+  provision. Dans notre essai, un compte portail qui demande ce champ reçoit une erreur d'accès, sur son
+  propre contrat.
+
+  La provision mérite une attention particulière. Un assuré qui la lit y voit une promesse, alors que c'est
+  une estimation.
+
+  La page d'accueil affiche aussi un compteur :
+  1. Étendez `_prepare_home_portal_values` : si `"police_count"` est demandé, comptez avec
+     `request.env["indemnite.contrat"].search_count([])`.
+  2. Héritez de `portal.portal_my_home` et ajoutez une entrée avec `portal.portal_docs_entry`, l'adresse
+     `/my/polices` et le compteur.
+  Aucun domaine n'est écrit dans ce comptage : la règle d'enregistrement filtre déjà. Si vous ajoutez
+  `sudo()`, le compteur annonce les contrats de tout le monde. Un chiffre est aussi une fuite.
+  ## Les liens avec jeton : pratiques, à manier avec soin
+  Odoo sait partager un document par un lien qui contient un jeton d'accès, sans connexion. C'est le rôle de
+  `portal.mixin`. Pour un devis, c'est confortable.
+
+  Pour un sinistre, le lien suit le message : il est transféré, imprimé, lu sur un téléphone partagé. Celui
+  qui le détient lit le document. Réservez ce mécanisme à des pièces peu sensibles, comme un avis d'échéance,
+  et exigez la connexion pour le reste.
+
+  Dans notre module, le modèle n'a pas de jeton. Un visiteur non connecté est envoyé vers la page de
+  connexion.
+  ## Exemple chiffré : la preuve avec deux assurés, étape par étape
+  Le test crée deux comptes, Awa et Koffi, avec un contrat chacun. Il vérifie quatre portes :
+  - **le modèle** : `search([])` au nom d'Awa rend 1 contrat, pas 2 ;
+  - **la lecture directe** : lire le contrat de Koffi lève une `AccessError` ;
+  - **l'adresse** : la page du contrat de Koffi renvoie vers `/my` ;
+  - **le compteur** : il affiche 1.
+  Multipliez les portes par les modèles ouverts. Avec la police, le sinistre, l'échéance et le reçu, cela fait
+  4 × 4 = 16 vérifications. En oublier une, c'est laisser une porte sur seize, et un seul curieux suffit.
+
+  Voici comment écrire ce test :
+  1. Héritez de `HttpCase` et marquez la classe `@tagged("post_install", "-at_install")`.
+  2. Créez les comptes : `new_test_user(cls.env, "awa_portail", groups="base.group_portal")`.
+  3. Le modèle : `vus = self.env["indemnite.contrat"].with_user(self.awa).search([])`, puis
+     `self.assertEqual(vus, self.de_awa)`.
+  4. La lecture : `with self.assertRaises(AccessError): self.de_koffi.with_user(self.awa).read(["name"])`.
+  5. L'adresse : `self.authenticate("awa_portail", "awa_portail")`, puis `reponse =
+     self.url_open(f"/my/polices/{self.de_koffi.id}")`.
+  6. Contrôlez le contenu : `self.assertNotIn("POL-KOFFI", reponse.text)`.
+  L'étape 6 est indispensable. La page renvoyée peut afficher un code de succès, car la redirection a été
+  suivie. Seul le contenu prouve quelque chose. Vérifiez aussi qu'Awa voit bien **son** contrat : un portail
+  vide passerait tous les tests de refus.
+  ## À vous de jouer
+  Un collègue ouvre la lecture des reçus au portail. Sa page appelle
+  `request.env["prime.recu"].sudo().search([("contrat_id", "=", contrat_id)])`, où `contrat_id` vient de
+  l'adresse. Il n'a pas écrit de règle, car « la page filtre déjà ». Trouvez les deux failles et le test qui
+  les montre.
+
+  La correction : la page filtre sur un numéro choisi par le visiteur, donc n'importe quel contrat convient.
+  Et sans règle, un appel direct au modèle lit tous les reçus, même sans la page. Il faut une règle sur
+  `prime.recu`, retirer `sudo()`, puis vérifier l'accès au contrat. Le test : Awa demande les reçus de Koffi,
+  par l'adresse et par le modèle.
+  ## Bonne pratique : tester avec un vrai compte, dans une fenêtre privée
+  Avant l'ouverture, connectez-vous en tant que deux assurés fictifs, dans deux navigateurs, et échangez les
+  adresses. La raison : l'administrateur voit tout, et une session de gestion ouverte à côté fausse l'essai.
+  Dix minutes suffisent.
+  ## Erreur à éviter : corriger une erreur d'accès avec sudo
+  La page affiche une erreur pour l'assuré. Le développeur ajoute `sudo()` et tout fonctionne. Symptôme : tout
+  fonctionne aussi pour les contrats des autres. Correctif : lisez quel modèle est refusé, puis donnez une
+  lecture et une règle à ce modèle. Un `sudo()` dans un contrôleur de portail doit être justifié par écrit.
+  ## Au client : comment lui expliquer
+  « Votre espace montre vos contrats et rien d'autre. Nous l'avons vérifié avec deux comptes d'essai qui
+  tentent de lire les dossiers l'un de l'autre. Ce contrôle est refait automatiquement à chaque nouvelle
+  version. »
+  ## À retenir
+  - Droit de lecture et règle d'enregistrement se livrent toujours ensemble.
+  - « L'assuré » se définit avec le client ; le filtre par société expose les collègues.
+  - `_document_check_access` rend un objet en sudo : relisez avec `request.env`.
+  - Un champ caché dans la page reste lisible, sauf avec `groups=`.
+  - La preuve : deux comptes, chaque modèle, chaque porte, et le contenu de la réponse.
+questions:
+  - id: q1
+    enonce: "Le groupe Portail a la lecture sur les polices, aucune règle n'existe, et la page filtre bien. Quel est le risque ?"
+    choix:
+      - "Aucun, la page filtre"
+      - "L'assuré ne voit rien"
+      - "Un appel direct au modèle lit tout le portefeuille"
+      - "La page est plus lente"
+    reponse: 2
+    explication: "La page n'est qu'un chemin parmi d'autres. La règle d'enregistrement protège le modèle, quel que soit le chemin."
+  - id: q2
+    enonce: "Un contrat santé de groupe est ouvert avec un filtre par société. Que voit un salarié ?"
+    choix:
+      - "Les dossiers de ses collègues"
+      - "Seulement le sien"
+      - "Rien du tout"
+      - "Les contrats des autres sociétés"
+    reponse: 0
+    explication: "Le filtre par société montre tout ce qui concerne l'entreprise. En santé, il faut filtrer sur la personne."
+  - id: q3
+    enonce: "Après `_document_check_access`, la page affiche les notes liées au dossier d'un autre service. Pourquoi ?"
+    choix:
+      - "Le jeton a expiré"
+      - "La règle est écrite deux fois"
+      - "Le compte est administrateur"
+      - "La méthode rend un enregistrement en sudo, qui lit les liens sans filtre"
+    reponse: 3
+    explication: "Il faut relire le document avec `request.env` pour que chaque lien reste contrôlé."
+  - id: q4
+    enonce: "Le test ouvre l'adresse du contrat d'un autre et reçoit un code de succès. Que faut-il vérifier avant de conclure ?"
+    choix:
+      - "Le temps de réponse"
+      - "Le contenu de la page et l'adresse finale"
+      - "La couleur de la page"
+      - "Le nombre de contrats de la base"
+    reponse: 1
+    explication: "La redirection vers l'accueil donne aussi un succès. Seul le contenu dit si le contrat a été montré."
+  - id: q5
+    enonce: "Une page du portail lève une erreur d'accès sur les garanties. Quelle est la bonne correction ?"
+    choix:
+      - "Ajouter `sudo()` dans le contrôleur"
+      - "Donner un compte interne à l'assuré"
+      - "Donner la lecture au portail sur ce modèle, avec sa règle"
+      - "Masquer l'erreur"
+    reponse: 2
+    explication: "L'erreur montre un modèle oublié. sudo() ferait taire l'erreur en ouvrant les données de tout le monde."

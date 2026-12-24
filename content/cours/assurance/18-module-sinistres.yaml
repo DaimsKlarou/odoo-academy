@@ -1,0 +1,178 @@
+id: assurance-18
+module: assurance
+niveau: intermediaire
+cible: Dev
+ordre: 18
+titre: "Développer un module « sinistres » : dossier, pièces, délais et alertes"
+duree_minutes: 35
+xp: 50
+lab: assurance-int-4
+contenu: |
+  ## Le besoin : des dossiers qui dorment dans un tiroir
+  Chez Filao Assurances, un dossier de sinistre est une chemise en carton. Il manque souvent une pièce, et
+  personne ne sait qui doit la demander. Un assuré attend depuis onze semaines. La responsable découvre le
+  retard quand il se présente à l'accueil, en colère.
+
+  Elle demande trois choses : savoir ce qui manque dans chaque dossier, être prévenue **avant** la date
+  limite, et pouvoir prouver qui a décidé quoi.
+
+  Le chapitre « Vie d'un sinistre » décrit le métier. Ici, on construit l'outil : un dossier, des pièces, des
+  passages contrôlés et des alertes qui ne se répètent pas.
+  ## Le mécanisme : quatre dates et un numéro
+  La confusion entre les dates est la première source d'erreur. Le modèle en porte quatre, toutes de type
+  `Date` :
+  - `date_survenance` : quand le dommage a eu lieu. Elle décide de la couverture ;
+  - `date_connaissance` : quand l'assuré l'a su. Elle fait partir le délai de déclaration ;
+  - `date_declaration` : quand il a prévenu. Elle se compare au délai ;
+  - `date_complet` : quand la dernière pièce exigée est arrivée. Elle fait partir le délai de règlement.
+  Ajoutez `police_id`, `garantie_id`, `responsable_id`, `provision`, `indemnite`, et l'état. Le modèle hérite
+  de `mail.thread` et de `mail.activity.mixin` : le fil de discussion et les activités viennent sans code.
+
+  D'après l'article 415 du code CIMA, à faire valider par un juriste, les sinistres sont enregistrés dès
+  qu'ils sont connus, sous un numérotage continu, par **exercice de survenance**. Le texte met à part
+  l'assurance maladie et les marchandises transportées.
+
+  La conséquence surprend les développeurs. Un accident du 30 décembre 2027, déclaré le 4 janvier 2028,
+  appartient à la série de 2027. On passe donc la date de survenance à la séquence :
+  1. Dans `create`, avec `@api.model_create_multi`, parcourez `vals_list`.
+  2. `jour = fields.Date.to_date(vals["date_survenance"])`
+  3. `vals["name"] = self.env["ir.sequence"].next_by_code("assurance.sinistre", sequence_date=jour)`
+  4. Terminez par `return super().create(vals_list)`.
+  Dans notre essai, trois dossiers saisis dans l'ordre décembre 2027, janvier 2028, novembre 2027 ont reçu les
+  numéros 00001 de 2027, 00001 de 2028 et 00002 de 2027. C'est le résultat voulu.
+  ## Les pièces : une liste attendue, pas un trombone
+  Joindre un fichier ne dit pas ce qui manque. Il faut une petite table `assurance.sinistre.piece` : le type
+  de pièce, exigée ou non, reçue le, vérifiée par, et le fichier.
+
+  À l'ouverture, le dossier reçoit la liste prévue par la garantie. La date de dossier complet devient un
+  calcul : si toutes les pièces exigées sont reçues, c'est la **dernière** date de réception ; sinon, elle est
+  vide.
+
+  Un dossier complet le 3 mars qui reçoit une pièce facultative le 20 mars reste complet au 3 mars. Écrivez ce
+  test, car le calcul naïf prend la dernière date de toutes les pièces et repousse le délai à tort.
+  ## Le délai de déclaration en jours ouvrés
+  D'après l'article 12, à faire valider par un juriste, le délai de déclaration ne peut être inférieur à cinq
+  jours ouvrés, avec 48 heures pour le vol, et ces règles ne visent pas l'assurance vie. Le contrat fixe le
+  délai exact : c'est donc un réglage du produit.
+
+  Odoo sait compter les jours ouvrés avec le calendrier de travail :
+  1. `lendemain = datetime.combine(self.date_connaissance + timedelta(days=1), time.min)`
+  2. `limite = calendrier.plan_days(5, lendemain, compute_leaves=True)`
+  3. `self.tardif = self.date_declaration > limite.date()`
+  L'option `compute_leaves=True` retire les jours fériés, à condition qu'ils soient saisis dans le calendrier.
+  Dans notre essai, un sinistre connu le jeudi 10 juin 2027 pouvait être déclaré jusqu'au jeudi 17 juin.
+
+  Le champ `tardif` **signale**, il ne rejette pas. D'après l'article 20, l'assureur doit prouver que le
+  retard lui a causé un préjudice. La décision reste humaine.
+  ## Des passages d'état contrôlés par le code
+  Une barre d'état cliquable permet de passer de « Déclaré » à « Réglé » sans instruction. Le contrôle doit
+  être dans `write`, pas seulement dans la vue : un import ou un appel par l'API ne connaît pas vos boutons.
+  1. Décrivez les suites permises : `SUITES = {"declare": {"instruction"}, "instruction": {"accepte",
+     "rejete"}, "accepte": {"regle"}, "rejete": {"instruction"}, "regle": set()}`
+  2. Dans `write`, si `etat` change, vérifiez que la nouvelle valeur est dans `SUITES[dossier.etat]`, sinon
+     levez une `UserError` claire.
+  3. Exigez ce que chaque passage suppose : un motif pour rejeter, un dossier complet pour accepter.
+  Un dossier rejeté peut revenir en instruction, car un assuré peut contester avec une pièce nouvelle. Posez
+  `tracking=True` sur l'état et sur la provision.
+  ## Alerter une fois, à la bonne personne
+  Une action planifiée lit chaque nuit les dossiers dont la date limite approche et crée une **activité** pour
+  le responsable. Le piège est la répétition : trente nuits, trente activités, puis plus personne ne les lit.
+  1. Cherchez : `date_limite <= jour + timedelta(days=7)` et état ni réglé ni rejeté.
+  2. Vérifiez qu'aucune activité portant votre résumé n'est déjà ouverte sur le dossier.
+  3. Créez : `dossier.activity_schedule("mail.mail_activity_data_todo", date_deadline=dossier.date_limite,
+     summary="Échéance de règlement", user_id=dossier.responsable_id.id)`
+  Donnez à la méthode un paramètre `jour`, qui vaut aujourd'hui par défaut. Vos tests pourront alors avancer
+  dans le temps sans attendre.
+  ## Exemple chiffré : un dossier, du premier appel à l'alerte
+  Une dame apprend un dégât le jeudi 10 juin 2027 et appelle le mercredi 16. Le délai de cinq jours ouvrés
+  finit le jeudi 17 : elle est dans les temps.
+
+  Les deux pièces exigées arrivent le 5 août et le 1er septembre. Le dossier est donc complet le 1er
+  septembre. Le contrat prévoit 30 jours pour régler, soit une date limite au **1er octobre**.
+
+  L'alerte est réglée à 7 jours : elle naît la nuit du 24 septembre. Notre essai le confirme : rien le 20, une
+  activité le 24, toujours une seule le 25. Un délai compté depuis la déclaration aurait donné le 16 juillet,
+  avant même l'arrivée des pièces.
+  ## Données de santé : cacher au bon niveau
+  Un dossier de soins contient des informations sensibles. Le module applique trois règles, à valider avec un
+  juriste selon la loi du pays :
+  - on n'enregistre pas ce dont on n'a pas besoin : une référence d'acte et un montant suffisent souvent, un
+    diagnostic non ;
+  - un champ réservé porte `groups=` avec un groupe restreint. Il disparaît alors des écrans, des exports et
+    de l'API pour les autres ;
+  - le fil de discussion et les fichiers joints suivent les droits du dossier : une note médicale recopiée
+    dans un message contourne toute la protection.
+  Attention à l'effet de bord : un agent sans ce groupe ne peut pas créer un dossier en passant ce champ. Ne
+  le remplissez ni dans un `default`, ni dans un `onchange`.
+  ## À vous de jouer
+  Un accident du 28 décembre est déclaré le 3 janvier. Le dossier est complet le 12 janvier et le contrat
+  prévoit 15 jours pour régler. Donnez l'année de la série du numéro, la date limite et la nuit de l'alerte à
+  7 jours. Que se passe-t-il si l'action planifiée tourne deux fois cette nuit-là ?
+
+  La correction : le numéro appartient à l'année de l'accident, donc à la série de décembre. La date limite
+  est le 27 janvier, l'alerte naît le 20. Au second passage, la méthode trouve l'activité déjà ouverte et
+  n'ajoute rien.
+  ## Bonne pratique : confier le calcul à une autre méthode
+  Le dossier affiche l'indemnité, il ne la calcule pas dans ses boutons. Il appelle une méthode du moteur de
+  calcul et garde le détail des étapes. La raison : le dossier change souvent d'écran et d'état, la formule
+  change rarement. Séparés, ils se testent séparément.
+  ## Erreur à éviter : rejeter automatiquement une déclaration tardive
+  Le développeur transforme le champ `tardif` en rejet. Symptôme : des lettres de refus partent seules, puis
+  les réclamations arrivent. Correctif : le retard ouvre une question pour le gestionnaire. Aucun code ne doit
+  refuser un droit sans une personne qui lit le dossier et signe le motif.
+  ## Au client : comment lui expliquer
+  « Dès votre appel, le dossier reçoit un numéro et une liste de pièces. Vous savez ce qui manque. Quand tout
+  est là, une date limite s'affiche chez nous, et la personne chargée de votre dossier est prévenue une
+  semaine avant. »
+  ## À retenir
+  - Quatre dates distinctes : survenance, connaissance, déclaration, dossier complet.
+  - Le numéro suit l'exercice de survenance, pas la date de saisie.
+  - Les jours ouvrés viennent du calendrier, jours fériés compris s'ils sont saisis.
+  - Les passages d'état se contrôlent dans `write`, pour l'écran, l'import et l'API.
+  - Une alerte se crée une seule fois ; un retard se signale, il ne rejette pas.
+questions:
+  - id: q1
+    enonce: "Un accident du 30 décembre 2027 est saisi le 4 janvier 2028. À quelle série de numéros appartient-il ?"
+    choix:
+      - "2028, l'année de la saisie"
+      - "2027, l'année de survenance"
+      - "Aucune, il est hors délai"
+      - "Les deux"
+    reponse: 1
+    explication: "L'enregistrement suit l'exercice de survenance. On passe donc cette date à la séquence."
+  - id: q2
+    enonce: "Les pièces exigées arrivent le 3 mars, une pièce facultative le 20 mars. Quand le dossier est-il complet ?"
+    choix:
+      - "Le 20 mars"
+      - "À la date de la déclaration"
+      - "Quand le gestionnaire clique"
+      - "Le 3 mars"
+    reponse: 3
+    explication: "Seules les pièces exigées comptent. Prendre la dernière date de toutes les pièces repousserait le délai à tort."
+  - id: q3
+    enonce: "Pourquoi contrôler les passages d'état dans `write` plutôt que dans la vue ?"
+    choix:
+      - "Un import ou un appel par l'API ne passe pas par les boutons"
+      - "C'est plus rapide à afficher"
+      - "La vue ne peut pas cacher un bouton"
+      - "Odoo l'exige pour tous les modèles"
+    reponse: 0
+    explication: "La vue guide l'utilisateur. Seul le modèle protège la donnée, quel que soit le chemin d'entrée."
+  - id: q4
+    enonce: "Chaque matin, le même gestionnaire trouve une activité de plus sur le même dossier. Que corrigez-vous ?"
+    choix:
+      - "La fréquence de l'action planifiée"
+      - "Le calendrier de travail"
+      - "La méthode, pour qu'elle vérifie si l'activité existe déjà"
+      - "Les droits du gestionnaire"
+    reponse: 2
+    explication: "Un traitement de nuit doit pouvoir passer deux fois sans rien ajouter. Changer la fréquence ne ferait que ralentir le problème."
+  - id: q5
+    enonce: "Le champ « tardif » est coché sur un dossier. Que doit faire le module ?"
+    choix:
+      - "Rejeter le dossier"
+      - "Diviser l'indemnité par deux"
+      - "Supprimer la déclaration"
+      - "Signaler le retard et laisser le gestionnaire décider"
+    reponse: 3
+    explication: "D'après l'article 20 du code CIMA, l'assureur doit prouver un préjudice. Le point est à valider avec un juriste."

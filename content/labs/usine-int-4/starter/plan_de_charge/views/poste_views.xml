@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_workcenter_view_form_plan_de_charge" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.plan.de.charge</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <!-- À écrire : afficher « plafond_charge » dans le groupe « capacity » (Informations de production). -->
+            <data/>
+        </field>
+    </record>
+</odoo>

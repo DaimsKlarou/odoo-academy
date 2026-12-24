@@ -1,6 +1,7 @@
 id: achats-deb-1
 module: achats
 niveau: debutant
+cible: Jr
 titre: Approvisionner un magasin, de la demande de prix à la facture
 xp: 400
 profil: gestion

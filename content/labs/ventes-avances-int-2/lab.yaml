@@ -1,0 +1,35 @@
+id: ventes-avances-int-2
+module: ventes-avances
+niveau: intermediaire
+cible: Dev
+titre: Développer une commission sur les montants encaissés
+xp: 600
+odoo_modules: [l10n_ci, sale_management, accountant, sale_commission]
+versions: [19]
+
+# Espace de code : l'apprenant complète le module commission_encaissement (squelette dans starter/).
+workspace:
+  modules: [commission_encaissement]
+  starter: starter
+  ouvrir: commission_encaissement/models/rapport.py
+
+ticket:
+  client: Équipements Médicaux du Golf
+  commune: Cocody
+  interlocuteur: M. Lassina Coulibaly, directeur général
+  priorite: P2
+  sla_minutes: 100
+  message: |
+    Bonjour,
+    J'ai payé une belle commission sur une clinique qui ne nous a jamais réglés. Désormais, mes vendeurs seront payés sur l'argent réellement encaissé. Votre collègue a préparé le squelette du module « commission_encaissement » (onglet « Code »), il reste à le compléter :
+    1. dans les plans de commission, une nouvelle base « Montant encaissé », de code « amount_collected » ;
+    2. seuls les paiements des clients comptent. Un avoir solde une facture sans faire entrer d'argent : il ne rapporte rien ;
+    3. le calcul se fait hors taxes, au prorata : si le client paie la moitié de la facture, le vendeur touche la moitié ;
+    4. la commission tombe dans le mois du paiement, pas dans celui de la facture.
+    Les plans existants, comme « Facturé 3 % », doivent continuer à donner les mêmes montants. Le correcteur créera lui-même un plan de contrôle avec votre nouvelle base.
+
+objectifs:
+  - Ajouter la base « Montant encaissé » (amount_collected) aux plans de commission
+  - Ajouter au rapport un bloc qui lit les lettrages avec un paiement, sans toucher aux blocs natifs
+  - Calculer le montant hors taxes, au prorata de ce qui est payé
+  - Rattacher la commission à la date du paiement

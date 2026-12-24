@@ -1,6 +1,7 @@
 id: compta-01
 module: compta
 niveau: debutant
+cible: Jr
 ordre: 1
 titre: Le raisonnement comptable dans Odoo et le plan SYSCOHADA
 duree_minutes: 25

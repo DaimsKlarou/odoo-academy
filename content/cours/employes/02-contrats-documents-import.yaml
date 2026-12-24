@@ -1,6 +1,7 @@
 id: employes-02
 module: employes
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Contrats, documents et reprise d'un effectif
 duree_minutes: 15

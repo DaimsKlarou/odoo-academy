@@ -1,0 +1,168 @@
+id: compta-11
+module: compta
+niveau: debutant
+cible: Jr
+ordre: 11
+titre: "Relancer les impayés automatiquement"
+duree_minutes: 25
+xp: 40
+lab: compta-deb-1
+contenu: |
+  ## Le besoin : relancer tout le monde, à temps, sans se fâcher
+  Les Ascenseurs du Vallon facturent l'entretien de 180 immeubles. À la fin du mois, 31 factures sont en
+  retard. L'assistante relance quand elle a le temps, c'est-à-dire rarement, et toujours les mêmes clients :
+  ceux dont elle se souvient.
+
+  Le directeur veut un système simple. Quinze jours après l'échéance, un rappel poli part tout seul. À trente
+  jours, un ton plus ferme. Au-delà, un humain prend le téléphone.
+
+  Odoo sait faire cela avec les **niveaux de relance**. C'est une fonction de la version **Enterprise**. Le
+  chapitre « Lettrage et rapprochement bancaire » reste un préalable : une relance juste suppose des paiements
+  déjà rattachés.
+  ## Le mécanisme : un niveau par client, pas par facture
+  Un **niveau de relance** dit : tant de jours après l'échéance, faire telle action. Deux niveaux sont livrés,
+  *15 jours* et *30 jours*.
+
+  Chaque nuit, une tâche automatique passe en revue les clients. Pour chacun, elle cherche des factures
+  échues, non lettrées, dont le délai est atteint. Si elle en trouve, le client **nécessite une action**. Odoo
+  envoie alors le rappel du niveau atteint et fixe la date du **prochain rappel**.
+
+  Le point à retenir : c'est le **client** qui a un niveau, et non chaque facture. Il reçoit un seul e-mail,
+  avec la liste de tout ce qui est en retard. C'est plus poli que cinq messages le même matin.
+  ## Avant de commencer : un compte client propre
+  Une relance automatique répète vos erreurs automatiquement. Vérifiez trois choses :
+  - Les **paiements reçus sont rattachés** aux factures. Sinon, vous relancez un client qui a payé.
+  - Les **conditions de paiement** sont justes. L'échéance est le point de départ de tout le calcul.
+  - Les clients ont une **adresse e-mail**, idéalement celle du service qui paie : une adresse de facturation
+    sur leur fiche.
+
+  Sans adresse, rien ne part la nuit : Odoo laisse seulement une note sur la fiche du client. Lancée à la
+  main, elle ouvre la fenêtre **Informations manquantes**, qui liste les fiches à compléter.
+  ## Configuration pas à pas
+  1. *Comptabilité › Configuration › Facturation › Niveaux de relance*. Ce menu est réservé à l'administrateur
+     de la comptabilité : faites la configuration avec lui.
+  2. Ouvrez **15 jours**. Onglet **Notifications** : la case **E-mail** est cochée et un modèle est choisi.
+  3. Relisez le **Modèle d'e-mail**. Adaptez le texte au ton de l'entreprise, puis ajoutez les moyens de
+     paiement acceptés.
+  4. Case **Joindre des factures** : gardez-la cochée.
+  5. Cochez **Automatique**. Cette case n'est **pas** cochée au départ : sans elle, rien ne part la nuit.
+  6. Répétez pour **30 jours**, avec un modèle plus ferme.
+  7. Créez un troisième niveau à 45 jours, non automatique : onglet **Activité**, cochez **Planifier une
+     activité**, choisissez le type *Appel* et un résumé.
+
+  Le résultat attendu : deux niveaux automatiques par e-mail, puis un appel confié à une personne. Cocher
+  **Automatique** décoche l'activité : c'est l'un ou l'autre.
+  ## Exemple chiffré : le calendrier d'un client
+  Résidence Les Bougainvillées a une facture de 590 000 FCFA échue le 1er octobre, puis une autre de 236 000
+  échue le 20 octobre.
+  - **16 octobre**, 15 jours après la première échéance : premier rappel, pour 590 000 FCFA. Le prochain
+    rappel est fixé au 31 octobre, soit 30 - 15 = 15 jours plus tard.
+  - **20 octobre** : la seconde facture arrive à échéance. Rien ne part, la date du prochain rappel n'est pas
+    atteinte.
+  - **31 octobre** : second rappel, au niveau 30 jours. Il porte sur les deux factures en retard : 590 000 +
+    236 000 = 826 000 FCFA.
+
+  La seconde facture n'a que onze jours de retard, mais elle figure dans le message ferme. C'est logique : le
+  niveau appartient au client.
+  ## Suivre et agir au quotidien
+  1. *Comptabilité › Clients › Clients*, puis filtre **Nécessite un suivi** : ce sont les clients à traiter
+     maintenant. Le filtre **Factures clients en retard de paiement** montre tous les retards.
+  2. Ouvrez un client, onglet **Comptabilité**, groupe **Suivi des factures** : statut, **Prochain rappel**,
+     **Responsable**.
+  3. Pour écrire tout de suite, cliquez sur **Envoyer** : choisissez e-mail, SMS ou impression, relisez,
+     validez.
+  4. Pour lancer les niveaux non automatiques, sélectionnez des clients dans la liste, puis *Actions › Générer
+     les relances*.
+
+  Le geste 4 est indispensable pour notre niveau à 45 jours : la tâche de nuit ignore les niveaux non
+  automatiques. L'activité d'appel n'est créée qu'à ce moment-là.
+  ## Mettre un client ou une facture à part
+  Trois réglages, du plus large au plus fin :
+  - **Rappels : Manuelle**, sur la fiche du client. Aucune relance automatique ne part pour lui. À réserver
+    aux grands comptes suivis en personne.
+  - **Prochain rappel** : repoussez la date si le client promet de payer le 15. Rien ne partira avant.
+  - **Pas de relance**, sur la ligne d'une facture dans le relevé de compte du client (bouton **Dû** de sa
+    fiche) : la facture contestée ne déclenche plus de relance, les autres continuent.
+
+  Notez toujours la raison dans la discussion. Un client exclu sans explication reste exclu pour toujours.
+  ## Cas particuliers
+  - **Après le dernier niveau** : Odoo n'envoie plus rien pour les factures déjà relancées à ce niveau. Le
+    silence ne veut pas dire que c'est payé. D'où l'intérêt d'un dernier niveau confié à une personne.
+  - **Nouvelle facture en retard** chez un client déjà au dernier niveau : elle reçoit directement le message
+    ferme.
+  - **Client créditeur** : si le solde total du client est nul ou négatif, aucune relance ne part.
+  - **Vieux retards au démarrage** : une facture de 200 jours commence par le premier niveau. Au moment
+    d'activer, préparez une liste des anciens impayés et traitez-les par téléphone.
+  - **Pièce jointe absente** : seule une facture dont le PDF a déjà été généré est jointe. Le relevé des
+    sommes dues, lui, est toujours joint.
+  ## À vous de jouer
+  Le premier matin, le client vous dit : « J'ai coché E-mail sur mes deux niveaux, et rien n'est parti cette
+  nuit. Pourtant 31 clients sont en retard. » Donnez deux causes possibles et l'ordre de vérification.
+
+  La correction : d'abord la case **Automatique**, absente par défaut. Ensuite le délai : les retards ont
+  peut-être moins de 15 jours. Le filtre **Nécessite un suivi** répond aux deux questions. S'il montre des
+  clients, les délais sont atteints et la case est en cause. S'il est vide, aucun délai n'est atteint.
+  ## Bonne pratique : une semaine à la main avant l'automatique
+  Laissez **Automatique** décoché cinq jours. Chaque matin, ouvrez la liste **Nécessite un suivi** et
+  relisez-la avec la comptable. La raison : vous trouverez des paiements non rattachés et des adresses
+  périmées. Mieux vaut les découvrir avant vos clients.
+  ## Erreur à éviter : relancer avant de rapprocher la banque
+  La relance part la nuit, mais le relevé n'est importé que le vendredi. Symptôme : des clients furieux
+  envoient leur preuve de virement. Correctif : importez et rapprochez la banque au moins deux fois par
+  semaine, et choisissez un premier délai plus long que votre retard de saisie.
+  ## Au client : comment lui expliquer
+  « Quinze jours après l'échéance, votre client reçoit un rappel poli avec la liste de ses factures. À trente
+  jours, un message plus ferme. Ensuite, c'est votre équipe qui appelle. Vous gardez la main : un client peut
+  être mis à part, et une facture contestée ne sera pas relancée. »
+  ## À retenir
+  - La relance automatique est une fonction Enterprise, réglée dans les **Niveaux de relance**.
+  - La case **Automatique** n'est pas cochée au départ : sans elle, rien ne part.
+  - Le niveau appartient au client ; il reçoit un seul message pour tout ce qui est en retard.
+  - Après le dernier niveau, plus rien ne part : prévoyez une action humaine.
+  - Rapprochez la banque avant de relancer.
+questions:
+  - id: q1
+    enonce: "Les niveaux de relance sont réglés avec e-mail et modèle, mais aucun rappel ne part la nuit. Que vérifiez-vous en premier ?"
+    choix:
+      - "La liste de prix des clients"
+      - "La case Automatique de chaque niveau"
+      - "Le plan comptable"
+      - "La TVA des factures"
+    reponse: 1
+    explication: "La tâche de nuit ne traite que les niveaux marqués Automatique, et cette case est décochée au départ."
+  - id: q2
+    enonce: "Un client a deux factures échues, à 40 et à 5 jours. Que reçoit-il à la prochaine relance ?"
+    choix:
+      - "Deux e-mails, un par facture"
+      - "Rien, à cause de la facture récente"
+      - "Un seul message, qui présente tout ce qui est en retard"
+      - "Un message pour la plus petite facture"
+    reponse: 2
+    explication: "Le niveau de relance appartient au client. Les factures en retard sont réunies dans un même relevé."
+  - id: q3
+    enonce: "Une facture est contestée. Le client doit pourtant être relancé pour les autres. Quel réglage choisissez-vous ?"
+    choix:
+      - "Pas de relance, sur la facture contestée"
+      - "Rappels : Manuelle, sur la fiche du client"
+      - "Supprimer la facture"
+      - "Archiver le client"
+    reponse: 0
+    explication: "Pas de relance s'applique à une facture. Le réglage du client arrêterait toutes ses relances automatiques."
+  - id: q4
+    enonce: "Niveaux à 15 et 30 jours. Une facture échoit le 1er octobre et le premier rappel part le 16. Quand part le suivant ?"
+    choix:
+      - "Le 17 octobre"
+      - "Le 15 novembre"
+      - "Le 23 octobre"
+      - "Le 31 octobre"
+    reponse: 3
+    explication: "Odoo ajoute l'écart entre les deux niveaux, 30 - 15 = 15 jours, à la date du premier rappel."
+  - id: q5
+    enonce: "Une facture reste impayée après le dernier niveau. Que fait Odoo ?"
+    choix:
+      - "Il recommence au premier niveau"
+      - "Il annule la facture"
+      - "Il n'envoie plus rien pour elle : quelqu'un doit prendre le relais"
+      - "Il envoie un message chaque nuit"
+    reponse: 2
+    explication: "Une facture relancée au dernier niveau ne déclenche plus d'action. Terminez donc par un appel confié à une personne."

@@ -1,0 +1,32 @@
+id: kpi-ava-1
+module: kpi
+niveau: avance
+cible: RSI
+titre: Le tableau de bord d'une chaîne d'hôtels
+xp: 700
+odoo_modules: [l10n_ci, sale_management, accountant, knowledge]
+versions: [19]
+api_key_users: [a.kragbe]
+
+ticket:
+  client: Hôtels Palétuvia
+  commune: Plateau
+  interlocuteur: M. Armand Kragbé, directeur général
+  priorite: P2
+  sla_minutes: 150
+  message: |
+    Bonjour,
+    Nous avons trois hôtels et trop de chiffres. Mes responsables me demandent dix indicateurs. J'en veux entre cinq et sept, choisis d'après notre stratégie, pour le mois de novembre 2026. Dans l'application Connaissances, l'article « Direction générale » contient ce qu'il vous faut : la note stratégique, le parc de chambres, le vocabulaire du groupe, le rôle de chacun et la liste des demandes, avec leurs codes (I01 à I10).
+    Je vous demande trois choses :
+    - Une fiche par indicateur retenu : un article Connaissances dont le titre commence par le code. Chaque fiche contient six lignes, qui commencent par Définition, Formule, Source, Fréquence, Seuil et Responsable.
+    - Une recherche enregistrée par indicateur retenu, visible par toute l'équipe, avec le code dans son nom. Elle doit ouvrir les documents de novembre 2026 qui servent au calcul. Pour un ratio, ceux du numérateur suffisent. Pour le prix moyen et le revenu par chambre, ce sont les nuitées vendues.
+    - Un article « Tableau de bord du directeur », avec une ligne par indicateur retenu, sur ce modèle : « I00 - Nom : valeur du groupe - Objectif : valeur - Atteint (ou Non atteint) - À surveiller : hôtel ». L'hôtel à surveiller est toujours le moins bon des trois sur cet indicateur.
+    Je dois pouvoir lire les articles avec mon compte. Nos données ne sont pas parfaites : si vous pouvez prouver une erreur, corrigez-la dans Odoo, sans rien supprimer. Ne modifiez pas les documents justes.
+    Le contrôle automatique vérifie vos choix, les rubriques, les recherches et les chiffres. Il ne juge pas votre style.
+
+objectifs:
+  - Choisir cinq à sept indicateurs qui couvrent toutes les orientations de la direction
+  - Corriger dans Odoo les erreurs que vous pouvez prouver
+  - Écrire une fiche complète par indicateur
+  - Partager une recherche qui montre la source de chaque chiffre
+  - Construire la page que le directeur consultera, avec valeurs, objectifs et hôtel à surveiller

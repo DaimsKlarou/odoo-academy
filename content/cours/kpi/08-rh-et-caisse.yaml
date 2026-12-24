@@ -1,0 +1,180 @@
+id: kpi-08
+module: kpi
+niveau: avance
+cible: RSI
+ordre: 8
+titre: "Indicateurs RH et de caisse : absentéisme, rotation du personnel, écarts"
+duree_minutes: 35
+xp: 50
+lab: kpi-ava-1
+contenu: |
+  ## Le besoin : des chiffres qui parlent de personnes
+  Supérettes du Quartier Nord emploie 50 personnes dans quatre magasins. La directrice vous demande trois
+  choses : « Combien d'absences ? Pourquoi partent-ils ? Et combien nous manque-t-il en caisse ? »
+
+  Ces questions semblent simples. Elles sont pourtant les plus délicates du parcours. Derrière chaque chiffre,
+  il y a une personne, parfois sa santé, parfois un soupçon. Un tableau mal construit peut blesser quelqu'un,
+  ou accuser à tort.
+
+  Votre rôle est double : donner un chiffre juste, et décider **qui a le droit de le voir**.
+  ## Le mécanisme : un taux, une population, une règle d'accès
+  Un indicateur sur des personnes a trois éléments de plus que les autres :
+  - la **population** : qui est compté, avec ou sans les stagiaires, les temps partiels et les personnes
+    parties ;
+  - le **niveau de détail** : par magasin ou par service, pas par personne ;
+  - l'**accès** : qui lit, et dans quel but.
+  Fixez un effectif minimum. Dans un service de deux personnes, un taux d'absence désigne presque quelqu'un.
+  En dessous de cinq personnes, regroupez avec un autre service. Ce seuil est un choix de prudence. Les
+  obligations légales sur ces données sont **à valider avec un juriste**.
+  ## L'absentéisme : heures d'absence sur heures prévues
+  **Formule** : heures d'absence retenues ÷ heures de travail prévues.
+
+  Un magasin emploie 25 personnes. En novembre, chacune devait travailler 22 jours de 8 heures : 25 × 22 × 8 =
+  4 400 heures. Les absences retenues font 176 heures. Taux : 176 ÷ 4 400 = **4 %**.
+
+  Tout dépend du mot « retenues ». Les congés payés prévus ne désorganisent pas le magasin de la même façon
+  qu'une absence le matin même. Décidez avec le responsable RH quels types de congés comptent, et écrivez-les
+  dans la fiche. Un taux de 4 % sans maladie et un taux de 4 % avec les congés payés ne racontent pas la même
+  entreprise.
+  ## Où lire les absences dans Odoo
+  - *Congés › Analyse › par employé* s'appuie sur les demandes de congés. Attention, il s'ouvre avec les
+    demandes **à approuver** en plus des approuvées : retirez-les.
+  - *Congés › Analyse › par type* regroupe par type. Les absences y apparaissent en **négatif**, car les
+    droits accordés s'y affichent en positif. Gardez les congés seulement, et changez le signe.
+  **Un piège vérifié sur Odoo 19** : l'analyse par type ne garde que les employés **actifs**. Dès qu'un
+  salarié parti est archivé, ses absences passées disparaissent de ce rapport. Le taux de mars peut donc
+  baisser en juin, sans que personne ait rien corrigé. L'analyse par employé, elle, conserve ses demandes.
+
+  **Ce qu'il faut construire soi-même** : le dénominateur. Dans ces analyses, Odoo ne met pas les heures
+  prévues en face des absences. Partez des horaires de travail et de l'effectif du mois, dans une feuille de
+  calcul. Et ce qui n'est pas saisi n'existe pas : une absence sans demande n'apparaît dans aucun de ces
+  écrans.
+  ## La rotation du personnel
+  **Formule** : départs de la période ÷ effectif moyen de la période.
+
+  Au 1er janvier, 48 salariés. Au 31 décembre, 52. L'effectif moyen est de (48 + 52) ÷ 2 = 50. Six personnes
+  sont parties dans l'année : 6 ÷ 50 = **12 %**.
+
+  Le total ne suffit pas. Séparez les départs **choisis** par le salarié, ceux décidés par l'entreprise et les
+  retraites. Séparez aussi les départs dans les six premiers mois : ils parlent du recrutement et de
+  l'accueil, pas du salaire.
+
+  Si quatre des six départs ont eu lieu avant six mois, la direction n'a pas un problème de fidélité. Elle a
+  un problème d'intégration.
+  ## Où lire les départs dans Odoo
+  Quand un salarié quitte l'entreprise, on archive sa fiche. Odoo ouvre alors la fenêtre **Enregistrer le
+  départ**, avec la raison et la date. Il propose trois raisons : licencié, a démissionné, pensionné. Vous
+  pouvez en ajouter.
+  1. Ouvrez *Employés* et affichez les fiches archivées avec le filtre **Archivé**.
+  2. Ajoutez un filtre personnalisé sur la **Date de départ**, avec une période fixe.
+  3. Regroupez par raison du départ.
+  **Ce que nous n'avons pas trouvé dans Odoo 19** : un taux de rotation tout prêt, ni l'effectif moyen, dans
+  les écrans standards du module Employés. Notez l'effectif à chaque fin de mois. Deux pièges : si l'on
+  archive **plusieurs** fiches à la fois, la fenêtre ne s'ouvre pas, et la date comme la raison restent vides.
+  Et désarchiver une fiche efface les deux. Contrôlez les fiches archivées sans date de départ chaque
+  trimestre.
+  ## Les écarts de caisse : ne jamais regarder le total seul
+  **Formule** : montant compté − montant théorique, à chaque clôture.
+
+  Six clôtures d'un magasin, en FCFA : −4 000, +3 500, −2 000, +2 500, −500, +500.
+  - **Écart net** : la somme donne **0**. Tout semble parfait.
+  - **Écart absolu** : en ajoutant les valeurs sans leur signe, on trouve **13 000 FCFA**.
+  - **Taux** : 13 000 ÷ 6 500 000 d'espèces encaissées = **0,2 %**.
+  Un net proche de zéro avec un absolu élevé signale des erreurs de rendu de monnaie ou de comptage. Un net
+  toujours négatif raconte autre chose. Montrez les deux, avec le nombre de clôtures en écart : ici, six sur
+  six.
+  ## Lire les écarts dans Odoo, sans accuser
+  Ouvrez *Point de Vente › Commandes › Sessions*. La liste affiche le **Solde final**, c'est-à-dire l'argent
+  compté, et le **Solde de clôture théorique**. L'écart est la différence des deux. La liste standard n'a pas
+  de colonne pour lui : exportez, puis soustrayez.
+
+  À la clôture, Odoo passe l'écart en comptabilité, sur le compte de perte ou de profit du journal de caisse.
+  Ces deux comptes donnent le total des pertes et des gains du mois.
+
+  Regroupez par point de vente et par jour de la semaine avant de regarder les personnes. Un écart concentré
+  le samedi soir parle d'affluence. Un écart présent dans une seule caisse peut venir d'un tiroir partagé.
+
+  Un caissier a plus d'écarts que ses collègues. Avant toute conversation, vérifiez : combien d'heures en
+  caisse, à quels moments, avec combien de personnes sur le même tiroir ? Celui qui travaille tous les samedis
+  encaisse trois fois plus, et se trompe plus souvent.
+
+  Dans votre rapport, écrivez : « Les écarts sont concentrés le samedi, entre 17 h et 20 h, sur la caisse 2,
+  utilisée par trois personnes. **Recommandation** : un tiroir par caissier et un comptage à chaque relève, à
+  partir du 5 janvier. **Responsable** : la directrice du magasin. **Mesure** : écart absolu, dans deux mois.
+  »
+
+  Aucun nom, une cause possible, une action. Toute suite individuelle appartient aux personnes habilitées,
+  avec l'avis d'un juriste.
+  ## À vous de jouer
+  Un chef de magasin veut afficher dans la salle de pause le classement des caissiers par écart de caisse, «
+  pour motiver ». Que répondez-vous ?
+
+  La correction : non, pour trois raisons. Le chiffre est injuste sans le nombre d'heures et l'affluence. Il
+  expose des personnes devant leurs collègues. Et il pousse à cacher les erreurs plutôt qu'à les déclarer.
+  Proposez d'afficher l'écart absolu **du magasin**, avec sa tendance sur trois mois et l'action en cours. Le
+  suivi individuel, s'il est justifié, reste confidentiel et son cadre est à valider avec un juriste.
+  ## Bonne pratique : figer les effectifs et les taux chaque mois
+  Le 5 de chaque mois, enregistrez dans une feuille de calcul : effectif, heures prévues, heures d'absence,
+  départs, écarts. La raison : Odoo montre l'état **actuel**. Un salarié archivé ou un congé saisi en retard
+  change le passé. Votre feuille garde la photo annoncée au comité.
+  ## Erreur à éviter : récompenser l'absence d'écart
+  On promet une prime aux caisses sans écart. Symptôme : les écarts disparaissent en une semaine, et les
+  différences ressortent plus tard à la banque. Chacun complète de sa poche ou ne déclare plus. Correctif :
+  récompensez le comptage fait à chaque relève et la déclaration honnête, jamais le zéro.
+  ## Au client : comment lui expliquer
+  « Votre absentéisme est de 4 %, votre rotation de 12 %. Je vous montre ces chiffres par magasin, jamais par
+  personne. En caisse, le total est à zéro, mais il cache 13 000 FCFA d'erreurs qui se compensent, surtout le
+  samedi soir. Je vous propose un tiroir par caissier, puis de mesurer à nouveau dans deux mois. »
+  ## À retenir
+  - Écrivez la population comptée, le niveau de détail et qui peut lire.
+  - L'analyse des congés par type oublie les salariés archivés.
+  - Le dénominateur des taux RH se construit hors des écrans standards.
+  - Séparez les raisons de départ et les départs précoces.
+  - En caisse, montrez l'écart net **et** l'écart absolu.
+  - Pas de classement nominatif ; les obligations se valident avec un juriste.
+questions:
+  - id: q1
+    enonce: "Un magasin de 20 personnes devait travailler 20 jours de 8 heures. Les absences retenues font 160 heures. Quel est le taux ?"
+    choix:
+      - "8 %"
+      - "5 %"
+      - "2,5 %"
+      - "16 %"
+    reponse: 1
+    explication: "20 × 20 × 8 = 3 200 heures prévues. 160 ÷ 3 200 = 5 %."
+  - id: q2
+    enonce: "Le taux d'absence de mars, lu en juin dans l'analyse par type, a baissé. Aucune demande n'a été modifiée. Quelle est la cause probable ?"
+    choix:
+      - "Un salarié absent en mars est parti et sa fiche a été archivée"
+      - "Les heures ont été converties en jours"
+      - "Le mois de mars a été clôturé"
+      - "Odoo arrondit les anciens taux"
+    reponse: 0
+    explication: "Ce rapport ne garde que les employés actifs. D'où l'intérêt de figer les chiffres chaque mois."
+  - id: q3
+    enonce: "Les écarts d'une caisse sont −5 000, +5 000, −3 000 et +3 000 FCFA. Que rapportez-vous ?"
+    choix:
+      - "« Aucun écart »"
+      - "« Un écart de 8 000 FCFA »"
+      - "« Le caissier est malhonnête »"
+      - "« Écart net nul, écart absolu de 16 000 FCFA, quatre clôtures sur quatre en écart »"
+    reponse: 3
+    explication: "Le net cache les erreurs qui se compensent. L'absolu : 5 000 + 5 000 + 3 000 + 3 000 = 16 000."
+  - id: q4
+    enonce: "Le service entretien compte deux personnes. La direction veut son taux d'absence mensuel. Que proposez-vous ?"
+    choix:
+      - "Publier le taux avec les prénoms"
+      - "Publier le taux, un chiffre n'est pas une personne"
+      - "Regrouper ce service avec un autre pour ne désigner personne"
+      - "Multiplier le taux par deux"
+    reponse: 2
+    explication: "Sur deux personnes, le taux révèle presque qui était absent."
+  - id: q5
+    enonce: "Quatre départs sur six ont lieu avant six mois d'ancienneté. Où cherchez-vous d'abord ?"
+    choix:
+      - "Dans la grille de salaires des anciens"
+      - "Dans le recrutement et l'accueil des nouveaux"
+      - "Dans le logiciel de paie"
+      - "Dans les départs en retraite"
+    reponse: 1
+    explication: "Des départs précoces parlent de l'embauche et des premières semaines, pas de la fidélité à long terme."

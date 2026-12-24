@@ -1,6 +1,7 @@
 id: gestion-projet-int-1
 module: gestion-projet
 niveau: intermediaire
+cible: Conf
 titre: "Étude de cas : stock par camion, caisse mobile et promotion"
 xp: 600
 odoo_modules: [l10n_ci, sale_management, sale_stock, point_of_sale, sale_loyalty, pos_loyalty]

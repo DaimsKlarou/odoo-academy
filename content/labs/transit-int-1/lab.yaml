@@ -1,0 +1,31 @@
+id: transit-int-1
+module: transit
+niveau: intermediaire
+cible: Conf
+titre: "Clôturer un dossier : estimé contre réel, avarie et réclamation"
+xp: 550
+profil: transit
+versions: [19]
+
+ticket:
+  client: Lagune Transit SARL
+  commune: Treichville
+  interlocuteur: Mme Viviane Kouamé, responsable des dossiers
+  priorite: P2
+  sla_minutes: 80
+  message: |
+    Bonjour,
+    Le dossier LT-2026-0118 traîne depuis trois semaines. La marchandise est livrée, notre client Comptoir Ménager de Tiébissou attend sa facture, et l'assureur attend sa lettre. Je vous demande de le terminer :
+    - Complétez les frais du dossier avec ce que nous avons réellement payé et le numéro de chaque pièce. Tout est déjà saisi en comptabilité, dans les factures fournisseurs. Gardez nos estimations : je veux voir l'écart. Une dépense n'avait pas été prévue du tout.
+    - Facturez le client à la date du 30 octobre 2026 : nos débours au franc près et sans TVA, puis nos honoraires convenus, 450 000 FCFA hors taxes, avec la TVA de 18 %. Les articles existent déjà.
+    - Les surestaries viennent d'un retard de notre équipe. Elles comptent dans le coût du dossier, mais le client ne les paie pas.
+    - Des cartons sont arrivés abîmés et d'autres manquent. Le constat est dans la discussion du dossier, la valeur et la franchise sont sur les documents. Calculez ce que nous réclamons à l'assureur et enregistrez la réclamation parmi les documents du dossier, type « Autre », avec le montant en remarque. Sa réponse n'est pas encore arrivée.
+    - Reportez les dates qui manquent sur le dossier et sur le conteneur, clôturez le dossier, et laissez-moi une note dans la discussion : l'écart total entre l'estimé et le réel, et le montant réclamé, en chiffres.
+    Le même navire portait aussi le dossier LT-2026-0121 : il est encore en cours, n'y touchez pas.
+
+objectifs:
+  - Retrouver le coût réel d'un dossier dans les pièces comptables
+  - Comparer l'estimé et le réel sans effacer l'estimation
+  - Facturer séparément les débours et les honoraires
+  - Chiffrer une réclamation après avarie et manquant
+  - Clôturer le dossier avec une trace lisible

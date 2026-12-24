@@ -1,6 +1,7 @@
 id: inventaire-06
 module: inventaire
 niveau: debutant
+cible: Jr
 ordre: 6
 titre: Inventaire physique, rebuts et retours
 duree_minutes: 30
@@ -40,7 +41,7 @@ contenu: |
   Si la quantité demandée dépasse le stock, Odoo ouvre une alerte *Quantité insuffisante pour la mise au rebut* avant de continuer. La case **Réapprovisionner les quantités** déclenche un réapprovisionnement pour remplacer ce qui vient d'être détruit.
 
   ## Les retours
-  Sur un transfert **Terminé**, le bouton **Retour** ouvre un assistant qui liste les lignes déjà livrées (ou reçues) et propose la quantité à retourner, ligne par ligne, avec un *Emplacement de retour*. Seuls les transferts terminés peuvent être retournés. Odoo crée un **nouveau transfert inverse** : un retour client va de *Client* vers le stock, un retour fournisseur du stock vers *Fournisseur*. Rien ne bouge tant que ce transfert n'est pas validé. Un retour client est valorisé au coût de la livraison d'origine, pour que la valeur du stock reste cohérente.
+  Sur un transfert **Terminé**, le bouton **Retour** ouvre un assistant qui liste les lignes déjà livrées (ou reçues) ; saisissez la quantité à retourner, ligne par ligne (elle est à zéro au départ). La destination se choisit ensuite, sur le transfert créé. Seuls les transferts terminés peuvent être retournés. Odoo crée un **nouveau transfert inverse** : un retour client va de *Client* vers le stock, un retour fournisseur du stock vers *Fournisseur*. Rien ne bouge tant que ce transfert n'est pas validé. Un retour client est valorisé au coût de la livraison d'origine, pour que la valeur du stock reste cohérente.
 
   Exemple. Un client rend 20 cartons (28,8 m²) dont 5 abîmés (7,2 m²). Le retour remet 28,8 m² en stock. Le magasinier met aussitôt les 7,2 m² abîmés au rebut : le stock net augmente de 21,6 m², et la perte est tracée.
 

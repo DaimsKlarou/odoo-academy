@@ -1,0 +1,181 @@
+id: ventes-avances-15
+module: ventes-avances
+niveau: intermediaire
+cible: Dev
+ordre: 15
+titre: "Développer un état des avances et un compte d'avance dédié"
+duree_minutes: 35
+xp: 50
+lab: ventes-avances-int-2
+contenu: |
+  ## Le besoin : quand le favori ne suffit plus
+  Climat & Froid Koumassi reçoit maintenant trois cents avances par mois. Le directeur veut un état imprimable
+  : client, montant versé, montant disponible, âge de la plus ancienne avance. Le comptable, lui, demande que
+  l'argent soit en `4191` dès le premier jour, et non à la clôture.
+
+  Deux demandes, deux niveaux de risque. La première **lit** des données. La seconde **change** des écritures
+  comptables. Un bon développeur traite la première en un jour, et questionne longuement la seconde avant
+  d'écrire une ligne.
+
+  ## Le mécanisme : où se trouve l'information
+  Une avance vit dans trois modèles :
+  - `account.payment` : le versement, son client, son mémo ;
+  - `account.move` : la pièce comptable, reliée par `origin_payment_id` ;
+  - `account.move.line` : la ligne sur le compte client, avec `amount_residual`, le reste non lettré.
+
+  Le montant utile est `amount_residual`, sur la ligne du compte de type `asset_receivable`. Il est
+  **négatif** pour un crédit. Ne recalculez jamais ce reste à partir des paiements : Odoo le tient à jour à
+  chaque lettrage.
+
+  ## Interroger proprement : un seul regroupement
+  Le mauvais réflexe est de parcourir les clients et de lancer une recherche pour chacun. Avec trois cents
+  clients, cela fait trois cents requêtes. `_read_group` fait tout en une seule :
+
+  `domaine = [("company_id", "=", company.id), ("parent_state", "=", "posted"), ("account_id.account_type",
+  "=", "asset_receivable"), ("payment_id", "!=", False), ("amount_residual", "<", 0)]`
+
+  `groupes = env["account.move.line"]._read_group(domaine, ["partner_id"], ["amount_residual:sum", "__count",
+  "date:min"])`
+
+  Chaque élément contient le client, la somme, le nombre d'avances et la date de la plus ancienne. Le champ
+  `payment_id` de la ligne est stocké et indexé : le filtre reste rapide. Il écarte aussi les avoirs et les
+  écritures manuelles.
+
+  ## Pas à pas : construire l'état
+  1. Créez un module `avances_clients`, qui dépend de `account`.
+  2. Ajoutez sur `res.partner` un champ calculé non stocké `avance_disponible`, alimenté par le regroupement
+     ci-dessus.
+  3. Donnez-lui une méthode `search`, pour pouvoir filtrer « avance disponible supérieure à zéro ».
+  4. Affichez-le dans une vue liste dédiée, ouverte par une action et un menu sous *Comptabilité › Clients*.
+  5. Ajoutez un rapport QWeb pour l'impression.
+  6. Limitez le menu et le champ au groupe de facturation, avec l'attribut `groups`.
+  7. Testez avec un utilisateur de facturation, jamais avec l'administrateur seul.
+
+  Pourquoi un champ **non stocké** ? Un champ stocké devrait se recalculer à chaque lettrage, dans des
+  dizaines de cas. Un oubli, et l'état ment. Ici la lecture est rapide : calculer à la demande est plus sûr.
+
+  ## Le compte dédié : pourquoi c'est plus difficile
+  Envoyer l'avance en `4191` paraît simple : on surcharge `_compute_destination_account_id` sur
+  `account.payment`, et le tour est joué. Mais la suite ne l'est pas.
+
+  Les Crédits en circulation d'une facture ne proposent que les lignes ouvertes du **même compte** que la
+  facture, `411100`. Une avance en `419100` n'y apparaît plus. Vous avez satisfait le comptable et retiré aux
+  utilisateurs leur bouton **Ajouter**.
+
+  Il faut donc programmer le retour. À l'imputation, une écriture de transfert débite `419100` et crédite
+  `411100`, puis on lettre deux fois : l'avance avec le débit de `419100`, la facture avec le crédit de
+  `411100`.
+
+  ## Les pièces du compte dédié
+  - Un booléen `est_une_avance` sur le paiement, modifiable en brouillon seulement.
+  - Un compte d'avance sur la société, avec **Autoriser le lettrage** coché. `419100` ne l'autorise pas par
+    défaut.
+  - La surcharge du compte de destination, limitée aux paiements entrants de clients marqués « avance ».
+  - Un assistant « Utiliser une avance » sur la facture : il choisit l'avance et le montant, puis crée le
+    transfert.
+  - L'opération inverse, quand on annule l'imputation.
+  - Le remboursement, qui doit débiter `419100` et non `411100`.
+
+  Six pièces, et chacune touche la comptabilité. Comparez ce coût à l'écriture de clôture extournée, qui n'en
+  demande aucune.
+
+  ## Exemple chiffré : le transfert à l'imputation
+  Avance de 500 000 FCFA en `419100`. Facture de 354 000 FCFA en `411100`.
+  - Encaissement : débit `521003` 500 000, crédit `419100` 500 000.
+  - Transfert : débit `419100` 354 000, crédit `411100` 354 000.
+  - Lettrage 1, sur `411100` : la facture est soldée.
+  - Lettrage 2, sur `419100` : il reste 500 000 - 354 000 = 146 000 FCFA d'avance.
+
+  Test à écrire : après ces étapes, la somme de `419100` et de l'état des avances doit donner 146 000. Si les
+  deux chiffres divergent, le module est faux.
+
+  ## Cas particuliers
+  - **Multi-société** : le compte d'avance se définit par société, avec `company_dependent` ou un champ sur
+    `res.company`.
+  - **Devises** : utilisez `amount_residual_currency` pour l'affichage, et laissez Odoo gérer l'écart de
+    change.
+  - **Paiement sans pièce comptable** : si le mode de paiement n'a pas de compte, il n'y a aucune ligne à
+    lire. L'état doit le signaler et non l'ignorer.
+  - **Contacts d'une société** : regroupez par `commercial_partner_id` si la direction raisonne par
+    entreprise.
+  - **Droits** : un `sudo()` pour afficher le montant à un vendeur contourne la comptabilité. Faites-en une
+    décision écrite, et ne montrez que le total.
+
+  ## À vous de jouer
+  Votre collègue vous soumet ce calcul : il additionne tous les paiements du client, puis soustrait toutes ses
+  factures. Son test passe avec un client simple. Trouvez deux cas où il se trompe.
+
+  La correction. Premier cas : le client a une facture **impayée** qui ne concerne pas l'avance. Le calcul la
+  soustrait quand même et annonce trop peu. Deuxième cas : un **avoir** a soldé une facture. Le calcul compte
+  la facture, oublie l'avoir et annonce encore un mauvais chiffre. La lecture de `amount_residual` évite les
+  deux, parce qu'elle suit les liens réels et non les totaux.
+
+  Écrivez ces deux cas comme tests automatiques avant de corriger. Un test qui échoue d'abord prouve qu'il
+  teste quelque chose.
+
+  ## Bonne pratique : livrer l'état d'abord, le compte ensuite
+  Mettez l'état des avances en production, puis attendez un mois. La raison : une fois l'information visible,
+  la demande de compte dédié disparaît souvent. Le comptable voulait surtout voir le montant.
+
+  ## Erreur à éviter : stocker une copie du reste
+  Un développeur ajoute `reste_avance` sur le paiement et le décrémente à chaque imputation. Symptôme : un
+  lettrage annulé depuis la comptabilité ne passe pas par son code. Le reste affiché devient faux, sans erreur
+  ni alerte. Correctif : lisez `amount_residual`, la seule source tenue à jour par Odoo.
+
+  ## Au client : comment lui expliquer
+  « L'état des avances se fait vite et ne présente aucun risque : il lit ce qui existe. Le compte séparé
+  change la façon d'enregistrer chaque versement et chaque facture. Nous vous proposons de commencer par
+  l'état, puis de décider ensemble, avec votre expert-comptable. »
+
+  ## À retenir
+  - Le reste d'une avance est `amount_residual`, négatif, sur la ligne du compte client.
+  - Un seul `_read_group` remplace une recherche par client.
+  - Un paiement en `4191` n'est plus proposé sur les factures : il faut coder le retour.
+  - Un compte dédié demande au moins six pièces cohérentes.
+  - On ne stocke jamais une copie d'un montant qu'Odoo tient déjà.
+questions:
+  - id: q1
+    enonce: "Quel champ donne la part d'une avance qui n'est pas encore utilisée ?"
+    choix:
+      - "`amount` du paiement"
+      - "`amount_residual` de la ligne sur le compte client"
+      - "`credit` de la ligne"
+      - "`amount_total` de la facture"
+    reponse: 1
+    explication: "Odoo met `amount_residual` à jour à chaque lettrage. Les autres montants ne changent jamais."
+  - id: q2
+    enonce: "Un état parcourt 300 clients et lance une recherche pour chacun. Que proposez-vous ?"
+    choix:
+      - "Ajouter un index sur le nom du client"
+      - "Limiter l'état à 50 clients"
+      - "Lancer le calcul la nuit"
+      - "Un seul `_read_group` par client sur les lignes ouvertes"
+    reponse: 3
+    explication: "Le regroupement est fait par PostgreSQL en une requête, au lieu de trois cents."
+  - id: q3
+    enonce: "Vous envoyez les avances en 419100 en surchargeant le compte de destination du paiement. Que perdent les utilisateurs ?"
+    choix:
+      - "La liste des paiements"
+      - "Le numéro de reçu"
+      - "La proposition de l'avance dans les Crédits en circulation des factures"
+      - "Le droit de créer des clients"
+    reponse: 2
+    explication: "Odoo propose les lignes ouvertes du même compte que la facture. En 419100, l'avance n'est plus candidate."
+  - id: q4
+    enonce: "Un collègue stocke le reste de l'avance dans un champ et le décrémente lors de l'imputation. Quel est le défaut ?"
+    choix:
+      - "Un lettrage fait ou défait ailleurs ne passe pas par son code, et le champ devient faux"
+      - "Le champ prend trop de place"
+      - "Odoo interdit les champs numériques"
+      - "Le champ n'est pas traduit"
+    reponse: 0
+    explication: "La comptabilité a plusieurs chemins de lettrage. Une copie se désynchronise en silence."
+  - id: q5
+    enonce: "Le client demande l'état et le compte dédié. Par quoi commencez-vous ?"
+    choix:
+      - "Le compte dédié, car il est plus difficile"
+      - "Les deux dans la même livraison"
+      - "L'état : il lit seulement, et il suffit souvent à répondre au besoin"
+      - "Aucun, le standard fait tout"
+    reponse: 2
+    explication: "Livrer la lecture d'abord réduit le risque et permet de vérifier si la seconde demande tient toujours."

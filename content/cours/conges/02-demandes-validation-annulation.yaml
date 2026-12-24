@@ -1,6 +1,7 @@
 id: conges-02
 module: conges
 niveau: debutant
+cible: Stg
 ordre: 2
 titre: Demander, approuver, refuser et annuler
 duree_minutes: 14

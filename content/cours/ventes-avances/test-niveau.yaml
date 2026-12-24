@@ -1,0 +1,205 @@
+module: ventes-avances
+niveau: debutant
+cible: Jr
+questions:
+  - id: t01
+    cible: Stg
+    enonce: "Un client verse 250 000 FCFA sans avoir commandé. Quel document créez-vous dans Odoo ?"
+    choix:
+      - "Une commande avec un article « Divers »"
+      - "Un paiement client de type Recevoir"
+      - "Une facture d'acompte"
+      - "Un avoir"
+    reponse: 1
+    explication: "Sans commande ni facture, l'argent est une avance : un simple paiement client."
+  - id: t02
+    cible: Stg
+    enonce: "Un solde client de -120 000 FCFA signifie que…"
+    choix:
+      - "le client doit 120 000 FCFA"
+      - "la facture est en retard"
+      - "le client est bloqué"
+      - "l'entreprise doit 120 000 FCFA au client"
+    reponse: 3
+    explication: "Un solde négatif est un crédit en faveur du client."
+  - id: t03
+    cible: Stg
+    enonce: "Un client a versé 500 000 FCFA ; 380 000 ont payé une facture. Combien d'avance reste-t-il ?"
+    choix:
+      - "120 000 FCFA"
+      - "380 000 FCFA"
+      - "500 000 FCFA"
+      - "880 000 FCFA"
+    reponse: 0
+    explication: "Disponible = versé moins utilisé : 500 000 - 380 000."
+  - id: t04
+    cible: Stg
+    enonce: "Un client renonce après avoir versé une avance. Aucune facture n'existe. Que faut-il ?"
+    choix:
+      - "Un avoir"
+      - "Un avoir et un remboursement"
+      - "Un remboursement"
+      - "Une facture négative"
+    reponse: 2
+    explication: "L'avoir annule une facture. Sans facture, on rend simplement l'argent."
+  - id: t05
+    cible: Stg
+    enonce: "Quel écran montre, dans l'ordre, les factures, les paiements et le solde d'un client ?"
+    choix:
+      - "Les commandes à facturer"
+      - "Le grand livre partenaires"
+      - "La liste des articles"
+      - "Les listes de prix"
+    reponse: 1
+    explication: "Il se trouve dans les rapports partenaires de la Comptabilité."
+  - id: t06
+    cible: Stg
+    enonce: "Un vendeur ne trouve pas une vente dans son relevé, basé sur le montant facturé. Que vérifiez-vous en premier ?"
+    choix:
+      - "La couleur de son tableau"
+      - "Le stock de l'article"
+      - "Le mot de passe du vendeur"
+      - "Que la vente est facturée, à son nom et dans la période"
+    reponse: 3
+    explication: "Facture, vendeur et date : ces trois points expliquent presque toutes les absences."
+  - id: t07
+    cible: Stg
+    enonce: "À quoi sert le Mémo d'un paiement d'avance ?"
+    choix:
+      - "À calculer la TVA"
+      - "À retrouver pourquoi l'argent a été versé, avec la référence du reçu"
+      - "À choisir le vendeur"
+      - "À fixer la date de livraison"
+    reponse: 1
+    explication: "Le Mémo suit le paiement dans toutes les listes et au moment de l'utiliser."
+  - id: t08
+    enonce: "Un paiement confirmé n'a pas de pièce comptable. Quel réglage manque ?"
+    choix:
+      - "Le compte en suspens du mode de paiement du journal"
+      - "La position fiscale du client"
+      - "La liste de prix"
+      - "La politique de facturation"
+    reponse: 0
+    explication: "Sans ce compte, Odoo 19 confirme le paiement sans écriture."
+  - id: t09
+    enonce: "Où un utilisateur impute-t-il une avance sur une facture ?"
+    choix:
+      - "Dans les paramètres de la société"
+      - "Sur la fiche de l'article"
+      - "Sous le total de la facture, dans les Crédits en circulation, avec Ajouter"
+      - "Dans le bon de livraison"
+    reponse: 2
+    explication: "La facture doit être comptabilisée et porter le même client que le paiement."
+  - id: t10
+    enonce: "Une avance de 700 000 FCFA est imputée sur une facture de 1 000 000 FCFA. Quel est l'état de la facture ?"
+    choix:
+      - "Payé"
+      - "Non payé"
+      - "Annulé"
+      - "Partiellement réglé, avec 300 000 FCFA dus"
+    reponse: 3
+    explication: "L'avance réduit le montant dû. Le reste demeure à payer."
+  - id: t11
+    enonce: "Comment créer un acompte de 30 % qui sera déduit de la facture finale ?"
+    choix:
+      - "Un paiement sans facture"
+      - "Depuis la commande : Créer une facture, puis Acompte (pourcentage)"
+      - "Une facture libre en Comptabilité"
+      - "Une ligne négative sur le devis"
+    reponse: 1
+    explication: "La commande garde le lien, donc la déduction est automatique."
+  - id: t12
+    enonce: "Vous avez remboursé une avance par un paiement sortant, mais elle est encore proposée. Que manque-t-il ?"
+    choix:
+      - "Une facture"
+      - "Un avoir"
+      - "Le lettrage des deux paiements"
+      - "Une nouvelle avance"
+    reponse: 2
+    explication: "Les deux lignes restent ouvertes tant qu'elles ne sont pas lettrées ensemble."
+  - id: t13
+    enonce: "Dans un plan de commission à objectifs, quel taux mettre sur la ligne « Montant facturé » pour que chaque vente compte entièrement ?"
+    choix:
+      - "3 %"
+      - "5 %"
+      - "50 %"
+      - "100 %"
+    reponse: 3
+    explication: "Le taux indique la part de la vente comptée pour l'objectif, pas la somme versée."
+  - id: t14
+    enonce: "Objectif 5 000 000 FCFA, cible 100 000 FCFA, paliers d'origine. Le vendeur facture 3 750 000 FCFA. Quelle commission ?"
+    choix:
+      - "50 000 FCFA"
+      - "75 000 FCFA"
+      - "100 000 FCFA"
+      - "0 FCFA"
+    reponse: 0
+    explication: "75 % atteints : 25 points sur 50 entre les paliers, soit la moitié de la cible."
+  - id: t15
+    enonce: "Quelle base de commission déduit automatiquement les avoirs ?"
+    choix:
+      - "Montant vendu"
+      - "Montant facturé"
+      - "Quantité vendue"
+      - "Aucune"
+    reponse: 1
+    explication: "Les avoirs sont des factures négatives : ils se soustraient du montant facturé."
+  - id: t16
+    enonce: "Quel statut doit avoir un plan de commission pour produire des chiffres ?"
+    choix:
+      - "Brouillon"
+      - "Terminé"
+      - "Approuvé"
+      - "Annulé"
+    reponse: 2
+    explication: "Le rapport ne lit que les plans approuvés."
+  - id: t17
+    cible: Conf
+    enonce: "Un client a une avance et une facture ouvertes du même montant. Son solde est nul. Que faites-vous ?"
+    choix:
+      - "Rien, tout est juste"
+      - "Vous imputez l'avance sur la facture"
+      - "Vous remboursez l'avance"
+      - "Vous annulez la facture"
+    reponse: 1
+    explication: "Le total nul masque deux lignes ouvertes, et la facture serait relancée à tort."
+  - id: t18
+    cible: Conf
+    enonce: "Comment présenter les avances au passif sans développement ?"
+    choix:
+      - "En changeant le compte de créance des clients"
+      - "En supprimant les paiements"
+      - "En créant des avoirs"
+      - "Par une écriture au 31 décembre vers 419100, extournée au 1er janvier"
+    reponse: 3
+    explication: "Le quotidien reste sur 411100 et le bilan montre la dette."
+  - id: t19
+    cible: Conf
+    enonce: "Pourquoi exporter et faire signer le rapport des commissions chaque mois ?"
+    choix:
+      - "Parce qu'il se recalcule si une facture ou un plan change"
+      - "Parce qu'Odoo l'efface"
+      - "Parce que la TVA change"
+      - "Parce que les vendeurs n'y ont pas accès"
+    reponse: 0
+    explication: "Le rapport est vivant : l'export garde la preuve de ce qui a été payé."
+  - id: t20
+    cible: Dev
+    enonce: "Quel champ lire pour connaître la part non utilisée d'une avance ?"
+    choix:
+      - "`amount` du paiement"
+      - "`amount_total` de la facture"
+      - "`amount_residual` de la ligne du compte client"
+      - "`credit` de la ligne"
+    reponse: 2
+    explication: "Odoo le met à jour à chaque lettrage."
+  - id: t21
+    cible: Dev
+    enonce: "Où lire l'argent réellement encaissé sur une facture ?"
+    choix:
+      - "Dans `payment_state`"
+      - "Dans `amount_total`"
+      - "Dans la date d'échéance"
+      - "Dans `account.partial.reconcile`, avec un paiement en face"
+    reponse: 3
+    explication: "Le statut ne distingue ni un paiement partiel, ni un avoir."

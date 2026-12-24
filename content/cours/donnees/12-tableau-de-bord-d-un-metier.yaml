@@ -1,0 +1,174 @@
+id: donnees-12
+module: donnees
+niveau: intermediaire
+cible: Conf
+ordre: 12
+titre: "Tableau de bord complet d'un métier, du besoin à la livraison"
+duree_minutes: 30
+xp: 45
+lab: donnees-int-2
+contenu: |
+  ## Le besoin : « je veux voir mes achats »
+  Les Boulangeries du Petit Matin possèdent douze points de vente et un service achats de trois personnes. La
+  responsable, Mme Assoumou, dit au consultant : « Je veux un tableau de bord des achats, avec tout dedans. »
+
+  Un débutant ouvre Odoo et empile vingt graphiques. Un mois plus tard, personne ne les regarde. Le chapitre «
+  Feuille de calcul reliée à Odoo et tableau de bord partagé » vous a appris les gestes. Ici, vous conduisez
+  le travail entier : de la phrase floue jusqu'à la page utilisée chaque lundi.
+  ## Le mécanisme : six étapes, dans cet ordre
+  1. **Écouter** : quelles décisions la responsable prend-elle, et quand ?
+  2. **Définir** : une fiche par indicateur, cinq à sept au plus.
+  3. **Vérifier les données** : sont-elles assez bonnes pour ces indicateurs ?
+  4. **Construire** : une maquette sur papier, puis la page.
+  5. **Recetter** : les chiffres sont comparés à une source connue.
+  6. **Livrer** : droits, publication, explication, relecture à un mois.
+
+  La construction n'arrive qu'en quatrième. Presque tous les tableaux abandonnés ont sauté les étapes 1 et 3.
+  ## Écouter : partir des décisions
+  Ne demandez pas « quels chiffres voulez-vous ? ». Demandez : « Lundi matin, que décidez-vous, et qu'est-ce
+  qui vous manque ? » Mme Assoumou répond :
+  - elle arbitre entre les commandes à passer et le budget du mois ;
+  - elle négocie deux fois par an avec les gros fournisseurs ;
+  - elle s'inquiète de trop dépendre d'un seul meunier.
+
+  Chaque réponse donne un indicateur : achats du mois comparés au budget, achats par fournisseur, part du
+  premier fournisseur. À l'inverse, le nombre de demandes de prix en brouillon l'amuse, mais ne change aucune
+  décision. On l'écarte, avec son accord.
+
+  Test simple : si le chiffre double, que faites-vous de différent ? Sans réponse, ce n'est pas un indicateur
+  pour cette page.
+  ## Définir, puis vérifier les données
+  Exemple de fiche rédigée :
+
+  « **Achats confirmés du mois.** Total hors taxes des bons de commande confirmés, selon la date de
+  confirmation. Source : *Achats › Analyse › Achats*, filtre des bons de commande. Période : mois civil.
+  Budget saisi par la direction financière. Seuil : alerte au-dessus de 105 % du budget. Responsable : Mme
+  Assoumou. »
+
+  Le choix de la date paraît secondaire. Il ne l'est pas : une commande préparée le 30 novembre et confirmée
+  le 1er décembre change de mois selon la date retenue.
+
+  Lisez aussi la définition des mesures d'Odoo. **Jours pour recevoir** ne mesure pas le retard réel. C'est
+  l'écart entre la date **prévue** et la date de commande : le délai annoncé, pas le délai tenu.
+
+  **Vérifiez ensuite les données**, avant de construire. Prenez une heure pour noter la qualité des champs
+  utilisés. Aux Boulangeries du Petit Matin :
+  - 9 articles sans catégorie, donc une ligne **Aucun** dans les achats par famille ;
+  - un meunier présent deux fois, sous « Moulins du Sud » et « Moulin du Sud ».
+
+  Le doublon est le plus grave : il coupe en deux le premier fournisseur et cache la dépendance. On fusionne
+  et on classe **avant** de construire. Si le client refuse d'attendre, écrivez la limite sur la page.
+  ## Construire : une page, trois niveaux
+  Avec Enterprise, la page est une feuille de calcul reliée, publiée dans *Tableaux de bord*. Dessinez-la
+  d'abord sur papier avec la responsable :
+  - **en haut, l'état** : trois ou quatre chiffres clés, avec leur référence. Le graphique de type
+    **Scorecard** affiche une **Valeur clé** et une **Référence**, par exemple le budget ;
+  - **au milieu, l'explication** : achats par fournisseur et par famille, évolution sur douze mois ;
+  - **en bas, l'action** : la liste des bons à surveiller.
+
+  Ajoutez un **filtre global** de date et vérifiez la correspondance des champs pour chaque source. Utilisez
+  la mise en forme conditionnelle (menu **Formatage conditionnel**) avec sobriété : le rouge n'apparaît que si
+  quelqu'un doit agir. Une seconde feuille « Lisez-moi » contient les fiches.
+  ## Exemple chiffré : lire novembre
+  - Achats confirmés : 48 000 000 FCFA. Budget : 45 000 000. Taux : 48 ÷ 45 = 106,7 %, donc au-dessus du seuil
+    de 105 %. Écart : 3 000 000.
+  - Avant la fusion, le meunier affichait 13 200 000 et 8 400 000 FCFA sur deux fiches. Après : 21 600 000,
+    soit 21,6 ÷ 48 = **45 %** des achats.
+  - 60 bons, donc un bon moyen de 800 000 FCFA.
+
+  Le premier chiffre appelle une question : quelle famille dépasse ? Le deuxième appelle une décision :
+  chercher un second meunier. Sans la fusion, la page aurait affiché 27,5 % et personne n'aurait bougé.
+  ## Recetter : prouver que la page dit vrai
+  1. Choisissez un mois **terminé** et une source connue, ici la liste des bons de commande.
+  2. Comparez le total, le nombre de documents et une ligne au hasard.
+  3. Changez de mois : tous les blocs doivent bouger.
+  4. Expliquez chaque écart, même petit. Ne l'arrondissez pas.
+
+  Chez Mme Assoumou, son tableur donnait 46 800 000 et la page 48 000 000. L'écart de 1 200 000 venait d'un
+  bon commandé le 31 octobre et confirmé le 2 novembre. La page appliquait la définition validée, le tableur
+  utilisait l'autre date. L'écart a été écrit dans le procès-verbal, puis signé.
+  ## Livrer : qui voit quoi
+  Dans *Tableaux de bord › Configuration › Tableaux de bord*, ouvrez la section. Chaque ligne porte un
+  **Groupe** et l'interrupteur de publication.
+  - Un nouveau tableau est publié et ouvert à tous les utilisateurs internes. Remplacez ce groupe par celui
+    des acheteurs avant de publier.
+  - Ce groupe décide qui **ouvre** la page. Les données, elles, suivent les droits de chaque lecteur :
+    quelqu'un qui n'a pas accès aux achats ne les obtient pas grâce au tableau.
+  - En multi-société, contrôlez la page avec une société cochée, puis avec toutes.
+
+  Ouvrez la page avec le compte de Mme Assoumou, jamais seulement avec le vôtre. Puis restez à côté d'elle
+  vingt minutes et laissez-la chercher elle-même.
+  ## À vous de jouer
+  Un directeur commercial demande douze indicateurs, dont « le nombre de fiches clients » et « le chiffre
+  d'affaires depuis la création de l'entreprise ». Comment ramenez-vous la page à six ?
+
+  La correction : passez chaque chiffre au test de la décision. Le nombre de fiches et le cumul depuis
+  l'origine ne peuvent qu'augmenter : ils ne déclenchent aucune action. Vous les remplacez par « clients sans
+  commande depuis 90 jours » et « ventes du mois comparées à l'objectif ». Le directeur ne perd rien : ce qui
+  sort de la page reste consultable dans une analyse enregistrée.
+  ## Bonne pratique : une relecture à trente jours
+  Fixez dès la livraison un rendez-vous un mois plus tard. Une seule question : « Quelle décision avez-vous
+  prise avec cette page ? » Retirez les blocs jamais utilisés. La raison : un tableau vit avec le métier.
+  Celui que personne ne relit finit par afficher des chiffres justes sur une question périmée.
+  ## Erreur à éviter : livrer sans propriétaire
+  Le consultant publie, facture et s'en va. Symptôme : trois mois après, le budget n'est plus saisi, la page
+  affiche 0 % et l'équipe revient à Excel. Correctif : écrivez dans le « Lisez-moi » qui saisit le budget,
+  avant quel jour, et qui répond de chaque chiffre.
+  ## Au client : comment lui expliquer
+  « Nous sommes partis de vos décisions, pas de nos graphiques. Votre page a six chiffres. Les trois du haut
+  vous disent si tout va bien, ceux du milieu pourquoi, la liste du bas quoi faire. Nous les avons comparés à
+  votre tableur, et le seul écart est expliqué par écrit. Dans un mois, nous retirons ensemble ce qui ne vous
+  sert pas. »
+  ## À retenir
+  - Écouter, définir, vérifier, construire, recetter, livrer.
+  - Un indicateur sans décision derrière n'a pas sa place sur la page.
+  - Un fournisseur en double peut cacher la conclusion la plus importante.
+  - Le groupe décide qui ouvre la page, les droits décident des données lues.
+  - Chaque écart de recette s'explique et s'écrit.
+  - Une page livrée a un propriétaire et une date de relecture.
+questions:
+  - id: q1
+    enonce: "Un client demande « un tableau de bord avec tout dedans ». Quelle est votre première question ?"
+    choix:
+      - "« Quelles couleurs préférez-vous ? »"
+      - "« Combien de graphiques voulez-vous ? »"
+      - "« Avez-vous un modèle à copier ? »"
+      - "« Quelles décisions prenez-vous, à quel moment, et que vous manque-t-il pour les prendre ? »"
+    reponse: 3
+    explication: "Un indicateur sert une décision. Partir des graphiques produit une page que personne n'ouvre."
+  - id: q2
+    enonce: "Le même fournisseur existe en double : 9 000 000 et 6 000 000 FCFA d'achats sur un total de 30 000 000. Que montre la page avant la fusion, et que vaut la vraie part ?"
+    choix:
+      - "30 % au plus sur une fiche, alors que la vraie part est de 50 %"
+      - "50 % dans les deux cas"
+      - "15 %, puis 30 %"
+      - "20 %, puis 45 %"
+    reponse: 0
+    explication: "9 ÷ 30 = 30 %, mais (9 + 6) ÷ 30 = 50 %. Le doublon divise la dépendance et cache le risque."
+  - id: q3
+    enonce: "À la recette, la page donne 48 000 000 FCFA et le tableur du client 46 800 000. Que faites-vous ?"
+    choix:
+      - "Vous ajustez la page pour retrouver le chiffre du client"
+      - "Vous dites que l'écart est faible"
+      - "Vous trouvez la pièce qui explique 1 200 000, puis vous l'écrivez dans le procès-verbal"
+      - "Vous supprimez le bon de commande en cause"
+    reponse: 2
+    explication: "Un écart non expliqué revient toujours. Souvent, les deux chiffres appliquent une date ou un statut différent."
+  - id: q4
+    enonce: "Vous donnez à un magasinier l'accès à la page des achats, sans droit sur les achats. Que se passe-t-il ?"
+    choix:
+      - "Il voit tous les montants, car la page est publiée"
+      - "Il ouvre la page, mais les données des achats suivent ses droits et lui restent fermées"
+      - "Odoo lui donne automatiquement les droits d'acheteur"
+      - "La page est supprimée"
+    reponse: 1
+    explication: "Le groupe du tableau gère l'ouverture de la page. Les chiffres sont relus avec les droits de la personne."
+  - id: q5
+    enonce: "Le client veut suivre le retard réel de ses fournisseurs avec la mesure « Jours pour recevoir » de l'analyse des achats. Que lui dites-vous ?"
+    choix:
+      - "C'est exactement ce qu'il lui faut"
+      - "Il faut la multiplier par le nombre de bons"
+      - "Cette mesure donne le délai annoncé, entre la commande et la date prévue, pas le retard constaté"
+      - "Elle ne fonctionne qu'en décembre"
+    reponse: 2
+    explication: "Son libellé trompe. Pour le retard, il faut comparer la date prévue à la date réelle de réception."

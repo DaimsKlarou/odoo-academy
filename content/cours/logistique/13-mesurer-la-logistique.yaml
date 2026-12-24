@@ -1,0 +1,178 @@
+id: logistique-13
+module: logistique
+niveau: avance
+cible: RSI
+ordre: 13
+titre: "Mesurer la logistique : service, délai, précision, coût par colis"
+duree_minutes: 35
+xp: 50
+lab: logistique-int-2
+contenu: |
+  ## Le besoin : tout le monde a raison, et le client se plaint
+  Chez Distribution Calao, le chef d'entrepôt annonce 95 % de commandes complètes. Le responsable du transport
+  annonce 94 % de livraisons à l'heure. Pourtant, trois grands clients menacent de partir.
+
+  Les deux chiffres sont justes. Ils répondent simplement à deux questions différentes. Le client, lui, en
+  pose une seule : « Ai-je reçu tout ce que j'ai commandé, le jour promis ? »
+
+  Vous êtes responsable du système d'information. On vous demande un tableau de bord. Votre premier livrable
+  n'est pas un écran : ce sont quatre définitions signées.
+  ## Quatre indicateurs, quatre décisions
+  - **Le taux de service** : commandes livrées complètes et à la date promise, divisées par les commandes
+    dues. Il dit si la promesse est tenue.
+  - **Le délai** : temps entre la confirmation de la commande et la livraison. Il dit ce que l'on peut
+    promettre.
+  - **La précision de préparation** : lignes préparées sans erreur, divisées par les lignes préparées. Elle
+    dit si l'entrepôt travaille juste.
+  - **Le coût par colis** : toutes les dépenses logistiques du mois, divisées par les colis expédiés. Il dit
+    ce que coûte la promesse.
+  Aucun ne suffit seul. On peut améliorer le service en expédiant tout par camion à moitié vide, et le coût
+  s'envole. Le chapitre « Indicateurs de stock et d'achats » traite la rotation et les ruptures ; ici, on suit
+  la commande.
+  ## Exemple chiffré : complet, à l'heure, ou les deux
+  En mars, 800 commandes étaient dues.
+  - Livrées complètes : 760, soit 95 %.
+  - Livrées à la date promise : 752, soit 94 %.
+  - Complètes **et** à l'heure : 720, soit **90 %**.
+  Il y a 40 commandes incomplètes et 48 en retard. Huit cumulent les deux défauts : 40 + 48 - 8 = 80 commandes
+  ratées. Le client a donc un problème une fois sur dix, alors que chaque service affiche environ 95 %.
+
+  Autre piège : le dénominateur. Une commande due en mars et toujours pas livrée le 31 doit rester dans les
+  800. Si l'on ne compte que les commandes livrées, les pires retards disparaissent du calcul.
+  ## Où lire ces dates dans Odoo
+  Un transfert porte trois dates utiles, à ne pas confondre :
+  - la **date limite** (`date_deadline`) : ce qui a été promis au client ;
+  - la **date planifiée** (`scheduled_date`) : ce que l'entrepôt a planifié ;
+  - la **date du transfert** (`date_done`) : ce qui s'est passé.
+  La date limite vient de la date de livraison saisie sur la commande. Si personne ne la saisit, Odoo la
+  calcule à partir des délais des articles. Un délai laissé à zéro promet donc une livraison le jour même.
+
+  En version Enterprise, le rapport *Inventaire › Analyse › Performances* donne un délai et une durée de
+  cycle. Il n'apparaît qu'en mode développeur. Surtout, son délai compare la date du transfert à la date
+  **planifiée**, pas à la date promise.
+
+  Dans notre essai, une livraison promise le 10 février a été replanifiée au 20. La date limite est restée au
+  10 et Odoo a signalé le retard sur le transfert. Mais un indicateur construit sur la date planifiée aurait
+  donné une livraison parfaite. Mesurez donc sur la date limite.
+  ## Les reliquats : une commande, deux livraisons
+  Quand une livraison part incomplète, Odoo peut créer un reliquat, un second transfert lié au premier. Si
+  vous comptez les transferts, vous obtenez deux livraisons, dont l'une « complète ».
+
+  Le client a passé une seule commande. L'unité de mesure du service est donc la **commande**, ou la ligne de
+  commande, jamais le transfert. Une commande est complète et à l'heure seulement si toutes ses quantités sont
+  parties avant la date limite.
+
+  Écrivez aussi le cas des livraisons partielles demandées par le client. Elles ne sont pas un échec, à
+  condition que chaque date ait été convenue par écrit.
+  ## Le délai : se méfier de la moyenne
+  Dix commandes ont été livrées en 1, 1, 1, 2, 2, 2, 2, 3, 3 et 23 jours. La somme fait 40, donc la moyenne
+  est de **4 jours**. Pourtant, neuf clients sur dix ont attendu 3 jours ou moins.
+
+  La **médiane**, la valeur du milieu, est de 2 jours. Elle décrit la situation courante. La commande à 23
+  jours, elle, mérite une enquête, pas une moyenne.
+
+  Affichez donc deux chiffres : la médiane, et le délai sous lequel passent neuf commandes sur dix. C'est le
+  second que le commercial peut promettre sans se tromper souvent.
+  ## La précision : petite erreur, grand effet
+  En mars, 4 000 lignes ont été préparées et 28 étaient fausses : mauvais article, mauvaise quantité ou
+  mauvais lot. La précision est de 3 972 / 4 000 = **99,3 %**.
+
+  Le chiffre semble excellent. Mais une commande compte en moyenne 4 000 / 800 = 5 lignes. La probabilité que
+  les cinq soient justes est de 0,993 multiplié cinq fois par lui-même, soit environ 96,5 %. Trois ou quatre
+  commandes sur cent partent donc avec une erreur.
+
+  Odoo n'a pas de champ « erreur de préparation ». Il faut décider comment la constater : un contrôle avant
+  départ sur un échantillon, un motif saisi sur chaque retour, ou les réclamations. Un taux calculé seulement
+  sur les réclamations sera flatteur, car beaucoup de clients se taisent.
+  ## Le coût par colis : tout compter, même ce qui gêne
+  Dépenses du mois : 3 600 000 FCFA de salaires, 2 400 000 de transport, 500 000 d'emballage, 700 000 de loyer
+  du quai. Total : 7 200 000 FCFA. L'entrepôt a expédié 4 800 colis. Coût par colis : 7 200 000 / 4 800 = **1
+  500 FCFA**.
+
+  Deux précautions. Une partie de ces dépenses est fixe : si l'activité baisse de moitié, le coût par colis
+  monte sans que personne travaille moins bien. Et un colis n'est pas une unité stable : si l'équipe coupe une
+  commande en deux petits colis, l'indicateur s'améliore et le client paie deux livraisons.
+
+  Suivez donc à côté le coût par commande : 7 200 000 / 800 = 9 000 FCFA. Les règles de répartition des
+  charges sont à valider avec le contrôleur de gestion.
+  ## Rédiger la fiche, puis la revue
+  Pour chaque indicateur, une fiche tient sur une demi-page :
+  1. La définition, avec le numérateur et le dénominateur.
+  2. La source dans Odoo : modèle, champs, filtres.
+  3. Les cas exclus et la raison de leur exclusion.
+  4. La cible, la date de révision et le responsable.
+  5. La décision prise quand le seuil est franchi.
+  La revue mensuelle dure trente minutes. On regarde les 80 commandes ratées et on les classe par cause :
+  rupture, retard de préparation, camion, adresse. La première cause reçoit une action, un nom et une date.
+  ## À vous de jouer
+  Une entreprise devait 500 commandes en avril. Elle en a livré 480, dont 460 complètes et 450 à l'heure. 435
+  étaient complètes et à l'heure. Le directeur annonce 435 / 480 = 90,6 %. Que répondez-vous ? Quel est le
+  taux à publier, et combien de commandes faut-il examiner ?
+
+  La correction : le dénominateur est faux. Les 20 commandes non livrées sont les pires échecs, et le calcul
+  les oublie. Le taux est de 435 / 500 = **87 %**. Il y a 65 commandes à examiner, en commençant par les 20
+  qui ne sont toujours pas parties.
+  ## Bonne pratique : publier la liste avec le chiffre
+  Chaque indicateur doit ouvrir la liste des commandes qui le composent. La raison : un chef d'équipe agit sur
+  une commande, pas sur un pourcentage. Et une liste contestée permet de corriger la définition au lieu de
+  discuter sans fin.
+  ## Erreur à éviter : récompenser un seul indicateur
+  La prime dépend du taux de livraison à l'heure. Symptôme : les dates promises s'allongent, les commandes
+  partent incomplètes, et le taux atteint 99 %. Correctif : suivre les quatre indicateurs ensemble, et geler
+  la date promise le jour de la confirmation.
+  ## Au client : comment lui expliquer
+  « Vos équipes mesurent chacune leur part du travail. Votre client, lui, juge le résultat entier. Nous allons
+  compter une commande comme réussie seulement si tout est arrivé, le jour promis. Le premier chiffre sera
+  moins beau, mais il vous dira où agir. »
+  ## À retenir
+  - Service = commandes complètes et à l'heure / commandes dues, y compris les non livrées.
+  - La date promise est la date limite ; la date planifiée peut être déplacée.
+  - On compte des commandes, pas des transferts, à cause des reliquats.
+  - Pour le délai, la médiane et le seuil de neuf sur dix valent mieux que la moyenne.
+  - Un coût par colis baisse aussi quand on multiplie les petits colis.
+questions:
+  - id: q1
+    enonce: "200 commandes étaient dues. 190 sont complètes, 188 à l'heure, 180 les deux à la fois. Quel taux de service publiez-vous ?"
+    choix:
+      - "95 %"
+      - "94 %"
+      - "90 %"
+      - "94,5 %"
+    reponse: 2
+    explication: "Le client attend tout, au jour promis : 180 / 200 = 90 %."
+  - id: q2
+    enonce: "Une livraison promise le 10 est replanifiée au 20, puis faite le 19. Sur quelle date jugez-vous le service ?"
+    choix:
+      - "La date limite, le 10"
+      - "La date planifiée, le 20"
+      - "La date de création du transfert"
+      - "La date de la facture"
+    reponse: 0
+    explication: "La date limite porte la promesse faite au client. La date planifiée a été déplacée par l'entrepôt."
+  - id: q3
+    enonce: "Une commande part en deux fois, avec un reliquat livré après la date promise. Comment la comptez-vous ?"
+    choix:
+      - "Deux livraisons, dont une réussie"
+      - "Une réussite, car tout est arrivé"
+      - "Elle est exclue du calcul"
+      - "Une seule commande, en échec"
+    reponse: 3
+    explication: "L'unité est la commande. Toutes ses quantités devaient partir avant la date limite."
+  - id: q4
+    enonce: "Le délai moyen est de 4 jours, la médiane de 2 jours. Que cherchez-vous d'abord ?"
+    choix:
+      - "Une erreur de fuseau horaire"
+      - "Quelques commandes très en retard, qui tirent la moyenne"
+      - "Un excès de personnel"
+      - "Une baisse de l'activité"
+    reponse: 1
+    explication: "Une moyenne très supérieure à la médiane trahit quelques valeurs extrêmes. Elles demandent une enquête."
+  - id: q5
+    enonce: "Le coût par colis passe de 1 500 à 1 200 FCFA, mais le coût par commande augmente. Quelle est l'explication la plus probable ?"
+    choix:
+      - "Le loyer a baissé"
+      - "Les salaires ont été oubliés"
+      - "Les commandes sont découpées en colis plus nombreux"
+      - "Le taux de service a augmenté"
+    reponse: 2
+    explication: "Plus de colis pour les mêmes commandes fait baisser le coût par colis sans rien économiser."

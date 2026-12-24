@@ -1,0 +1,170 @@
+id: transit-10
+module: transit
+niveau: intermediaire
+cible: Conf
+ordre: 10
+titre: "Lire une liquidation douanière : base, droits, TVA"
+duree_minutes: 30
+xp: 45
+lab: transit-int-2
+contenu: |
+  ## Le besoin : un gros montant, une seule ligne
+  Les Carrelages de l'Indénié reçoivent un avis de paiement de la douane : 9 710 400 FCFA. Le comptable veut
+  tout passer en « frais de douane ». Le directeur, lui, veut savoir de combien ce montant augmente le prix de
+  ses articles.
+
+  Les deux ont besoin de la même chose : ouvrir la liquidation et la lire ligne par ligne. Une partie de la
+  somme est un **coût**. Une autre est une **taxe que l'entreprise espère récupérer**. Les confondre fausse le
+  stock, la marge et la déclaration de TVA.
+
+  Vous n'êtes pas déclarant en douane, et vous ne le devenez pas ici. Votre rôle : savoir lire, contrôler les
+  calculs et enregistrer juste. **Ce chapitre est à faire valider par un commissionnaire en douane**, et la
+  partie TVA par l'expert-comptable.
+  ## Le mécanisme : quatre questions, dans l'ordre
+  Une liquidation est le calcul de ce qui est dû sur une déclaration. Elle répond à quatre questions.
+  - **Quelle marchandise ?** La position tarifaire, un code qui désigne le produit et commande le taux.
+  - **Quelle valeur ?** La valeur en douane. En Côte d'Ivoire, elle part de la valeur CAF : marchandise,
+    assurance et fret jusqu'au port d'arrivée.
+  - **Quels taux ?** Un droit de douane, puis des redevances et prélèvements, chacun sur sa base.
+  - **Quelle TVA ?** Elle se calcule en général sur la valeur CAF **augmentée** des droits et taxes.
+  Retenez la cascade : la valeur, puis les droits, puis la TVA sur le tout. Une erreur en haut se répercute
+  jusqu'en bas.
+  ## Des taux qui sont des paramètres
+  Les taux dépendent du produit, de son origine, du régime demandé et de la date. Ils changent. Un consultant
+  ne les apprend pas par cœur et ne les écrit jamais « en dur » dans un document ou un programme.
+
+  Demandez toujours trois choses : le taux, sa source et sa date. Dans ce chapitre, nous utilisons une
+  **grille fictive** : droit de douane 12 %, redevance 2 %, prélèvement 1 %, tous sur la valeur CAF. Ce ne
+  sont pas les taux de la douane ivoirienne.
+
+  La TVA de l'exercice est de 18 %, comme la taxe livrée avec le plan comptable ivoirien d'Odoo.
+  ## Exemple chiffré : refaire le calcul
+  Le conteneur contient du carrelage. Facture : 24 000 000 FCFA. Fret : 3 000 000. Assurance : 200 000.
+  1. Valeur CAF : 24 000 000 + 3 000 000 + 200 000 = 27 200 000.
+  2. Droit de douane, 12 % : 3 264 000.
+  3. Redevance, 2 % : 544 000.
+  4. Prélèvement, 1 % : 272 000.
+  5. Total des droits : 3 264 000 + 544 000 + 272 000 = 4 080 000.
+  6. Base de la TVA : 27 200 000 + 4 080 000 = 31 280 000.
+  7. TVA, 18 % : 5 630 400.
+  8. À payer : 4 080 000 + 5 630 400 = 9 710 400 FCFA.
+  Le total correspond à l'avis. Mais seuls 4 080 000 FCFA sont candidats au coût du carrelage. Le reste, plus
+  de la moitié, est de la TVA.
+  ## Ce qui entre dans le coût, ce qui n'y entre pas
+  - **Droits, redevances, prélèvements** non récupérables : ils entrent dans le coût d'approche.
+  - **TVA d'importation** récupérable : elle n'y entre pas. C'est une créance sur l'État, pas une dépense.
+  - **TVA non récupérable** : une entreprise qui ne peut pas la déduire la supporte vraiment. Son traitement
+    change. À valider avec l'expert-comptable.
+  - **Pénalités et amendes** : elles ne rendent pas la marchandise plus précieuse. Leur place est à décider
+    avec l'expert-comptable.
+  Dans notre exemple, mettre la TVA dans le coût ajouterait 5 630 400 FCFA au stock. Sur 1 500 m², cela fait 3
+  753,60 FCFA de trop par mètre carré.
+  ## Enregistrer la liquidation dans Odoo
+  Odoo n'a pas d'application de transit et ne lit pas les déclarations. On saisit une facture fournisseur au
+  nom du bureau de douane, ou du transitaire qui a payé.
+  1. Créez un article de service par nature de droit. Cochez **Est un coût logistique** et retirez la taxe
+     d'achat.
+  2. Dans *Comptabilité › Fournisseurs › Factures*, saisissez une ligne par droit : 3 264 000, 544 000 et 272
+     000.
+  3. Ajoutez une ligne **sans article** pour la TVA : 5 630 400, sur le compte `445200`, sans taxe.
+  4. Vérifiez que le total est de 9 710 400, puis confirmez.
+  5. Cliquez sur **Créer des coûts logistiques**. Odoo reprend les lignes marquées, et elles seules.
+  Dans notre essai, la ligne de TVA n'est pas reprise dans le coût. C'est le résultat voulu. Si le bouton
+  signale une erreur de journal, choisissez d'abord le journal par défaut des coûts logistiques dans les
+  paramètres de l'Inventaire.
+
+  Une ligne saisie directement sur le compte ne porte pas de taxe Odoo. Voyez avec l'expert-comptable comment
+  elle doit apparaître dans la déclaration de TVA.
+  ## Contrôler avant de payer
+  Prenez la facture commerciale, le connaissement et la liste de colisage. Vérifiez cinq points :
+  - la **quantité** et le **poids** déclarés correspondent à la liste de colisage ;
+  - la **devise** et le **cours** retenus pour convertir la facture ;
+  - le **fret** n'est compté qu'une fois : si l'incoterm l'inclut déjà dans le prix, il ne s'ajoute pas ;
+  - la **position tarifaire** est celle utilisée pour ce même article aux arrivages précédents ;
+  - les **additions** tombent juste.
+  Un écart se signale au commissionnaire en douane, avec la pièce et la ligne. Vous ne corrigez jamais une
+  déclaration vous-même.
+  ## Cas particuliers
+  - **Plusieurs articles, plusieurs taux** : la liquidation a une ligne par position tarifaire. Un droit
+    propre au carrelage ne doit pas être réparti sur la robinetterie du même conteneur.
+  - **Position corrigée après coup** : un complément arrive des semaines plus tard. C'est une nouvelle
+    facture, donc un nouveau coût logistique sur le même arrivage.
+  - **Fournisseur étranger et taxe 18% EX** : la position fiscale International d'Odoo inscrit déjà une TVA en
+    débit et en crédit sur la facture du fournisseur. Si la TVA est aussi payée à la douane, il existe un
+    risque de la compter deux fois. À trancher avec l'expert-comptable avant la première importation.
+  - **Transitaire qui avance les droits** : sa facture mélange droits, TVA et honoraires. Demandez le détail
+    et la copie de la liquidation.
+  ## À vous de jouer
+  Même grille fictive. Facture 10 000 000 FCFA, fret 1 500 000, assurance 100 000. L'avis de paiement indique
+  4 141 200 FCFA. Est-il juste ? Quelle part ira dans le coût ?
+
+  La correction : la valeur CAF est de 11 600 000. Les droits font 12 + 2 + 1 = 15 %, soit 1 740 000. La base
+  de TVA est 13 340 000 et la TVA 2 401 200. Total : 4 141 200, l'avis est juste. La part du coût est 1 740
+  000 FCFA.
+
+  Refaites le calcul en oubliant le fret : vous verrez la différence se propager sur chaque ligne.
+  ## Bonne pratique : une fiche de contrôle par dossier
+  Gardez une page avec la valeur, les bases, les taux utilisés, leur date et le total recalculé. Joignez-la à
+  la facture dans Odoo, avec la liquidation. La raison : en cas de contrôle ou de complément, vous retrouvez
+  en deux minutes comment le montant a été obtenu.
+  ## Erreur à éviter : tout passer sur un seul article « Douane »
+  Symptôme : une ligne unique de 9 710 400 FCFA, marquée coût logistique. Le coût du carrelage bondit, le
+  vendeur augmente ses prix, et la TVA n'apparaît nulle part. Correctif : séparez les droits de la TVA dès la
+  saisie. Si le coût est déjà validé, suivez le chapitre « Répartir les coûts d'approche et traiter les écarts
+  ».
+  ## Au client : comment lui expliquer
+  « Vous avez payé 9 710 400 francs à la douane. Dedans, 4 080 000 francs sont un vrai coût : ils entrent dans
+  le prix de revient. Les 5 630 400 francs restants sont de la TVA. Votre expert-comptable vous dira comment
+  la récupérer. Nous les suivons donc séparément. »
+  ## À retenir
+  - Valeur CAF, puis droits, puis TVA sur l'ensemble : l'ordre fait le calcul.
+  - Un taux douanier est un paramètre daté, avec une source.
+  - Les droits non récupérables vont dans le coût ; la TVA récupérable, jamais.
+  - Une ligne de facture par nature, et la TVA sur son propre compte.
+  - Un écart se signale au commissionnaire en douane, on ne le corrige pas seul.
+questions:
+  - id: q1
+    enonce: "Une liquidation affiche une valeur CAF de 27 200 000 FCFA et 4 080 000 FCFA de droits. Sur quelle base la TVA est-elle calculée dans ce chapitre ?"
+    choix:
+      - "27 200 000 FCFA"
+      - "4 080 000 FCFA"
+      - "31 280 000 FCFA"
+      - "24 000 000 FCFA"
+    reponse: 2
+    explication: "La TVA se calcule sur la valeur CAF augmentée des droits : 27 200 000 + 4 080 000."
+  - id: q2
+    enonce: "L'avis de paiement réunit 4 080 000 FCFA de droits et 5 630 400 FCFA de TVA récupérable. Quel montant va dans les coûts logistiques ?"
+    choix:
+      - "4 080 000 FCFA"
+      - "9 710 400 FCFA"
+      - "5 630 400 FCFA"
+      - "Rien, la douane est toujours une charge"
+    reponse: 0
+    explication: "La TVA récupérable est une créance, pas un coût. Seuls les droits augmentent la valeur du stock."
+  - id: q3
+    enonce: "Le client vous demande d'écrire les taux de douane dans le guide utilisateur. Que répondez-vous ?"
+    choix:
+      - "D'accord, ils ne changent pas"
+      - "D'accord, mais en petits caractères"
+      - "Impossible, les taux sont secrets"
+      - "Le guide dira où trouver le taux, sa source et sa date"
+    reponse: 3
+    explication: "Un taux dépend du produit, du régime et de la date. Un taux recopié devient faux sans que personne le voie."
+  - id: q4
+    enonce: "Sur la liquidation, le fret est ajouté à une facture dont le prix comprend déjà le transport jusqu'à Abidjan. Que faites-vous ?"
+    choix:
+      - "Vous diminuez vous-même la valeur déclarée"
+      - "Vous signalez le doublon possible au commissionnaire en douane, pièces à l'appui"
+      - "Vous payez et passez la différence en perte"
+      - "Vous retirez le fret du coût logistique sans rien dire"
+    reponse: 1
+    explication: "Le consultant détecte et documente. La correction d'une déclaration appartient au professionnel habilité."
+  - id: q5
+    enonce: "Pourquoi saisir la TVA d'importation sur une ligne sans article, au compte 445200 ?"
+    choix:
+      - "Pour payer moins de TVA"
+      - "Parce qu'Odoo refuse les articles de service"
+      - "Pour qu'elle ne soit pas reprise dans le coût logistique"
+      - "Pour que le stock augmente d'autant"
+    reponse: 2
+    explication: "Le bouton Créer des coûts logistiques ne reprend que les lignes marquées. La TVA reste sur son compte."

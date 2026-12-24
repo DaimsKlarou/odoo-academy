@@ -1,0 +1,184 @@
+module: maintenance
+niveau: debutant
+cible: Jr
+questions:
+  - id: v01
+    cible: Stg
+    enonce: "Un four est en panne depuis ce matin. Quel type de maintenance choisissez-vous dans la demande ?"
+    choix:
+      - "Préventive"
+      - "Corrective"
+      - "Récurrente"
+      - "Aucun, tant que le technicien n'est pas passé"
+    reponse: 1
+    explication: "La maintenance corrective traite une panne. La préventive entretient la machine avant la panne."
+  - id: v01b
+    cible: Stg
+    enonce: "Dans Odoo, quel menu donne la liste des pannes déclarées ?"
+    choix:
+      - "Maintenance › Configuration › Catégories d'équipement"
+      - "Maintenance › Équipement"
+      - "Maintenance › Maintenance › Demandes de maintenance"
+      - "Inventaire › Opérations"
+    reponse: 2
+    explication: "Les demandes de maintenance, pannes comprises, se trouvent dans ce menu."
+  - id: v01c
+    cible: Stg
+    enonce: "Que doit contenir la note d'une demande de panne ?"
+    choix:
+      - "Le symptôme, l'heure, les conditions et ce qui a déjà été fait"
+      - "Le nom de la personne fautive"
+      - "La pièce à commander, même sans être sûr"
+      - "Le prix d'achat de la machine"
+    reponse: 0
+    explication: "Le technicien a besoin de faits. Une pièce devinée fait perdre du temps."
+  - id: v01d
+    cible: Stg
+    enonce: "Une demande est à l'étape « Nouvelle demande ». Que comprenez-vous ?"
+    choix:
+      - "La machine est réparée"
+      - "La machine est à jeter"
+      - "Le technicien attend une pièce"
+      - "Personne n'a encore signalé le début du travail"
+    reponse: 3
+    explication: "C'est la première étape. Le travail commence quand la demande passe à « En cours »."
+  - id: v01e
+    cible: Stg
+    enonce: "Que veut dire l'étape « Rebut » ?"
+    choix:
+      - "La demande a été créée par erreur"
+      - "La réparation attend une pièce"
+      - "L'équipement ne sera pas réparé, il est à jeter"
+      - "La demande est en double"
+    reponse: 2
+    explication: "« Rebut » termine la demande parce que la machine est hors d'usage. Un doublon, lui, s'annule."
+  - id: v01f
+    cible: Stg
+    enonce: "Une demande porte la pastille « Bloqué ». Que faites-vous avant d'appeler le technicien ?"
+    choix:
+      - "Lire le fil de discussion, pour trouver la raison du blocage"
+      - "Créer une seconde demande plus urgente"
+      - "Passer la demande à « Réparé »"
+      - "Supprimer la demande"
+    reponse: 0
+    explication: "La raison du blocage, souvent une pièce attendue, est généralement notée dans la demande."
+  - id: v01g
+    cible: Stg
+    enonce: "Vous choisissez l'équipement dans la demande, et l'équipe se remplit toute seule. Pourquoi ?"
+    choix:
+      - "Odoo choisit l'équipe la moins occupée"
+      - "Odoo reprend l'équipe de la dernière panne"
+      - "Odoo reprend l'équipe indiquée sur la fiche de l'équipement"
+      - "Odoo choisit la première équipe par ordre alphabétique"
+    reponse: 2
+    explication: "L'équipe et le responsable viennent de la fiche de l'équipement, s'ils y sont renseignés."
+  - id: v01h
+    cible: Stg
+    enonce: "La machine fonctionne à nouveau et le responsable le confirme. Que devient la demande ?"
+    choix:
+      - "On l'annule"
+      - "On la passe à « Réparé »"
+      - "On la supprime"
+      - "On la laisse « En cours » jusqu'à la fin du mois"
+    reponse: 1
+    explication: "« Réparé » enregistre la date de clôture, qui sert à mesurer la durée de réparation."
+  - id: v02
+    cible: Jr
+    enonce: "Vous créez deux équipements avec le même numéro de série. Que se passe-t-il ?"
+    choix:
+      - "Odoo refuse le second"
+      - "Odoo fusionne les deux fiches"
+      - "Odoo ajoute une lettre au second numéro"
+      - "Odoo accepte, sans rien dire"
+    reponse: 0
+    explication: "Le numéro de série d'un équipement est unique. Le refus évite les fiches en double."
+  - id: v02b
+    cible: Jr
+    enonce: "Dans l'application Maintenance, à quoi sert une équipe de maintenance ?"
+    choix:
+      - "À ranger les machines par famille"
+      - "À calculer la paie des techniciens"
+      - "À regrouper les techniciens qui prennent en charge des demandes"
+      - "À fixer les horaires d'ouverture de l'atelier"
+    reponse: 2
+    explication: "Les familles de machines sont les catégories. L'équipe regroupe les personnes."
+  - id: v02c
+    cible: Jr
+    enonce: "Quand Odoo crée-t-il la prochaine demande d'un entretien récurrent ?"
+    choix:
+      - "Toutes d'avance, pour l'année entière"
+      - "Chaque lundi matin"
+      - "À la date planifiée, même si la précédente est ouverte"
+      - "Quand la demande en cours est terminée"
+    reponse: 3
+    explication: "Si personne ne termine la demande, la suivante n'est jamais créée."
+  - id: v02d
+    cible: Jr
+    enonce: "Une révision est programmée chaque trimestre sur un compresseur qui fonctionne. Quel type de maintenance choisir ?"
+    choix:
+      - "Corrective"
+      - "Préventive"
+      - "Rebut"
+      - "Bloquée"
+    reponse: 1
+    explication: "On intervient avant la panne : c'est du préventif."
+  - id: v02e
+    cible: Jr
+    enonce: "Quelle partie de la maintenance demande la version Enterprise ?"
+    choix:
+      - "Créer un équipement"
+      - "Déclarer une panne"
+      - "Bloquer un poste de travail de la fabrication"
+      - "Programmer un entretien mensuel"
+    reponse: 2
+    explication: "Le lien entre maintenance et postes de travail est un module Enterprise. Le reste existe en Community."
+  - id: v02f
+    cible: Jr
+    enonce: "Une demande est cochée « Bloquer le poste de travail », mais n'a pas de date planifiée. Quel est l'effet ?"
+    choix:
+      - "Aucun créneau n'est bloqué"
+      - "Le poste est bloqué toute la journée"
+      - "Le poste est bloqué jusqu'à la fin de la demande"
+      - "Le poste est archivé"
+    reponse: 0
+    explication: "Le blocage porte sur un créneau. Sans date, il n'y a pas de créneau."
+  - id: v02g
+    cible: Jr
+    enonce: "Une réparation finit à 10 h au lieu de 14 h, et le poste était bloqué. Que faites-vous pour libérer le reste du créneau ?"
+    choix:
+      - "Rien : passer la demande à « Réparé » suffit"
+      - "Vous supprimez le poste de travail"
+      - "Vous créez une seconde demande de 10 h à 14 h"
+      - "Vous corrigez la fin planifiée, puis vous terminez la demande"
+    reponse: 3
+    explication: "Terminer la demande ne raccourcit pas le blocage. C'est la fin planifiée qui le fixe."
+  - id: v02h
+    cible: Jr
+    enonce: "Vous créez une demande sur un équipement, et aucun responsable n'est proposé. Où corriger pour les prochaines fois ?"
+    choix:
+      - "Dans la priorité de la demande"
+      - "Dans le champ technicien de la fiche de l'équipement"
+      - "Dans l'onglet Notes de la demande"
+      - "Dans la date de fin de garantie"
+    reponse: 1
+    explication: "La demande reprend le technicien de la fiche de l'équipement."
+  - id: v03
+    cible: Conf
+    enonce: "Une panne coûte 60 000 FCFA de pièces, 10 heures à 3 000 FCFA et 8 heures d'arrêt à 25 000 FCFA. Quel est son coût complet ?"
+    choix:
+      - "90 000 FCFA"
+      - "260 000 FCFA"
+      - "290 000 FCFA"
+      - "200 000 FCFA"
+    reponse: 2
+    explication: "60 000 + 30 000 + 200 000 = 290 000 FCFA. L'arrêt de production pèse plus que la réparation."
+  - id: v03b
+    cible: Conf
+    enonce: "Un doublon a été passé à « Réparé », puis annulé. Quel est l'effet sur le MTBF ?"
+    choix:
+      - "Aucun : une demande annulée ne compte jamais"
+      - "Il compte encore comme une panne et fait baisser le MTBF"
+      - "Il fait monter le MTBF"
+      - "Il remet le MTBF à zéro"
+    reponse: 1
+    explication: "La demande terminée puis annulée reste comptée. Il faut la remettre dans une étape non terminée avant de l'annuler."

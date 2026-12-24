@@ -1,6 +1,7 @@
 id: compta-04
 module: compta
 niveau: debutant
+cible: Jr
 ordre: 4
 titre: Factures clients et fournisseurs, de la saisie à la comptabilisation
 duree_minutes: 25

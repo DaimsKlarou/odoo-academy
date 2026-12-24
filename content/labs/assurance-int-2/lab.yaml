@@ -1,0 +1,32 @@
+id: assurance-int-2
+module: assurance
+niveau: intermediaire
+cible: Conf
+titre: "Décès d'un assuré : verser le capital, arrêter les prélèvements, clôturer"
+xp: 550
+profil: assurance
+versions: [19]
+
+ticket:
+  client: Assurances de la Lagune
+  commune: Plateau
+  interlocuteur: M. Désiré Yapo, responsable du service Vie
+  priorite: P2
+  sla_minutes: 80
+  message: |
+    Bonjour,
+    M. Paul Ettien, assuré chez nous par la police VIE-2024-0118, est décédé le 12 octobre 2026. Sa famille nous a prévenus le 3 novembre. Le dossier est le sinistre SIN-2026-0340 ; les pièces reçues y sont notées avec leur date, et les conditions du contrat sont sur la fiche du produit. Je vous demande de le mener à son terme, sans rien demander de plus à la famille :
+    - Complétez le sinistre : garantie, indemnité, date à laquelle le dossier a été complet. Seules les pièces prévues au contrat comptent.
+    - Versez le capital aux personnes désignées, par la banque, le 4 décembre 2026. Reportez cette date sur le sinistre.
+    - Mettez fin à la police au jour du décès, avec un motif, et arrêtez définitivement les prélèvements. J'ai suspendu la facturation automatique le temps de votre intervention : elle reprendra ensuite pour tous nos clients.
+    - Les primes de novembre et de décembre ont été facturées après le décès ; celle de novembre a même été encaissée. Nos conditions disent ce qui reste dû. Une facture émise se corrige par un avoir, et ce qui a été encaissé à tort se rembourse par la banque, sur le compte de M. Ettien, que gère désormais la succession.
+    - Clôturez le sinistre et laissez dans sa discussion une note simple : à qui nous avons versé, combien, et ce que nous avons remboursé.
+    M. Ettien avait aussi un contrat habitation. La famille occupe toujours la maison : n'y touchez pas.
+    Merci de n'écrire nulle part la cause du décès : nous n'en avons pas besoin.
+
+objectifs:
+  - Reconnaître la date à laquelle un dossier de décès est complet
+  - Verser le capital aux bénéficiaires désignés, et à eux seuls
+  - Mettre fin à la police et à son abonnement
+  - Annuler les primes non dues et rembourser celle qui a été encaissée
+  - Clôturer le dossier avec une trace sobre et complète

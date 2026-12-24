@@ -1,0 +1,38 @@
+id: assurance-ava-1
+module: assurance
+niveau: avance
+cible: Exp
+titre: "Primes récurrentes : échéances, reçus numérotés et journal d'audit"
+xp: 650
+odoo_modules: [contacts]
+versions: [19]
+api_key_users: [mireille.caisse]
+
+# Espace de code : l'apprenant corrige et complète le module primes_recurrentes (squelette dans starter/).
+workspace:
+  modules: [primes_recurrentes]
+  starter: starter
+  ouvrir: primes_recurrentes/models/echeance.py
+
+ticket:
+  client: Assurances Tamarin
+  commune: Marcory
+  interlocuteur: M. Lazare Brou, directeur des opérations
+  priorite: P1
+  sla_minutes: 140
+  message: |
+    Bonjour,
+    Nos primes mensuelles arrivent par une plateforme de paiement qui nous envoie une notification, parfois deux fois la même. Notre premier développeur a écrit le module « primes_recurrentes » (onglet « Code »). En essai, il crée des échéances en double, il perd la trace des refus et n'importe qui peut réécrire le journal. Merci de le corriger. Les noms des modèles, des champs et des méthodes ne doivent pas changer : la plateforme les appelle.
+    1. Échéances : « generer » reçoit une date et crée les échéances dues jusqu'à cette date comprise, tous les 1, 3 ou 12 mois à partir de la date de début, sans dépasser la date de fin. Elle rattrape les échéances manquées. Un contrat qui commence le 31 est dû le dernier jour des mois plus courts, puis de nouveau le 31. Un contrat suspendu ou résilié ne reçoit rien.
+    2. Relancer « generer » ne crée aucun doublon et ne change pas le montant des échéances existantes. La base elle-même refuse deux échéances du même contrat à la même date.
+    3. Encaissement : « encaisser » répond toujours par un dictionnaire {accepte, recu, motif}, « recu » étant l'identifiant du reçu ou False. La même notification reçue deux fois (même échéance, même référence, même montant) rend le même reçu, sans rien créer. Tout autre cas anormal est refusé avec un motif, sans reçu : montant différent, échéance déjà payée, référence vide ou déjà utilisée ailleurs. Un refus est une réponse, pas une erreur.
+    4. Reçus : numérotés REC/2027/00001, REC/2027/00002…, sans trou ni double, en repartant à 00001 chaque année, d'après la date du paiement. Un paiement refusé ou annulé en cours de route ne consomme pas de numéro. La base refuse deux reçus avec le même numéro ou la même référence. Un reçu émis ne se modifie pas et ne se supprime pas, même par l'administrateur.
+    5. Journal : une ligne pour chaque échéance créée, chaque encaissement, chaque refus (la référence reçue figure dans le détail) et chaque changement du montant ou de l'état d'un contrat, avec le champ, l'ancienne et la nouvelle valeur. L'auteur est la personne qui a agi, pas le système. Personne ne modifie ni ne supprime une ligne, même l'administrateur, même en supprimant le contrat.
+    6. Mireille, au guichet, encaisse et lit tout. Elle ne peut pas créer à la main un reçu ou une ligne de journal, ni marquer une échéance payée.
+    La comptabilisation et l'annulation d'un reçu feront l'objet d'un autre lot. Ne changez pas nos trois contrats de 2027. Les années à partir de 2031 sont réservées au correcteur, qui y laisse ses contrats « CTRL » : c'est normal.
+
+objectifs:
+  - Créer les échéances sans doublon ni décalage de date, même après une relance
+  - Traiter une notification répétée une seule fois et répondre à un paiement anormal
+  - Numéroter des reçus sans trou et les rendre définitifs
+  - Tenir un journal que personne ne peut réécrire, avec le vrai auteur

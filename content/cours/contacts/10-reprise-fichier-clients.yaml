@@ -1,0 +1,172 @@
+id: contacts-10
+module: contacts
+niveau: intermediaire
+cible: Conf
+ordre: 10
+titre: "Reprise d'un fichier clients d'un ancien logiciel"
+duree_minutes: 30
+xp: 45
+lab: contacts-deb-1
+contenu: |
+  ## Le besoin : ne pas déménager le désordre
+  Mobilier Assoukro, à Koumassi, quitte un vieux logiciel de facturation. L'export donne un fichier de 3 200
+  lignes. Le directeur demande : « Vous chargez tout, et on démarre lundi ? »
+
+  Charger le fichier prend dix minutes. Le charger **bien** demande de décider avant : qui garde-t-on, comment
+  relie-t-on les contacts à leur société, comment recommence-t-on sans créer de doublons ?
+
+  Vous connaissez déjà l'assistant d'import, vu dans « Importer des contacts et utiliser les identifiants
+  externes ». Ici, nous conduisons une reprise complète, avec des lots, des contrôles et un droit à l'erreur.
+
+  ## Le mécanisme : une clé, un ordre, des contrôles
+  Trois principes portent toute la reprise :
+  - **une clé stable** : chaque ligne reçoit un identifiant externe, dérivé du code de l'ancien logiciel ;
+  - **un ordre** : on importe d'abord ce dont les autres ont besoin ;
+  - **des contrôles chiffrés** : on compte avant, on compte après.
+  La clé fait toute la différence. Dans notre essai, le même fichier importé deux fois **avec** identifiant
+  met les fiches à jour. **Sans** identifiant, il crée chaque client en double.
+
+  ## Étape 1 : trier avant d'importer
+  Travaillez sur une copie du fichier, jamais sur l'original.
+  1. Retirez les doublons évidents : 140 lignes chez Mobilier Assoukro.
+  2. Écartez les clients sans mouvement depuis la durée choisie avec le directeur : 260 lignes. Conservez-les
+     dans un fichier d'archive.
+  3. Comptez : 3 200 - 140 - 260 = 2 800 lignes à reprendre.
+  4. Séparez-les : 1 900 sociétés et 900 personnes. Total : 1 900 + 900 = 2 800.
+  Attention à la notion de « sans mouvement » : un client qui doit encore de l'argent reste à reprendre, même
+  s'il n'achète plus depuis trois ans. Croisez votre tri avec la liste des impayés.
+
+  Faites **signer** cette règle de tri par le client. Trois mois plus tard, quelqu'un demandera pourquoi tel
+  nom manque.
+
+  ## Étape 2 : construire les colonnes
+  Pour chaque société, préparez :
+  - `id` : l'identifiant externe, par exemple `cli_01045` pour l'ancien code 1045 ;
+  - `name` : le nom, `is_company` : vrai ;
+  - `ref` : l'ancien code client, pour que les équipes le retrouvent par la recherche ;
+  - le pays, la ville, le téléphone, l'e-mail, le numéro fiscal ;
+  - les conditions de paiement, écrites **exactement** comme dans Odoo.
+  Pour les personnes et les adresses : leur propre `id`, le nom, le type d'adresse, et `parent_id/id` qui
+  contient l'identifiant de leur société.
+
+  N'oubliez pas le **pays**, même s'il paraît évident. Il sert au format du téléphone et au choix de la taxe.
+
+  ## Étape 3 : préparer Odoo
+  L'import ne crée pas ce qu'il ne connaît pas. Un nom d'étiquette ou une condition de paiement absents
+  bloquent la ligne. Créez donc avant :
+  1. les étiquettes de contact ;
+  2. les conditions de paiement et les listes de prix ;
+  3. les vendeurs, avec leurs utilisateurs.
+  Le message d'erreur est clair : « Aucun enregistrement trouvé pour nom 'VIP' dans le champ 'Étiquettes' ».
+  Corrigez la source ou créez la valeur, mais ne supprimez pas la colonne pour faire passer le fichier.
+
+  ## Étape 4 : importer dans le bon ordre
+  1. Un essai de **20 lignes** représentatives : un étranger, un client avec accents, un long nom.
+  2. Les 1 900 **sociétés**.
+  3. Les 900 **personnes et adresses**, rattachées par `parent_id/id`.
+  4. Les comptes bancaires, si l'on reprend des fournisseurs. Ils arrivent **non sécurisés** : la vérification
+     reste à faire.
+  Si vous inversez les étapes 2 et 3, Odoo refuse : « Aucun enregistrement trouvé pour id externe 'cli_99'
+  dans le champ 'Société associée' ».
+
+  Cliquez toujours sur **Tester** avant d'importer, et lisez chaque message jusqu'au bout. Dans notre essai,
+  une seule ligne sans nom a bloqué **tout** le lot : aucune fiche n'a été créée. C'est rassurant, car vous
+  n'avez jamais une moitié de fichier.
+
+  ## Étape 5 : contrôler
+  - **Le compte** : combien de fiches portent une référence ? Attendu : 1 900 sociétés.
+  - **Les orphelins** : combien de personnes sans société ? Attendu : zéro, ou une liste connue.
+  - **Les pays vides** : attendu, zéro.
+  - **Les doubles** : combien de fiches portent la même référence ? Attendu : zéro.
+  - **Dix fiches tirées au hasard**, comparées à l'ancien logiciel, à deux : l'un lit, l'autre vérifie.
+  Gardez les résultats de ces contrôles par écrit. Si un contrôle échoue, corrigez le **fichier**, puis
+  relancez l'import. Grâce à l'identifiant, les fiches existantes sont corrigées sur place.
+
+  ## Les cas difficiles
+  - **Une seule colonne « nom et contact »** : séparez avant l'import. Odoo ne devine pas.
+  - **Accents illisibles** : l'encodage est mauvais. Changez-le dans l'assistant, ne corrigez pas à la main.
+  - **Codes réutilisés** par l'ancien logiciel : ajoutez un préfixe, sinon deux clients partagent la même clé
+    et le second écrase le premier.
+  - **Soldes des clients** : ils ne se reprennent pas ici. C'est un travail comptable, à conduire avec
+    l'expert-comptable.
+  - **Données personnelles** : ne reprenez que l'utile. La reprise est le bon moment pour ne pas transporter
+    dix ans de notes.
+
+  ## À vous de jouer
+  Après l'import des personnes, vous trouvez 35 contacts sans société. Le fichier contenait 900 lignes. Que
+  faites-vous ?
+
+  La correction : 35 sur 900, soit environ 3,9 %. Ne les rattachez pas à la main. Regardez la colonne
+  `parent_id/id` : elle est sans doute vide pour ces 35 lignes, car une cellule vide ne provoque pas d'erreur.
+  Complétez le fichier avec l'ancien code, puis réimportez les mêmes lignes avec les mêmes `id`. Les fiches se
+  rattachent sans se dupliquer. Refaites le compte.
+
+  ## Bonne pratique : répéter la reprise sur une base d'essai
+  Faites la reprise complète au moins une fois sur une copie, et chronométrez. Notez chaque correction du
+  fichier. Une reprise qui a pris trois heures à l'essai en prendra rarement moins le jour venu. Le jour du
+  démarrage, vous rejouez un scénario connu, avec un export frais. L'ancien logiciel passe en lecture seule au
+  même moment.
+
+  ## Erreur à éviter : corriger dans Odoo pendant la reprise
+  Symptôme : lundi, une assistante corrige 40 téléphones dans Odoo. Mardi, vous relancez l'import, et les
+  anciens numéros reviennent. L'import écrase ce qu'il connaît. Tant que la reprise n'est pas close, on
+  corrige le **fichier**. Après la date de fin, on corrige dans Odoo, et on n'importe plus.
+
+  ## Au client : comment lui expliquer
+  « Nous ne copions pas votre ancien fichier : nous reprenons les clients utiles, avec leur ancien code. Vous
+  validez la règle de tri. Nous répétons l'opération sur une base d'essai, puis nous comptons devant vous. Si
+  une ligne est fausse, rien n'est chargé : nous corrigeons et nous recommençons, sans créer de doublons. »
+
+  ## À retenir
+  - On trie avant, avec une règle signée par le client.
+  - L'identifiant externe permet de recommencer sans doublon.
+  - Ordre : valeurs de référence, sociétés, personnes, comptes bancaires.
+  - Une ligne fausse bloque le lot entier.
+  - On contrôle par des comptes et par un tirage au hasard.
+  - Pendant la reprise, on corrige le fichier, pas Odoo.
+questions:
+  - id: q1
+    enonce: "Vous importez deux fois le même fichier de clients, sans colonne d'identifiant externe. Quel est le résultat ?"
+    choix:
+      - "Odoo reconnaît les noms et met à jour"
+      - "Odoo refuse le second import"
+      - "Les fiches sont fusionnées pendant la nuit"
+      - "Chaque client existe en double"
+    reponse: 3
+    explication: "Sans clé, Odoo ne sait pas que la ligne correspond à une fiche existante. Il en crée une nouvelle."
+  - id: q2
+    enonce: "L'import des personnes échoue : « Aucun enregistrement trouvé pour id externe 'cli_99' ». Quelle est la cause ?"
+    choix:
+      - "La société cli_99 n'a pas encore été importée"
+      - "Le contact n'a pas de téléphone"
+      - "Le fichier contient trop de lignes"
+      - "La personne existe déjà"
+    reponse: 0
+    explication: "La colonne de rattachement cherche une société existante. On importe les sociétés avant leurs contacts."
+  - id: q3
+    enonce: "Sur un lot de 1 900 sociétés, une ligne n'a pas de nom. Que se passe-t-il à l'import ?"
+    choix:
+      - "1 899 fiches sont créées"
+      - "Aucune fiche n'est créée"
+      - "La ligne reçoit un nom automatique"
+      - "Les 1 900 fiches sont créées, dont une vide"
+    reponse: 1
+    explication: "Une erreur bloque tout le lot. On corrige la ligne puis on relance, sans reste à nettoyer."
+  - id: q4
+    enonce: "Pendant la reprise, une assistante corrige des téléphones dans Odoo. Vous relancez l'import. Que deviennent ses corrections ?"
+    choix:
+      - "Elles sont protégées"
+      - "Elles sont copiées dans le fichier"
+      - "Elles sont écrasées par les valeurs du fichier"
+      - "Elles créent des doublons"
+    reponse: 2
+    explication: "L'import met à jour les fiches connues avec le contenu du fichier. Pendant la reprise, le fichier fait foi."
+  - id: q5
+    enonce: "Le fichier contient 3 200 lignes, dont 140 doublons et 260 clients écartés. Combien de lignes reprenez-vous ?"
+    choix:
+      - "3 060"
+      - "2 940"
+      - "2 800"
+      - "3 200"
+    reponse: 2
+    explication: "3 200 - 140 - 260 = 2 800. Ce nombre sert ensuite de contrôle après l'import."

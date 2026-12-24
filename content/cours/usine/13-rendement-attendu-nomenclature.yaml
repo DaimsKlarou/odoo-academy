@@ -1,0 +1,185 @@
+id: usine-13
+module: usine
+niveau: intermediaire
+cible: Dev
+ordre: 13
+titre: "Ajouter un rendement attendu sur la nomenclature"
+duree_minutes: 35
+xp: 50
+lab: usine-int-4
+contenu: |
+  ## Le besoin : toujours un peu court à la fin
+  Biscuiterie des Deux Plateaux lance 1 900 sachets et en obtient 1 805. Le four casse des biscuits à chaque
+  fournée : environ 5 % de perte, connue de tous. Chaque semaine, le magasinier ressort de la farine et du
+  film « pour finir ».
+
+  Le directeur technique demande : « Je veux saisir 95 % une fois. Odoo doit prévoir la matière et le temps
+  qu'il faut pour sortir 1 900 bons sachets. »
+
+  Le chapitre « Rendement, chutes et coproduits » traite du **coût** des pertes. Ici, vous développez leur
+  **prévision**.
+
+  Une nomenclature Odoo donne des quantités nettes. Aucun champ ne porte un rendement attendu. Le client a
+  donc deux solutions sans code :
+  - gonfler les quantités de la nomenclature : 26,32 kg au lieu de 25. Simple, mais l'information est cachée
+    et personne ne sait plus quelle est la vraie recette ;
+  - augmenter la quantité de l'ordre : lancer 2 000 pour 1 900. Le stock attend alors 2 000 sachets qui
+    n'arriveront pas.
+  Si une seule perte simple suffit, conseillez la première avec une note claire. Le module se justifie quand
+  les rendements sont nombreux, suivis et révisés.
+
+  ## Le mécanisme : où intervenir
+  À la création d'un ordre, Odoo appelle deux méthodes :
+  - `_get_moves_raw_values`, sur `mrp.production`, prépare les besoins en composants ;
+  - `_get_duration_expected`, sur `mrp.workorder`, calcule la durée prévue.
+  Nous étendons ces deux points, et eux seuls. La quantité à produire reste 1 900 : le client parle en
+  **pièces bonnes**, le stock aussi.
+
+  Avantage décisif : le contrôle des écarts de consommation d'Odoo rappelle `_get_moves_raw_values`. En
+  étendant cette méthode, l'attendu et le prévu restent d'accord. Une correction faite ailleurs déclencherait
+  une alerte à chaque ordre.
+
+  ## Étape 1 : le champ et sa contrainte
+  Dans une classe `_inherit = "mrp.bom"` :
+  1. `rendement_attendu = fields.Float("Rendement attendu (%)", default=100.0)`
+  2. `_rendement_valide = models.Constraint("CHECK(rendement_attendu > 0 AND rendement_attendu <= 100)", "Le
+     rendement doit être compris entre 0 (exclu) et 100 %.")`
+  Le défaut à 100 est essentiel : à l'installation, les nomenclatures existantes gardent exactement leur
+  comportement. La contrainte vit dans la base : un import ou une API ne la contournent pas. Dans Odoo 19,
+  elle s'écrit avec `models.Constraint`, qui remplace l'ancienne liste `_sql_constraints`.
+
+  ## Étape 2 : les composants
+  Dans une classe `_inherit = "mrp.production"`, la méthode `_get_moves_raw_values` parcourt les ordres :
+  1. `taux = production.bom_id.rendement_attendu or 100`
+  2. `for vals in super(MrpProduction, production)._get_moves_raw_values():` on garde le calcul natif,
+     variantes et kits compris
+  3. `unite = self.env["uom.uom"].browse(vals["product_uom"])`
+  4. `vals["product_uom_qty"] = unite.round(vals["product_uom_qty"] * 100 / taux, rounding_method="UP")`
+  5. `valeurs.append(vals)`, puis `return valeurs` après la boucle
+  On **divise** par le rendement, on n'ajoute pas 5 %. Pour 1 900 bons à 95 %, il faut 1 900 / 0,95 = 2 000,
+  et non 1 995. L'arrondi se fait vers le haut, comme dans le calcul natif, avec la précision de l'unité.
+
+  ## Étape 3 : le temps, sans gonfler le réglage
+  Cuire plus de biscuits prend plus de temps, mais le four ne chauffe qu'une fois. On sépare donc la partie
+  fixe :
+  1. `duree = super()._get_duration_expected(alternative_workcenter, ratio)`
+  2. `if not self.operation_id or alternative_workcenter: return duree`
+  3. `_capacite, reglage, nettoyage = self.workcenter_id._get_capacity(self.product_id, self.product_uom_id,
+     self.production_bom_id.product_qty or 1)`
+  4. `fixe = reglage + nettoyage` et `taux = self.production_bom_id.rendement_attendu or 100`
+  5. `return fixe + (duree - fixe) * 100 / taux`
+  La ligne 2 évite un piège. Quand Odoo essaie un poste de remplacement, il part de la durée **déjà**
+  corrigée. Sans ce test, le rendement s'appliquerait deux fois.
+
+  ## Exemple chiffré : 1 900 sachets à 95 %
+  La nomenclature donne, pour 100 sachets : 25 kg de pâte, 100 films et 10 minutes de four. Le réglage est de
+  30 minutes. Il faut 19 lots.
+  - Pâte : 475 kg nets, 475 / 0,95 = **500 kg**.
+  - Films : 1 900 nets, donc **2 000**.
+  - Four : 30 + 190 = 220 minutes sans perte ; 30 + 190 / 0,95 = **230 minutes** avec.
+  Le surcoût prévu, avec la pâte à 800 FCFA le kilo, le film à 25 FCFA et le four à 12 000 FCFA l'heure : 25 ×
+  800 = 20 000, plus 100 × 25 = 2 500, plus 10 minutes à 200 = 2 000. Total : **24 500 FCFA**, soit près de 13
+  FCFA par bon sachet.
+
+  Ces chiffres viennent d'un essai réel. Gardez-les comme test automatique.
+
+  ## Mesurer le rendement constaté
+  Un rendement attendu que personne ne compare au réel devient vite faux. Sur les ordres terminés :
+  - théorique = pièces bonnes × quantité nette par pièce ;
+  - constaté = 100 × théorique / matière réellement consommée.
+  La consommation se lit en une requête : `self.env["stock.move"]._read_group([("bom_line_id", "in",
+  lignes.ids), ("state", "=", "done")], ["bom_line_id"], ["quantity:sum"])`.
+
+  Avec 475 kg théoriques et 500 kg consommés, on retrouve 95 %. Faites-en un champ calculé **non stocké** : il
+  change à chaque ordre terminé.
+
+  Attention, ce chiffre vaut ce que vaut la saisie. Si l'atelier valide la quantité prévue sans peser, le
+  constaté sera toujours égal à l'attendu.
+
+  ## Cas particuliers
+  - **Ordres déjà créés** : changer le rendement ne les modifie pas. Leurs besoins sont copiés à la création.
+  - **Changer la quantité d'un ordre** : Odoo multiplie les besoins existants et arrondit chaque fois vers le
+    haut. De 100 à 1 900 sachets, notre essai donne 500,08 kg au lieu de 500. L'écart est normal,
+    documentez-le.
+  - **Plusieurs étapes** : les rendements se multiplient. 95 % puis 98 % donnent 93,1 %, et non 96,5 %.
+  - **Vue d'ensemble de la nomenclature** : ce rapport ne passe pas par notre méthode. Il affiche encore 475
+    kg et un coût sans perte. Prévenez le client, ou étendez aussi le rapport.
+
+  ## À vous de jouer
+  Un collègue étend `product_qty` : l'ordre passe à 2 000 sachets quand on en demande 1 900. Ses composants
+  sont justes. Citez deux conséquences.
+
+  La correction. D'abord, le stock prévisionnel annonce 2 000 sachets : un vendeur peut en promettre 100 qui
+  n'existeront pas. Ensuite, à la clôture, Odoo voit 1 900 produits sur 2 000 et propose un **reliquat** de
+  100. L'atelier devra le refuser à chaque ordre. La quantité de l'ordre est une promesse : elle s'exprime en
+  pièces bonnes.
+
+  ## Bonne pratique : tester l'absence d'effet
+  Votre premier test doit porter sur une nomenclature à 100 %. Il vérifie que les besoins et la durée sont
+  **identiques** à ceux d'Odoo sans module : 475 kg et 220 minutes. La raison : la plupart des nomenclatures
+  n'auront pas de rendement, et c'est là qu'une régression coûte le plus.
+
+  ## Erreur à éviter : cacher un problème derrière un taux
+  Le four se dérègle, les pertes montent à 12 %. Quelqu'un met 88 % dans la fiche et tout redevient vert.
+  Symptôme : plus aucune alerte, et un coût qui grimpe en silence. Correctif : limitez la modification du
+  champ à un responsable, suivez-la dans l'historique de la nomenclature (`tracking=True`) et comparez chaque
+  mois attendu et constaté.
+
+  ## Au client : comment lui expliquer
+  « Vous continuez à commander 1 900 sachets. Odoo prévoit la pâte de 2 000, parce que votre four en casse
+  cent. Chaque mois, il vous dira si c'est toujours vrai. Si la perte augmente, on répare le four, on ne
+  change pas le chiffre. »
+
+  ## À retenir
+  - Odoo 19 n'a pas de rendement attendu sur la nomenclature : c'est un développement.
+  - La quantité de l'ordre reste en pièces bonnes ; on corrige les besoins et le temps.
+  - On divise par le rendement, on n'ajoute pas le pourcentage de perte.
+  - Le réglage et le nettoyage ne dépendent pas du rendement.
+  - Le défaut à 100 % garantit que rien ne change à l'installation.
+  - Un rendement attendu se compare au rendement constaté.
+questions:
+  - id: q1
+    enonce: "Il faut 1 900 bonnes pièces avec un rendement de 95 %. Combien de pièces faut-il prévoir en matière ?"
+    choix:
+      - "1 995"
+      - "1 805"
+      - "2 000"
+      - "2 095"
+    reponse: 2
+    explication: "On divise : 1 900 / 0,95 = 2 000. Ajouter 5 % donne 1 995, dont 95 % font seulement 1 895."
+  - id: q2
+    enonce: "Pourquoi étendre `_get_moves_raw_values` plutôt que corriger les besoins après la confirmation ?"
+    choix:
+      - "Le contrôle des écarts de consommation appelle la même méthode et reste cohérent"
+      - "La méthode est plus courte"
+      - "Odoo interdit de modifier un ordre confirmé"
+      - "Les tests l'exigent"
+    reponse: 0
+    explication: "Odoo compare la consommation réelle à ce que rend cette méthode. Un calcul fait ailleurs créerait une alerte permanente."
+  - id: q3
+    enonce: "Une opération dure 220 minutes, dont 30 de réglage. Quelle durée prévoir avec un rendement de 95 % ?"
+    choix:
+      - "220 minutes"
+      - "231,6 minutes"
+      - "209 minutes"
+      - "230 minutes"
+    reponse: 3
+    explication: "Seule la partie variable augmente : 190 / 0,95 = 200, plus 30 minutes de réglage."
+  - id: q4
+    enonce: "À l'installation chez un client qui a 400 nomenclatures, qu'est-ce qui garantit que rien ne change ?"
+    choix:
+      - "La contrainte SQL"
+      - "La valeur par défaut de 100 %"
+      - "Le groupe de sécurité"
+      - "Le nom du module"
+    reponse: 1
+    explication: "À 100 %, la division ne change ni les quantités ni les durées. Un test doit le prouver."
+  - id: q5
+    enonce: "Le rendement constaté est toujours exactement égal à l'attendu. Que soupçonnez-vous ?"
+    choix:
+      - "Un procédé parfait"
+      - "Un bug d'arrondi"
+      - "L'atelier valide les quantités prévues sans mesurer la consommation"
+      - "Une mauvaise unité de mesure"
+    reponse: 2
+    explication: "Le constaté vient de la consommation saisie. Si personne ne pèse, il recopie la prévision."

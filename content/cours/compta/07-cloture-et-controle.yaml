@@ -1,6 +1,7 @@
 id: compta-07
 module: compta
 niveau: intermediaire
+cible: Conf
 ordre: 7
 titre: Clôture, régularisations et contrôle
 duree_minutes: 30

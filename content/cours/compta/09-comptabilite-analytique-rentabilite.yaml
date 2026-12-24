@@ -1,6 +1,7 @@
 id: compta-09
 module: compta
 niveau: intermediaire
+cible: Conf
 ordre: 9
 titre: "Comptabilité analytique : rentabilité par équipement, par zone ou par commercial"
 duree_minutes: 25

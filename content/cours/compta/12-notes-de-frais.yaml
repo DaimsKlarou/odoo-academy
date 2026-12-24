@@ -1,0 +1,170 @@
+id: compta-12
+module: compta
+niveau: debutant
+cible: Jr
+ordre: 12
+titre: "Notes de frais : saisie, approbation, remboursement"
+duree_minutes: 25
+xp: 40
+lab: compta-deb-1
+contenu: |
+  ## Le besoin : des reçus froissés et des collaborateurs qui attendent
+  Les techniciens des Ascenseurs du Vallon avancent leurs frais : taxi, repas, petites pièces. Le vendredi,
+  ils posent une enveloppe de reçus sur le bureau de l'assistante. Trois semaines plus tard, certains sont
+  remboursés, d'autres non, et personne ne sait pourquoi.
+
+  Il manque un circuit. Qui a dépensé, pour quoi, avec quel justificatif, qui a dit oui, et quand le
+  remboursement est-il parti ? L'application **Dépenses** d'Odoo répond à ces cinq questions.
+
+  Une différence avec les anciennes versions : en Odoo 19, il n'y a plus de « rapport de dépenses » à
+  constituer. Chaque dépense se soumet et s'approuve directement.
+  ## Le mécanisme : une dépense passe par cinq états
+  1. **Brouillon** : l'employé saisit et joint son reçu.
+  2. **Soumis** : la dépense attend son approbateur.
+  3. **Approuvé** : elle est acceptée, mais rien n'est encore en comptabilité.
+  4. **Comptabilisé** : une pièce est créée dans le journal des achats, au nom de l'employé.
+  5. **En paiement**, puis **Payé** : l'employé est remboursé.
+
+  S'y ajoute **Refusée**, avec un motif que l'employé reçoit.
+
+  Le champ **Payé par** change tout. *Employé (à rembourser)* : l'entreprise a une dette envers lui. *Société*
+  : l'argent est déjà sorti du compte de l'entreprise, il n'y a personne à rembourser.
+  ## Configuration pas à pas
+  1. *Dépenses › Configuration › Catégories de dépenses*. Des catégories sont livrées : Repas, Voyage &
+     Hébergement, Kilométrage, Cadeaux, Communication, Dépenses.
+  2. Ouvrez chacune et renseignez le **Compte de charges**. C'est l'étape à ne pas oublier.
+  3. Renseignez **Taxes d'achat** seulement si l'expert-comptable confirme que la TVA de cette catégorie est
+     récupérable.
+  4. Pour *Kilométrage*, le champ **Coût** est le montant remboursé par kilomètre. Remplacez la valeur
+     d'exemple par le barème de l'entreprise.
+  5. Écrivez la règle interne dans **Directive** : plafond du repas, justificatif exigé. L'employé la lira en
+     saisissant.
+  6. Sur la fiche de chaque employé, choisissez l'**Approbateur des dépenses**. Si Odoo ne trouve aucun
+     approbateur, la dépense est approuvée d'office dès qu'elle est soumise.
+  7. *Dépenses › Configuration › Paramètres* : choisissez le **Journal des dépenses de l'employé**.
+
+  Résultat attendu : une dépense de test arrive chez le bon approbateur, avec le bon compte.
+  ## Pourquoi le compte de charges est l'étape critique
+  Les catégories livrées n'ont pas de compte propre. Odoo prend alors le compte de charges par défaut du plan
+  ivoirien : `601100`, **achats de marchandises**.
+
+  Sans réglage, un taxi, un repas et un hôtel gonflent donc les achats de marchandises. La marge commerciale
+  paraît plus faible qu'elle ne l'est, et personne ne comprend pourquoi. Des comptes adaptés existent :
+  `618100` Voyages et déplacements, `638300` Réceptions, `628100` Frais de téléphone. Faites valider la liste
+  par le comptable du client.
+  ## Le parcours de l'employé
+  1. *Dépenses › Mes dépenses*, bouton **Nouveau**.
+  2. Choisissez la **Catégorie**, saisissez le **Total** payé, taxes comprises, et la **Date de la dépense**.
+  3. Vérifiez **Payé par**.
+  4. Cliquez sur **Joindre le reçu** et ajoutez la photo.
+  5. Cliquez sur **Soumettre**.
+
+  L'employé suit ensuite l'état de sa dépense sur le même écran. Il n'a plus à demander où en est son
+  enveloppe. Pour une note d'hôtel qui mélange chambre et repas, le bouton **Fractionner la dépense** la
+  découpe en plusieurs catégories, avant l'envoi.
+  ## Le parcours de l'approbateur et du comptable
+  L'approbateur ouvre *Dépenses › Mes dépenses › Dépenses à traiter*. Il lit, regarde le reçu, puis clique sur
+  **Approuver** ou **Refuser**. Il ne peut pas approuver sa propre dépense, sauf s'il administre
+  l'application.
+
+  Le comptable ouvre *Comptabilité › Fournisseurs › Dépenses de l'employé*.
+  1. Il sélectionne les dépenses approuvées et clique sur **Enregistrer les pièces comptables**.
+  2. Il choisit la **Date comptable** et le journal. Plusieurs dépenses d'un même employé tiennent dans une
+     seule pièce.
+  3. Il ouvre la pièce et clique sur **Payer**, comme pour un fournisseur.
+  ## Exemple chiffré : une nuit d'hôtel à Bouaké
+  M. Zadi paie 59 000 FCFA d'hôtel, taxes comprises. La catégorie a le compte `618100` et une taxe d'achat de
+  18 %, que l'expert-comptable a validée. Odoo calcule 59 000 / 1,18 = 50 000 hors taxes et 9 000 de TVA. La
+  pièce contient :
+  - débit `618100` Voyages et déplacements : 50 000 ;
+  - débit `445200` TVA récupérable sur achats : 9 000 ;
+  - crédit `401100` Fournisseurs, au nom de M. Zadi : 59 000.
+
+  Au paiement, le compte `401100` se solde et la dépense passe **En paiement**. Elle devient **Payé** après le
+  rapprochement de la banque.
+
+  Si la même nuit avait été payée par la *Société*, Odoo aurait créé directement un paiement. Il n'y aurait eu
+  aucune dette envers M. Zadi.
+  ## Cas particuliers
+  - **Dépense en double** : même employé, même catégorie, même montant, même jour. Odoo n'approuve pas tout de
+    suite : il affiche **Valider les dépenses en double** et demande une décision.
+  - **Reçu manquant** : Odoo laisse soumettre et approuver sans pièce jointe. Le contrôle appartient à
+    l'approbateur, pas au logiciel.
+  - **Avance de caisse** : remettre 50 000 FCFA à un technicien avant sa mission n'est pas une dépense. C'est
+    une avance au personnel, à suivre en comptabilité avec le comptable.
+  - **Dépense refacturée au client** : si la catégorie le prévoit, la dépense peut être portée sur une
+    commande client.
+  - **Employé sans contact de travail** : la pièce ne peut pas être créée. Odoo le signale ; complétez sa
+    fiche.
+  ## À vous de jouer
+  Un client vous montre trois dépenses de la même journée : taxi 5 000 payé en espèces par le technicien,
+  plein de carburant 40 000 payé avec la carte de la société, repas 8 000 payé par le technicien sans reçu.
+  Pour chacune, que mettez-vous dans **Payé par**, et laquelle bloquez-vous ?
+
+  La correction : taxi et repas sont *Employé (à rembourser)* ; le carburant est *Société*. Le repas est
+  refusé, avec le motif « reçu manquant » : une fois le reçu retrouvé, l'approbateur clique sur
+  **Réinitialiser** et l'employé soumet de nouveau. L'entreprise doit donc 5 000 FCFA au technicien
+  aujourd'hui, et non 53 000.
+  ## Bonne pratique : un jour fixe de remboursement
+  Tout ce qui est approuvé le mercredi soir est payé le vendredi. La raison : les employés cessent de
+  demander, le comptable traite un lot au lieu de vingt paiements isolés, et la règle est la même pour tous.
+  ## Erreur à éviter : laisser « Employé » sur les achats payés par la société
+  La valeur par défaut est *Employé (à rembourser)*. Si le technicien oublie de la changer pour le carburant
+  payé par carte, l'entreprise lui rembourse 40 000 FCFA qu'il n'a jamais avancés. Symptôme : la dépense sort
+  deux fois de la banque. Correctif : l'approbateur lit toujours **Payé par** avant le montant.
+  ## Au client : comment lui expliquer
+  « Votre technicien photographie son reçu et l'envoie depuis son téléphone. Son responsable dit oui ou non.
+  Le vendredi, le comptable rembourse d'un seul coup tout ce qui est accepté. Chacun voit où en est sa
+  demande, et chaque franc a son justificatif. »
+  ## À retenir
+  - En Odoo 19, chaque dépense suit son propre circuit : soumise, approuvée, comptabilisée, payée.
+  - **Payé par** décide s'il y a quelqu'un à rembourser.
+  - Sans compte de charges sur la catégorie, tout tombe dans les achats de marchandises.
+  - La TVA d'une dépense n'est récupérable que si l'expert-comptable le confirme.
+  - Odoo signale les doublons, mais n'exige pas le reçu : c'est le travail de l'approbateur.
+questions:
+  - id: q1
+    enonce: "Après un mois d'utilisation, les frais de taxi apparaissent dans les achats de marchandises. Que corrigez-vous ?"
+    choix:
+      - "Le journal de banque"
+      - "L'approbateur des dépenses"
+      - "Le compte de charges de la catégorie de dépenses"
+      - "La date des dépenses"
+    reponse: 2
+    explication: "Sans compte sur la catégorie, Odoo utilise le compte de charges par défaut, 601100."
+  - id: q2
+    enonce: "Un employé achète des pièces avec la carte bancaire de la société. Que doit-il choisir dans « Payé par » ?"
+    choix:
+      - "Société"
+      - "Employé (à rembourser)"
+      - "Fournisseur"
+      - "Rien, le champ est réservé au comptable"
+    reponse: 0
+    explication: "L'argent est déjà sorti du compte de l'entreprise. Personne ne doit être remboursé."
+  - id: q3
+    enonce: "Une dépense est approuvée, mais l'employé n'apparaît pas dans les dettes. Pourquoi ?"
+    choix:
+      - "Son approbateur est absent"
+      - "La dépense a été refusée"
+      - "Le reçu est illisible"
+      - "Personne n'a encore cliqué sur Enregistrer les pièces comptables"
+    reponse: 3
+    explication: "L'approbation est un accord. La dette naît quand la pièce est créée en comptabilité."
+  - id: q4
+    enonce: "Un repas de 11 800 FCFA porte une taxe d'achat de 18 %. Quel montant va en charge ?"
+    choix:
+      - "11 800 FCFA"
+      - "10 000 FCFA"
+      - "9 676 FCFA"
+      - "13 924 FCFA"
+    reponse: 1
+    explication: "Le total saisi comprend la taxe : 11 800 / 1,18 = 10 000, plus 1 800 de TVA."
+  - id: q5
+    enonce: "L'approbateur voit la fenêtre « Valider les dépenses en double ». Que signifie-t-elle ?"
+    choix:
+      - "Le budget est dépassé"
+      - "La dépense a déjà été remboursée, c'est certain"
+      - "Une dépense semblable existe déjà : il faut comparer les reçus avant de décider"
+      - "L'employé n'a pas le droit de dépenser"
+    reponse: 2
+    explication: "Odoo compare employé, catégorie, montant et date. Deux taxis identiques le même jour peuvent être réels."

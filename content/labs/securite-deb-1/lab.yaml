@@ -1,6 +1,7 @@
 id: securite-deb-1
 module: securite
 niveau: debutant
+cible: Dev
 titre: Auditer les accès d'une PME après un départ
 xp: 350
 odoo_modules: [sale_management, purchase]

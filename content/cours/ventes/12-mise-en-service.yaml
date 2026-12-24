@@ -1,0 +1,174 @@
+id: ventes-12
+module: ventes
+niveau: debutant
+cible: Jr
+ordre: 1
+titre: "Mettre en service les Ventes : clients, équipes, modèles et livraison"
+duree_minutes: 25
+xp: 35
+lab: ventes-deb-1
+contenu: |
+  ## Le besoin : un module prêt avant le premier devis
+  Au grade précédent, vous avez appris à suivre une vente et à répondre aux utilisateurs. Vous passez
+  maintenant de l'autre côté : c'est vous qui préparez le module. Céramiques du Plateau ouvre Odoo lundi. Six
+  vendeurs, deux équipes, trois cents clients et des chantiers à livrer dans tout Abidjan.
+
+  Si rien n'est réglé, chaque vendeur ressaisira les adresses, inventera sa durée de validité et promettra
+  des dates au hasard. Une matinée de configuration évite des mois de corrections. Elle se fait dans un ordre
+  précis : les paramètres, les équipes, les fiches clients, les modèles de devis, puis la livraison.
+
+  Une limite à garder en tête : ce chapitre ne touche pas aux **droits d'accès**. Décider qui voit et qui
+  modifie quoi demande plus d'expérience et arrive plus loin dans votre parcours. Si le client en parle,
+  notez son besoin et transmettez-le au consultant confirmé.
+
+  ## Le mécanisme : une chaîne de valeurs par défaut
+  Un devis ne contient presque rien de nouveau : il **recopie**. Savoir d'où vient chaque valeur, c'est savoir
+  où la régler.
+  - Le **Vendeur** vient de la fiche du client ; à défaut, c'est l'utilisateur qui crée le devis.
+  - L'**Équipe commerciale** se déduit du vendeur.
+  - La **Liste de prix**, les **Conditions de paiement** et les adresses viennent de la fiche du client.
+  - L'**Expiration** vient de la **Durée du devis** du modèle, si elle est supérieure à zéro ; sinon de la
+    **Validité par défaut du devis** de la société.
+  - La **Politique d'expédition** et l'**Entrepôt** viennent des paramètres et de l'utilisateur.
+
+  Une valeur corrigée sur un devis ne corrige que ce devis. Une valeur corrigée à la source corrige tous les
+  suivants, jamais les anciens. C'est la première question à se poser devant une anomalie : cas isolé ou
+  réglage de départ ?
+
+  ## Les équipes commerciales
+  Une **équipe commerciale** regroupe des vendeurs. Elle se crée dans *Ventes › Configuration › Équipes
+  commerciales* avec un **chef d'équipe**, des **membres** et un **objectif de facturation** mensuel.
+
+  Créez peu d'équipes, et seulement celles que le directeur veut comparer. « Comptoir Abidjan » et « Grands
+  comptes » ont des clients, des prix et des objectifs différents : deux équipes ont un sens. Une équipe par
+  vendeur n'en a aucun, puisque les rapports savent déjà regrouper par vendeur.
+
+  ## Configuration pas à pas : les clients et les équipes
+  1. **Comptabilité › Configuration › Paramètres › Factures clients** : cochez **Adresses du client**. Sans
+     cette case, le devis n'affiche pas les champs *Adresse de facturation* et *Adresse de livraison*.
+  2. **Ventes › Configuration › Équipes commerciales** : créez les équipes et ajoutez leurs membres.
+  3. **Ventes › Commandes › Clients** : ouvrez une fiche, onglet **Contacts**, ajoutez un contact de type
+     **Livraison** (le chantier) et un de type **Facture** (le siège).
+  4. Dans l'onglet **Ventes & Achats** : choisissez le vendeur habituel, la liste de prix et les
+     conditions de paiement.
+  5. Créez un devis de test : vérifiez que les adresses, le vendeur et les conditions se remplissent seuls.
+
+  ## Configuration pas à pas : un modèle de devis
+  Un modèle (`sale.order.template`) enregistre des lignes types, des conditions, une **Durée du devis**, la
+  **Signature en ligne**, le **Paiement en ligne** et un **E-mail de confirmation**.
+  1. *Ventes › Configuration › Paramètres › Devis & Commandes* : cochez **Modèles de devis**, réglez la
+     **Validité par défaut du devis** (30 jours), vérifiez **Signature en ligne**, puis enregistrez.
+  2. *Ventes › Configuration › Modèles de devis › Nouveau* : nommez « Chantier carrelage » et fixez la
+     **Durée du devis** à 15 jours.
+  3. Ajoutez les lignes types : section « Carrelage », produit carrelage (quantité 1), section « Colle »,
+     section « Pose » et le service de pose. Ajoutez une section « Plinthes » rendue optionnelle.
+  4. Renseignez les **Conditions générales** et, si utile, le **Paiement en ligne** avec un acompte de 30 %.
+     Le paiement en ligne demande un prestataire de paiement configuré.
+  5. Testez : créez un devis, choisissez le modèle avant toute ligne, cliquez sur **Aperçu**.
+
+  ## Configuration pas à pas : la livraison
+  1. *Inventaire › Configuration › Paramètres* : choisissez la **Politique d'expédition** par défaut et
+     cochez **Délai de sécurité** (1 jour, par exemple), puis enregistrez.
+  2. Fiche produit, onglet **Inventaire** : renseignez le **Délai de livraison au client** (3 jours pour le
+     carrelage).
+  3. Préférences du vendeur : choisissez l'**Entrepôt par défaut**, si plusieurs entrepôts existent.
+  4. Créez un devis de 300 m² avec 200 m² en stock : lisez la **Date prévue** et l'icône de prévision.
+  5. Confirmez, validez 200 m², choisissez **Créer un reliquat**, puis contrôlez le statut de la commande.
+
+  ## Exemple chiffré : ce que la configuration fait gagner
+  Sans fiche complète, un vendeur passe environ quatre minutes par devis à ressaisir adresses, conditions et
+  prix. L'équipe établit 45 devis par jour.
+  - Temps perdu : 45 × 4 = 180 minutes, soit 3 heures par jour.
+  - Sur 22 jours ouvrés : 66 heures par mois.
+  - Compléter 300 fiches à 3 minutes l'une demande 900 minutes, soit 15 heures, une seule fois.
+
+  La préparation est remboursée en une semaine : 15 heures investies contre 3 heures gagnées chaque jour. Ce
+  calcul, fait avec les chiffres du client, convainc mieux qu'un discours sur la qualité des données.
+
+  ## Cas particuliers
+  - **Client sans adresse dédiée** : Odoo utilise l'adresse principale pour la facture et la livraison.
+  - **Plusieurs chantiers** : un contact *Livraison* par chantier, choisi sur chaque devis.
+  - **Un seul modèle pour tout le monde** : un **Modèle par défaut** peut s'appliquer à tous les nouveaux
+    devis. Évitez-le si les offres sont très différentes.
+  - **Politique d'expédition après confirmation** : elle ne se modifie plus. Le réglage par défaut doit donc
+    convenir à la majorité des commandes.
+  - **Produit sans délai** : la date prévue est celle du jour. Le client lit alors une promesse impossible.
+
+  ## Bonne pratique : tester avec trois vrais dossiers
+  Demandez au client trois ventes récentes : une simple, une avec deux adresses, une livrée en deux fois.
+  Refaites-les entièrement dans la base de test avec un vendeur à côté de vous. La raison : un réglage paraît
+  toujours correct dans l'écran des paramètres ; seul un dossier réel montre l'adresse qui manque ou le délai
+  absurde.
+
+  ## Erreur à éviter : corriger chaque devis au lieu de la source
+  Un vendeur signale une mauvaise condition de paiement. Vous corrigez le devis et tout le monde est content.
+  Symptôme : la même demande revient chaque semaine, pour le même client. Correctif : ouvrez la fiche du
+  client, corrigez la valeur dans **Ventes & Achats**, puis créez un devis de contrôle. Pensez aussi aux
+  devis déjà ouverts : ils gardent l'ancienne valeur.
+
+  ## Au client : comment présenter la mise en service
+  « Avant d'ouvrir le module, nous préparons vos équipes, vos fiches clients et vos modèles de devis. Vos
+  vendeurs n'auront plus qu'à choisir un client et des quantités. Nous validons ensemble trois ventes réelles
+  avant le démarrage : si elles passent sans correction, vos vendeurs peuvent commencer. »
+
+  ## À retenir
+  - Un devis recopie des valeurs : on règle la source, pas chaque document.
+  - Le réglage **Adresses du client** se trouve dans les paramètres de la Comptabilité.
+  - La **Durée du devis** d'un modèle remplace la validité par défaut de la société.
+  - Délai client, délai de sécurité et politique d'expédition fabriquent la date promise.
+  - Les droits d'accès ne font pas partie de cette étape.
+questions:
+  - id: q1
+    enonce: "La cliente a un siège au Plateau pour les factures et un chantier à Yopougon pour les livraisons, mais le devis n'affiche pas les champs d'adresse de facturation et de livraison. Que faites-vous ?"
+    choix:
+      - "Cocher Adresses du client dans les paramètres de Comptabilité, puis créer les contacts Facture et Livraison"
+      - "Recopier les adresses dans la description des lignes"
+      - "Créer deux clients distincts"
+      - "Changer la position fiscale du client"
+    reponse: 0
+    explication: "Les deux champs d'adresse n'apparaissent que si le réglage Adresses du client est actif ; les contacts de type Facture et Livraison alimentent ensuite le devis."
+  - id: q2
+    enonce: "La société fixe la validité par défaut à 30 jours. Le modèle « Chantier carrelage » indique une Durée du devis de 15 jours. Dans combien de jours un devis créé avec ce modèle expire-t-il ?"
+    choix:
+      - "30 jours"
+      - "45 jours"
+      - "15 jours"
+      - "Jamais"
+    reponse: 2
+    explication: "Si la Durée du devis du modèle est supérieure à zéro, elle remplace la validité par défaut de la société."
+  - id: q3
+    enonce: "Chaque semaine, un vendeur corrige à la main les conditions de paiement des devis du même client. Quelle est la bonne correction ?"
+    choix:
+      - "Dupliquer un ancien devis correct à chaque vente"
+      - "Créer une équipe commerciale pour ce client"
+      - "Demander au client de corriger la facture"
+      - "Corriger les conditions de paiement sur la fiche du client, puis contrôler avec un nouveau devis"
+    reponse: 3
+    explication: "Le devis recopie les conditions de la fiche. Corrigée à la source, l'erreur ne revient plus ; seuls les devis déjà ouverts restent à revoir."
+  - id: q4
+    enonce: "Le client veut une équipe commerciale par vendeur, « pour avoir les chiffres de chacun ». Que lui conseillez-vous ?"
+    choix:
+      - "Garder peu d'équipes : les rapports savent déjà regrouper les ventes par vendeur"
+      - "Créer les équipes, c'est la seule façon de comparer les vendeurs"
+      - "Créer une société par vendeur"
+      - "Mettre tous les vendeurs comme chefs d'équipe"
+    reponse: 0
+    explication: "Une équipe sert à comparer des groupes. Le regroupement par vendeur existe sans rien créer."
+  - id: q5
+    enonce: "Tous les devis annoncent une livraison le jour même, ce qui est impossible. Quel réglage manque en premier ?"
+    choix:
+      - "La liste de prix par défaut"
+      - "La signature en ligne"
+      - "Le Délai de livraison au client sur les fiches produits"
+      - "Le modèle par défaut"
+    reponse: 2
+    explication: "Sans délai sur le produit, Odoo planifie la livraison à la date du jour ; le délai de sécurité vient ensuite ajouter une marge."
+  - id: q6
+    enonce: "Pendant la mise en service, le directeur vous demande de cacher les devis des autres à certains vendeurs. Vous êtes consultant junior. Que faites-vous ?"
+    choix:
+      - "Modifier les groupes en production, puis demander si tout va bien"
+      - "Noter précisément le besoin et le transmettre au consultant confirmé, qui traite les droits d'accès"
+      - "Répondre que c'est impossible dans Odoo"
+      - "Donner le rôle Administrateur à tout le monde"
+    reponse: 1
+    explication: "Les droits d'accès engagent la sécurité des données : le junior recueille le besoin, le consultant confirmé conçoit et teste la solution."

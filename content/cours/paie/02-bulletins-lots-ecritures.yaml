@@ -1,6 +1,7 @@
 id: paie-02
 module: paie
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Bulletins, lots et écritures de paie
 duree_minutes: 16

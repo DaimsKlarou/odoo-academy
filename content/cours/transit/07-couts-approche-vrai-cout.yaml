@@ -1,0 +1,193 @@
+id: transit-07
+module: transit
+niveau: debutant
+cible: Jr
+ordre: 7
+titre: "Les coûts d'approche : donner son vrai coût à la marchandise"
+duree_minutes: 25
+xp: 40
+lab: transit-deb-2
+contenu: |
+  ## Le besoin : une marge qui n'existe pas
+  Jardinerie Les Flamboyants importe des pots en terre et des fauteuils de jardin. Un fauteuil coûte 60 EUR,
+  soit 39 357 FCFA. Vendu 52 000 FCFA, il semble laisser une belle marge. Pourtant, la trésorerie baisse à
+  chaque arrivage.
+
+  Le prix d'achat n'est qu'une partie du coût. Il faut y ajouter le fret, l'assurance, les droits de douane,
+  la manutention et le transit. Ce sont les **coûts d'approche**. Odoo les appelle **coûts logistiques**.
+
+  « Valorisation du stock et coûts logistiques », dans l'Inventaire, présente la fonction. Ici, nous
+  l'appliquons à une importation complète, avec un partage différent pour chaque frais.
+  ## Le mécanisme : un document qui ajoute de la valeur aux réceptions
+  Un coût logistique relie deux choses : **des réceptions** et **des lignes de frais**. À la validation, Odoo
+  partage chaque frais entre les articles reçus et augmente la valeur de leurs entrées en stock. Le coût
+  unitaire monte aussitôt.
+
+  Trois points à connaître :
+  - Seuls les articles en **coût moyen (AVCO)** ou en **FIFO** sont concernés. Un article au prix standard est
+    ignoré, sans message si d'autres articles de la réception conviennent.
+  - Le document ne paie personne. La facture du prestataire s'enregistre à part.
+  - Un coût logistique validé **ne s'annule pas**. On le compense par un autre, avec des montants négatifs.
+    Après **Calculer**, comparez les corrections avec celles du premier document : une ligne *Par coût actuel*
+    peut différer, et se rectifie à la main avant de valider.
+  ## Quels frais entrent dans le coût ?
+  En général, on y met ce qu'il a fallu dépenser pour amener la marchandise au dépôt :
+  - fret maritime et assurance, s'ils ne sont pas déjà dans le prix d'achat ;
+  - droits et taxes de douane **non récupérables** ;
+  - manutention, frais de port, honoraires du transitaire, BSC ;
+  - livraison jusqu'au dépôt.
+  La **TVA récupérable** n'y entre pas : l'entreprise la déduit. Les pénalités, comme des surestaries, posent
+  question : sont-elles un coût normal de la marchandise, ou une perte ? La liste exacte est **à valider avec
+  l'expert-comptable**, une fois pour toutes. Les droits eux-mêmes sont à faire valider par un commissionnaire
+  en douane.
+
+  Regardez aussi l'incoterm. En CIF, le fret et l'assurance sont déjà payés dans le prix. Les ajouter les
+  compterait deux fois.
+  ## Choisir la bonne méthode de répartition
+  Posez une question par frais : **qu'est-ce qui fait monter cette facture ?**
+  - **Par volume** : le fret, quand la place dans le conteneur commande le prix.
+  - **Par poids** : la manutention, ou le fret d'une marchandise très lourde.
+  - **Par coût actuel** : les droits et l'assurance, qui dépendent de la valeur.
+  - **Par quantité** : des articles semblables, comptés dans la même unité.
+  - **Égal** : le même montant pour chaque ligne reçue, quelle que soit la quantité. Rarement juste.
+  La répartition par quantité additionne des m² et des pièces sans prévenir. Avec des articles différents,
+  elle donne un résultat faux et d'apparence sérieuse.
+
+  Quand les droits diffèrent d'un article à l'autre, une seule ligne *Par coût actuel* ne suffit plus. Ce cas
+  est traité dans les chapitres destinés aux consultants confirmés.
+  ## Pas à pas : préparer une seule fois
+  1. Dans **Inventaire › Configuration › Paramètres**, bloc *Valorisation*, activez **Coûts logistiques**.
+  2. Juste en dessous, choisissez le **Journal par défaut**. Avec le plan comptable ivoirien, il peut être
+     **vide**. Dans ce cas, le bouton de création depuis une facture échoue. Demandez au comptable quel
+     journal utiliser.
+  3. Vérifiez la **méthode de coût** de la catégorie des articles importés. Ne la changez pas sans le
+     comptable.
+  4. Créez un article de type **Service** par nature de frais. Dans l'onglet **Achats**, cochez **Est un coût
+     logistique**, puis choisissez la **Méthode de répartition par défaut**.
+  5. Complétez le **poids** et le **volume** des articles importés. Un article sans volume ne reçoit aucun
+     fret.
+  Un magasinier ne voit pas le menu des coûts logistiques. Même un responsable de l'inventaire peut être
+  refusé s'il n'a aucun accès aux achats. Faites l'essai avec la personne qui s'en chargera, et transmettez
+  tout message de refus à l'administrateur.
+  ## Pas à pas : à chaque arrivage
+  1. Validez d'abord la ou les **réceptions**, avec les quantités réellement comptées.
+  2. Ouvrez **Inventaire › Opérations › Ajustements › Coûts logistiques** et créez un document.
+  3. Dans **Transferts**, choisissez toutes les réceptions du dossier, et seulement elles.
+  4. Onglet **Coûts additionnels** : une ligne par frais, avec son montant **hors TVA récupérable** et sa
+     méthode. Mettez tous les frais dans **un seul document** si vous le pouvez.
+  5. Cliquez sur **Calculer**. Ouvrez l'onglet **Correction de valorisation**.
+  6. Contrôlez : chaque article a sa part, et aucune part n'est à zéro par oubli.
+  7. Cliquez sur **Valider**.
+  Pourquoi un seul document ? *Par coût actuel* part de la valeur du moment, **frais déjà validés compris**.
+  Si le fret est validé la veille, les droits se partagent sur une valeur déjà gonflée.
+
+  Autre chemin : sur la facture du prestataire confirmée, le bouton **Créer des coûts logistiques** reprend
+  les lignes de frais. Il reste à choisir les **Transferts**, car Odoo ne les devine pas. Le lien avec la
+  facture est alors conservé.
+  ## Exemple chiffré : l'arrivage de Jardinerie Les Flamboyants
+  Reçus : 1 000 pots à 4 EUR et 100 fauteuils à 60 EUR. Les montants des frais sont ceux d'un exercice.
+  - Pots : 2 623 828 FCFA, 6 000 kg, 20 m³.
+  - Fauteuils : 3 935 742 FCFA, 1 500 kg, 30 m³.
+  **Fret, 2 000 000 FCFA, par volume.** 20 et 30 m³ sur 50 : 800 000 pour les pots, 1 200 000 pour les
+  fauteuils.
+
+  **Droits, 1 000 000 FCFA, par coût actuel.** 40 % et 60 % de la valeur : 400 000 et 600 000.
+
+  **Manutention, 375 000 FCFA, par poids.** 50 FCFA par kg : 300 000 et 75 000.
+  - **Un pot** reçoit 1 500 000 ÷ 1 000 = 1 500 FCFA. Son coût passe de 2 624 à **4 124 FCFA**.
+  - **Un fauteuil** reçoit 1 875 000 ÷ 100 = 18 750 FCFA. Son coût passe de 39 357 à **58 107 FCFA**.
+  Contrôle : 1 500 000 + 1 875 000 = 3 375 000, le total des trois frais. Et la conclusion est nette : à 52
+  000 FCFA, chaque fauteuil est vendu **à perte**.
+
+  **Et avec une mauvaise méthode ?** Reprenez les 3 375 000 FCFA et partagez-les *Par quantité* sur 1 100
+  pièces. Chaque pièce reçoit 3 068 FCFA.
+
+  Le pot coûterait 5 692 FCFA et le fauteuil 42 426 FCFA. Le fauteuil redevient « rentable », et le pot semble
+  trop cher. Le total du stock est pourtant exact. **Un total juste ne prouve pas que le partage est juste.**
+  ## Le bon moment : avant de vendre
+  Un essai le montre. On reçoit 100 articles à 1 000 FCFA, on en livre 40, puis on ajoute 20 000 FCFA de fret.
+  Le coût des 60 restants passe à 1 200 FCFA. Les 40 déjà livrés gardent leur coût de 1 000.
+
+  Leur part, 40 × 200 = 8 000 FCFA, ne revient pas corriger le coût de ces livraisons. La marge de ces ventes
+  reste donc trop belle.
+
+  Si les factures tardent, on peut saisir une estimation à l'arrivée, puis l'écart plus tard. C'est une règle
+  à fixer avec le comptable.
+  ## À vous de jouer
+  Un conteneur contient 200 parasols, 2 m³ et 400 kg au total, et 50 tables, 8 m³ et 1 600 kg. Le fret est de
+  500 000 FCFA. Vous validez par volume, et le fret complet part sur les tables. Que s'est-il passé, et
+  comment corriger ?
+
+  La correction : le volume des parasols est **vide** sur la fiche. Leur part est donc nulle. Procédez dans
+  cet ordre.
+  1. Validez un coût logistique de **−500 000**, par volume, sur la même réception. La fiche n'a pas changé :
+     il reprend exactement les parts fausses.
+  2. Saisissez le volume du parasol : 2 ÷ 200 = 0,01 m³.
+  3. Validez un nouveau coût logistique de +500 000. Résultat : 2 m³ sur 10, soit **100 000** pour les
+     parasols, et **400 000** pour les tables.
+  ## Bonne pratique : une feuille de contrôle par dossier
+  Avant de valider, comparez trois totaux : la somme des factures de prestataires hors TVA, le total du coût
+  logistique et la somme des corrections. Puis relisez un coût unitaire avec le client : « Un fauteuil à 58
+  107 FCFA, cela vous paraît-il normal ? » Il repère une erreur plus vite que vous.
+  ## Erreur à éviter : valider avant la réception
+  Odoo accepte un coût logistique sur une réception encore en attente. Il se sert alors des quantités prévues.
+  Si le comptage réel est différent, le partage est faux. **Correctif** : réception validée d'abord, coût
+  logistique ensuite, toujours.
+  ## Au client : comment lui expliquer
+  « Votre fauteuil ne coûte pas 39 000 francs, mais 58 000 une fois rendu dans votre dépôt. Nous partageons
+  chaque frais selon ce qui le provoque : la place pour le transport, la valeur pour la douane, le poids pour
+  la manutention. Ce partage change vos marges, article par article. Il faut donc saisir ces frais dès
+  l'arrivée, avant de vendre. »
+  ## À retenir
+  - Les coûts d'approche d'une importation se saisissent comme des coûts logistiques.
+  - Seuls les articles en coût moyen ou en FIFO reçoivent ces frais.
+  - Une question par frais : est-ce la place, le poids ou la valeur qui le fait monter ?
+  - La TVA récupérable n'entre pas dans le coût ; la liste des frais se valide avec l'expert-comptable.
+  - Réception d'abord, coûts ensuite, ventes après.
+  - Un document validé se corrige par un montant négatif, il ne s'annule pas.
+questions:
+  - id: q1
+    enonce: "Un fret maritime est facturé selon la place occupée dans le conteneur. Quelle méthode choisissez-vous ?"
+    choix:
+      - "Par quantité"
+      - "Égal"
+      - "Par coût actuel"
+      - "Par volume"
+    reponse: 3
+    explication: "La méthode suit ce qui fait monter la facture. Ici, c'est la place."
+  - id: q2
+    enonce: "Un frais de 900 000 FCFA est réparti par coût actuel entre deux articles reçus pour 2 000 000 et 4 000 000 FCFA. Quelle part reçoit le premier ?"
+    choix:
+      - "450 000 FCFA"
+      - "300 000 FCFA"
+      - "600 000 FCFA"
+      - "200 000 FCFA"
+    reponse: 1
+    explication: "Le premier représente un tiers de la valeur : 900 000 ÷ 3 = 300 000."
+  - id: q3
+    enonce: "Vous avez validé un coût logistique avec un montant faux. Que faites-vous ?"
+    choix:
+      - "Vous créez un coût logistique négatif, puis un document juste"
+      - "Vous cliquez sur Annuler"
+      - "Vous changez le coût sur la fiche de l'article"
+      - "Vous supprimez la réception"
+    reponse: 0
+    explication: "Un document validé ne s'annule pas. On le compense, et l'historique reste lisible."
+  - id: q4
+    enonce: "La facture du transitaire contient des droits de douane, des honoraires et une TVA récupérable. Que mettez-vous dans le coût ?"
+    choix:
+      - "Tout, puisque tout a été payé"
+      - "Seulement la TVA"
+      - "Les droits et les honoraires, pas la TVA récupérable"
+      - "Rien, une facture de service ne touche pas le stock"
+    reponse: 2
+    explication: "La TVA récupérable est déduite par l'entreprise. Ce choix se confirme avec l'expert-comptable."
+  - id: q5
+    enonce: "Vous validez un coût logistique sur une réception de trois articles. Un article ne reçoit rien et n'apparaît pas dans les corrections. Quelle cause cherchez-vous ?"
+    choix:
+      - "Il a été facturé en euros"
+      - "Il est livré dans un autre emplacement"
+      - "Il a une étiquette"
+      - "Il est au prix standard"
+    reponse: 3
+    explication: "Seuls les articles en coût moyen ou en FIFO sont pris. Les autres sont ignorés sans message."

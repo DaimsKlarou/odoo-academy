@@ -1,0 +1,187 @@
+id: compta-18
+module: compta
+niveau: avance
+cible: RSI
+ordre: 18
+titre: "Trésorerie prévisionnelle et tableau de bord du directeur financier"
+duree_minutes: 35
+xp: 50
+lab: compta-deb-1
+contenu: |
+  ## Le besoin : une entreprise rentable qui ne peut pas payer les salaires
+  Emballages du Lac termine l'année avec 38 000 000 FCFA de bénéfice. Le 25 février, le directeur financier
+  apprend qu'il manque de quoi payer les salaires. Les deux informations sont exactes : le bénéfice est dans
+  les factures, pas encore à la banque.
+
+  En tant que responsable du système d'information, on vous demande « un tableau de bord ». La vraie demande
+  est différente : **voir le problème huit semaines plus tôt**, assez tôt pour agir. Votre rôle est de décider
+  quelles données sont fiables, qui les tient à jour et quelles décisions elles déclenchent.
+  ## Ce qu'Odoo donne, et ce qu'il ne donne pas
+  Trois familles d'informations, à ne pas confondre :
+  - **Le passé** : le rapport *Flux de trésorerie* explique où est allé l'argent. Il ne prévoit rien.
+  - **L'instant** : le *Résumé général* donne encaissements, décaissements, solde de banque, créances, dettes
+    et délais moyens.
+  - **Les échéances** : les *Échéanciers* clients et fournisseurs classent les montants par ancienneté de
+    retard.
+
+  Dans la version 19 étudiée, nous n'avons pas trouvé d'outil complet de prévision de trésorerie. Le *Résumé
+  général* contient bien une ligne « Prévisions de trésorerie à court terme ». Lisez sa définition avant de
+  l'afficher : elle combine créances clients et dettes fournisseurs. Elle ignore le solde de la banque, les
+  salaires, les impôts et les dates.
+
+  Une prévision sérieuse se construit donc : Odoo fournit les échéances, un tableur ajoute le reste.
+  ## Les quatre sources d'une prévision
+  1. **Le solde bancaire de départ**, rapproché. Sans rapprochement à jour, tout le reste est faux.
+  2. **Les encaissements attendus** : factures clients ouvertes, corrigées par le comportement réel de
+     paiement.
+  3. **Les décaissements engagés** : factures fournisseurs ouvertes et commandes confirmées.
+  4. **Les charges qui n'ont pas encore de facture** : salaires, loyers, impôts, échéances de prêt.
+
+  Les trois premières viennent d'Odoo. La quatrième vient d'un calendrier tenu par la direction financière.
+  C'est elle qu'on oublie, et c'est elle qui met l'entreprise en difficulté.
+  ## Exemple chiffré : trois mois sous surveillance
+  Solde de départ : 18 000 000 FCFA. L'historique montre que 75 % des factures sont payées dans leur mois
+  d'échéance. Par prudence, on ne compte rien d'autre.
+  - **Janvier** : échéances 42 000 000, encaissement prudent 31 500 000. Sorties : 34 000 000. Solde : 18 000
+    000 + 31 500 000 - 34 000 000 = 15 500 000.
+  - **Février** : échéances 30 000 000, encaissement 22 500 000. Sorties, avec une échéance de prêt : 37 000
+    000. Solde : 1 000 000.
+  - **Mars** : échéances 44 000 000, encaissement 33 000 000. Sorties : 30 000 000. Solde : 4 000 000.
+
+  L'entreprise a fixé un **seuil d'alerte** : un mois de salaires et de loyer, soit 9 000 000 + 1 500 000 = 10
+  500 000. Février et mars passent dessous. Nous sommes le 5 janvier : il reste sept semaines pour décider.
+  ## Des décisions, pas des courbes
+  Deux actions sont proposées.
+  - **Décaler** 6 000 000 de paiements fournisseurs de février à mars, avec leur accord : février remonte à 7
+    000 000, mars ne change pas.
+  - **Relancer en personne** cinq gros clients qui ont 8 000 000 de retard, non comptés dans la prévision.
+    S'ils paient en février, le solde atteint 15 000 000 en février et 12 000 000 en mars.
+
+  Les deux mois repassent au-dessus du seuil. Cette page de calcul a plus de valeur que dix graphiques : elle
+  dit quoi faire, combien cela rapporte, et avant quelle date.
+
+  Écrivez pour chaque alerte **qui décide** et **sous combien de jours**. Sans cela, le tableau de bord décrit
+  la crise au lieu de l'éviter.
+  ## Le tableau de bord : sept chiffres au maximum
+  1. **Solde bancaire rapproché**, et date du dernier rapprochement.
+  2. **Solde minimum prévu** sur treize semaines, et sa date.
+  3. **Créances échues**, et part des cinq plus gros débiteurs.
+  4. **Délai moyen de recouvrement**.
+  5. **Dettes échues** envers les fournisseurs.
+  6. **Résultat du mois** comparé au budget.
+  7. **Écart de prévision** : solde prévu il y a un mois contre solde réel.
+
+  Le septième mesure la qualité des six autres. Une prévision jamais comparée au réel ne s'améliore pas.
+
+  L'application *Tableaux de bord* propose des vues prêtes dans le groupe Finance. Utilisez-les pour explorer.
+  Le comité de direction, lui, a besoin de la page des sept chiffres.
+  ## Lire un délai moyen sans se tromper
+  Créances de 60 000 000 FCFA, ventes de 120 000 000 sur 90 jours. Délai moyen : 60 000 000 / 120 000 000 x 90
+  = 45 jours.
+
+  Ce chiffre bouge pour deux raisons : les clients paient moins vite, ou les ventes viennent d'accélérer. Une
+  grosse facture émise le 30 du mois le dégrade sans aucun retard. Lisez-le toujours à côté des créances
+  **échues**. Si le délai monte et que les créances échues restent stables, il n'y a pas de problème de
+  recouvrement.
+
+  Écrivez la formule sous chaque indicateur, avec la période et l'origine de la donnée. Deux directeurs qui
+  calculent différemment ne discutent plus de l'entreprise, ils discutent du chiffre.
+  ## La fiabilité et la sécurité avant l'affichage
+  Un indicateur vaut ce que vaut sa saisie. Fixez des engagements de service interne, mesurables :
+  - banque rapprochée tous les deux jours ouvrés ;
+  - factures fournisseurs saisies sous 48 heures ;
+  - échéances réelles sur les factures, et non « paiement immédiat » par défaut ;
+  - commandes importantes toujours passées dans Odoo avant l'achat ;
+  - calendrier des charges fixes relu le premier lundi du mois.
+
+  Mesurez-les pendant un mois **avant** de construire le tableau de bord. Si les factures arrivent avec trois
+  semaines de retard, le projet utile est la saisie, pas l'affichage.
+
+  Tranchez aussi la **diffusion** par écrit : le détail pour la finance, la synthèse pour le comité, par un
+  accès nominatif. Le point le plus fragile est souvent le tableur, tenu par une seule personne : un seul
+  emplacement, un historique des versions, un remplaçant désigné.
+  ## Construire, acheter ou attendre
+  Trois niveaux d'investissement, à franchir dans l'ordre :
+  1. **Tableur alimenté par les exports d'Odoo.** Quelques jours de travail. Valide le besoin et les règles de
+     calcul.
+  2. **Feuille reliée aux données d'Odoo**, avec les fonctions de tableur de la version Enterprise. Supprime
+     la recopie.
+  3. **Développement ou outil spécialisé.** Justifié avec plusieurs banques, plusieurs sociétés, ou une
+     exigence des prêteurs.
+
+  Le critère de passage : trois mois d'utilisation réelle au niveau précédent, avec un écart de prévision
+  mesuré. Un directeur qui n'ouvre pas le tableur n'ouvrira pas davantage un écran à dix millions.
+  ## À vous de jouer
+  Le directeur général veut afficher « Prévisions de trésorerie à court terme » sur l'écran du comité. La
+  ligne indique +24 000 000 FCFA. Le solde bancaire est de 3 000 000, les salaires de 9 000 000 tombent dans
+  six jours. Que lui dites-vous, et que proposez-vous à la place ?
+
+  La correction : ce chiffre ne dit pas **quand** l'argent arrive, et il ignore les salaires. Si aucun client
+  ne paie d'ici six jours, il manque 9 000 000 - 3 000 000 = 6 000 000 FCFA. Proposez une vue semaine par
+  semaine, avec le solde de départ, les encaissements prudents, les sorties certaines et le seuil. Et une
+  action immédiate : relancer les clients dont les factures sont échues.
+  ## Bonne pratique : un point de vingt minutes chaque lundi
+  Finance, commerce et achats regardent la même page et repartent avec trois actions au plus. La raison : la
+  trésorerie dépend des trois métiers. Le commerce connaît les promesses des clients, les achats connaissent
+  les commandes à venir, la finance connaît les échéances.
+  ## Erreur à éviter : prévoir que tous les clients paieront à l'échéance
+  Symptôme : la prévision est toujours meilleure que la réalité, et chaque mois finit par une surprise.
+  Correctif : appliquez un taux d'encaissement tiré de votre historique, ici 75 %, et corrigez-le chaque
+  trimestre avec l'écart constaté.
+  ## À la direction : comment lui expliquer
+  « Le résultat dit si nous gagnons de l'argent. La trésorerie dit si nous pouvons payer vendredi. Chaque
+  lundi, vous verrez le point le plus bas des treize prochaines semaines et sa date. S'il passe sous un mois
+  de charges, nous vous proposons des actions chiffrées, avec sept semaines d'avance et non sept jours. »
+  ## À retenir
+  - Une prévision part d'un solde rapproché, puis ajoute échéances et charges sans facture.
+  - « Prévisions de trésorerie à court terme » n'est pas une prévision datée.
+  - Comptez les encaissements avec prudence, à partir de l'historique réel.
+  - Fixez un seuil d'alerte, un décideur et un délai de réaction.
+  - Sept chiffres suffisent, dont l'écart entre le prévu et le réel.
+  - La qualité de la saisie passe avant l'écran.
+questions:
+  - id: q1
+    enonce: "Solde de 15 500 000 FCFA, encaissements prudents 22 500 000, sorties 37 000 000. Quel est le solde de fin de mois ?"
+    choix:
+      - "38 000 000 FCFA"
+      - "14 500 000 FCFA"
+      - "8 500 000 FCFA"
+      - "1 000 000 FCFA"
+    reponse: 3
+    explication: "15 500 000 + 22 500 000 - 37 000 000 = 1 000 000. Le mois est couvert, mais sous le seuil d'alerte."
+  - id: q2
+    enonce: "Pourquoi ne pas piloter avec la ligne « Prévisions de trésorerie à court terme » du Résumé général ?"
+    choix:
+      - "Elle est réservée aux grandes entreprises"
+      - "Elle combine créances et dettes, sans dates, sans solde bancaire ni salaires"
+      - "Elle affiche le budget"
+      - "Elle ne concerne que les ventes au comptant"
+    reponse: 1
+    explication: "C'est un indicateur instantané. Une prévision dit quand l'argent entre et sort."
+  - id: q3
+    enonce: "Le délai moyen de recouvrement augmente, mais les créances échues sont stables. Quelle lecture est la plus probable ?"
+    choix:
+      - "Les ventes récentes ont augmenté ; le recouvrement ne se dégrade pas"
+      - "Les clients refusent de payer"
+      - "La banque n'est pas rapprochée"
+      - "Les fournisseurs sont payés trop tôt"
+    reponse: 0
+    explication: "Des factures récentes gonflent les créances sans aucun retard. Les créances échues tranchent."
+  - id: q4
+    enonce: "Les factures fournisseurs sont saisies avec trois semaines de retard. Quel projet lancez-vous d'abord ?"
+    choix:
+      - "Un écran mural pour le comité"
+      - "Un outil de prévision spécialisé"
+      - "La remise à niveau de la saisie, avec un délai mesuré"
+      - "Un changement de plan comptable"
+    reponse: 2
+    explication: "Tant que les dettes récentes manquent, toute prévision est trop optimiste."
+  - id: q5
+    enonce: "Quel indicateur mesure la qualité de la prévision elle-même ?"
+    choix:
+      - "Le chiffre d'affaires"
+      - "Le nombre de graphiques"
+      - "Le total des dettes"
+      - "L'écart entre le solde prévu il y a un mois et le solde réel"
+    reponse: 3
+    explication: "Comparer le prévu au réel permet de corriger les hypothèses et de gagner la confiance de la direction."

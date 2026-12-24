@@ -1,6 +1,7 @@
 id: inventaire-04
 module: inventaire
 niveau: debutant
+cible: Jr
 ordre: 4
 titre: "Réapprovisionnement : règles min/max, délais et planificateur"
 duree_minutes: 30

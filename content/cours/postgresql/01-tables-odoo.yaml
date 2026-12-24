@@ -1,6 +1,7 @@
 id: postgresql-01
 module: postgresql
 niveau: debutant
+cible: Exp
 ordre: 1
 titre: "Les tables d'Odoo, le SQL de lecture et les sauvegardes"
 duree_minutes: 15

@@ -1,5 +1,6 @@
 module: debogage
 niveau: debutant
+cible: Conf
 questions:
 - id: t01
   enonce: Comment activer le mode développeur par l'URL ?

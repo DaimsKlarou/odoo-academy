@@ -1,0 +1,192 @@
+id: donnees-16
+module: donnees
+niveau: avance
+cible: DevOps
+ordre: 16
+titre: "Copie en lecture, accès aux données et anonymisation"
+duree_minutes: 35
+xp: 50
+lab: donnees-ava-1
+contenu: |
+  ## Le besoin : tout le monde veut « la base »
+  La Mutuelle du Cavally gère des adhérents et leurs remboursements dans Odoo, sur ses serveurs. Un analyste
+  veut la base pour ses requêtes. Un prestataire la veut pour reproduire une erreur. Un développeur en garde
+  déjà une sur son ordinateur.
+
+  Trois demandes, trois réponses différentes. L'analyste a besoin de données **justes et fraîches**, pas de
+  tout. Le prestataire a besoin de la **structure** et d'un cas proche, pas des noms. Le développeur ne
+  devrait rien garder du tout.
+
+  Votre rôle est d'offrir à chacun le bon accès, assez simple pour que personne ne contourne.
+  ## Le mécanisme : trois mots à ne pas confondre
+  - **Répliquer** : une seconde base suit la première en continu. Elle sert à lire sans gêner la production.
+  - **Neutraliser** : une copie ne peut plus agir vers l'extérieur. Pas d'e-mail, pas de paiement.
+  - **Anonymiser** : on ne peut plus retrouver une personne dans la copie.
+  Une copie neutralisée contient encore toutes les données réelles. C'est la confusion la plus fréquente, et
+  la plus dangereuse.
+  ## Une copie PostgreSQL en lecture
+  Avec la réplication en continu, PostgreSQL maintient un serveur secondaire qui accepte des lectures
+  seulement. Un `UPDATE` y est refusé par la base elle-même. Trois limites viennent de sa documentation :
+  - la copie a un **retard** mesurable, souvent court ;
+  - une requête longue peut être **annulée** quand elle gêne l'arrivée des changements. Le réglage
+    `max_standby_streaming_delay` arbitre entre fraîcheur et longues analyses ;
+  - elle copie tout le serveur, donc aussi les données sensibles.
+  Odoo 19 sait utiliser une telle copie pour ses propres lectures : options `--db_replica_host` et
+  `--db_replica_port`. C'est un choix de performance. Pour des analystes, prévoyez un secondaire **distinct**
+  : leurs requêtes ne doivent pas ralentir les écrans.
+
+  Cela suppose de gérer PostgreSQL. Sur Odoo en ligne, aucun accès SQL n'est documenté. Sur Odoo.sh, `psql`
+  s'ouvre depuis le terminal du projet, mais la documentation publique ne décrit pas de copie en lecture :
+  demandez au support.
+  ## Un accès étroit pour l'analyste
+  PostgreSQL propose un rôle tout prêt, `pg_read_all_data`. Évitez-le : il lit **toutes** les tables, donc les
+  empreintes de mots de passe, les salaires et les remboursements.
+
+  Préférez un schéma de vues :
+  1. Sur la base principale : `CREATE SCHEMA pilotage;`. Le nom `analyse` serait refusé : c'est un mot réservé
+     de PostgreSQL
+  2. Créez les vues utiles, sans nom ni téléphone : `CREATE VIEW pilotage.remboursements AS SELECT id, date,
+     montant, region …`
+  3. `CREATE ROLE lecteur_analyse LOGIN;` avec un mot de passe rangé dans le coffre de l'entreprise.
+  4. `GRANT USAGE ON SCHEMA pilotage TO lecteur_analyse;`
+  5. `GRANT SELECT ON ALL TABLES IN SCHEMA pilotage TO lecteur_analyse;`
+  Par défaut, une vue lit les tables avec les droits de son propriétaire. L'analyste lit donc la vue sans
+  pouvoir ouvrir la table derrière.
+
+  Les vues et le rôle se créent sur la base principale : la copie les reçoit. Limitez enfin le réseau à
+  l'adresse de l'outil et imposez une connexion chiffrée.
+
+  Ces droits sont ceux de PostgreSQL. Les groupes et les règles d'Odoo **ne s'appliquent plus** : ce que la
+  vue montre, l'analyste le voit.
+  ## Ce que fait neutralize
+  La commande est `odoo neutralize -d nom_base`. L'option `--stdout` affiche le SQL sans l'exécuter : lisez-le
+  une fois. Pour copier et neutraliser d'un seul geste : `odoo db duplicate -n source cible`.
+
+  Elle exécute le fichier `neutralize.sql` de chaque module installé. On y trouve notamment :
+  - serveurs d'envoi et de réception d'e-mails désactivés ;
+  - actions planifiées coupées, sauf le nettoyage interne ;
+  - appels sortants automatiques (webhooks) remplacés par une fausse adresse ;
+  - fournisseurs de paiement désactivés, synchronisation bancaire coupée ;
+  - bannière affichée en haut de l'écran.
+  Un module sur mesure qui appelle un service extérieur n'est **pas** couvert, sauf s'il fournit son propre
+  `neutralize.sql`. Vérifiez vos modules un par un.
+
+  L'ordre compte : on neutralise **avant** le premier démarrage d'Odoo sur la copie. Une minute suffit pour
+  qu'une action planifiée envoie de vrais messages.
+  ## Ce que neutralize n'anonymise pas
+  Nous avons vérifié sur une base Odoo 19. Après la commande, les noms, e-mails et téléphones des contacts
+  sont inchangés. Les comptes et leurs mots de passe aussi : celui qui connaissait un accès de production
+  ouvre la copie.
+
+  Restent également les pièces jointes, donc les contrats et les pièces d'identité scannés, les messages des
+  fils de discussion, les comptes bancaires, et les données de paie si le module est là.
+
+  La documentation d'Odoo parle d'ailleurs de base neutralisée, jamais de base anonyme. Et sur Odoo.sh, une
+  base de préproduction est une copie neutralisée de la production : traitez-la comme la production.
+  ## Anonymiser une copie
+  Ici, le SQL d'écriture est acceptable. La règle « on corrige dans Odoo » protège les données de
+  l'entreprise. Cette copie est jetable et ne reviendra jamais en production.
+  1. Dressez la **liste** des champs : contacts, employés, utilisateurs, banques, messages, pièces jointes,
+     champs sur mesure.
+  2. Remplacez par une valeur construite : `UPDATE res_partner SET name = 'Contact ' || id, email = 'contact'
+     || id || '@example.com', phone = NULL;`. Traitez aussi les autres colonnes : dans notre essai, le nom
+     complet (`complete_name`) gardait l'ancien nom.
+  3. Supprimez ce qui ne se nettoie pas : messages, pièces jointes, historiques de suivi, clés d'API.
+  4. Changez tous les mots de passe.
+  5. Décalez les dates sensibles et arrondissez les montants si le sujet le demande.
+  6. Cherchez ce qui reste : un vrai nom de famille et un vrai numéro ne doivent plus se trouver nulle part,
+     même dans une sauvegarde texte de la base.
+  Mieux encore, pour un prestataire : une base de démonstration avec dix cas fictifs qui reproduisent
+  l'erreur.
+  ## Exemple chiffré : anonyme, vraiment ?
+  La copie contient 12 000 adhérents, sans nom. Il reste la commune, l'année de naissance et le métier. On
+  compte les groupes identiques : 11 400 adhérents partagent leur combinaison avec au moins quatre autres. Il
+  en reste 12 000 − 11 400 = 600, soit **5 %**, dans des groupes trop petits.
+
+  Parmi eux, un seul vétérinaire né en 1961 dans sa commune. Tout le village sait qui c'est, et le montant de
+  ses soins est à côté. Remplacer le nom n'a donc pas suffi. On regroupe : tranches de dix ans, région au lieu
+  de commune, métiers rares réunis. On recompte ensuite, jusqu'à ne plus avoir de petit groupe.
+
+  Le seuil acceptable et la qualification juridique sont **à valider avec un juriste**.
+  ## Une procédure qui tient
+  Écrivez une page, avec un responsable par ligne :
+  - qui peut demander une copie, pour quel usage, et qui accepte ;
+  - où elle est stockée, avec quel chiffrement ;
+  - sa **date de destruction**, notée dès la création ;
+  - le journal des copies : date, demandeur, niveau, destruction faite.
+  Puis automatisez : un script restaure, neutralise, anonymise, contrôle, et ne livre que si le contrôle
+  passe. Une procédure manuelle de vingt étapes sera sautée un vendredi soir.
+  ## À vous de jouer
+  Un prestataire reçoit une copie neutralisée. Il se connecte avec le compte d'une gestionnaire, dont il
+  connaît le mot de passe, et lit les remboursements d'un adhérent. Quelles sont les deux fautes, et que
+  faites-vous aujourd'hui ?
+
+  La correction : la copie n'était pas anonymisée, et les mots de passe étaient ceux de la production.
+  Aujourd'hui : faire supprimer la copie et ses sauvegardes, changer le mot de passe partagé, écrire
+  l'incident, prévenir le responsable. Les démarches envers les adhérents ou une autorité sont à valider avec
+  un juriste. Demain : aucune copie ne sort sans passer par le script.
+  ## Bonne pratique : tester la barrière
+  Connectez-vous avec le rôle de l'analyste et essayez de lire `res_users`, puis de modifier une ligne. Les
+  deux doivent échouer. La raison : un droit ajouté en urgence reste souvent ouvert. Rejouez ce test chaque
+  mois.
+  ## Erreur à éviter : la copie oubliée
+  Une base « test_2 » de l'an dernier tourne sur un vieux serveur. Symptôme : personne ne sait à qui elle est,
+  et elle contient tout. Correctif : une date de destruction dans le nom et dans le journal, et une alerte sur
+  toute base dépassée.
+  ## Au client : comment lui expliquer
+  « Une copie de test ne peut plus envoyer d'e-mails, mais elle contient encore vos adhérents. Nous retirons
+  donc aussi les identités, nous vérifions, puis nous fixons la date où elle sera détruite. L'analyste, lui,
+  lit une fenêtre étroite, pas toute la maison. »
+  ## À retenir
+  - Répliquer, neutraliser et anonymiser sont trois opérations différentes.
+  - La commande `neutralize` coupe les actions vers l'extérieur ; les données restent réelles.
+  - On neutralise avant le premier démarrage de la copie.
+  - Un rôle limité à un schéma de vues, jamais `pg_read_all_data`.
+  - Retirer le nom ne suffit pas : on compte les petits groupes.
+  - Toute copie a un responsable et une date de destruction.
+questions:
+  - id: q1
+    enonce: "Un collègue affirme : « La base est neutralisée, je peux l'envoyer au prestataire. » Que répondez-vous ?"
+    choix:
+      - "C'est exact, les données sont masquées"
+      - "Il faut seulement retirer la bannière"
+      - "Non : la neutralisation coupe les envois et les paiements, les données personnelles sont toujours là"
+      - "Oui, si le prestataire est en Côte d'Ivoire"
+    reponse: 2
+    explication: "Les fichiers `neutralize.sql` désactivent des services. Ils ne remplacent ni les noms, ni les pièces jointes, ni les mots de passe."
+  - id: q2
+    enonce: "À quel moment neutralise-t-on une copie restaurée ?"
+    choix:
+      - "Avant de démarrer Odoo dessus"
+      - "Après les premiers tests"
+      - "La nuit suivante"
+      - "Quand un e-mail est parti"
+    reponse: 0
+    explication: "Dès le démarrage, les actions planifiées s'exécutent. Une seule minute peut envoyer de vrais messages."
+  - id: q3
+    enonce: "Un analyste demande un accès SQL aux remboursements par région. Quel accès créez-vous ?"
+    choix:
+      - "Le compte PostgreSQL d'Odoo"
+      - "Un rôle avec `pg_read_all_data`"
+      - "Un compte administrateur Odoo"
+      - "Un rôle dédié, limité à un schéma de vues sans identité"
+    reponse: 3
+    explication: "La vue montre seulement les colonnes utiles. Les deux premiers choix donnent accès à toutes les tables, mots de passe et paie compris."
+  - id: q4
+    enonce: "Une longue requête est parfois annulée sur la copie en lecture. Quelle est l'explication la plus probable ?"
+    choix:
+      - "La copie n'a plus de place"
+      - "Elle gênait l'application des changements venus de la base principale, au-delà du délai réglé"
+      - "Odoo a neutralisé la copie"
+      - "Le rôle a perdu ses droits"
+    reponse: 1
+    explication: "PostgreSQL doit appliquer les changements. Le réglage `max_standby_streaming_delay` choisit entre fraîcheur et longues requêtes."
+  - id: q5
+    enonce: "Votre module sur mesure envoie des SMS par un service extérieur. La copie est neutralisée, et des SMS partent quand un testeur valide une commande. Pourquoi ?"
+    choix:
+      - "La commande s'exécute seulement en Enterprise"
+      - "Les SMS ne sont pas des messages"
+      - "Le module ne fournit pas de fichier `neutralize.sql` pour couper son service"
+      - "Le testeur est administrateur"
+    reponse: 2
+    explication: "La commande exécute seulement les fichiers fournis par les modules installés. Un service ajouté sur mesure doit fournir le sien."

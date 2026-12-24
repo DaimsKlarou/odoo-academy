@@ -1,0 +1,153 @@
+id: donnees-01
+module: donnees
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Lire un tableau de bord et retrouver d'où vient un chiffre"
+duree_minutes: 20
+xp: 30
+lab: donnees-deb-1
+contenu: |
+  ## Le besoin : un chiffre que personne ne sait expliquer
+  Papeterie Cap Nord fournit des écoles et des bureaux. Lundi matin, le directeur ouvre l'application
+  *Tableaux de bord*. Il lit 17 850 000 FCFA de ventes. Or la commerciale lui a annoncé 6 200 000 FCFA pour
+  novembre. Il vous demande : « Lequel des deux est faux ? »
+
+  La réponse est souvent : aucun. Les deux chiffres ne parlent pas de la même chose. Votre premier travail de
+  stagiaire n'est pas de produire des chiffres. Il est de savoir **lire** celui qu'on vous montre, puis de
+  remonter jusqu'aux documents qui le composent.
+
+  Ce chapitre ouvre un parcours qui mène un jour au poste de responsable du système d'information. Tout
+  commence par une question simple : d'où vient ce chiffre ?
+  ## Le mécanisme : la carte d'identité d'un chiffre
+  Un chiffre sans explication n'est pas un indicateur. Pour devenir utile, il lui faut quatre informations :
+  - **La définition** : que compte-t-on ? Des commandes confirmées, des factures, des encaissements ? Hors
+    taxes ou toutes taxes comprises ?
+  - **La source** : quel écran d'Odoo, donc quels documents ?
+  - **La période** : de quelle date à quelle date, et selon quelle date ?
+  - **Le responsable** : qui répond de ce chiffre et peut dire s'il est juste ?
+  Quand une seule de ces informations manque, deux personnes honnêtes peuvent annoncer deux résultats
+  différents. Prenez l'habitude de les noter avant toute discussion.
+  ## Ouvrir le tableau de bord Ventes
+  L'application *Tableaux de bord* range ses tableaux par sections, à gauche : **Ventes**, **Finance**,
+  **Logistique**, etc. Vous ne voyez que ceux que vos droits autorisent. Par exemple, le tableau **Ventes**
+  est réservé aux administrateurs des ventes. S'il manque, ne cherchez pas de contournement : demandez à votre
+  responsable.
+  1. Ouvrez *Tableaux de bord*, section **Ventes**, tableau **Ventes**.
+  2. Regardez d'abord les **filtres**, en haut. Ce tableau s'ouvre sur les 90 derniers jours.
+  3. Lisez ensuite les chiffres clés, puis les classements : devis, commandes, clients, produits, vendeurs.
+  4. Changez la période et observez : tous les blocs se recalculent ensemble.
+  Le directeur lisait donc près de trois mois de ventes. La commerciale parlait d'un seul mois.
+  ## Descendre du total vers les documents
+  Un tableau de bord Odoo n'est pas une image. Il reste relié aux données.
+  1. Cliquez sur le **titre d'un bloc**, par exemple celui des meilleurs clients : Odoo ouvre l'analyse
+     complète, en tableau croisé.
+  2. Cliquez sur un **montant** du tableau croisé : la liste des lignes qui le composent s'affiche.
+  3. Ouvrez une ligne pour lire le client, la date, le statut et le montant.
+  4. Revenez en arrière avec le fil d'Ariane, en haut à gauche.
+  Ce chemin a un nom : **descendre dans le détail**. C'est le geste le plus important du chapitre. Un chiffre
+  que l'on peut ouvrir jusqu'à la commande est un chiffre que l'on peut défendre.
+  ## Exemple chiffré : réconcilier 17 850 000 et 6 200 000
+  Vous réglez la période du tableau sur novembre 2026. Le total devient 6 200 000 FCFA. Vous descendez par
+  famille :
+  - fournitures scolaires : 2 900 000 ;
+  - papier et cartouches : 2 100 000 ;
+  - mobilier de bureau : 1 200 000.
+  Total : 2 900 000 + 2 100 000 + 1 200 000 = 6 200 000 FCFA. Le compte est bon. L'écart de 11 650 000 FCFA
+  vient des ventes de septembre et d'octobre, que le directeur voyait sans le savoir.
+
+  Vous pouvez donc répondre : « Les deux chiffres sont justes. Le vôtre couvre 90 jours, celui de la
+  commerciale couvre novembre. »
+  ## Quatre pièges de définition
+  - **Hors taxes ou toutes taxes comprises** : 6 200 000 hors taxes deviennent 7 316 000 avec une TVA de 18 %.
+    L'écart de 1 116 000 est la taxe, pas une erreur.
+  - **Commandé, facturé, encaissé** : une commande confirmée n'est pas encore une facture, et une facture
+    n'est pas encore de l'argent en banque.
+  - **Devis compris ou non** : le tableau **Ventes** compte à part les devis et les commandes. Dans une
+    analyse, vérifiez le filtre **Commandes clients**.
+  - **La date retenue** : date de la commande, date de facturation et date de paiement tombent souvent dans
+    des mois différents.
+  Quand deux personnes ne sont pas d'accord, cherchez d'abord parmi ces quatre pièges.
+  ## Les limites à connaître
+  - Un tableau de bord sans aucune donnée peut afficher un **exemple** fourni par Odoo, avec des noms qui ne
+    vous disent rien. Ne le commentez jamais comme un résultat.
+  - Deux personnes peuvent voir des totaux différents si leurs droits sont différents : un vendeur peut ne
+    voir que ses propres commandes.
+  - Dans une base avec plusieurs sociétés, vérifiez en haut à droite quelles sociétés sont cochées.
+  - Le chiffre est celui du moment où vous l'ouvrez. Une commande annulée cet après-midi change le total de ce
+    matin.
+  Notez donc toujours la date et l'heure de votre lecture quand vous transmettez un chiffre.
+  ## À vous de jouer
+  Le gérant d'un magasin vous dit : « En octobre, Odoo affiche 8 000 000 FCFA de commandes. Ma banque n'a reçu
+  que 5 500 000. Il manque 2 500 000. » Que vérifiez-vous, et dans quel ordre ?
+
+  La correction : d'abord la **définition**. Des commandes hors taxes ne se comparent pas à des versements
+  toutes taxes comprises. Ensuite les **étapes** : quelles commandes d'octobre ne sont pas facturées, et
+  quelles factures ne sont pas payées ? Enfin les **dates** : une commande du 30 octobre se paie en novembre.
+  À ce stade, rien ne prouve qu'il manque de l'argent.
+
+  Votre réponse au gérant contient les trois listes, pas une supposition.
+  ## Bonne pratique : écrire le chiffre avec son étiquette
+  Ne transmettez jamais « 6 200 000 ». Écrivez : « Commandes confirmées, hors taxes, du 1er au 30 novembre
+  2026, lues dans *Ventes › Analyse › Ventes* le 2 décembre à 9 h, responsable : direction commerciale. » La
+  raison : celui qui lit peut refaire le même chemin et trouver le même résultat.
+  ## Erreur à éviter : corriger avant d'avoir compris
+  Un stagiaire voit deux totaux différents et modifie une commande pour les rapprocher. Symptôme : le chiffre
+  tombe juste ce jour-là, mais la commande ne correspond plus à ce que le client a signé. Correctif : ne
+  touchez à rien, écrivez la carte d'identité des deux chiffres et montrez-les à votre responsable.
+  ## Au client : comment lui expliquer
+  « Vos deux chiffres sont justes, mais ils ne répondent pas à la même question. Le tableau montre les 90
+  derniers jours, la commerciale parle de novembre. Je vous propose d'écrire à côté de chaque chiffre sa
+  période et sa définition. Nous pourrons alors ouvrir le détail ensemble, commande par commande. »
+  ## À retenir
+  - Un chiffre a besoin d'une définition, d'une source, d'une période et d'un responsable.
+  - Lisez les filtres avant de lire le total.
+  - Descendez du tableau vers l'analyse, puis vers les documents.
+  - Hors taxes, statut et date expliquent la plupart des écarts.
+  - Comprendre d'abord, ne rien modifier.
+questions:
+  - id: q1
+    enonce: "Le tableau de bord Ventes affiche 17 850 000 FCFA, la commerciale annonce 6 200 000 pour novembre. Que regardez-vous en premier ?"
+    choix:
+      - "La liste des vendeurs"
+      - "Les commandes à supprimer"
+      - "La période filtrée en haut du tableau"
+      - "Le taux de TVA de la société"
+    reponse: 2
+    explication: "Ce tableau s'ouvre sur les 90 derniers jours. Il faut lire les filtres avant le total."
+  - id: q2
+    enonce: "Quelles sont les quatre informations qui font d'un chiffre un indicateur ?"
+    choix:
+      - "Définition, source, période, responsable"
+      - "Titre, couleur, graphique, tableau"
+      - "Client, article, prix, quantité"
+      - "Date, heure, lieu, signature"
+    reponse: 0
+    explication: "Sans ces quatre informations, deux personnes peuvent annoncer deux résultats sans se tromper."
+  - id: q3
+    enonce: "Vous voulez savoir quelles commandes composent un montant d'une analyse en tableau croisé. Que faites-vous ?"
+    choix:
+      - "Vous exportez toute la base"
+      - "Vous recalculez le total à la main"
+      - "Vous demandez à chaque vendeur"
+      - "Vous cliquez sur le montant pour ouvrir les lignes qui le composent"
+    reponse: 3
+    explication: "Un montant du tableau croisé ouvre la liste des enregistrements comptés."
+  - id: q4
+    enonce: "Un rapport donne 6 200 000 FCFA, un autre 7 316 000 pour les mêmes ventes. Quelle est la piste la plus probable ?"
+    choix:
+      - "Une commande saisie deux fois"
+      - "L'un est hors taxes, l'autre comprend une TVA de 18 %"
+      - "Un vol en caisse"
+      - "Un article sans catégorie"
+    reponse: 1
+    explication: "6 200 000 x 1,18 = 7 316 000 : l'écart est exactement la taxe."
+  - id: q5
+    enonce: "Un collègue ne trouve pas le tableau de bord Ventes dans l'application. Que lui répondez-vous ?"
+    choix:
+      - "Il faut réinstaller Odoo"
+      - "Il doit utiliser le compte d'un autre"
+      - "L'affichage dépend des droits : il doit en parler à son responsable"
+      - "Le tableau n'existe qu'en fin de mois"
+    reponse: 2
+    explication: "Chaque tableau est réservé à certains profils. Un stagiaire ne règle pas les droits, il transmet la demande."

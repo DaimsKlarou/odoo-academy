@@ -1,0 +1,190 @@
+id: assurance-07
+module: assurance
+niveau: debutant
+cible: Jr
+ordre: 7
+titre: "Encaisser une prime et remettre un reçu"
+duree_minutes: 25
+xp: 40
+lab: assurance-deb-2
+contenu: |
+  ## Le besoin : une preuve pour chaque franc encaissé
+  Prévoyance des Métiers a trois guichets. On y paie en espèces, par chèque et par mobile money. Un matin, un
+  artisan présente un vieux carnet : « J'ai payé en mars, votre collègue a signé là. » Dans Odoo, sa prime est
+  impayée. Personne ne sait où est passé l'argent.
+
+  Pour un commerce, ce serait un désagrément. En assurance, c'est plus grave : la garantie dépend du paiement
+  de la prime. Un encaissement mal enregistré peut laisser un client sans protection, ou l'inverse.
+
+  Votre objectif est donc simple. Un paiement, une écriture, un reçu, le même jour, avec les trois moyens de
+  paiement.
+  ## Le mécanisme : la facture, le paiement, le reçu
+  La prime est une **facture client**. L'argent reçu est un **paiement**. Le **reçu** est un document tiré du
+  paiement. Dans Odoo, les trois sont reliés :
+  1. La facture de prime est confirmée et porte un montant dû.
+  2. Le paiement est enregistré depuis la facture et réduit ce montant dû.
+  3. Le reçu s'imprime depuis le paiement et cite la facture.
+  Ne remplacez jamais cette chaîne par une note du type « a payé en espèces ». Une note ne change ni le
+  montant dû, ni la caisse, ni la comptabilité.
+
+  La police, elle, est dans l'application d'assurance sur mesure des labs. Elle ne voit pas le paiement toute
+  seule : c'est vous qui le contrôlez.
+  ## Préparer les journaux avant le premier guichet
+  Chaque lieu où l'argent arrive a son **journal** : une caisse, une banque, un compte mobile money. Sur une
+  base neuve pour la Côte d'Ivoire, Odoo crée la banque, mais pas la caisse.
+  1. Ouvrez **Comptabilité › Configuration › Comptabilité › Journaux**.
+  2. Créez un journal **Espèces** par caisse, et un journal pour le mobile money.
+  3. Dans l'onglet **Paiements entrants**, vérifiez la colonne des **comptes de paiements entrants en
+     suspens**.
+  4. Si elle est vide, un paiement confirmé ne produit aucune écriture. Faites choisir le compte par le
+     comptable.
+  5. Testez chaque journal avec un petit paiement, puis annulez-le.
+  Le chapitre « Le mode de paiement et son compte en suspens : sans lui, aucune écriture », du module Avances
+  clients, explique ce réglage en détail. Pour le mobile money, l'opérateur, les frais et le compte sont à
+  valider avec le client et l'expert-comptable.
+  ## Pas à pas : encaisser une prime
+  1. Demandez le nom du souscripteur et le numéro de police.
+  2. Ouvrez **Comptabilité › Clients › Factures** et trouvez la facture. Lisez la **période** : c'est bien
+     celle que le client vient payer ?
+  3. Annoncez le montant dû avant de prendre l'argent.
+  4. Cliquez sur **Payer**.
+  5. Choisissez le **Journal** qui correspond au moyen de paiement, puis le **Mode de paiement**.
+  6. Vérifiez le **Montant** et la **Date de règlement** : le jour où vous recevez l'argent.
+  7. Dans **Mémo**, ajoutez la référence utile : numéro du chèque ou de la transaction.
+  8. Cliquez sur **Créer un paiement**.
+  Passez toujours par la facture. Un paiement créé à part ne sait pas quelle prime il règle, et la facture
+  reste due.
+  ## Pas à pas : remettre le reçu
+  1. Depuis la facture, ouvrez le paiement que vous venez de créer. Vous le retrouvez aussi dans
+     **Comptabilité › Clients › Paiements**.
+  2. Ouvrez le menu d'actions, en forme de roue dentée, puis **Imprimer**, et choisissez **Reçu de paiement**.
+  3. Relisez avec le client : nom, date, montant, mode de paiement, numéro de facture.
+  4. Remettez-le, ou envoyez-le si le client préfère.
+  Le reçu d'Odoo indique aussi le montant encore dû sur la facture. C'est utile quand le client a payé une
+  partie seulement.
+
+  Le contenu obligatoire d'un reçu de prime est à valider avec le juriste. S'il faut le numéro de police,
+  vérifiez qu'il est bien dans la référence de la facture : le reçu la reprend.
+  ## Trois moyens de paiement, trois prudences
+  - **Espèces** : comptez devant le client, enregistrez tout de suite, remettez le reçu. L'argent en caisse
+    doit égaler les paiements en espèces du jour.
+  - **Chèque** : notez la banque et le numéro. Un chèque reçu n'est pas encore un chèque payé. Avec un compte
+    en suspens, la facture affiche d'ailleurs **En cours de paiement**, et non **Payé**, jusqu'au
+    rapprochement de la banque.
+  - **Mobile money** : demandez la référence de la transaction et vérifiez-la **sur le compte de la
+    compagnie**. Une capture d'écran du client n'est pas une preuve de réception.
+  Quand le client passe par un **courtier**, d'autres règles s'ajoutent. D'après l'article 541 du code CIMA,
+  un intermédiaire ne peut encaisser que dans certains cas, notamment des espèces jusqu'à un million de FCFA
+  par police (à faire valider par un juriste). Le chapitre sur les courtiers y revient.
+  ## Exemple chiffré : une journée au guichet
+  Trois clients passent dans la matinée.
+  - Client A : prime de 126 000 FCFA, payée en espèces.
+  - Client B : prime de 240 000 FCFA, payée par chèque.
+  - Client C : prime de 90 000 FCFA. Il verse 50 000 FCFA par mobile money et promet le reste.
+  Total encaissé : 126 000 + 240 000 + 50 000 = 416 000 FCFA. Total des primes : 126 000 + 240 000 + 90 000 =
+  456 000 FCFA. L'écart de 40 000 FCFA est le reste dû du client C.
+
+  À midi, la caisse doit contenir 126 000 FCFA de plus que le matin, et pas 416 000. Le chèque et le mobile
+  money ne sont pas dans le tiroir. Chaque journal se contrôle séparément.
+
+  Comment enregistrer le **paiement partiel** du client C, 50 000 sur 90 000 ? Dans la fenêtre de paiement,
+  vous remplacez le montant par 50 000. Odoo affiche alors un **Écart de règlement** de 40 000.
+
+  Choisissez **Laisser ouvert** : la facture passe à **Partiellement réglé** et garde 40 000 FCFA de montant
+  dû. L'autre choix, marquer comme entièrement payé, effacerait une dette réelle. Il n'est pas pour vous.
+
+  Pour l'assurance, la prime n'est pas soldée. Ne passez pas la police en vigueur et ne promettez rien. Dites
+  au client ce qu'il reste à payer et transmettez le dossier : c'est au responsable de dire si un accord est
+  possible.
+  ## Le chèque qui revient impayé
+  La banque refuse le chèque du client B. La prime n'est donc plus payée.
+
+  D'après l'article 13-1 du code CIMA, l'assuré est mis en demeure de régulariser dans un délai de huit jours
+  ouvrés à compter de la réception. Sans régularisation, le contrat est résilié de plein droit. À faire
+  valider par un juriste.
+
+  Dans Odoo :
+  1. Ouvrez le paiement avec le comptable : le relevé de banque a peut-être déjà été rapproché, et c'est alors
+     à lui de corriger.
+  2. Sinon, sur le paiement, il clique sur **Remettre en brouillon**, puis sur **Annuler**. La facture repasse
+     à **Non payé**, avec tout son montant dû. Le bouton **Rejeter** ne suffit pas : lors de notre essai,
+     l'écriture est restée et la facture semblait toujours en cours de paiement.
+  3. Écrivez une note sur la police : date du rejet, numéro du chèque, date de la mise en demeure.
+  4. Prévenez le responsable du portefeuille.
+  Ne supprimez pas la facture et n'en créez pas une seconde. La prime est la même, elle attend simplement un
+  vrai paiement.
+  ## À vous de jouer
+  Un client doit 180 000 FCFA pour sa police. Il présente un chèque de 100 000 FCFA et 60 000 FCFA en espèces.
+  Combien de paiements créez-vous ? Dans quels journaux ? Que dit la facture ensuite ? La police passe-t-elle
+  en vigueur ?
+
+  La correction : **deux** paiements, car il y a deux moyens. Un de 100 000 dans le journal de banque, avec le
+  numéro du chèque en mémo ; un de 60 000 dans le journal Espèces. Total : 160 000 FCFA. La facture est
+  **Partiellement réglé** avec 180 000 − 160 000 = **20 000 FCFA** de montant dû. La police reste à l'état
+  **Proposition**. Vous remettez deux reçus, et vous dites clairement que 20 000 FCFA restent à payer.
+  ## Bonne pratique : contrôler la caisse chaque soir
+  Chaque soir, comparez l'argent du tiroir avec les paiements en espèces du jour, puis faites signer le
+  résultat. La raison : un écart se retrouve en cinq minutes le jour même, parce que chacun se souvient des
+  clients. Une semaine plus tard, il ne se retrouve plus.
+  ## Erreur à éviter : choisir le mauvais journal
+  Par habitude, l'agent laisse le journal **Banque** pour un paiement en espèces. Symptôme : la facture est
+  réglée, le reçu est imprimé, mais le soir la caisse a 126 000 FCFA de trop, et la banque attend un virement
+  qui n'arrivera jamais. Correctif : relisez le journal avant de valider ; en cas d'erreur, faites corriger le
+  paiement par le comptable, sans encaisser une seconde fois.
+  ## Au client : comment lui expliquer
+  « Voici votre reçu. Il indique votre facture, le montant que vous venez de payer et ce qu'il reste.
+  Gardez-le. Votre contrat prend effet quand toute la prime est réglée. Pour un chèque, nous vous confirmerons
+  dès que la banque l'aura encaissé. »
+  ## À retenir
+  - Facture, paiement, reçu : trois documents reliés, enregistrés le même jour.
+  - Un moyen de paiement, un journal ; deux moyens, deux paiements.
+  - Le reçu s'imprime depuis le paiement et montre le montant encore dû.
+  - Un paiement partiel laisse la facture ouverte et ne met pas la police en vigueur.
+  - Une transaction mobile money se vérifie sur le compte de la compagnie.
+  - Un chèque impayé rend la prime due à nouveau.
+questions:
+  - id: q1
+    enonce: "Un client paie sa prime moitié en espèces, moitié par mobile money. Comment l'enregistrez-vous ?"
+    choix:
+      - "Un seul paiement dans la banque"
+      - "Une note sur la police"
+      - "Deux paiements, chacun dans son journal"
+      - "Deux factures"
+    reponse: 2
+    explication: "Chaque journal doit refléter l'argent réellement reçu. Un seul paiement fausserait la caisse et le compte mobile money."
+  - id: q2
+    enonce: "Un client doit 75 000 FCFA et verse 45 000 FCFA. Que choisissez-vous pour l'écart de règlement ?"
+    choix:
+      - "Laisser ouvert : 30 000 FCFA restent dus"
+      - "Marquer comme entièrement payé"
+      - "Baisser le prix de la facture"
+      - "Créer un avoir de 30 000 FCFA"
+    reponse: 0
+    explication: "75 000 − 45 000 = 30 000. Le client les doit toujours : la facture doit rester partiellement réglée."
+  - id: q3
+    enonce: "Un client montre sur son téléphone la capture d'une transaction mobile money. Que faites-vous avant d'enregistrer ?"
+    choix:
+      - "J'enregistre et je remets le reçu"
+      - "Je refuse le mobile money"
+      - "Je photographie l'écran, cela suffit"
+      - "Je vérifie la référence sur le compte de la compagnie"
+    reponse: 3
+    explication: "La capture prouve ce que le client affirme avoir envoyé, pas ce que la compagnie a reçu."
+  - id: q4
+    enonce: "Pourquoi enregistrer le paiement depuis la facture plutôt qu'à part ?"
+    choix:
+      - "Parce qu'Odoo interdit les autres paiements"
+      - "Parce qu'il est ainsi relié à la bonne prime et réduit son montant dû"
+      - "Parce que cela évite d'imprimer un reçu"
+      - "Parce que la police se met alors en vigueur toute seule"
+    reponse: 1
+    explication: "Sans ce lien, l'argent est chez vous, mais la prime reste affichée comme due."
+  - id: q5
+    enonce: "Un chèque de prime revient impayé. Que devient la facture ?"
+    choix:
+      - "Elle est supprimée"
+      - "Elle reste payée, puisque le reçu a été remis"
+      - "Elle doit redevenir due, et la suite se décide avec le responsable"
+      - "Elle est remplacée par une nouvelle facture"
+    reponse: 2
+    explication: "La prime n'a pas été encaissée. Le comptable corrige le paiement et la même facture attend un vrai règlement."

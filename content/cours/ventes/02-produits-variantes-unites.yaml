@@ -1,6 +1,7 @@
 id: ventes-02
 module: ventes
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Produits, variantes et unités de mesure
 duree_minutes: 25
@@ -71,7 +72,7 @@ contenu: |
 
   ## Prix de vente, coût et taxes
   - **Prix de vente** : prix hors taxes par unité du produit, avant liste de prix.
-  - **Coût** : base de calcul de la marge (leçon 8) ; il est réservé aux utilisateurs internes.
+  - **Coût** : base de calcul de la marge (leçon « Droits, marges et multi-devises ») ; il est réservé aux utilisateurs internes.
   - **Taxes de vente** : par défaut la taxe de la société, ici la TVA 18 %. Elle est copiée sur chaque
     ligne de devis.
   - **Catégorie de produits** : elle porte le compte de revenus par défaut (701 Ventes de marchandises).

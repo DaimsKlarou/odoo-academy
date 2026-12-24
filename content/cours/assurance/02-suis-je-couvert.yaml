@@ -1,0 +1,180 @@
+id: assurance-02
+module: assurance
+niveau: debutant
+cible: Stg
+ordre: 2
+titre: "« Suis-je couvert ? » : répondre à un assuré en cinq vérifications"
+duree_minutes: 20
+xp: 30
+lab: assurance-deb-1
+contenu: |
+  ## Le besoin : une réponse juste, tout de suite
+  Le téléphone sonne chez La Pirogue Assurances. « Bonjour, ma cuisine a pris feu hier soir. Est-ce que je
+  suis couvert ? » La personne est inquiète. Elle attend une réponse claire.
+
+  Deux erreurs sont possibles. Dire oui trop vite : elle engage des travaux que personne ne remboursera. Dire
+  non trop vite : elle renonce à un droit qu'elle a payé. Dans les deux cas, la faute vient d'une vérification
+  sautée.
+
+  Ce chapitre vous donne cinq questions, toujours dans le même ordre. Vous ne modifiez rien et vous ne réglez
+  rien : vous cherchez, vous constatez, vous écrivez la réponse.
+  ## Le mécanisme : cinq questions, dans l'ordre
+  - **Qui ?** Trouver la bonne police pour la bonne personne.
+  - **Quand ?** Le jour du sinistre doit se situer entre la date d'effet et l'échéance.
+  - **Quel état ?** La police est-elle en vigueur ?
+  - **Payée ?** La prime de cette période est-elle réglée ?
+  - **Quelle garantie ?** Le risque fait-il partie du contrat, et la carence est-elle passée ?
+  Un seul « non » suffit pour que la réponse soit « non couvert » ou « à vérifier par un responsable ».
+  L'ordre compte : inutile de lire les garanties d'une police terminée depuis deux ans.
+
+  La quatrième question porte la règle que les assurés connaissent le moins : **pas de prime payée, pas de
+  garantie**. D'après l'article 13 du code CIMA, la prise d'effet du contrat est subordonnée au paiement de la
+  prime (à faire valider par un juriste). Signer ne suffit donc pas.
+
+  Le même article prévoit des exceptions, par exemple un délai pour certaines très grosses primes, et il ne
+  s'applique pas de la même façon à l'assurance vie. Ces cas ne se décident pas au téléphone : vous les
+  transmettez à un responsable.
+
+  Pour vous, la conséquence est pratique : **l'état affiché sur la police ne remplace pas le contrôle du
+  paiement**. Quelqu'un a pu laisser « En vigueur » alors que la prime du renouvellement n'est jamais arrivée.
+  ## Pas à pas : trouver la police
+  Dans l'application d'assurance sur mesure des labs :
+  1. Demandez le nom complet et, si possible, le numéro de police.
+  2. Ouvrez **Assurance › Polices** et tapez le nom dans la recherche, puis choisissez **Souscripteur**.
+  3. Rien ? La personne est peut-être assurée par son employeur ou par un parent. Ouvrez les filtres,
+     choisissez **Filtre personnalisé…**, prenez le champ **Assurés**, puis le nom de la personne.
+  4. Plusieurs polices ? Gardez celle dont les dates contiennent le jour du sinistre.
+  5. Ouvrez la police et vérifiez que le nom figure bien dans **Assurés**.
+  Une personne peut avoir une ancienne police résiliée et une nouvelle. Les deux portent son nom. Seules les
+  dates vous disent laquelle regarder.
+  ## Pas à pas : contrôler la prime
+  La prime est une facture client. Elle se lit donc dans la comptabilité, même si le contrat est dans une
+  autre application.
+  1. Ouvrez la facturation, puis **Clients › Factures**.
+  2. Cherchez le nom du **souscripteur** : c'est lui qui paie, pas toujours l'assuré.
+  3. Lisez le libellé : il indique la police et la période couverte. Prenez la facture de la période du
+     sinistre, pas celle de l'an dernier.
+  4. Regardez l'état du paiement. **Payé** : la prime est réglée. **Non payé** : rien n'est arrivé.
+     **Partiellement réglé** : une partie seulement. **En cours de paiement** : un paiement est noté, mais la
+     banque ne l'a pas encore confirmé ; demandez à votre responsable.
+  5. Si la prime n'est pas soldée, notez le **Montant dû**.
+  Une prime payée à moitié n'est pas une prime payée. Dites-le simplement et laissez le responsable décider de
+  la suite.
+  ## Pas à pas : lire la garantie
+  1. Depuis la police, ouvrez le **Produit**.
+  2. Lisez la liste des garanties. Le risque de l'appelant y figure-t-il, sous ce nom ou sous un nom proche ?
+  3. Lisez le **taux**, la **franchise** et le **plafond**. Un plafond à 0 veut dire « aucun plafond » dans
+     cette application.
+  4. Lisez le **délai de carence**. S'il vaut 60 jours, ajoutez 60 jours à la date d'effet : c'est le premier
+     jour couvert, si les conditions du produit comptent ainsi.
+  5. Lisez enfin les **Conditions** : elles précisent la façon de compter.
+  Si le risque n'est pas dans la liste, la réponse est non, même quand tout le reste est en ordre.
+  ## Exemple chiffré : la cuisine de M. Yao
+  Nous sommes le 20 mai 2026. M. Yao signale un feu survenu le 19 mai. Sa police habitation court du 1er
+  février 2026 au 31 janvier 2027. Elle est en vigueur. La facture de 95 000 FCFA pour cette période est
+  payée. La garantie Incendie figure au produit : taux de 100 %, franchise de 50 000 FCFA, plafond de 10 000
+  000 FCFA, carence de 30 jours.
+  - Période : le 19 mai est entre le 1er février et le 31 janvier. Oui.
+  - Carence : 1er février + 30 jours = 3 mars. Le 19 mai est après. Oui.
+  - Prime : 95 000 FCFA payés sur 95 000. Oui.
+  - Garantie : incendie, incluse. Oui.
+  Réponse : M. Yao est couvert, et 50 000 FCFA resteront à sa charge. Le montant exact de l'indemnité sera
+  fixé plus tard, après examen des dégâts. Ne l'annoncez pas.
+  ## Écrire la réponse dans une note
+  Une réponse donnée au téléphone et jamais écrite n'existe pas. Sur la fiche de la police, à côté de
+  l'historique, cliquez sur **Note**. Une note reste interne : elle n'est pas envoyée au client, contrairement
+  au bouton **Envoyer message**.
+
+  Un modèle en trois lignes suffit :
+  - Réponse : OUI ou NON.
+  - Motif : la vérification qui a tranché.
+  - À retenir : le montant ou la date dont l'assuré a besoin.
+  Pour M. Yao : « Réponse : OUI. Motif : garantie Incendie, prime payée. À retenir : 50 000 FCFA à sa charge.
+  » Le collègue qui prendra l'appel suivant gagnera dix minutes.
+  ## À qui peut-on répondre ?
+  Un contrat contient des informations privées. Avant de parler, assurez-vous que l'appelant est bien le
+  souscripteur ou l'assuré, selon les questions que votre service a prévues.
+
+  Un employeur paie l'assurance santé de ses salariés. Cela ne lui donne pas le droit de connaître leurs
+  soins. S'il demande « Pourquoi Mme Untel est-elle allée à la clinique ? », répondez avec courtoisie que vous
+  ne pouvez pas donner cette information, puis prévenez votre responsable. Les règles précises sont à valider
+  avec un juriste.
+
+  Vous n'avez pas non plus à demander un diagnostic. Le nom de la garantie concernée suffit : consultation,
+  optique, hospitalisation.
+  ## À vous de jouer
+  Mme Dali appelle le 10 avril 2026. On lui a volé sa moto le 8 avril. Sa police court du 15 mars 2026 au 14
+  mars 2027 et s'affiche « En vigueur ». Le produit contient la garantie Vol, avec une carence de 15 jours. La
+  facture de la période, 72 000 FCFA, est « Partiellement réglé », avec un montant dû de 32 000 FCFA. Que
+  répondez-vous ?
+
+  La correction : la période est bonne. La carence est passée : 15 mars + 15 jours = 30 mars. La garantie
+  existe. Mais la prime n'est pas entièrement payée : elle a versé 72 000 − 32 000 = 40 000 FCFA. La réponse
+  préparée est donc « NON, prime de la période non soldée, 32 000 FCFA à verser ». Vous la transmettez au
+  responsable, sans promettre qu'un paiement fait aujourd'hui couvrira un vol d'avant-hier.
+  ## Bonne pratique : annoncer la suite, pas seulement le résultat
+  Un « non » sec laisse l'assuré sans solution. Ajoutez toujours l'étape suivante : le montant à régler, la
+  date à partir de laquelle la garantie jouera, ou le nom de la personne qui le rappellera. La raison :
+  l'appelant veut savoir quoi faire maintenant.
+  ## Erreur à éviter : se fier au mot « En vigueur »
+  Symptôme : vous dites oui, le client avance les frais, puis le service sinistres refuse parce que la prime
+  n'était pas payée. Le client a votre parole et la compagnie a un litige. Correctif : ouvrez la facture de la
+  période à chaque fois, même si la fiche semble parfaite. Si l'état et le paiement se contredisent,
+  signalez-le sans rien corriger.
+  ## Au client : comment lui expliquer
+  « J'ai vérifié votre contrat. Il est à jour jusqu'au 31 janvier, votre prime est payée et l'incendie fait
+  partie de vos garanties. Vous êtes donc couvert. 50 000 FCFA resteront à votre charge. Un collègue examinera
+  les dégâts avant de fixer le montant. »
+  ## À retenir
+  - Cinq questions dans l'ordre : qui, quand, quel état, prime payée, quelle garantie.
+  - Sans prime payée, pas de garantie en règle générale ; les exceptions vont au responsable.
+  - L'état de la police ne prouve pas le paiement : ouvrez la facture de la période.
+  - Un salarié se cherche parmi les assurés, pas parmi les souscripteurs.
+  - La réponse s'écrit dans une note, avec le motif et le chiffre utile.
+  - On ne donne pas les soins d'un assuré à son employeur.
+questions:
+  - id: q1
+    enonce: "La police est « En vigueur », la garantie est incluse, mais la facture de la période est « Non payé ». Que préparez-vous comme réponse ?"
+    choix:
+      - "Couvert, puisque la police est en vigueur"
+      - "Couvert à moitié"
+      - "Non couvert en l'état : la prime de la période n'est pas réglée, je préviens un responsable"
+      - "Je passe la facture à « Payé » pour l'aider"
+    reponse: 2
+    explication: "La garantie dépend du paiement de la prime. L'état de la fiche peut être en retard sur la réalité, et vous ne modifiez rien."
+  - id: q2
+    enonce: "Date d'effet : 1er juin. Délai de carence : 45 jours, à ajouter à la date d'effet. Quel est le premier jour couvert ?"
+    choix:
+      - "Le 16 juillet"
+      - "Le 1er juin"
+      - "Le 15 juin"
+      - "Le 1er août"
+    reponse: 0
+    explication: "Juin a 30 jours : 1er juin + 30 jours = 1er juillet, + 15 jours = 16 juillet."
+  - id: q3
+    enonce: "Une salariée assurée par son employeur n'apparaît pas dans la recherche par souscripteur. Que faites-vous ?"
+    choix:
+      - "Je réponds qu'elle n'est pas assurée"
+      - "Je crée une police à son nom"
+      - "Je lui demande de rappeler demain"
+      - "Je filtre les polices sur le champ Assurés avec son nom"
+    reponse: 3
+    explication: "Le souscripteur est l'employeur. La salariée figure dans les assurés de sa police."
+  - id: q4
+    enonce: "Un assuré a deux polices auto : l'une du 01/03/2025 au 28/02/2026, l'autre du 01/03/2026 au 28/02/2027. L'accident date du 5 mars 2026. Laquelle regardez-vous ?"
+    choix:
+      - "La première, car elle est plus ancienne"
+      - "La seconde, car ses dates contiennent le jour de l'accident"
+      - "Les deux, et on additionne les plafonds"
+      - "Celle dont la prime est la plus basse"
+    reponse: 1
+    explication: "C'est la date du sinistre qui désigne la police, pas la date de l'appel ni l'ancienneté."
+  - id: q5
+    enonce: "Où écrivez-vous la réponse préparée pour vos collègues ?"
+    choix:
+      - "Dans un message envoyé au client avec le motif interne"
+      - "Sur une feuille près du téléphone"
+      - "Dans une note sur la police"
+      - "Dans le nom du contact"
+    reponse: 2
+    explication: "La note est interne et reste attachée au contrat : tout collègue la retrouve."

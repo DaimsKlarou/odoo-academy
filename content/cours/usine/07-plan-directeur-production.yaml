@@ -1,0 +1,170 @@
+id: usine-07
+module: usine
+niveau: intermediaire
+cible: Conf
+ordre: 7
+titre: "Plan directeur de production : décider les quantités mois par mois"
+duree_minutes: 30
+xp: 45
+lab: usine-int-1
+contenu: |
+  ## Le besoin : produire avant d'avoir les commandes
+  Nectars de Bingerville vend des jus en cartons. En janvier, la demande bondit. L'usine le sait chaque année,
+  et chaque année elle manque de bouteilles : le fournisseur livre en cinq semaines.
+
+  Attendre les commandes ne marche pas ici. Il faut **prévoir**, décider des quantités par mois, et commander
+  les composants à l'avance. C'est le rôle du **Programme directeur de production**, le PDP. C'est une
+  fonction **Enterprise**.
+
+  Le PDP ne devine rien. Il transforme vos prévisions en propositions de fabrication et d'achat.
+  ## Le mécanisme : une soustraction par période
+  Pour chaque article et chaque période, Odoo calcule :
+
+  **à réapprovisionner = stock de sécurité + demande prévue + demande indirecte - inventaire de départ**
+
+  Si le résultat est négatif, il propose zéro. Le **stock prévu** en fin de période devient l'inventaire de
+  départ de la suivante. Une erreur sur le premier mois se propage donc à toute la ligne.
+
+  Trois notions à distinguer :
+  - **Demande prévue** : votre hypothèse, saisie à la main ;
+  - **Demande indirecte** : ce que les autres articles du plan consommeront ;
+  - **Demande réelle** : les commandes confirmées, à comparer avec la prévision.
+  ## Configuration pas à pas
+  1. *Fabrication › Configuration › Paramètres*, bloc **Planification** : cochez **Programme directeur de
+     production**.
+  2. Choisissez la **plage horaire par défaut** : mensuelle pour décider, hebdomadaire pour exécuter. Fixez le
+     nombre de périodes affichées.
+  3. *Fabrication › Planification › PDP › Programme directeur de production*, puis **Ajouter un produit**.
+  4. Choisissez l'article et sa **nomenclature**. Odoo ajoute alors ses composants en demande indirecte.
+  5. Fixez le **Stock de sécurité** et le **Minimum à réapprovisionner**.
+  6. Choisissez comment **déclencher le réassort** : *Manuelle*, *Automatique* ou *Jamais*.
+  7. Dans l'affichage, activez la **demande réelle** à côté de la prévision.
+  Seul le rôle **Fabrication / Administrateur** voit ce menu. C'est logique : une case modifiée ici peut
+  commander des tonnes.
+  ## Exemple chiffré : trois mois de jus
+  Stock de départ : 300 cartons. Stock de sécurité : 200. Prévisions : décembre 900, janvier 1 100, février 1
+  000.
+  - Décembre : 200 + 900 - 300 = **800** à fabriquer. Stock prévu : 200 ;
+  - janvier : 200 + 1 100 - 200 = **1 100**. Stock prévu : 200 ;
+  - février : 200 + 1 000 - 200 = **1 000**. Stock prévu : 200.
+  Un carton contient 12 bouteilles. La ligne des bouteilles se remplit toute seule en demande indirecte : 9
+  600 en décembre, 13 200 en janvier et 12 000 en février. Voilà le chiffre à donner au fournisseur, avec cinq
+  semaines d'avance.
+
+  Si 9 600 bouteilles sont déjà en stock, décembre est couvert et la commande de janvier part maintenant.
+  ## Lancer, ou forcer une quantité
+  Le bouton **Commande**, sur la ligne d'un article, lance la **première** période qui en a besoin. Il ne
+  lance pas toute l'année.
+  - Article fabriqué : Odoo crée un ordre de fabrication.
+  - Article acheté : il crée ou complète une demande de prix.
+  La couleur de la case vous parle : **vert**, à lancer maintenant ; **orange**, le réapprovisionnement en
+  cours est trop faible ; **rouge**, il est trop élevé. Après une hausse de la prévision, une case déjà lancée
+  passe à l'orange : le plan attend votre décision.
+
+  Avec *Automatique*, une tâche planifiée lance ce qui doit l'être selon les délais.
+
+  Vous pouvez aussi écrire votre propre chiffre dans la ligne **À réapprovisionner** : un lot complet, une
+  promotion, une fermeture annuelle le justifient. Une petite croix permet de revenir au calcul d'Odoo.
+  Attention : une case forcée ne suit plus la prévision. Si la demande change, elle ne bougera pas. Notez donc
+  la raison.
+  ## La limite à connaître : le PDP ignore la capacité
+  Le PDP ne regarde **ni les machines, ni les équipes**. Il proposera 1 100 cartons en janvier même si l'usine
+  ne peut en remplir que 1 000. Le croisement est votre travail.
+
+  L'embouteillage demande 8 minutes par carton, avec 90 % de disponibilité. Le poste est ouvert 160 heures par
+  mois.
+  - Décembre : 800 × 8 ÷ 60 ÷ 0,9 = 118,5 h, soit 74 % ;
+  - janvier : 1 100 × 8 ÷ 60 ÷ 0,9 = 163 h, soit **102 %** ;
+  - février : 1 000 × 8 ÷ 60 ÷ 0,9 = 148,1 h, soit 93 %.
+  Janvier ne passe pas, alors que décembre a de la place. Forcez **900** en décembre : 133,3 h, soit 83 %. Le
+  stock prévu monte à 300 et janvier redescend à **1 000**, soit 148,1 h. La production est **lissée**, sans
+  une heure supplémentaire.
+
+  Vérifiez ensuite les personnes, avec le même calcul que pour une semaine.
+  ## Le cycle mensuel
+  1. **Semaine 1** : le commercial met à jour les prévisions des trois prochains mois.
+  2. **Semaine 2** : le responsable de production relit les propositions et contrôle la capacité.
+  3. **Réunion** : trente minutes, trois décisions au plus. On tranche les mois au-dessus de 100 %.
+  4. **Lancement** : on clique sur Commande pour les périodes décidées.
+  5. **Fin de mois** : on compare la demande réelle à la prévision, article par article.
+  Le dernier point est celui qu'on saute. Sans lui, la prévision ne s'améliore jamais. Odoo peut suggérer une
+  demande à partir de l'historique, avec un pourcentage de hausse : c'est un point de départ, pas une réponse.
+  ## Cas particuliers
+  - **Article à min-max** : ne pilotez pas le même article avec une règle de réapprovisionnement **et** avec
+    le PDP. Deux méthodes peuvent commander deux fois.
+  - **Produit nouveau** : sans historique, écrivez l'hypothèse et sa source, puis révisez-la chaque semaine.
+  - **Fabrication à la commande** : le PDP n'apporte rien. La commande client déclenche déjà l'ordre.
+  - **Composant commun** : la même bouteille sert à trois jus. Ajoutez les trois au plan, sinon la demande
+    indirecte est incomplète.
+  ## À vous de jouer
+  Un article a 50 unités en stock, un stock de sécurité de 80 et des prévisions de 400 puis 500. Le poste peut
+  en produire 450 par mois. Que propose Odoo, et que décidez-vous ?
+
+  La correction : premier mois, 80 + 400 - 50 = **430**. Second mois, 80 + 500 - 80 = **500**, donc 50 de trop
+  pour le poste. Forcez 450 le premier mois : le stock prévu passe à 100 et le second mois demande 480. Il en
+  manque encore 30. Deux choix honnêtes : descendre le stock de sécurité à 50 ce mois-là, ou commencer plus
+  tôt. La décision revient au client.
+  ## Bonne pratique : dix articles, pas trois cents
+  Mettez dans le plan les articles qui font le chiffre d'affaires ou qui ont un long délai. Les autres se
+  gèrent par des règles min-max. La raison : quelqu'un doit relire chaque ligne tous les mois. À trois cents
+  lignes, personne ne lit et tout le monde clique.
+  ## Erreur à éviter : passer en Automatique le premier mois
+  Les prévisions contiennent un zéro de trop. En *Automatique*, la demande de prix du fournisseur part avec.
+  Symptôme : 120 000 bouteilles commandées au lieu de 12 000. Correctif : restez en *Manuelle* pendant deux ou
+  trois cycles, le temps de vérifier unités, délais et nomenclatures.
+  ## Au client : comment lui expliquer
+  « Vous dites combien vous pensez vendre, mois par mois. Odoo en déduit ce qu'il faut fabriquer et acheter,
+  en gardant votre réserve. Il ne sait pas si vos machines suivront : nous le vérifions ensemble une fois par
+  mois. Vous gardez la main sur chaque chiffre. »
+  ## À retenir
+  - À réapprovisionner = stock de sécurité + demandes - inventaire de départ.
+  - La nomenclature entraîne la demande indirecte des composants.
+  - Le bouton Commande lance la première période à couvrir.
+  - Le PDP ignore machines et équipes : croisez-le avec le plan de charge.
+  - Une seule méthode de réapprovisionnement par article.
+questions:
+  - id: q1
+    enonce: "Stock 300, stock de sécurité 200, prévision 900. Que propose le programme directeur pour cette période ?"
+    choix:
+      - "600"
+      - "900"
+      - "1 100"
+      - "800"
+    reponse: 3
+    explication: "200 + 900 - 300 = 800. Il reste alors 200 cartons en fin de période."
+  - id: q2
+    enonce: "Le plan propose 1 100 cartons en janvier, mais l'usine ne peut en produire que 1 000. Décembre a de la place. Que faites-vous ?"
+    choix:
+      - "Vous forcez une quantité plus élevée en décembre pour lisser"
+      - "Vous lancez 1 100 : Odoo a vérifié la capacité"
+      - "Vous supprimez le stock de sécurité pour toute l'année"
+      - "Vous passez en Automatique"
+    reponse: 0
+    explication: "Le programme directeur ignore la capacité. Produire plus tôt réduit la proposition du mois suivant."
+  - id: q3
+    enonce: "Vous ajoutez un jus au plan avec sa nomenclature. Pourquoi une ligne « bouteille » apparaît-elle ?"
+    choix:
+      - "C'est une erreur à supprimer"
+      - "La bouteille est en rupture"
+      - "Odoo ajoute les composants pour suivre leur demande indirecte"
+      - "La bouteille est vendue seule"
+    reponse: 2
+    explication: "La demande indirecte des bouteilles vient des quantités de jus à fabriquer."
+  - id: q4
+    enonce: "Un article est géré à la fois par une règle min-max et par le programme directeur. Quel est le risque ?"
+    choix:
+      - "Le stock est bloqué"
+      - "Les deux méthodes commandent, et l'article arrive en double"
+      - "La nomenclature est supprimée"
+      - "Aucun risque"
+    reponse: 1
+    explication: "Chaque article doit suivre une seule méthode de réapprovisionnement."
+  - id: q5
+    enonce: "Pour un premier mois d'utilisation, quel déclenchement conseillez-vous ?"
+    choix:
+      - "Automatique, pour gagner du temps"
+      - "Jamais, pour tous les articles"
+      - "Manuelle, le temps de fiabiliser prévisions, unités et délais"
+      - "Peu importe"
+    reponse: 2
+    explication: "En automatique, une erreur de saisie part directement chez le fournisseur ou à l'atelier."

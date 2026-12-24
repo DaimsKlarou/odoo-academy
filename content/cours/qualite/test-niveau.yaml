@@ -1,0 +1,204 @@
+module: qualite
+niveau: debutant
+cible: Jr
+questions:
+  - id: v01
+    cible: Stg
+    enonce: "Quelle est la différence entre un point de contrôle et un contrôle qualité ?"
+    choix:
+      - "Aucune, ce sont deux noms pour la même chose"
+      - "Le point est la règle, le contrôle est son application à une opération"
+      - "Le point sert aux achats, le contrôle sert aux ventes"
+      - "Le contrôle est la règle, le point est le résultat"
+    reponse: 1
+    explication: "Un seul point peut créer des centaines de contrôles, un ou plusieurs par opération."
+  - id: v01b
+    cible: Stg
+    enonce: "Dans quelle version d'Odoo trouve-t-on l'application Qualité ?"
+    choix:
+      - "Enterprise"
+      - "Community"
+      - "Les deux, sans différence"
+      - "Aucune, il faut un module externe"
+    reponse: 0
+    explication: "Qualité est une application Enterprise."
+  - id: v01c
+    cible: Stg
+    enonce: "Vous réceptionnez 1 000 bouchons et 30 sont cassés. Quel est le taux de défaut ?"
+    choix:
+      - "0,3 %"
+      - "30 %"
+      - "33 %"
+      - "3 %"
+    reponse: 3
+    explication: "30 ÷ 1 000 = 0,03, soit 3 %."
+  - id: v01d
+    cible: Stg
+    enonce: "À quoi sert une alerte qualité ?"
+    choix:
+      - "À bloquer un fournisseur dans Odoo"
+      - "À remplacer le bon de réception"
+      - "À suivre un problème jusqu'à sa solution"
+      - "À calculer le prix de revient"
+    reponse: 2
+    explication: "Le contrôle répond à une question. L'alerte organise le traitement du problème."
+  - id: v01e
+    cible: Stg
+    enonce: "Pourquoi créer l'alerte depuis le contrôle en échec ?"
+    choix:
+      - "Elle garde le lien avec le contrôle, le produit et l'opération"
+      - "Elle est automatiquement résolue"
+      - "Elle est envoyée au fournisseur sans autre geste"
+      - "Elle annule la réception"
+    reponse: 0
+    explication: "Le lien évite de ressaisir l'information et permet de retrouver l'origine du défaut."
+  - id: v01f
+    cible: Stg
+    enonce: "Un contrôle demande une mesure. Que faites-vous ?"
+    choix:
+      - "Vous écrivez la valeur idéale affichée dans la consigne"
+      - "Vous choisissez « Échec » par prudence"
+      - "Vous mesurez, puis vous saisissez la valeur lue"
+      - "Vous laissez la case vide et vous validez"
+    reponse: 2
+    explication: "Odoo compare la valeur saisie aux limites. Seule la valeur lue a un sens."
+  - id: v01g
+    cible: Stg
+    enonce: "Un contrôle est en échec, mais aucun emplacement de défaillance n'était prévu. Où va la marchandise si l'on valide ?"
+    choix:
+      - "En Quarantaine, automatiquement"
+      - "À la destination normale, avec le reste du stock"
+      - "Chez le fournisseur"
+      - "Nulle part, la validation est impossible"
+    reponse: 1
+    explication: "Sans emplacement prévu, l'échec est enregistré, mais la marchandise suit son chemin habituel."
+  - id: v01h
+    cible: Stg
+    enonce: "Où retrouver la liste de tous les contrôles, toutes opérations confondues ?"
+    choix:
+      - "Inventaire › Configuration › Entrepôts"
+      - "Achats › Commandes"
+      - "Qualité › Configuration › Équipes qualité"
+      - "Qualité › Contrôle qualité › Contrôles qualité"
+    reponse: 3
+    explication: "Ce menu réunit les contrôles faits et à faire."
+  - id: v02
+    cible: Jr
+    enonce: "Une réception a 2 articles, dont un en 3 lots sur 3 lignes. Combien de contrôles crée un point « par quantité » sans filtre d'article ?"
+    choix:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    reponse: 3
+    explication: "Un contrôle par ligne de quantité : 1 pour le premier article et 3 pour le second."
+  - id: v02b
+    cible: Jr
+    enonce: "Quel niveau de contrôle permet de refuser 30 unités sur 500 dans une réception ?"
+    choix:
+      - "Par opération"
+      - "Par quantité"
+      - "Par produit"
+      - "Aucun"
+    reponse: 1
+    explication: "Le contrôle par quantité demande la quantité en échec et sépare les deux parties."
+  - id: v02c
+    cible: Jr
+    enonce: "Que signifie une fréquence « Aléatoirement, 20 % » ?"
+    choix:
+      - "Un contrôle toutes les cinq opérations, exactement"
+      - "20 % de chaque livraison sont contrôlés"
+      - "À chaque opération, Odoo tire au sort avec une chance sur cinq"
+      - "Le contrôle a lieu un jour sur cinq"
+    reponse: 2
+    explication: "Le tirage est indépendant à chaque fois. Le nombre exact varie."
+  - id: v02d
+    cible: Jr
+    enonce: "Un point de mesure a pour limites 48 et 52. Quelle valeur échoue ?"
+    choix:
+      - "47,9"
+      - "48"
+      - "50"
+      - "52"
+    reponse: 0
+    explication: "Les limites sont incluses : 48 et 52 réussissent, 47,9 est en dessous."
+  - id: v02e
+    cible: Jr
+    enonce: "Vous voulez qu'un arrivage refusé parte en Quarantaine. Que faut-il prévoir dans le point de contrôle ?"
+    choix:
+      - "Un message en cas d'échec"
+      - "Une fréquence « Tous »"
+      - "Une étiquette de qualité"
+      - "Un emplacement de défaillance"
+    reponse: 3
+    explication: "Sans cet emplacement, l'échec est noté mais la marchandise suit son chemin normal."
+  - id: v02f
+    cible: Jr
+    enonce: "Un ordre de fabrication doit vérifier l'épaisseur d'une pièce, en millimètres. Quel type de test choisir ?"
+    choix:
+      - "Instructions"
+      - "Mesure"
+      - "Prendre une photo"
+      - "Réussite - Échec"
+    reponse: 1
+    explication: "La mesure enregistre un chiffre, comparé aux limites, puis utile pour les moyennes."
+  - id: v02g
+    cible: Jr
+    enonce: "Le client veut un contrôle « par quantité » pendant la fabrication. Que lui répondez-vous ?"
+    choix:
+      - "C'est possible, avec la fréquence « Tous »"
+      - "C'est possible dans Odoo Community"
+      - "Odoo ne le permet pas : on choisit par opération ou par produit"
+      - "Il suffit de laisser le produit vide"
+    reponse: 2
+    explication: "Odoo refuse le contrôle par quantité pour les opérations de fabrication."
+  - id: v02h
+    cible: Jr
+    enonce: "Un point est réglé « une fois par semaine ». Aucune réception n'a lieu cette semaine. Que se passe-t-il ?"
+    choix:
+      - "Rien : le contrôle n'est créé qu'avec une opération"
+      - "Odoo crée un contrôle vide le vendredi"
+      - "Odoo envoie une alerte au responsable"
+      - "Le point s'archive"
+    reponse: 0
+    explication: "Un point réagit à une opération. Sans opération, il n'y a pas de contrôle."
+  - id: v03
+    cible: Conf
+    enonce: "Un défaut coûte 50 000 FCFA à chaque fois et revient six fois par an. L'action corrective coûte 120 000 FCFA. Quel argument est juste ?"
+    choix:
+      - "L'action est trop chère, car 120 000 dépasse 50 000"
+      - "Le défaut coûte 120 000 FCFA par an"
+      - "Le défaut coûte 300 000 FCFA par an : l'action est justifiée si elle est efficace"
+      - "Il faut attendre un septième défaut"
+    reponse: 2
+    explication: "6 × 50 000 = 300 000 FCFA. On compare avec le coût annuel, et on vérifie l'effet."
+  - id: v03b
+    cible: Conf
+    enonce: "Un lot douteux est déplacé vers un emplacement interne « Quarantaine » du même entrepôt. Que voit le commercial dans la quantité en stock de l'article ?"
+    choix:
+      - "Le lot a disparu du total"
+      - "Le lot est toujours compté dans le total"
+      - "La quantité devient négative"
+      - "L'article est archivé"
+    reponse: 1
+    explication: "La Quarantaine reste un emplacement interne de l'entrepôt. Il faut lire le détail par emplacement."
+  - id: v04
+    cible: RSI
+    enonce: "Un contrôle par quantité refuse 10 unités sur 200. Pourquoi le taux « par contrôle » trompe-t-il ?"
+    choix:
+      - "Odoo ne compte pas les contrôles partiels"
+      - "Odoo enregistre un échec et une réussite, soit 50 % des contrôles, pour 5 % des unités"
+      - "Odoo compte 200 contrôles"
+      - "Odoo compte dix échecs"
+    reponse: 1
+    explication: "L'échec partiel crée deux contrôles. Il faut préciser si le taux porte sur les contrôles ou sur les unités."
+  - id: v04b
+    cible: RSI
+    enonce: "Contrôler un fournisseur coûte 150 000 FCFA par an et évite un risque estimé à 40 000 FCFA, sans enjeu de sécurité. Quelle décision est cohérente ?"
+    choix:
+      - "Contrôler deux fois plus"
+      - "Arrêter tout suivi du fournisseur"
+      - "Changer de logiciel"
+      - "Réduire la fréquence et surveiller le taux"
+    reponse: 3
+    explication: "Le contrôle coûte plus que le risque évité. On réduit le rythme, sans perdre la mesure."

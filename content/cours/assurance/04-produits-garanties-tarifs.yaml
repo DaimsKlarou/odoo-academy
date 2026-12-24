@@ -1,0 +1,181 @@
+id: assurance-04
+module: assurance
+niveau: debutant
+cible: Jr
+ordre: 4
+titre: "Créer un produit d'assurance : garanties, limites et tarifs"
+duree_minutes: 25
+xp: 40
+lab: assurance-deb-2
+contenu: |
+  ## Le besoin : une plaquette à transformer en réglages
+  Prévoyance du Lac Vert lance une assurance santé pour les commerçants. Le service produits vous envoie une
+  plaquette de deux pages, bien écrite, avec des phrases comme « votre participation est limitée à 25 % » et «
+  garantie complète après trois mois ».
+
+  Votre travail de consultant junior est de transformer ces phrases en champs exacts. Un gestionnaire
+  calculera plus tard des centaines de remboursements avec vos chiffres. Une phrase mal lue aujourd'hui
+  devient une erreur répétée à chaque dossier.
+
+  Vous devez aussi permettre de vendre ce produit, avec plusieurs rythmes de paiement. C'est là qu'intervient
+  l'application Abonnements d'Odoo, disponible en version Enterprise.
+  ## Le mécanisme : deux fiches pour un seul produit
+  Odoo n'a pas d'application d'assurance. Dans les labs, nous utilisons une petite application d'assurance sur
+  mesure. Un produit d'assurance y vit donc en deux endroits.
+  - **Le produit d'assurance**, dans l'application sur mesure, dit ce qui est couvert : la branche, les
+    garanties, les limites, les conditions.
+  - **L'article**, dans Odoo standard, dit combien le client paie et à quel rythme.
+  Le champ **Article facturé** relie les deux. La raison de cette séparation est simple : le service sinistres
+  a besoin des garanties et jamais du prix, alors que la comptabilité a besoin du prix et jamais des
+  garanties.
+
+  Le chapitre « Plans récurrents, produits et périodicité » du module Abonnements détaille la partie tarif.
+  Ici, nous l'appliquons à l'assurance.
+  ## Lire une garantie : cinq informations
+  - **Le nom** : celui de la plaquette, sans l'inventer. Les assurés et les gestionnaires doivent lire le même
+    mot.
+  - **Le taux pris en charge** : la part payée par la compagnie, en pourcentage.
+  - **La franchise** : un montant qui reste à la charge de l'assuré.
+  - **Le plafond** : la somme maximale versée. Dans cette application, 0 veut dire « aucun plafond ».
+  - **Le délai de carence** : un nombre de jours d'attente après la date d'effet.
+  La franchise, la carence et le plafond sont des choix du contrat. Ne cherchez pas une valeur « légale » par
+  défaut : demandez au service produits, par écrit. Les garanties obligatoires, notamment en automobile, sont
+  à valider avec un juriste.
+  ## Traduire une phrase en chiffre
+  Le piège le plus courant est la **participation du client**. La plaquette parle de ce que le client garde.
+  Le champ demande ce que la compagnie paie.
+  - « Participation de 25 % » : ticket modérateur de 25 %, donc taux pris en charge de 100 − 25 = **75 %**.
+  - « Remboursé à 80 % » : taux de **80 %**, sans calcul.
+  - « 15 000 FCFA à votre charge à chaque sinistre » : franchise de **15 000**, et le taux ne change pas.
+  - « Sans limite » : plafond à **0**.
+  - « Dès le premier jour » : carence à **0**.
+  « Après trois mois » mérite une question. Trois mois et 90 jours ne tombent pas toujours le même jour.
+  Faites confirmer un nombre de jours et la façon de compter, puis écrivez-les dans les conditions.
+  ## Pas à pas : préparer les périodicités
+  Odoo appelle **plan récurrent** le rythme de facturation. Les plans Mensuel et Annuel existent dès
+  l'installation.
+  1. Ouvrez **Abonnements › Configuration › Plans récurrents**.
+  2. Vérifiez ce qui existe déjà : deux plans identiques sèment la confusion.
+  3. Cliquez sur **Nouveau** et nommez le plan, par exemple **Trimestriel**.
+  4. Dans **Période de facturation**, saisissez 3 et choisissez **Mois**. Un semestre se saisit 6 mois.
+  5. Relisez **Résiliation automatique**. La valeur proposée est de 15 jours : un abonnement impayé peut être
+     fermé tout seul après ce délai. En assurance, cette valeur est une décision de la direction. Faites-la
+     confirmer.
+  6. Ne cochez rien dans **Self-service** sans accord : vous laisseriez le client résilier seul depuis son
+     espace.
+  ## Pas à pas : créer l'article et ses prix
+  1. Ouvrez **Abonnements › Produits › Produits** et cliquez sur **Nouveau**.
+  2. Nommez l'article d'après le produit, par exemple « Prime Santé Commerçant ».
+  3. Vérifiez que la case **Abonnements** est cochée et que le type est **Service**.
+  4. Contrôlez **Taxes de vente**. Odoo y met la taxe par défaut de la société. La taxe applicable aux
+     contrats d'assurance est à valider avec l'expert-comptable : ne laissez pas la TVA par habitude, et ne la
+     retirez pas de votre propre chef.
+  5. Dans l'onglet **Tarifs récurrents**, ajoutez une ligne par rythme : le plan récurrent, puis le prix de
+     **cette période**.
+  6. Enregistrez.
+  Le prix d'une ligne trimestrielle est celui du trimestre entier, pas celui d'un mois. Si aucun tarif
+  n'existe pour un plan, le vendeur n'aura pas le bon prix sur son devis.
+  ## Pas à pas : créer le produit d'assurance
+  1. Ouvrez **Assurance › Produits** et cliquez sur **Nouveau**.
+  2. Saisissez le nom et la **Branche** : Automobile, Santé, Habitation ou Vie.
+  3. Choisissez l'**Article facturé** que vous venez de créer.
+  4. Dans **Conditions**, écrivez ce que les chiffres ne disent pas : « Plafond par assuré et par année », «
+     Le premier jour couvert est la date d'effet plus le délai ».
+  5. En bas, ajoutez une ligne par garantie avec ses cinq informations.
+  6. Enregistrez, puis relisez l'écran à côté de la plaquette, ligne par ligne.
+  Un plafond sans précision est inutilisable. 200 000 FCFA par visite, par an ou pour toute la famille, ce
+  sont trois produits très différents.
+  ## Exemple chiffré : l'offre Santé Commerçant
+  La plaquette annonce 18 000 FCFA par mois, 52 500 FCFA par trimestre ou 200 000 FCFA par an. Comparons sur
+  une année.
+  - Au mois : 18 000 × 12 = 216 000 FCFA.
+  - Au trimestre : 52 500 × 4 = 210 000 FCFA.
+  - À l'année : 200 000 FCFA.
+  Le client qui paie au mois verse 16 000 FCFA de plus que celui qui paie en une fois, soit 8 % de 200 000.
+  L'ordre est logique : plus le paiement est étalé, plus il coûte.
+
+  Si vous aviez trouvé 18 000 × 12 = 216 000 et 58 000 × 4 = 232 000 pour le trimestre, vous auriez posé la
+  question. Ce contrôle prend une minute et attrape les fautes de frappe.
+
+  Testez avant d'ouvrir la vente. Créez un devis pour un contact de test, ajoutez l'article et choisissez le
+  plan **Trimestriel** : le total doit afficher 52 500. Changez pour **Annuel** : il passe à 200 000. Le prix
+  suit le plan tant que le devis n'est pas confirmé.
+
+  Ouvrez ensuite le produit d'assurance et faites lire une garantie à un collègue qui n'a pas vu la plaquette.
+  S'il vous demande « par an ou par visite ? », vos conditions sont incomplètes.
+
+  Annulez enfin le devis de test.
+  ## À vous de jouer
+  Traduisez cette phrase : « Soins dentaires : après un délai de 120 jours, nous remboursons vos dépenses avec
+  une participation de 35 % à votre charge, dans la limite de 150 000 FCFA par personne et par année de
+  contrat. »
+
+  La correction : nom **Soins dentaires** ; taux pris en charge 100 − 35 = **65 %** ; franchise **0**, car la
+  participation est un pourcentage et pas un montant ; plafond **150 000** ; carence **120 jours**. Dans les
+  conditions : « Plafond par personne et par année de contrat ». Pour une dépense de 100 000 FCFA après 120
+  jours, la compagnie verse 65 000 FCFA et le patient garde 35 000.
+  ## Bonne pratique : un nouveau produit plutôt qu'une modification
+  Quand la direction change une garantie, créez un nouveau produit, par exemple « Santé Commerçant 2027 ». La
+  raison : les polices déjà signées pointent vers l'ancien. Si vous modifiez sa franchise, vous changez à
+  l'écran les droits de clients qui ont signé autre chose, et plus personne ne retrouve la bonne valeur.
+  ## Erreur à éviter : saisir la part du client dans le taux
+  « Participation de 25 % » devient un taux de 25. Symptôme : sur une facture de 40 000 FCFA, la compagnie
+  rembourse 10 000 FCFA au lieu de 30 000. Personne ne voit d'erreur à l'écran ; ce sont les assurés qui
+  réclament. Correctif : relisez chaque taux à voix haute sous la forme « la compagnie paie tant pour cent ».
+  ## Au client : comment lui expliquer
+  « Votre produit existe à deux endroits, qui se parlent. D'un côté, ce que vous couvrez et jusqu'où. De
+  l'autre, ce que le client paie et quand. Si vous changez un prix, les garanties ne bougent pas. Si vous
+  changez une garantie, nous créons une nouvelle version, pour respecter les contrats déjà signés. »
+  ## À retenir
+  - Les garanties sont dans l'application sur mesure ; le prix et le rythme sont dans l'article Odoo.
+  - Le taux est la part de la compagnie : 100 moins le ticket modérateur.
+  - Un plan récurrent par rythme, un prix par plan, et le prix est celui de toute la période.
+  - Taxes, garanties obligatoires et résiliation automatique se font confirmer.
+  - Un plafond ou une carence sans règle de calcul écrite est incomplet.
+  - On ne modifie pas un produit déjà vendu : on en crée une nouvelle version.
+questions:
+  - id: q1
+    enonce: "La plaquette dit : « Vous gardez 15 % à votre charge. » Quelle valeur saisissez-vous dans le taux pris en charge ?"
+    choix:
+      - "15"
+      - "0, avec une franchise de 15"
+      - "85"
+      - "115"
+    reponse: 2
+    explication: "Le champ attend la part de la compagnie : 100 − 15 = 85. La franchise est un montant, pas un pourcentage."
+  - id: q2
+    enonce: "Un client paie 45 000 FCFA tous les trois mois. Quel prix mettez-vous sur la ligne du plan Trimestriel ?"
+    choix:
+      - "45 000"
+      - "15 000"
+      - "180 000"
+      - "135 000"
+    reponse: 0
+    explication: "Le prix d'une ligne de tarif récurrent couvre toute la période du plan, ici trois mois."
+  - id: q3
+    enonce: "La direction baisse la franchise du produit auto à partir de janvier. 300 polices sont en cours. Que faites-vous ?"
+    choix:
+      - "Je modifie la franchise du produit existant"
+      - "Je supprime la garantie et je la recrée"
+      - "Je change la franchise dans chaque police"
+      - "Je crée une nouvelle version du produit pour les contrats à venir"
+    reponse: 3
+    explication: "Les polices signées doivent garder leurs conditions. Modifier le produit commun changerait leurs droits à l'écran."
+  - id: q4
+    enonce: "Dans l'application des labs, vous laissez le plafond d'une garantie à 0. Que comprendra le gestionnaire ?"
+    choix:
+      - "La garantie ne verse jamais rien"
+      - "La garantie n'a pas de plafond"
+      - "La garantie est suspendue"
+      - "Le plafond est celui de la branche"
+    reponse: 1
+    explication: "Le libellé du champ le précise : 0 signifie « aucun ». Vérifiez que c'est bien ce que dit la plaquette."
+  - id: q5
+    enonce: "L'article créé porte la TVA par défaut de la société. Que faites-vous ?"
+    choix:
+      - "Je la laisse, Odoo sait ce qu'il fait"
+      - "Je la retire sans rien dire"
+      - "Je demande à l'expert-comptable la taxe applicable aux primes, puis je règle l'article"
+      - "J'augmente le prix pour compenser"
+    reponse: 2
+    explication: "La taxe par défaut est celle des ventes courantes. La fiscalité des contrats d'assurance se valide avec un spécialiste."

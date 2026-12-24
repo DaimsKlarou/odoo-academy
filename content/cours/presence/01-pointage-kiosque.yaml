@@ -1,6 +1,7 @@
 id: presence-01
 module: presence
 niveau: debutant
+cible: Jr
 ordre: 1
 titre: 'Pointer : kiosque, application et import'
 duree_minutes: 12

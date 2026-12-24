@@ -1,0 +1,165 @@
+id: analyse-03
+module: analyse
+niveau: avance
+cible: RSI
+ordre: 3
+titre: "Concevoir un tableau de bord pour un dirigeant"
+duree_minutes: 35
+xp: 50
+lab: analyse-ava-1
+contenu: |
+  ## Le besoin : quarante chiffres et aucune décision
+  Perle de Karité vend des cosmétiques dans trois boutiques d'Abidjan et à des revendeurs. L'ancien tableau de
+  bord compte quarante chiffres sur quatre pages. Le directeur général l'ouvre une fois par mois, regarde le
+  chiffre d'affaires, puis referme.
+
+  Il vous dit : « Je veux savoir en deux minutes si je dois m'inquiéter, et de quoi. » C'est exactement la
+  définition d'un bon tableau de bord de direction. Il ne montre pas tout. Il dit **où regarder** et **qui
+  appeler**.
+
+  Ce chapitre parle de conception : quoi mettre, dans quel ordre, avec quels mots. La construction dans Odoo
+  est traitée dans « Feuille de calcul reliée à Odoo et tableau de bord partagé ».
+  ## Le mécanisme : trois publics, trois tableaux
+  Un même tableau ne peut pas servir tout le monde.
+  - **Le dirigeant** pilote : quelques indicateurs, un seuil, une tendance. Il décide chaque mois.
+  - **Le responsable** agit : le détail de son service, par équipe ou par article. Il corrige chaque semaine.
+  - **L'opérateur** exécute : la liste du jour, à traiter maintenant. C'est une liste Odoo, pas un tableau de
+    bord.
+  Quand un dirigeant réclame « tout le détail », il exprime souvent un manque de confiance dans le total.
+  Montrez-lui comment descendre du chiffre aux documents : la demande de détail disparaît.
+  ## Choisir : le test de la décision
+  Pour chaque indicateur candidat, posez trois questions au dirigeant :
+  - Si ce chiffre double ou tombe de moitié, que faites-vous ?
+  - Qui appelez-vous ?
+  - À quel rythme peut-il vraiment changer ?
+  Pas de réponse à la première question ? L'indicateur sort du tableau. Chez Perle de Karité, « nombre de
+  fiches clients » a disparu ainsi : personne n'aurait rien fait, quelle que soit la valeur.
+
+  Restez entre cinq et dix indicateurs. Au-delà, le lecteur choisit seul ce qu'il regarde, et il choisit ce
+  qui le rassure.
+  ## La structure d'une page
+  Une page se lit de haut en bas et de gauche à droite. Placez donc :
+  - **En haut** : le titre avec la période, la date d'arrêté et une phrase de synthèse.
+  - **Ensuite** : les cinq à dix indicateurs, chacun avec sa valeur, sa référence et son seuil.
+  - **Au milieu** : un ou deux graphiques, seulement pour montrer une évolution ou une comparaison.
+  - **En bas** : les alertes, avec le nom de la fonction responsable et la prochaine action.
+  - **En pied** : les définitions et les sources.
+  Un chiffre seul ne dit rien. « 31 % de marge » est-il bon ? Il faut toujours une référence : l'objectif, le
+  trimestre précédent ou le même mois de l'an passé. Une seule référence par indicateur, annoncée clairement.
+  ## Fixer les seuils avant de voir les valeurs
+  Un seuil sépare « tout va bien » de « on agit ». Il se décide **avant** la première publication, avec le
+  dirigeant et le responsable concerné. Sinon, on l'ajuste pour que tout soit vert.
+
+  Trois niveaux suffisent : conforme, à surveiller, à traiter. Écrivez le mot en plus de la couleur. Certains
+  lecteurs distinguent mal le rouge et le vert, et le tableau sera imprimé en noir et blanc.
+
+  Vérifiez aussi le sens. Une hausse du chiffre d'affaires est bonne. Une hausse des créances anciennes ne
+  l'est pas. Une flèche verte vers le haut peut donc mentir.
+  ## Exemple chiffré : le tableau de juin 2026
+  Voici les six indicateurs retenus par Perle de Karité.
+  - **Ventes hors taxes** : 38 200 000 FCFA pour un objectif de 40 000 000, soit 95,5 %. Seuil : 95 %.
+    Conforme.
+  - **Taux de marge brute** : 31 %, seuil 33 %. À traiter.
+  - **Articles en rupture** : 9 références sur 180 actives, soit 5 %, seuil 3 %. À traiter.
+  - **Livraisons à l'heure** : 230 sur 250, soit 92 %, seuil 90 %. Conforme.
+  - **Créances de plus de 60 jours** : 4 600 000 sur 23 000 000, soit 20 %, seuil 15 %. À traiter.
+  - **Écarts de caisse** : 12 000 FCFA en valeur absolue, seuil 50 000. Conforme.
+  Trois alertes sur six. Le dirigeant sait où regarder en dix secondes. Il lui manque encore une chose : la
+  phrase qui explique.
+  ## Commenter : une phrase par indicateur
+  Le commentaire relie le chiffre à un fait et à une action. Comparez :
+  - Faible : « Le taux de marge est de 31 %. » Le lecteur l'avait déjà lu.
+  - Faible : « La marge est mauvaise à cause des commerciaux. » C'est une accusation sans preuve.
+  - Utile : « Marge à 31 %, deux points sous le seuil : le coût des flacons importés a augmenté en mai. Le
+    responsable des achats présente deux devis le 10 juillet. »
+  La phrase utile tient en trois morceaux : **l'écart, le fait qui l'explique, l'action avec sa date**. Quand
+  la cause n'est pas démontrée, écrivez-le : « Cause en cours d'analyse, réponse le 8 juillet. »
+  ## Concevoir avec le dirigeant, pas à pas
+  1. Demandez-lui les trois dernières décisions importantes qu'il a prises, et ce qui lui a manqué.
+  2. Proposez une maquette sur papier, avec des valeurs inventées et marquées comme telles.
+  3. Laissez-le la lire en silence pendant deux minutes. Notez ce qu'il cherche.
+  4. Écrivez pour chaque indicateur la définition, la source, la période et le responsable.
+  5. Rapprochez les valeurs d'une source admise, par exemple la comptabilité.
+  6. Publiez une première version, puis retirez un indicateur inutile après deux mois.
+  La maquette coûte une heure. Refaire un tableau déjà construit coûte une semaine.
+
+  Un tableau de bord circule vite. Avant de le partager, vérifiez avec un utilisateur ordinaire ce qu'il voit
+  réellement : les données suivent les droits de celui qui ouvre l'écran, mais une impression ou une copie n'a
+  plus aucun droit.
+
+  Évitez les classements nominatifs de vendeurs ou de caissiers. Ils sont sensibles, et un total par boutique
+  suffit presque toujours à décider. Si la direction y tient, le cadre est à valider avec un juriste.
+  ## À vous de jouer
+  Le directeur d'une société de nettoyage propose cinq indicateurs : nombre de factures créées, taux de
+  renouvellement des contrats, nombre de connexions à Odoo, heures travaillées par contrat rapportées aux
+  heures vendues, créances de plus de 60 jours. Lesquels gardez-vous pour lui ?
+
+  La correction : gardez le renouvellement, le rapport entre heures travaillées et vendues, et les créances
+  anciennes. Chacun déclenche une décision : revoir un client, réorganiser un site, relancer. Le nombre de
+  factures et les connexions mesurent une activité, pas un résultat. Le second peut intéresser le service
+  informatique, dans son propre tableau.
+  ## Bonne pratique : une phrase de synthèse en tête
+  Commencez par : « Juin est correct sur les ventes et les livraisons. Trois points à traiter : marge,
+  ruptures, créances anciennes. » La raison : un dirigeant pressé ne lira peut-être que cette phrase. Elle
+  doit suffire à lancer la bonne conversation.
+  ## Erreur à éviter : une moyenne qui cache une boutique
+  Le taux de rupture global est de 5 %, et tout le monde se rassure. Symptôme : la boutique la plus petite est
+  à 14 %, ses clients partent, et le tableau ne montre rien. Correctif : pour chaque moyenne, regardez l'écart
+  entre le meilleur et le moins bon. S'il est grand, affichez les deux.
+  ## Au client : comment lui expliquer
+  « Ce tableau ne vous dira pas tout. Il vous dira où regarder. Chaque chiffre a un seuil que nous avons fixé
+  ensemble, et chaque alerte porte une action et une date. Si un indicateur ne vous fait jamais agir, nous
+  l'enlèverons. »
+  ## À retenir
+  - Un tableau de dirigeant dit où regarder et qui appeler, en deux minutes.
+  - Cinq à dix indicateurs, chacun relié à une décision possible.
+  - Une valeur a toujours une référence et un seuil fixé à l'avance.
+  - Le commentaire donne l'écart, le fait et l'action datée.
+  - On écrit le statut en toutes lettres, jamais la couleur seule.
+  - Définitions, sources et date d'arrêté figurent sur la page.
+questions:
+  - id: q1
+    enonce: "Le dirigeant veut ajouter « nombre de fiches clients » au tableau. Quelle question lui posez-vous ?"
+    choix:
+      - "Quelle couleur souhaitez-vous ?"
+      - "Que ferez-vous si ce nombre double ou tombe de moitié ?"
+      - "Combien de fiches avez-vous aujourd'hui ?"
+      - "Voulez-vous aussi le nombre de fournisseurs ?"
+    reponse: 1
+    explication: "Un indicateur sans action possible occupe la place d'un indicateur utile."
+  - id: q2
+    enonce: "Quand faut-il fixer les seuils d'alerte ?"
+    choix:
+      - "Après trois mois, selon les valeurs observées, pour éviter le rouge"
+      - "Chaque mois, selon le résultat"
+      - "Jamais, le lecteur jugera"
+      - "Avant la première publication, avec le dirigeant et le responsable concerné"
+    reponse: 3
+    explication: "Un seuil fixé après coup est ajusté pour rassurer. Il ne sert plus à décider."
+  - id: q3
+    enonce: "Quel commentaire est le plus utile sous un taux de marge de 31 % ?"
+    choix:
+      - "Deux points sous le seuil, coût des flacons en hausse depuis mai, deux devis présentés le 10 juillet"
+      - "Le taux de marge est de 31 %"
+      - "La marge est mauvaise à cause des commerciaux"
+      - "La marge dépend de nombreux facteurs"
+    reponse: 0
+    explication: "Il contient l'écart, le fait qui l'explique et une action datée. Les autres répètent, accusent ou n'apprennent rien."
+  - id: q4
+    enonce: "9 références sont en rupture sur 180 actives, avec un seuil de 3 %. Que doit afficher le tableau ?"
+    choix:
+      - "9 ruptures, conforme"
+      - "3 %, à surveiller"
+      - "5 %, à traiter"
+      - "20 %, à traiter"
+    reponse: 2
+    explication: "9 ÷ 180 = 5 %, au-dessus du seuil de 3 %. Le nombre seul n'aurait pas permis de juger."
+  - id: q5
+    enonce: "Pourquoi écrire « à traiter » en plus d'une case rouge ?"
+    choix:
+      - "Pour remplir la page"
+      - "Parce que la couleur se perd à l'impression et n'est pas distinguée par tous"
+      - "Parce qu'Odoo n'affiche pas le rouge"
+      - "Pour respecter le plan comptable"
+    reponse: 1
+    explication: "L'information doit rester lisible sans la couleur."

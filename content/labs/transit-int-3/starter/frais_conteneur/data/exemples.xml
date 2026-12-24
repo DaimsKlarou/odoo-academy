@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les grilles et les conteneurs de Transit de l'Escale. Compagnie et tarifs fictifs. -->
+<odoo noupdate="1">
+    <record id="compagnie_trois_caps" model="res.partner">
+        <field name="name">Compagnie des Trois Caps</field>
+        <field name="is_company">1</field>
+    </record>
+
+    <record id="grille_sur_20" model="frais.grille">
+        <field name="name">Surestaries 20 pieds 2027</field>
+        <field name="compagnie_id" ref="compagnie_trois_caps"/>
+        <field name="type_conteneur">20</field>
+        <field name="nature">surestaries</field>
+        <field name="date_debut">2027-01-01</field>
+        <field name="jours_franchise">7</field>
+    </record>
+    <record id="palier_sur_20_1" model="frais.palier">
+        <field name="grille_id" ref="grille_sur_20"/>
+        <field name="a_partir_de">1</field>
+        <field name="tarif_jour">10000</field>
+    </record>
+    <record id="palier_sur_20_8" model="frais.palier">
+        <field name="grille_id" ref="grille_sur_20"/>
+        <field name="a_partir_de">8</field>
+        <field name="tarif_jour">20000</field>
+    </record>
+    <record id="palier_sur_20_15" model="frais.palier">
+        <field name="grille_id" ref="grille_sur_20"/>
+        <field name="a_partir_de">15</field>
+        <field name="tarif_jour">35000</field>
+    </record>
+
+    <record id="grille_det_20" model="frais.grille">
+        <field name="name">Détention 20 pieds 2027</field>
+        <field name="compagnie_id" ref="compagnie_trois_caps"/>
+        <field name="type_conteneur">20</field>
+        <field name="nature">detention</field>
+        <field name="date_debut">2027-01-01</field>
+        <field name="jours_franchise">5</field>
+    </record>
+    <record id="palier_det_20_1" model="frais.palier">
+        <field name="grille_id" ref="grille_det_20"/>
+        <field name="a_partir_de">1</field>
+        <field name="tarif_jour">8000</field>
+    </record>
+    <record id="palier_det_20_11" model="frais.palier">
+        <field name="grille_id" ref="grille_det_20"/>
+        <field name="a_partir_de">11</field>
+        <field name="tarif_jour">15000</field>
+    </record>
+
+    <record id="grille_sur_40" model="frais.grille">
+        <field name="name">Surestaries 40 pieds 2027</field>
+        <field name="compagnie_id" ref="compagnie_trois_caps"/>
+        <field name="type_conteneur">40</field>
+        <field name="nature">surestaries</field>
+        <field name="date_debut">2027-01-01</field>
+        <field name="jours_franchise">7</field>
+    </record>
+    <record id="palier_sur_40_1" model="frais.palier">
+        <field name="grille_id" ref="grille_sur_40"/>
+        <field name="a_partir_de">1</field>
+        <field name="tarif_jour">18000</field>
+    </record>
+    <record id="palier_sur_40_8" model="frais.palier">
+        <field name="grille_id" ref="grille_sur_40"/>
+        <field name="a_partir_de">8</field>
+        <field name="tarif_jour">36000</field>
+    </record>
+    <record id="palier_sur_40_15" model="frais.palier">
+        <field name="grille_id" ref="grille_sur_40"/>
+        <field name="a_partir_de">15</field>
+        <field name="tarif_jour">60000</field>
+    </record>
+
+    <record id="grille_det_40" model="frais.grille">
+        <field name="name">Détention 40 pieds 2027</field>
+        <field name="compagnie_id" ref="compagnie_trois_caps"/>
+        <field name="type_conteneur">40</field>
+        <field name="nature">detention</field>
+        <field name="date_debut">2027-01-01</field>
+        <field name="jours_franchise">5</field>
+    </record>
+    <record id="palier_det_40_1" model="frais.palier">
+        <field name="grille_id" ref="grille_det_40"/>
+        <field name="a_partir_de">1</field>
+        <field name="tarif_jour">14000</field>
+    </record>
+    <record id="palier_det_40_11" model="frais.palier">
+        <field name="grille_id" ref="grille_det_40"/>
+        <field name="a_partir_de">11</field>
+        <field name="tarif_jour">26000</field>
+    </record>
+
+    <record id="grille_sur_20_avril" model="frais.grille">
+        <field name="name">Surestaries 20 pieds avril 2027</field>
+        <field name="compagnie_id" ref="compagnie_trois_caps"/>
+        <field name="type_conteneur">20</field>
+        <field name="nature">surestaries</field>
+        <field name="date_debut">2027-04-01</field>
+        <field name="jours_franchise">5</field>
+    </record>
+    <record id="palier_sur_20_avril_1" model="frais.palier">
+        <field name="grille_id" ref="grille_sur_20_avril"/>
+        <field name="a_partir_de">1</field>
+        <field name="tarif_jour">12000</field>
+    </record>
+    <record id="palier_sur_20_avril_6" model="frais.palier">
+        <field name="grille_id" ref="grille_sur_20_avril"/>
+        <field name="a_partir_de">6</field>
+        <field name="tarif_jour">25000</field>
+    </record>
+
+    <record id="conteneur_exemple" model="frais.conteneur">
+        <field name="name">ESCU 270302 1</field>
+        <field name="compagnie_id" ref="compagnie_trois_caps"/>
+        <field name="type_conteneur">20</field>
+        <field name="date_dechargement">2027-03-02</field>
+        <field name="date_sortie">2027-03-20</field>
+        <field name="date_retour">2027-03-30</field>
+        <field name="arrete_au">2027-03-31</field>
+    </record>
+
+    <record id="conteneur_au_port" model="frais.conteneur">
+        <field name="name">ESCU 270325 4</field>
+        <field name="compagnie_id" ref="compagnie_trois_caps"/>
+        <field name="type_conteneur">20</field>
+        <field name="date_dechargement">2027-03-25</field>
+        <field name="arrete_au">2027-04-10</field>
+    </record>
+
+    <record id="conteneur_dehors" model="frais.conteneur">
+        <field name="name">ESCU 270310 7</field>
+        <field name="compagnie_id" ref="compagnie_trois_caps"/>
+        <field name="type_conteneur">40</field>
+        <field name="date_dechargement">2027-03-10</field>
+        <field name="date_sortie">2027-03-15</field>
+        <field name="arrete_au">2027-04-10</field>
+    </record>
+</odoo>

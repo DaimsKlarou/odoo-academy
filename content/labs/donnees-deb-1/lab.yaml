@@ -1,0 +1,30 @@
+id: donnees-deb-1
+module: donnees
+niveau: debutant
+cible: Stg
+titre: Deux marges pour les mêmes ventes
+xp: 300
+odoo_modules: [l10n_ci, sale_management, sale_margin, purchase, accountant]
+versions: [19]
+
+ticket:
+  client: Maison Électro Angré
+  commune: Cocody
+  interlocuteur: M. Hervé Dago, gérant
+  priorite: P3
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    J'ai deux chiffres pour la marge de novembre 2026 et je ne sais plus lequel croire.
+    - Dans l'analyse des ventes d'Odoo, je lis 54 000 000 FCFA de ventes hors taxes (commandes confirmées) et 12 % de marge.
+    - Notre comptable, Mme Akissi Bamba, reprend les mêmes ventes avec les prix des factures de nos fournisseurs. Elle trouve 9 %.
+    Dites-moi d'où vient l'écart, preuve à l'appui. Écrivez une note sur la fiche de l'article en cause : la valeur fausse, la valeur juste, la référence de la facture du fournisseur qui le prouve, et le montant de l'écart en FCFA.
+    Les fiches des articles appartiennent à Mme Nadège Kipré, notre responsable des achats. Sur cette même fiche, planifiez-lui une activité pour qu'elle vérifie.
+    Ne corrigez rien vous-même : ni la fiche, ni les commandes, ni les factures. C'est elle qui décidera.
+
+objectifs:
+  - Retrouver les 12 % de marge dans l'analyse des ventes, avec la même période et les mêmes commandes
+  - Descendre jusqu'à l'article qui explique l'écart
+  - Prouver la valeur juste par une facture fournisseur
+  - Écrire une note chiffrée sur la fiche de l'article
+  - Planifier une activité pour la responsable des achats, sans rien corriger

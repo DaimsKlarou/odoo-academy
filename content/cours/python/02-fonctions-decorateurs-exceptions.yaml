@@ -1,6 +1,7 @@
 id: python-02
 module: python
 niveau: debutant
+cible: Dev
 ordre: 2
 titre: "Fonctions, décorateurs et exceptions"
 duree_minutes: 16

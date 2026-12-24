@@ -1,0 +1,181 @@
+id: assurance-01
+module: assurance
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Le vocabulaire de l'assurance, à travers la voiture de Mme Kassi"
+duree_minutes: 20
+xp: 30
+lab: assurance-deb-1
+contenu: |
+  ## Le besoin : comprendre ce que disent les collègues
+  Vous commencez ce matin chez Assurances du Grand Phare, une compagnie d'assurance d'Abidjan. En dix minutes,
+  vous entendez : « La souscriptrice veut un avenant », « La prime de cette police n'est pas rentrée », « Il y
+  a une franchise sur ce sinistre ». Vous notez tout et vous ne comprenez pas grand-chose.
+
+  C'est normal : ce métier a ses mots. Ils sont une quinzaine et chacun désigne une chose simple. Dans ce
+  chapitre, nous suivons une seule cliente, Mme Kassi, du jour où elle demande un prix jusqu'au jour où elle
+  est remboursée. Chaque mot arrive au moment où elle en a besoin.
+
+  À la fin, vous saurez lire un contrat à l'écran et expliquer ces mots à un assuré, sans jargon.
+  ## L'idée de départ : partager un risque
+  Mme Kassi possède une voiture. Elle risque un accident qu'elle ne pourrait pas payer seule. Des milliers de
+  conducteurs sont dans le même cas. Chacun verse chaque année une petite somme à la compagnie. Avec cet
+  argent, la compagnie rembourse les quelques conducteurs qui ont un accident.
+
+  La petite somme versée s'appelle la **prime**. L'événement redouté, quand il se produit, s'appelle le
+  **sinistre** : accident, vol, incendie, dégât des eaux, hospitalisation. La somme que la compagnie verse
+  après un sinistre s'appelle l'**indemnité**.
+
+  Retenez le sens de circulation de l'argent : le client paie une prime, la compagnie paie une indemnité.
+  ## Avant de signer : la proposition
+  Mme Kassi demande un prix. L'agent lui remet une **proposition** : le véhicule, les risques couverts, le
+  montant. À ce stade, personne n'est engagé. Elle peut dire non et la compagnie aussi.
+
+  Le code CIMA, la loi des assurances commune à plusieurs pays d'Afrique dont la Côte d'Ivoire, le dit
+  clairement : d'après son article 6, la proposition n'engage ni l'assuré ni l'assureur (à faire valider par
+  un juriste).
+
+  La conséquence est concrète pour vous. Si quelqu'un téléphone en disant « j'ai une proposition, donc je suis
+  assuré », la réponse est non.
+  ## Le contrat : la police et ses personnes
+  Mme Kassi accepte et signe. Le contrat signé s'appelle la **police**. Elle porte un numéro, une **date
+  d'effet**, qui est le premier jour du contrat, et une **échéance**, qui est la fin de la période.
+
+  Autour d'une police, il y a jusqu'à trois rôles.
+  - Le **souscripteur** signe le contrat et paie la prime.
+  - L'**assuré** est la personne protégée, ou celle dont le bien est protégé.
+  - Le **bénéficiaire** reçoit l'argent dans certains contrats, surtout en assurance vie.
+  Mme Kassi est à la fois souscriptrice et assurée. Mais ce n'est pas toujours le cas. Quand un employeur
+  prend une assurance santé pour son personnel, l'employeur est le souscripteur et chaque salarié est un
+  assuré.
+  ## Ce qui est couvert : la garantie et ses limites
+  Une police contient des **garanties** : la liste des risques couverts. Mme Kassi a choisi la responsabilité
+  civile, pour les dommages qu'elle cause aux autres, et le bris de glace. Elle n'a pas pris le vol. Si sa
+  voiture est volée, elle ne recevra donc rien.
+
+  Chaque garantie a ses limites.
+  - La **franchise** : la part qui reste toujours à la charge de l'assuré.
+  - Le **plafond** : la somme maximale que la compagnie versera.
+  - Le **taux pris en charge** : la part payée par la compagnie, souvent en santé. Ce qui reste au patient
+    s'appelle le **ticket modérateur**.
+  - Le **délai de carence** : une période d'attente au début du contrat, pendant laquelle une garantie ne joue
+    pas encore.
+  Ces chiffres ne sont pas les mêmes d'un contrat à l'autre. Ils se lisent, ils ne se devinent pas.
+  ## Exemple chiffré : le pare-brise de Mme Kassi
+  Un gravillon casse le pare-brise. Le garage demande 220 000 FCFA. La garantie bris de glace prévoit une
+  prise en charge à 100 %, une franchise de 30 000 FCFA et un plafond de 250 000 FCFA.
+  - Dommage : 220 000.
+  - Moins la franchise : 220 000 − 30 000 = 190 000.
+  - Le plafond de 250 000 n'est pas dépassé : la compagnie verse 190 000 FCFA.
+  - Mme Kassi garde 30 000 FCFA à sa charge.
+  Prenons aussi un exemple de santé. Une consultation coûte 20 000 FCFA et la garantie prend en charge 80 %.
+  La compagnie paie 16 000 FCFA. Il reste 4 000 FCFA au patient : c'est le ticket modérateur, ici 20 %.
+
+  Ces calculs sont volontairement simples. Dans la vraie vie, un gestionnaire les fait ou les vérifie avec les
+  conditions du contrat.
+  ## Les papiers : attestation, avenant, reçu
+  Trois documents reviennent sans arrêt.
+  - L'**attestation** prouve qu'une assurance existe. Le conducteur la montre lors d'un contrôle. D'après
+    l'article 213 du code CIMA, elle fait présumer que l'obligation d'assurance est remplie, mais elle
+    n'engage pas à elle seule la garantie de l'assureur (à faire valider par un juriste).
+  - L'**avenant** modifie une police qui existe déjà : nouvelle voiture, nouvelle adresse, garantie ajoutée.
+    On ne réécrit pas le contrat, on y ajoute une page signée.
+  - Le **reçu** prouve qu'une prime a été payée.
+  Mme Kassi change de voiture en juin. Elle garde le même numéro de police, et elle signe un avenant.
+  ## Où lire tout cela à l'écran
+  Odoo n'a pas d'application d'assurance. Les compagnies qui utilisent Odoo font construire la leur. Dans nos
+  labs, vous travaillez avec **une application d'assurance sur mesure** : elle apparaît dans l'écran d'accueil
+  sous le nom **Assurance**. Chez un autre client, les écrans seront différents, mais les mots resteront les
+  mêmes.
+  1. Ouvrez **Assurance › Polices** : chaque ligne montre le numéro, le souscripteur, le produit, les dates,
+     la prime annuelle et l'état.
+  2. Cliquez sur une police : vous y lisez les **Assurés**, les **Bénéficiaires**, le **Courtier** et, en bas,
+     la liste des **Sinistres**.
+  3. En haut, la barre d'état indique l'étape : **Proposition**, **En vigueur**, **Suspendue** ou
+     **Résiliée**.
+  4. Cliquez sur le **Produit** : vous trouvez ses garanties, avec le taux, la franchise, le plafond et le
+     délai de carence.
+  Le **courtier**, lui, est un intermédiaire : il conseille le client et le met en relation avec la compagnie.
+
+  Une police **résiliée** est terminée. Une police **suspendue** existe toujours, mais ne protège pas pendant
+  la suspension.
+
+  Attention à la barre d'état : dans cette application, un clic sur une étape change l'état du contrat.
+  Regardez-la, ne cliquez pas dessus.
+  ## À vous de jouer
+  Lisez cette situation et donnez à chaque élément son nom : « L'atelier de couture Fil et Lumière paie 600
+  000 FCFA par an pour que ses quatre couturières soient remboursées de leurs soins. Awa, l'une d'elles, est
+  allée chez le dentiste. Elle a gardé 5 000 FCFA à sa charge sur 25 000. En mars, l'atelier embauche une
+  cinquième couturière et la fait ajouter au contrat. »
+
+  La correction : l'atelier est le **souscripteur**. Les couturières sont les **assurées**. Les 600 000 FCFA
+  sont la **prime** annuelle. Les soins d'Awa sont le **sinistre**, même si le mot paraît fort pour une visite
+  chez le dentiste. Les 5 000 FCFA sont le **ticket modérateur** : 5 000 ÷ 25 000 = 20 %, donc la compagnie
+  prend en charge 80 %, soit 20 000 FCFA. L'ajout de la cinquième couturière se fait par un **avenant**.
+  ## Bonne pratique : dire la situation avant le mot
+  Au téléphone, commencez par la situation, puis donnez le mot. « Il restera 30 000 FCFA à votre charge, c'est
+  ce qu'on appelle la franchise. » La raison : l'assuré retient ce qui le concerne. S'il entend d'abord «
+  franchise », il croit souvent qu'on lui offre quelque chose.
+  ## Erreur à éviter : confondre souscripteur et assuré
+  Un stagiaire cherche la police d'une salariée à son propre nom, dans la colonne Souscripteur. Symptôme :
+  aucune police trouvée, et il répond « vous n'êtes pas assurée chez nous ». Or elle l'est, par son employeur.
+  Correctif : quand une recherche ne donne rien, demandez « Est-ce votre employeur ou un proche qui a pris le
+  contrat ? », puis cherchez dans les assurés.
+  ## Au client : comment lui expliquer
+  « Votre police est votre contrat. La prime est ce que vous payez chaque année. Si un accident arrive, nous
+  regardons si ce risque fait partie de vos garanties. Si oui, nous payons selon les limites écrites au
+  contrat, et une petite part peut rester à votre charge. »
+  ## À retenir
+  - Le client paie une prime ; la compagnie verse une indemnité après un sinistre.
+  - Le souscripteur signe et paie, l'assuré est protégé, le bénéficiaire reçoit l'argent.
+  - Une proposition n'est pas encore un contrat.
+  - Franchise, plafond, taux et carence sont les limites d'une garantie : on les lit sur le produit.
+  - Un contrat existant se modifie par un avenant.
+  - Odoo n'a pas d'application d'assurance : celle des labs est faite sur mesure.
+questions:
+  - id: q1
+    enonce: "Une entreprise prend une assurance santé pour ses douze salariés. Qui est le souscripteur ?"
+    choix:
+      - "Chaque salarié"
+      - "L'entreprise"
+      - "La clinique"
+      - "Le courtier"
+    reponse: 1
+    explication: "Le souscripteur est celui qui signe et paie. Les salariés sont les assurés : ce sont eux qui sont protégés."
+  - id: q2
+    enonce: "Une garantie prend en charge 100 % avec une franchise de 40 000 FCFA et un plafond de 500 000 FCFA. Le dommage est de 300 000 FCFA. Combien verse la compagnie ?"
+    choix:
+      - "300 000 FCFA"
+      - "500 000 FCFA"
+      - "40 000 FCFA"
+      - "260 000 FCFA"
+    reponse: 3
+    explication: "On retire la franchise : 300 000 − 40 000 = 260 000. Le plafond n'est pas atteint, il ne change rien."
+  - id: q3
+    enonce: "Un conducteur change de voiture en cours d'année et garde son contrat. Quel document établit-on ?"
+    choix:
+      - "Un avenant"
+      - "Une nouvelle proposition, sans autre papier"
+      - "Un reçu"
+      - "Une déclaration de sinistre"
+    reponse: 0
+    explication: "L'avenant modifie une police existante. Le contrat garde son numéro et l'avenant est signé."
+  - id: q4
+    enonce: "Une personne vous dit : « J'ai reçu votre proposition hier, donc je suis assurée. » Que répondez-vous ?"
+    choix:
+      - "Oui, dès la réception de la proposition"
+      - "Oui, mais seulement pour les gros accidents"
+      - "Non, une proposition n'engage encore personne : je regarde où en est votre dossier"
+      - "Oui, si elle a gardé l'enveloppe"
+    reponse: 2
+    explication: "La proposition précède le contrat. Il faut un engagement écrit et, en règle générale, une prime payée."
+  - id: q5
+    enonce: "Une assurée doit attendre 60 jours après la date d'effet avant que la garantie optique joue. Comment s'appelle cette attente ?"
+    choix:
+      - "La franchise"
+      - "Le préavis"
+      - "Le plafond"
+      - "Le délai de carence"
+    reponse: 3
+    explication: "La carence est une période de début de contrat pendant laquelle une garantie ne joue pas encore. La franchise est un montant."

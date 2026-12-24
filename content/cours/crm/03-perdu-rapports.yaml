@@ -1,6 +1,7 @@
 id: crm-03
 module: crm
 niveau: debutant
+cible: Jr
 ordre: 3
 titre: Gagné, perdu, restauré et analyse du pipeline
 duree_minutes: 15

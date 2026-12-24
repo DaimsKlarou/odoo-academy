@@ -1,0 +1,176 @@
+id: qualite-04
+module: qualite
+niveau: avance
+cible: RSI
+ordre: 4
+titre: "Statistiques de non-conformité et décisions"
+duree_minutes: 35
+xp: 50
+lab: qualite-deb-1
+contenu: |
+  ## Le besoin : beaucoup de contrôles, aucune décision
+  Peintures Kôkôssi, à Yopougon, contrôle depuis un an. La base compte 5 000 contrôles et 40 alertes. Au
+  comité de direction, on vous demande : « Alors, la qualité s'améliore ? » Personne ne sait répondre.
+
+  Vous dirigez le système d'information. Vous n'avez pas à régler les machines. Vous devez garantir que les
+  chiffres sont justes, choisir peu d'indicateurs, et relier chacun à une décision. Les écrans cités ici
+  viennent de l'application Qualité, qui est **Enterprise**.
+  ## Ce qu'Odoo fournit
+  Le menu **Qualité › Analyse** propose deux vues : **Analyse de contrôle qualité** et **Analyse alertes
+  qualité**. Il est réservé au responsable qualité.
+
+  Vous pouvez filtrer et grouper les contrôles par statut, produit, équipe, point ou date. Les alertes se
+  groupent par étape, équipe, cause première ou mois.
+
+  Pour un point de type Mesure, la fiche affiche la moyenne et l'écart type des valeurs relevées. L'écart type
+  dit si les valeurs sont regroupées ou dispersées.
+
+  Odoo ne fournit pas de coût de la non-qualité, ni de seuil d'alerte statistique, ni de carte de contrôle
+  prête à l'emploi dans ces menus. Si la direction en veut, il faut les construire.
+  ## Le taux de défaut : simple, donc facile à fausser
+  Le taux est le nombre de contrôles en échec divisé par le nombre de contrôles faits. Les contrôles encore à
+  faire n'entrent pas dans le calcul.
+
+  Ligne A : 400 contrôles, 12 échecs. Taux : 12 ÷ 400 = 3 %. Ligne B : 60 contrôles, 9 échecs. Taux : 9 ÷ 60 =
+  15 %.
+
+  En nombre d'échecs, la ligne A semble la pire. En taux, la ligne B l'est cinq fois plus. Et au total, 21 ÷
+  460 = 4,6 % : un chiffre moyen, qui cache les deux situations.
+
+  Regardez aussi la taille. Avec 60 contrôles, trois échecs de plus feraient passer le taux à 20 %. Attendez
+  plus de données avant de conclure, mais allez voir la ligne sans attendre.
+  ## Quatre pièges qui changent le chiffre sans changer la qualité
+  **La fréquence.** Si le point passe de « Tous » à « une fois par semaine », le nombre de contrôles chute. Le
+  taux n'est plus comparable d'un mois à l'autre.
+
+  **Le ciblage.** Après un incident, on contrôle davantage le mauvais fournisseur. Le taux monte, alors que la
+  surveillance s'améliore.
+
+  **L'échec partiel.** Un contrôle par quantité avec 5 unités refusées sur 20 devient deux contrôles : un
+  échec et une réussite. Le taux par contrôle affiche 50 %, alors que le taux par unité est 25 %.
+
+  **La complaisance.** Un taux de 0 % pendant six mois peut être excellent. Il peut aussi venir de personnes
+  qui cliquent sans regarder. Faites refaire dix contrôles par quelqu'un d'autre, et comparez.
+
+  Notez chaque changement de règle avec sa date. Sans ce journal, aucune courbe ne se lit.
+  ## Trouver les causes qui comptent
+  Les 40 alertes se répartissent ainsi : 18 pour la qualité des composants, 12 pour l'opération de travail, 6
+  pour le poste de charge, 4 pour les autres causes.
+
+  La première cause pèse 18 ÷ 40 = 45 %. Les deux premières pèsent 30 ÷ 40 = 75 %. Agir sur deux causes touche
+  donc les trois quarts des alertes.
+
+  Avant de décider, contrôlez la saisie. Si « Autres » dépassait 30 %, il faudrait d'abord revoir la liste des
+  causes. Quatre à huit causes bien définies suffisent.
+
+  Compter ne suffit pas non plus. Deux alertes graves peuvent coûter plus que dix petites. Demandez un ordre
+  de grandeur en FCFA pour les cinq plus lourdes.
+  ## Relier un chiffre à une décision
+  Un indicateur sans décision est un décor. Pour chacun, écrivez quatre éléments : la définition, la source,
+  la personne qui le lit, et ce qu'elle décide.
+
+  Le taux d'échec à la réception, par fournisseur, sert à l'acheteur : maintenir, avertir, ou chercher un
+  autre fournisseur. Ce regroupement n'est pas dans la liste proposée : ajoutez un groupe personnalisé sur le
+  partenaire, qui vient du transfert.
+
+  Le taux d'échec en fabrication, par produit et par ligne, sert au responsable de production : régler,
+  former, investir.
+
+  Le délai entre l'ouverture et la clôture des alertes sert au responsable qualité : débloquer les dossiers
+  qui dorment.
+
+  Le nombre de défauts qui reviennent pour la même cause sert à la direction : c'est la meilleure mesure de
+  l'efficacité des actions.
+  ## Le calcul de la décision : contrôler plus ou agir à la source ?
+  Le fournisseur de pots livre 200 fois par an. Un contrôle prend 15 minutes. Contrôler tout coûte 200 × 0,25
+  = 50 heures. À 3 000 FCFA l'heure, cela fait 150 000 FCFA.
+
+  Le taux d'échec est de 6 %, soit 12 livraisons. Une mauvaise livraison non détectée coûte environ 80 000
+  FCFA. Le risque évité est donc 12 × 80 000 = 960 000 FCFA. Le contrôle systématique se justifie largement.
+
+  L'année suivante, le taux tombe à 0,5 %, soit une livraison. Le risque est de 80 000 FCFA pour 150 000 FCFA
+  de contrôle. On peut alors réduire la fréquence.
+
+  Ce calcul ne vaut pas pour tout. Quand la sécurité des personnes est en jeu, on ne réduit pas un contrôle
+  avec un argument de coût.
+  ## À vous de jouer
+  Le comité lit ce tableau : janvier, 300 contrôles et 9 échecs ; février, 80 contrôles et 8 échecs. Le
+  directeur conclut : « La qualité s'est effondrée. » Que répondez-vous ?
+
+  La correction : calculez d'abord. Janvier : 9 ÷ 300 = 3 %. Février : 8 ÷ 80 = 10 %. Le taux a plus que
+  triplé, mais le nombre de contrôles a été divisé par presque quatre. Cherchez ce qui a changé. Ici, le point
+  était passé début février de « Tous » à un contrôle ciblé sur le fournisseur le plus faible. Les deux mois
+  ne mesurent pas la même chose. Comparez ce fournisseur avec lui-même : 6 échecs sur 70 en janvier, soit 8,6
+  %, contre 10 % en février. C'est une situation à suivre, pas un effondrement.
+  ## Bonne pratique : une page, quatre chiffres
+  Présentez une page par mois. Le taux par famille de produits, les deux causes principales, les alertes
+  ouvertes depuis plus de 30 jours, les défauts revenus. Pour chaque chiffre, une phrase : ce que nous
+  décidons.
+
+  Gardez la même définition toute l'année. Si elle change, montrez les deux séries pendant un trimestre.
+  ## Erreur à éviter : fixer un objectif qui pousse à mentir
+  « Zéro échec ce mois-ci » se respecte très facilement : il suffit de cliquer sur Réussite. Fixez plutôt un
+  objectif sur le délai de traitement ou sur les défauts qui reviennent.
+
+  N'utilisez pas non plus ces statistiques pour classer les personnes. Les contrôles portent un nom et une
+  heure. Leur usage pour évaluer des salariés doit être validé avec un juriste, et les personnes doivent être
+  informées.
+  ## Au client : comment lui expliquer
+  Dites à la direction : « Un taux n'est pas une note. C'est une question : pourquoi ici, pourquoi maintenant
+  ? Nous vous donnons peu de chiffres, toujours calculés pareil, et chacun appelle une décision. »
+
+  Demandez-lui un engagement en retour : quand un seuil est dépassé, quelqu'un doit agir dans un délai fixé.
+  Sans cela, l'effort de saisie ne sert à rien.
+  ## À retenir
+  - Taux de défaut : échecs divisés par contrôles faits, jamais un nombre d'échecs seul.
+  - Un changement de fréquence ou de ciblage rend deux périodes différentes.
+  - Un échec partiel crée deux contrôles : le taux par contrôle n'est pas le taux par unité.
+  - Deux causes expliquent souvent la plus grande part des alertes.
+  - Chaque indicateur a un lecteur et une décision.
+  - Odoo ne calcule pas le coût de la non-qualité : il faut le définir.
+questions:
+  - id: q1
+    enonce: "L'atelier A a 20 échecs sur 1 000 contrôles, l'atelier B 10 échecs sur 100. Où envoyer l'équipe qualité en premier ?"
+    choix:
+      - "Dans l'atelier B, dont le taux est de 10 %"
+      - "Dans l'atelier A, qui a deux fois plus d'échecs"
+      - "Dans les deux, puisque la moyenne est la même"
+      - "Nulle part, car le total reste sous 5 %"
+    reponse: 0
+    explication: "A : 20 ÷ 1 000 = 2 %. B : 10 ÷ 100 = 10 %. Le taux compare, le nombre brut trompe."
+  - id: q2
+    enonce: "Le taux d'échec passe de 2 % à 7 % le mois où l'on décide de cibler le fournisseur le plus faible. Quelle lecture est prudente ?"
+    choix:
+      - "Le fournisseur est devenu cinq points plus mauvais"
+      - "Il faut revenir à l'ancienne règle pour retrouver 2 %"
+      - "Les deux mois ne sont pas comparables : il faut isoler ce fournisseur avant et après"
+      - "Le logiciel compte deux fois les échecs"
+    reponse: 2
+    explication: "Le ciblage change la population contrôlée. On compare le même fournisseur avec lui-même."
+  - id: q3
+    enonce: "Un point affiche 0 % d'échec depuis huit mois. Que demandez-vous d'abord ?"
+    choix:
+      - "De supprimer le point"
+      - "De refaire quelques contrôles par une autre personne"
+      - "De féliciter l'équipe et de publier le chiffre"
+      - "De doubler la fréquence partout"
+    reponse: 1
+    explication: "Un zéro durable peut être réel ou venir de réponses automatiques. Un contre-contrôle le dit vite."
+  - id: q4
+    enonce: "50 alertes : 20 dues au fournisseur, 15 au réglage, 10 à la manutention, 5 à d'autres causes. Quelle part couvre une action sur les deux premières causes ?"
+    choix:
+      - "35 %"
+      - "40 %"
+      - "50 %"
+      - "70 %"
+    reponse: 3
+    explication: "20 + 15 = 35 alertes, et 35 ÷ 50 = 70 %."
+  - id: q5
+    enonce: "La direction veut un objectif « zéro contrôle en échec ». Que proposez-vous ?"
+    choix:
+      - "L'accepter, c'est le plus simple à suivre"
+      - "L'accepter avec une prime"
+      - "Le remplacer par un objectif sur les défauts qui reviennent et le délai de traitement"
+      - "Masquer les échecs dans les rapports"
+    reponse: 2
+    explication: "Un objectif de zéro échec pousse à répondre « Réussite ». Les défauts qui reviennent mesurent mieux l'efficacité."

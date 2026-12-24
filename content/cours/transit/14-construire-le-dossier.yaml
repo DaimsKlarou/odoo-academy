@@ -1,0 +1,177 @@
+id: transit-14
+module: transit
+niveau: intermediaire
+cible: Dev
+ordre: 14
+titre: "Construire le dossier de transit : expédition, conteneurs, pièces, états"
+duree_minutes: 35
+xp: 50
+lab: transit-int-3
+contenu: |
+  ## Le besoin : un dossier par classeur, un classeur par agent
+  Transit Mangrove suit ses importations dans des classeurs. Un agent absent, et personne ne sait si le
+  connaissement est arrivé. Un numéro de conteneur mal recopié a déjà envoyé un camion au port pour rien.
+
+  La directrice veut ouvrir Odoo et voir, pour chaque dossier, où il en est, ce qui manque et qui s'en occupe.
+
+  Odoo n'a pas d'application de transit. Les achats, le stock, les coûts d'approche et la comptabilité sont
+  natifs ; le dossier, lui, se construit. Un petit modèle créé sans code peut suffire au début. Ici, on écrit
+  un vrai module, car il faut des règles que l'on ne contourne pas.
+  ## Le mécanisme : un dossier et ses trois listes
+  Gardez peu de modèles, chacun avec un rôle :
+  - `transit.dossier` : le client, le connaissement, l'état, le responsable ;
+  - `transit.conteneur` : le numéro, le type, les dates de déchargement, de sortie et de retour ;
+  - `transit.piece` : une pièce attendue, exigée ou non, avec sa date de réception ;
+  - `transit.frais` : une nature de frais, un montant estimé et un montant réel.
+  Les trois derniers appartiennent au dossier : `ondelete="cascade"` et un index sur `dossier_id`. Le dossier
+  hérite de `mail.thread` et de `mail.activity.mixin` : la discussion et les activités arrivent sans code.
+
+  Ne recopiez pas les achats. Un lien vers la commande suffit, et le stock reste dans l'Inventaire. Deux
+  vérités sur une même quantité finissent toujours par diverger.
+  ## Le numéro de dossier et le connaissement
+  Le numéro vient d'une séquence, dans `create`, avec `@api.model_create_multi` :
+  - `vals["name"] = self.env["ir.sequence"].next_by_code("transit.dossier")`
+  Un même connaissement ne doit pas ouvrir deux dossiers. Une contrainte en base le garantit, même si deux
+  agents saisissent en même temps :
+  - `_connaissement_unique = models.Constraint("UNIQUE(company_id, connaissement)", "Ce connaissement a déjà
+    un dossier.")`
+  Elle laisse passer plusieurs dossiers sans connaissement, car une valeur vide n'est égale à aucune autre.
+  C'est utile : on ouvre souvent le dossier avant de recevoir ce document. Notre essai a accepté deux dossiers
+  vides et refusé un second « BL-1 ».
+
+  Pensez aussi à `copy=False` sur ce champ. Sinon, dupliquer un dossier échoue sur la contrainte.
+  ## Contrôler un numéro de conteneur
+  Un numéro de conteneur suit la norme ISO 6346 : quatre lettres, six chiffres, puis un **chiffre de
+  contrôle**. Ce dernier se calcule à partir des dix premiers signes. On peut donc détecter une faute de
+  frappe sans interroger personne.
+  1. Chaque lettre a une valeur : A vaut 10, B vaut 12, et ainsi de suite, en sautant 11, 22 et 33.
+  2. On multiplie chaque valeur par 1, 2, 4, 8… selon sa position.
+  3. On additionne, on prend le reste de la division par 11, puis le dernier chiffre de ce reste.
+  La somme s'écrit `sum(valeurs[signe] * 2**rang for rang, signe in enumerate(numero[:10]))`, et le résultat
+  est `somme % 11 % 10`.
+
+  Pour `CSQU3054383`, exemple souvent cité, le calcul rend bien 3. Avant de contrôler, on nettoie la saisie :
+  `re.sub(r"[\s-]", "", numero).upper()`. Ainsi « escu 270302-1 » devient `ESCU2703021`.
+  ## Exemple : ce que le contrôle attrape
+  Le numéro fictif `ESCU2703021` est juste. Nous avons saisi deux erreurs courantes :
+  - `ESCU2703121` : un 0 devenu 1. Refusé.
+  - `ESCU2730021` : deux chiffres échangés. Refusé.
+  Le message dit « Le numéro ESCU2730021 contient une erreur de saisie », pas « contrainte violée ». L'agent
+  sait quoi faire : relire le document.
+
+  Le contrôle a une limite. Il prouve qu'un numéro est **bien formé**, pas que c'est le bon conteneur. Un
+  numéro correct, copié depuis un autre dossier, passe sans alerte. La comparaison avec le connaissement reste
+  un geste humain.
+  ## Des états qui suivent un chemin
+  Un dossier passe par : ouvert, en mer, arrivé, en douane, bon à enlever, livré, clos. Décrivez les suites
+  permises dans un dictionnaire :
+  - `SUITES = {"ouvert": {"mer", "arrive"}, "mer": {"arrive"}, "arrive": {"douane"}, "douane": {"arrive",
+    "bae"}, …}`
+  Le retour de « en douane » vers « arrivé » est prévu : un dossier peut être rendu pour correction. Les noms
+  et l'ordre exacts des étapes sont à faire valider par un commissionnaire en douane.
+
+  Le contrôle se place dans `write`, pas dans la vue. Une barre d'état se contourne avec un import ou un appel
+  par l'API. Dans notre essai, passer directement d'« ouvert » à « bon à enlever » a été refusé.
+
+  Attention à une porte restée ouverte : `create` accepte encore un dossier créé directement à l'état « clos
+  ». C'est commode pour reprendre l'historique. Réservez alors ce cas à la reprise, ou contrôlez aussi la
+  création.
+  ## Les pièces manquantes bloquent au bon moment
+  Un champ calculé compte les pièces exigées sans date de réception :
+  1. `manque = dossier.piece_ids.filtered(lambda p: p.exigee and not p.date_reception)`
+  2. `dossier.pieces_manquantes = len(manque)`
+  Le passage « en douane » est refusé tant que ce nombre n'est pas nul. Une photo facultative non reçue ne
+  bloque rien. Dans notre essai, un dossier avec trois pièces, dont une exigée manquante et une facultative,
+  affichait bien 1.
+
+  La liste des pièces exigées change selon la marchandise et la réglementation. Elle ne s'écrit pas dans le
+  code : prévoyez un modèle de liste par type d'importation, que le responsable met à jour.
+
+  Ne bloquez pas trop tôt. Refuser d'ouvrir un dossier incomplet pousserait les agents à retourner au
+  classeur.
+  ## Plusieurs sociétés, une seule base
+  Un groupe de transit a souvent deux sociétés. Le dossier porte `company_id`, et le conteneur le recopie par
+  un champ lié enregistré. Une règle d'enregistrement sur chaque modèle limite la vue :
+  - `[("company_id", "in", company_ids)]`
+  Une règle sur le dossier seul ne suffit pas. Les conteneurs ont leur propre menu et leur propre accès par
+  l'API. Notre agent d'essai ne voyait ni le dossier, ni le conteneur de l'autre société, parce que les deux
+  règles existent. Les pièces et les frais demandent le même soin.
+  ## Les droits, essayés avec un vrai agent
+  L'agent crée et modifie les dossiers. Il ne les supprime pas : un dossier abandonné se clôt avec un motif.
+  Les paramètres, comme les listes de pièces et les grilles de frais, sont réservés au responsable.
+
+  Écrivez au moins un test qui parcourt le dossier avec `with_user(agent)` : création avec deux conteneurs,
+  réception d'une pièce, passage en douane. Les essais de ce chapitre ont été faits ainsi, avec un simple
+  utilisateur interne.
+  ## À vous de jouer
+  Un dossier compte quatre pièces : trois exigées, dont deux reçues, et une facultative non reçue. Il est à
+  l'état « arrivé ». L'agent tente « en douane », puis importe un fichier qui met l'état à « livré ». Que se
+  passe-t-il dans les deux cas ? Il saisit ensuite le conteneur `CSQU3054384` : est-il accepté ?
+
+  La correction : une pièce exigée manque, donc le passage en douane est refusé. L'import passe aussi par
+  `write` : « arrivé » ne mène pas à « livré », il est refusé à son tour. Le numéro est refusé, car les dix
+  premiers signes donnent 3 comme chiffre de contrôle, et non 4.
+  ## Bonne pratique : livrer le suivi avant les calculs
+  Mettez d'abord en service le dossier, les pièces et les états. Les surestaries et la fiche de coût viennent
+  ensuite. La raison : ces calculs reposent sur des dates. Si personne ne les saisit encore, vous livreriez
+  des chiffres faux dans un bel écran.
+  ## Erreur à éviter : une case à cocher par document
+  Un développeur ajoute sept cases sur le dossier : facture reçue, connaissement reçu… Symptôme : une nouvelle
+  pièce demande une nouvelle version du module, et personne ne connaît la date de réception. Correctif : une
+  ligne par pièce, avec un type, une date et une remarque.
+  ## Au client : comment lui expliquer
+  « Chaque importation a une fiche. Vous y voyez l'étape, les conteneurs, et surtout ce qui manque. Odoo
+  refuse un numéro de conteneur mal recopié, et il ne laisse pas partir en douane un dossier incomplet. Les
+  règles sont les mêmes pour tous. »
+  ## À retenir
+  - Un dossier, trois listes : conteneurs, pièces, frais.
+  - Le connaissement est unique par société, mais il peut rester vide.
+  - Le chiffre de contrôle attrape les fautes de frappe, pas les erreurs de dossier.
+  - Les passages d'état se vérifient dans `write`, et la création se pense à part.
+  - Chaque modèle a sa règle de société, et les essais se font en agent.
+questions:
+  - id: q1
+    enonce: "Où placer le contrôle qui interdit de passer de « ouvert » à « livré » ?"
+    choix:
+      - "Dans la vue formulaire"
+      - "Dans le nom du bouton"
+      - "Dans la méthode `write` du dossier"
+      - "Dans la documentation"
+    reponse: 2
+    explication: "Un import ou un appel par l'API ne passe pas par la vue. La méthode `write` voit toutes les modifications."
+  - id: q2
+    enonce: "Deux dossiers n'ont pas encore de connaissement. Que fait la contrainte d'unicité ?"
+    choix:
+      - "Elle les accepte tous les deux"
+      - "Elle refuse le second"
+      - "Elle fusionne les dossiers"
+      - "Elle remplit un numéro provisoire"
+    reponse: 0
+    explication: "Une valeur vide n'est égale à aucune autre pour la base de données. Seuls deux numéros identiques sont refusés."
+  - id: q3
+    enonce: "Le numéro d'un conteneur passe le contrôle ISO 6346. De quoi êtes-vous sûr ?"
+    choix:
+      - "Que le conteneur est arrivé au port"
+      - "Que c'est le bon dossier"
+      - "Que la compagnie l'a confirmé"
+      - "Qu'il est bien formé"
+    reponse: 3
+    explication: "Le chiffre de contrôle détecte une faute de saisie. Il ne dit rien du dossier ni du lieu."
+  - id: q4
+    enonce: "Une nouvelle pièce devient exigée pour un type de marchandise. Quelle conception évite de modifier le module ?"
+    choix:
+      - "Une case à cocher de plus"
+      - "Une ligne dans une liste de pièces paramétrée"
+      - "Une condition dans `write`"
+      - "Un message aux agents"
+    reponse: 1
+    explication: "Une pièce est une donnée. Le responsable met à jour la liste sans développeur."
+  - id: q5
+    enonce: "Un agent ne voit pas les dossiers de l'autre société, mais il en voit les conteneurs. Quelle est la cause ?"
+    choix:
+      - "Le conteneur n'a pas de numéro"
+      - "L'agent est administrateur"
+      - "Le modèle des conteneurs n'a pas sa règle de société"
+      - "La séquence est partagée"
+    reponse: 2
+    explication: "Une règle d'enregistrement ne vaut que pour son modèle. Chaque modèle lié a besoin de la sienne."

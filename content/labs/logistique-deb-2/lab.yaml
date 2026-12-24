@@ -1,0 +1,32 @@
+id: logistique-deb-2
+module: logistique
+niveau: debutant
+cible: Jr
+titre: Codes-barres, colis et transporteurs d'une papeterie
+xp: 450
+odoo_modules: [l10n_ci, sale_management, stock_delivery, stock_barcode]
+versions: [19]
+
+ticket:
+  client: Papeterie des Flamboyants
+  commune: Koumassi
+  interlocuteur: Mme Clarisse Amani, responsable du dépôt
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Nos lecteurs arrivent lundi et la rentrée approche. Il nous faut un dépôt prêt :
+    - Voici les codes relevés sur les emballages. Cahier 200 pages : 6180001000019. Ramette A4 : 6180001000026. Stylo bleu : 6180001000033. Le carton de 48 cahiers a son propre code, 6180001000040, et un scan du carton doit compter pour 48 cahiers. Odoo me refuse le code du cahier et je ne comprends pas pourquoi : c'est pourtant celui de la boîte.
+    - L'an dernier, des préparateurs validaient des livraisons sans rien scanner, et ajoutaient parfois un article non commandé. Je ne veux plus que ce soit possible sur les livraisons.
+    - Nos emballages doivent porter un numéro lisible : CTN pour les cartons, PAL pour les palettes. Un carton vide pèse 0,5 kg, une palette vide 15 kg.
+    - La commande du Lycée du Canal part ce matin sur une palette : les cahiers dans un premier carton, les ramettes et les stylos dans un second. Expédiez-la.
+    - Notre car facture 3 000 FCFA jusqu'à 20 kg, puis 1 000 FCFA plus 150 FCFA par kilo jusqu'à 100 kg. Au-delà, il refuse. Le coursier en ville prend 2 500 FCFA, et nous offrons cette course à partir de 200 000 FCFA de commande. Sa page de suivi est https://suivi.example/colis/ suivie du numéro d'envoi.
+    - Le Collège Moderne de Daloa attend son devis avec le port par car. Il est d'accord sur les prix : ajoutez le port et confirmez.
+
+objectifs:
+  - Mettre les bons codes-barres sur les trois articles et sur le carton de 48 cahiers
+  - Rendre le scan obligatoire sur les livraisons et refuser les articles non commandés
+  - Créer les types de colis, avec leur numérotation et leur poids à vide
+  - Expédier la commande du Lycée du Canal, deux cartons sur une palette
+  - Créer les deux modes de livraison, avec les bons tarifs et le lien de suivi
+  - Ajouter le port au devis du Collège Moderne de Daloa et le confirmer

@@ -1,0 +1,159 @@
+id: planification-01
+module: planification
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Lire son planning et signaler une indisponibilité"
+duree_minutes: 20
+xp: 30
+lab: planification-deb-1
+contenu: |
+  ## Le besoin : « Je travaille quand, samedi ? »
+  Le centre d'appels Koudou Contact, au Plateau, emploie quarante personnes. Le planning est une photo envoyée
+  sur un groupe de messagerie. Le mercredi, il change. Une deuxième photo arrive, et certains ne la voient
+  pas. Le samedi, deux personnes manquent et une troisième est venue pour rien.
+
+  Vous assistez l'équipe pendant le démarrage d'Odoo. Vous devez montrer à chacun où lire son planning,
+  comment demander un changement, et comment prévenir d'une absence. Vous ne faites pas le planning.
+
+  L'application s'appelle **Planification**. C'est une application **Enterprise**.
+  ## Le mécanisme : un poste, un rôle, un état
+  Dans Planification, un **poste** est une plage de travail : une personne, un rôle, une heure de début, une
+  heure de fin. « Awa, conseillère, lundi de 8 h à 17 h » est un poste.
+
+  Le **rôle** dit ce que la personne fait pendant ce temps : conseillère, superviseur, accueil.
+
+  Un poste a deux états. En **brouillon**, seul le responsable le voit. **Publié**, la personne concernée le
+  voit aussi. Un employé qui ne voit rien n'est donc pas forcément oublié : son planning n'est peut-être pas
+  encore publié.
+
+  Un **poste ouvert** est un poste publié qui n'a encore personne. L'entreprise cherche quelqu'un.
+  ## Le geste : lire son planning
+  1. Ouvrez l'application **Planification**. Un employé arrive sur **Mon planning**.
+  2. Choisissez la vue : la semaine pour organiser ses journées, le mois pour prévoir.
+  3. Cliquez sur un poste pour lire ses heures, son rôle et la note du responsable.
+  4. Regardez les postes ouverts, si votre entreprise les propose.
+  Lisez toujours la date de fin. Un poste de nuit commence lundi à 22 h et se termine mardi à 6 h. La nuit «
+  du lundi » occupe donc aussi le mardi matin. Beaucoup d'erreurs viennent de là : la personne se croit libre
+  un jour où elle finit seulement son travail.
+  ## Le cas chiffré : lire une semaine
+  Awa voit quatre postes, du lundi au jeudi, de 8 h à 17 h. Elle calcule sa présence : 4 × 9 = 36 heures.
+
+  Mais Odoo affiche 8 heures dans le **Temps alloué** de chaque poste, soit 4 × 8 = 32 heures. Pourquoi ? Son
+  horaire de travail prévoit une pause d'une heure, de 12 h à 13 h. Odoo ne la compte pas.
+
+  Les deux nombres sont justes : l'un mesure la présence, l'autre le temps de travail prévu. Si une employée
+  vous dit « il manque 4 heures », montrez-lui la pause avant d'appeler le responsable.
+
+  Ces heures planifiées ne sont pas non plus le salaire. Pour une question de paie, orientez la personne vers
+  le service du personnel.
+  ## Le geste : réagir à un poste
+  Plusieurs boutons existent, selon le poste et les choix de l'entreprise.
+
+  **Je le prends** : vous acceptez un poste ouvert.
+
+  **Demander à changer** : vous proposez votre poste à vos collègues. Attention, le poste reste le vôtre tant
+  que personne ne l'a pris. Vous pouvez encore cliquer sur **Annuler le changement**.
+
+  **Je suis indisponible** : vous rendez le poste, qui redevient ouvert. Ce bouton n'existe que si
+  l'entreprise l'a autorisé, parfois avec une date limite.
+
+  Par défaut, Odoo propose l'échange entre employés, et non le retrait libre. Si le bouton manque, ce n'est
+  pas une panne. C'est une règle de l'entreprise. Demandez cette règle au responsable avant la première
+  formation. Vous pourrez alors répondre à tout le monde de la même façon : qui peut échanger, avec qui, et
+  jusqu'à quel moment.
+  ## Prévenir d'une absence : le congé d'abord
+  Un congé ne se demande pas dans Planification. Il se demande dans l'application **Congés**, qui fait partie
+  d'Odoo Community.
+  1. Ouvrez **Congés** et créez une demande.
+  2. Choisissez le type de congé et les dates.
+  3. Ajoutez un justificatif si l'entreprise le demande.
+  4. Envoyez la demande et attendez la réponse.
+  Quand les congés sont reliés au planning, le responsable voit un avertissement sur les postes concernés,
+  même si la demande est encore en attente. Il ne voit pas une absence annoncée dans un couloir.
+
+  Un poste déjà publié ne disparaît pas parce que vous avez demandé un congé. Prévenez aussi votre
+  responsable, surtout si l'absence est proche.
+  ## À vous de jouer
+  Yves vous appelle jeudi. « Demain, je suis de service de 8 h à 17 h, mais je dois emmener mon enfant à
+  l'hôpital. J'ai cliqué sur Demander à changer. C'est réglé, non ? » Que répondez-vous ?
+
+  La correction : non, pas encore. La demande propose le poste aux collègues. Tant que personne ne l'a pris,
+  Yves est toujours attendu demain à 8 h. Il doit prévenir son responsable tout de suite, de vive voix.
+  Ensuite, il dépose sa demande d'absence dans Congés, avec le type prévu par l'entreprise. Vous vérifiez avec
+  lui l'état du poste : s'il porte le nom d'un collègue, le remplacement est fait.
+  ## Bonne pratique : une seule source, vérifiée la veille
+  Le planning d'Odoo est la seule référence. Une photo d'écran est déjà ancienne au moment où elle est
+  envoyée. Dites aux équipes de rouvrir **Mon planning** la veille de chaque poste.
+
+  Vérifiez aussi l'adresse e-mail professionnelle de chaque personne. Le responsable peut publier et envoyer
+  le planning par e-mail, mais ceux qui n'ont pas d'adresse ne reçoivent rien. Pendant le démarrage, faites la
+  liste des adresses manquantes et remettez-la au responsable. C'est une tâche simple, et elle évite la moitié
+  des appels du premier lundi.
+  ## Erreur à éviter : promettre à la place du responsable
+  Une employée vous demande : « Tu peux me mettre samedi ? » Vous n'avez pas cette décision. Le responsable
+  connaît les contrats, les repos et les congés des autres. Montrez-lui les postes ouverts, ou transmettez la
+  demande par écrit. Notez le nom, la date et la raison : le responsable répondra plus vite à une demande
+  complète.
+
+  Ne dites pas non plus « le congé sera accepté » parce qu'il est saisi. Une demande est une question, pas une
+  réponse.
+  ## Au client : comment lui expliquer
+  Dites aux équipes : « Votre planning est toujours au même endroit, sur votre téléphone ou sur un ordinateur.
+  S'il change, il change là. Si vous ne pouvez pas venir, vous demandez un congé, et vous prévenez. »
+
+  Rassurez ceux qui craignent l'outil : ils voient leurs postes publiés et les postes à prendre, pas les
+  brouillons du responsable.
+  ## À retenir
+  - Planification est une application Enterprise. Congés est en Community.
+  - Un employé ne voit que les postes publiés.
+  - Un poste ouvert n'a encore personne.
+  - « Demander à changer » ne libère pas : le poste reste le vôtre jusqu'à ce qu'un collègue le prenne.
+  - Une absence se demande dans Congés, et se signale au responsable.
+  - Les heures planifiées tiennent compte de la pause. Ce ne sont pas des heures de paie.
+questions:
+  - id: q1
+    enonce: "Une employée ne voit aucun poste pour la semaine prochaine. Son responsable dit l'avoir planifiée. Quelle est l'explication la plus probable ?"
+    choix:
+      - "Son compte est supprimé"
+      - "Les postes sont encore en brouillon"
+      - "Elle n'a pas demandé de congé"
+      - "Les postes ouverts sont trop nombreux"
+    reponse: 1
+    explication: "L'employé ne voit que les postes publiés. Le responsable doit publier la semaine."
+  - id: q2
+    enonce: "Moussa a cliqué sur « Demander à changer » pour samedi. Samedi matin, personne n'a pris le poste. Qui est attendu ?"
+    choix:
+      - "Moussa"
+      - "Personne"
+      - "Son responsable"
+      - "Le premier collègue disponible"
+    reponse: 0
+    explication: "Le poste reste à Moussa tant qu'un collègue ne l'a pas pris."
+  - id: q3
+    enonce: "Un employé cherche le bouton « Je suis indisponible » et ne le trouve pas. Que lui dites-vous ?"
+    choix:
+      - "L'application est en panne"
+      - "Il faut attendre le jour du poste"
+      - "Il doit supprimer son poste"
+      - "L'entreprise n'a pas autorisé ce choix : il doit proposer un échange ou parler à son responsable"
+    reponse: 3
+    explication: "Ce bouton dépend d'un réglage de l'entreprise. L'échange entre employés est le choix par défaut."
+  - id: q4
+    enonce: "Fanta veut s'absenter trois jours le mois prochain. Où dépose-t-elle sa demande ?"
+    choix:
+      - "Dans un message au groupe de l'équipe"
+      - "Dans Planification, avec un poste vide"
+      - "Dans l'application Congés"
+      - "Dans la fiche de son rôle"
+    reponse: 2
+    explication: "Le congé se demande dans Congés. Le responsable le voit ensuite sur le planning."
+  - id: q5
+    enonce: "Un poste commence jeudi à 22 h et finit à 6 h. Un employé demande s'il est libre vendredi matin à 5 h. Que répondez-vous ?"
+    choix:
+      - "Oui, la nuit compte pour le jeudi"
+      - "Non, il travaille jusqu'à 6 h le vendredi"
+      - "Oui, s'il a pris sa pause"
+      - "Non, il travaille toute la journée de vendredi"
+    reponse: 1
+    explication: "Un poste de nuit se termine le lendemain. La date de fin est aussi importante que la date de début."

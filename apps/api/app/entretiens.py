@@ -65,7 +65,7 @@ def load_interviews(content_dir: Path) -> dict[int, Interview]:
     interviews: dict[int, Interview] = {}
     for path in sorted((content_dir / "entretiens").glob("grade-*.yaml")):
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-        technique = tuple(_question(q) for q in raw["technique"]["questions"])
+        technique = tuple(_question(q, raw["grade"]) for q in raw["technique"]["questions"])
         tirage = int(raw["technique"]["tirage"])
         if len(technique) < tirage:
             raise ValueError(f"{path} : {tirage} questions techniques demandées, {len(technique)} disponibles")
@@ -80,7 +80,7 @@ def load_interviews(content_dir: Path) -> dict[int, Interview]:
             situation_client=raw["situation"]["client"],
             situation_interlocuteur=raw["situation"]["interlocuteur"],
             situation_ticket=raw["situation"]["ticket"],
-            situation=tuple(_question(q) for q in raw["situation"]["questions"]),
+            situation=tuple(_question(q, raw["grade"]) for q in raw["situation"]["questions"]),
             oral=tuple(
                 OralQuestion(
                     id=str(q["id"]),

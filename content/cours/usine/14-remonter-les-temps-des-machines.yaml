@@ -1,0 +1,184 @@
+id: usine-14
+module: usine
+niveau: avance
+cible: Exp
+ordre: 14
+titre: "Remonter les temps des machines : API, file d'attente, doublons et coupures"
+duree_minutes: 35
+xp: 50
+lab: usine-int-4
+contenu: |
+  ## Le besoin : des temps vrais, sans rien demander à l'opérateur
+  Capsules de Yaou emboutit des bouchons sur six presses. Les opérateurs saisissent leurs temps en fin de
+  poste, de mémoire. Les micro-arrêts disparaissent et le rendement affiché ne convainc personne.
+
+  Chaque presse sait pourtant quand elle tourne. Un petit ordinateur d'atelier, la **passerelle**, lit ce
+  signal. Le directeur veut que ces temps arrivent dans Odoo.
+
+  Le réseau de l'usine coupe plusieurs fois par semaine. Votre vraie question n'est donc pas « comment envoyer
+  », mais « que se passe-t-il quand l'envoi échoue à moitié ? ».
+
+  Odoo garde les temps d'un poste dans `mrp.workcenter.productivity` : poste, opération, motif, début, fin.
+  C'est la cible.
+
+  Le module Enterprise `mrp_workorder_iot` relie un appareil à l'écran d'atelier pour **déclencher une
+  action** : mettre en pause, passer à l'étape suivante, clôturer. Ce n'est pas un flux continu de temps de
+  marche. Pour cela, il faut développer.
+
+  Tentation classique : laisser la passerelle écrire directement dans la table des temps. Refusez. Un robot
+  qui a le droit d'écrire dans la production peut aussi l'abîmer.
+
+  ## Le mécanisme : un sas entre l'atelier et la production
+  Quatre étages, chacun avec un seul rôle :
+  1. **La passerelle** note chaque mesure sur son disque, avec une référence, puis essaie de l'envoyer.
+  2. **La réception** : une méthode publique d'Odoo range les mesures dans un modèle tampon, sans rien
+     interpréter.
+  3. **Le traitement** : une action planifiée transforme les mesures reçues en temps de poste.
+  4. **La reprise** : les mesures refusées restent visibles, avec leur message.
+  Le tampon est le point clé. La réception reste courte et n'échoue presque jamais. Une erreur de code poste
+  se corrige plus tard, sans perdre la mesure.
+
+  ## Le modèle tampon et sa contrainte
+  `machine.evenement` porte `passerelle`, `reference`, `poste_code`, `nature` (marche ou arrêt), `debut`,
+  `fin`, `etat` (reçu, traité, erreur), `message` et `temps_id`, le lien vers le temps créé.
+
+  La ligne la plus importante du module :
+  - `_reference_unique = models.Constraint("UNIQUE(passerelle, reference)", "Mesure déjà reçue.")`
+  La référence est créée **par la passerelle**, une seule fois, au moment de la mesure. Par exemple
+  `P3-000482`. Elle ne change jamais, même si l'envoi est répété dix fois. Une référence fabriquée au moment
+  de l'envoi ne protège de rien.
+
+  ## Recevoir deux fois sans compter deux fois
+  La méthode `recevoir(self, passerelle, mesures)` porte le décorateur `@api.model` :
+  1. `par_reference = {m["reference"]: m for m in mesures}` retire les doublons du lot
+  2. `connues = self.search([("passerelle", "=", passerelle), ("reference", "in", list(par_reference))])`
+  3. on retire de `par_reference` les références de `connues`, puis on crée le reste
+  4. `return {"acceptees": sorted({m["reference"] for m in mesures})}`
+  La réponse contient aussi les mesures **déjà connues**. C'est voulu : la passerelle veut savoir ce qu'elle
+  peut effacer de son disque. Une erreur « doublon » la ferait réessayer sans fin.
+
+  L'appel passe par `POST /json/2/machine.evenement/recevoir`, avec une clé d'API. Le compte robot appartient
+  à un groupe dédié, qui lit et crée sur ce seul modèle. Dans notre essai, le même lot envoyé deux fois donne
+  deux réponses 200 et trois mesures, pas six. La lecture des postes par ce robot est refusée avec un code
+  403.
+
+  ## Traiter par lots, sans tout bloquer
+  L'action planifiée appelle `_cron_traiter(self, lot=200)` :
+  1. `mesures = self.search([("etat", "=", "recu")], limit=lot).try_lock_for_update()`
+  2. pour chaque mesure : `with self.env.cr.savepoint(): mesure._enregistrer()`
+  3. sur `UserError` ou `ValueError` : état « erreur » et message
+  4. `self.env["ir.cron"]._commit_progress(len(mesures), remaining=self.search_count(domaine))`
+  Le verrou évite que deux traitements prennent la même mesure. Le point de reprise annule **une** mesure
+  fautive, pas le lot. La dernière ligne valide le travail fait et annonce le reste à Odoo, qui relance
+  l'action s'il en reste.
+
+  ## Créer le temps : prudence avant tout
+  `_enregistrer` contrôle, puis crée. Elle refuse une fin avant le début, une date dans le futur (horloge
+  déréglée) et un code qui ne désigne pas un poste unique.
+
+  Elle rattache la marche à une opération **seulement si une seule** est en cours sur le poste. Sinon, le
+  temps reste sur le poste, sans opération. Un temps non rattaché se corrige ; un temps mis sur la mauvaise
+  commande fausse un coût sans bruit.
+
+  La marche utilise le motif productif `mrp.block_reason7`, l'arrêt le motif de panne `mrp.block_reason1`.
+  Pour un arrêt, Odoo ne compte que les heures ouvertes du poste. Une panne de 15 h au lendemain 8 h compte
+  120 minutes, et non 17 heures.
+
+  ## Exemple chiffré : une coupure de trois heures
+  Six presses envoient chacune une mesure toutes les 5 minutes : 6 × 12 = 72 mesures par heure. Une coupure de
+  3 heures en laisse **216** sur le disque. Par lots de 100, il faut 3 envois au retour du réseau : 100, 100
+  et 16.
+
+  Le premier lot est bien enregistré, mais la réponse se perd. La passerelle le renvoie.
+  - Sans référence unique : 100 mesures de 5 minutes comptées deux fois, soit 500 minutes, ou **8 h 20 de
+    marche inventée**.
+  - Avec la référence : 100 mesures reconnues, zéro minute ajoutée.
+  À la fin, le contrôle est simple : 216 mesures sur le disque, 216 dans Odoo.
+
+  ## Cas particuliers
+  - **Deux sources pour le même temps** : l'opérateur déclare 8 h à 12 h et la presse aussi. La durée de
+    l'opération fusionne les périodes qui se recouvrent. Le taux de rendement, lui, additionne les lignes : il
+    est passé de 61 à 77 % dans notre essai. Choisissez une seule source par poste.
+  - **Fuseau horaire** : Odoo attend de l'heure universelle, sans décalage. Le jour où une passerelle est
+    réglée ailleurs, tout glisse.
+  - **Mesures en désordre** : une vieille mesure peut arriver après une récente. L'opération en cours n'est
+    plus forcément la bonne. Pour un suivi exact par commande, faites envoyer aussi le numéro de l'opération.
+  - **Volume** : regroupez les signaux à la source. Une ligne par période de marche suffit, pas une par
+    seconde.
+
+  ## À vous de jouer
+  Au retour du réseau, 40 mesures sont en erreur : « Aucun poste unique ne porte le code PR4 ». Le poste a été
+  renommé PR-4 hier. Un collègue propose de supprimer les 40 lignes et de les renvoyer. Que faites-vous ?
+
+  La correction : on ne supprime rien. La passerelle a déjà reçu son accord, elle a pu effacer son disque.
+  Corrigez le code du poste, ou la table de correspondance, puis remettez ces 40 mesures à l'état « reçu ». Le
+  prochain passage les traite. Vérifiez ensuite le compte : 40 temps créés, zéro erreur. Et ajoutez une règle
+  : un code de poste relié à une machine ne se renomme pas seul.
+
+  ## Bonne pratique : une alerte sur le silence
+  Surveillez l'**absence** de mesures, pas seulement les erreurs. Une passerelle éteinte ne produit aucune
+  erreur. La raison : sans alerte, on découvre le trou à la fin du mois, quand le disque est déjà vidé. Un
+  contrôle « aucune mesure depuis 30 minutes en heures ouvertes » suffit.
+
+  ## Erreur à éviter : tout traiter pendant la réception
+  Un développeur crée les temps directement dans `recevoir`. Symptôme : un seul code faux fait échouer le lot
+  entier, la passerelle le renvoie en boucle et la file ne descend plus. Correctif : recevoir, répondre, puis
+  traiter à part, mesure par mesure.
+
+  ## Au client : comment lui expliquer
+  « La machine écrit dans un carnet. Quand le réseau est là, Odoo recopie le carnet et coche chaque ligne. Si
+  le réseau coupe, le carnet continue. Une ligne déjà cochée n'est jamais recopiée. Et si Odoo ne comprend pas
+  une ligne, il vous la montre au lieu de la jeter. »
+
+  ## À retenir
+  - Un modèle tampon sépare la réception du traitement.
+  - La référence naît sur la passerelle et une contrainte la rend unique dans Odoo.
+  - On accuse réception aussi des mesures déjà connues.
+  - Chaque mesure est traitée dans son point de reprise : une erreur n'arrête pas les autres.
+  - Une seule source de temps par poste, sinon le taux de rendement compte double.
+questions:
+  - id: q1
+    enonce: "La passerelle renvoie un lot déjà enregistré, car la réponse s'est perdue. Que doit répondre la réception ?"
+    choix:
+      - "Une erreur « doublon »"
+      - "Rien"
+      - "Un succès, avec les références déjà connues dans la liste acceptée"
+      - "Une demande de suppression du lot"
+    reponse: 2
+    explication: "La passerelle a besoin de savoir ce qu'elle peut effacer. Une erreur la ferait réessayer indéfiniment."
+  - id: q2
+    enonce: "À quel moment la référence d'une mesure doit-elle être créée ?"
+    choix:
+      - "Sur la passerelle, au moment de la mesure"
+      - "Dans Odoo, à la réception"
+      - "À chaque envoi"
+      - "Pendant le traitement"
+    reponse: 0
+    explication: "Elle doit rester la même à chaque nouvel essai. C'est ce qui permet de reconnaître un renvoi."
+  - id: q3
+    enonce: "Deux opérations sont en cours sur la presse au moment d'une mesure de marche. Que faire de ce temps ?"
+    choix:
+      - "Le mettre sur la première opération"
+      - "Le partager en deux"
+      - "Le refuser"
+      - "L'enregistrer sur le poste, sans opération"
+    reponse: 3
+    explication: "Un temps non rattaché se voit et se corrige. Un temps sur la mauvaise commande fausse un coût en silence."
+  - id: q4
+    enonce: "Pourquoi placer chaque mesure dans un point de reprise (`savepoint`) ?"
+    choix:
+      - "Pour aller plus vite"
+      - "Pour qu'une mesure fautive soit annulée sans perdre les autres"
+      - "Pour chiffrer les données"
+      - "Pour éviter d'écrire en base"
+    reponse: 1
+    explication: "Seule la mesure en erreur est annulée. Le lot continue et l'erreur reste visible."
+  - id: q5
+    enonce: "L'opérateur et la machine déclarent la même période. Quel effet observe-t-on ?"
+    choix:
+      - "Aucun, Odoo ignore le doublon partout"
+      - "Le stock est compté deux fois"
+      - "La durée de l'opération est fusionnée, mais le taux de rendement additionne les deux lignes"
+      - "L'ordre passe en erreur"
+    reponse: 2
+    explication: "Les deux calculs sont différents. Une seule source de temps par poste évite le problème."

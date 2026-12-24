@@ -1,0 +1,44 @@
+id: analyse-ava-1
+module: analyse
+niveau: avance
+cible: RSI
+titre: Une marge qui baisse, une cause à démontrer
+xp: 700
+odoo_modules: [l10n_ci, sale_management, sale_margin, purchase, mrp, accountant, knowledge]
+versions: [19]
+
+ticket:
+  client: Pressoir d'Azito
+  commune: Yopougon
+  interlocuteur: Mme Clarisse Adou, directrice générale
+  priorite: P2
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Nous fabriquons des jus de fruits. Notre marge a baissé entre le 1er et le 2e trimestre 2026 alors que nous vendons presque autant. Chacun a son explication. Le directeur commercial parle des remises accordées. La responsable des achats rappelle qu'elle a obtenu un meilleur prix sur les fruits, mais que les bouteilles ont augmenté. Le chef d'atelier pense que notre ligne vieillit. Je dois décider vite, et je ne veux pas me tromper de cause.
+    Trouvez la cause principale, prouvez-la et chiffrez-la. Nos livraisons ne sont pas encore suivies dans Odoo : fiez-vous aux commandes clients confirmées, aux commandes fournisseurs et aux ordres de fabrication. T1 veut dire du 1er janvier au 31 mars 2026, T2 du 1er avril au 30 juin 2026.
+    Je crois que certains coûts ont été oubliés sur des commandes au 1er trimestre. Corrigez-les dans Odoo avant de calculer, avec le coût appliqué au même article ce mois-là. Ne modifiez rien d'autre.
+    Écrivez ensuite votre rapport dans l'application Connaissances. Son titre doit contenir « Rapport d'analyse » et « marge ». Il me faut ces sections, avec ces titres : Résumé, Question, Données et limites, Constats, Causes, Conséquences, Recommandations.
+    Reprenez ces libellés mot pour mot, un par ligne, suivis de deux-points et du chiffre complet (pas de « 12 M ») :
+    - Marge brute T1 2026
+    - Marge brute T2 2026
+    - Taux de marge T1 2026
+    - Taux de marge T2 2026
+    - Remises T1 2026
+    - Remises T2 2026
+    - Article le plus touché
+    - Baisse de marge de cet article
+    - Coût matière normal par bouteille (tous les composants, pour les ordres de fabrication du T2 2026 qui n'ont pas le problème)
+    - Coût matière anormal par bouteille (la même chose, pour les ordres du T2 2026 qui ont le problème)
+    - Surcoût du T2 2026 (l'écart entre ces deux coûts, multiplié par les bouteilles concernées)
+    - Cause retenue (une phrase)
+    Dans la section Causes, dites aussi pourquoi les remises ne sont pas la cause principale. Dans Recommandations, donnez au moins une action avec « Responsable : » et « Échéance : », entre le 1er juillet et le 31 décembre 2026.
+    Les montants sont acceptés à 0,5 % près, les taux à 0,2 point près. Votre style n'est pas noté : seuls les chiffres, les sections et la cohérence de la conclusion sont vérifiés automatiquement.
+
+objectifs:
+  - Corriger dans Odoo les coûts oubliés du 1er trimestre
+  - Mesurer la marge, son taux et les remises des deux trimestres
+  - Désigner l'article qui explique la plus grande part de la baisse
+  - Démontrer la cause en comparant des ordres de fabrication à conditions égales
+  - Chiffrer le surcoût du 2e trimestre
+  - Écrire dans Connaissances un rapport complet, avec une recommandation applicable

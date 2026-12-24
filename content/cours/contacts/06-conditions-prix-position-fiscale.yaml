@@ -1,0 +1,171 @@
+id: contacts-06
+module: contacts
+niveau: debutant
+cible: Jr
+ordre: 6
+titre: "Conditions de paiement, liste de prix et position fiscale par défaut"
+duree_minutes: 25
+xp: 40
+lab: contacts-deb-1
+contenu: |
+  ## Le besoin : ne plus décider à chaque devis
+  Savonnerie Kossiwa, à Yopougon, vend à des boutiques, à des grossistes et à un distributeur situé au Burkina
+  Faso. À chaque devis, le vendeur se pose trois questions : quand le client paie-t-il, à quel prix
+  achète-t-il, avec quelle taxe ?
+
+  Aujourd'hui, chacun répond de mémoire. Le même grossiste a eu trois délais différents en un mois. Une
+  facture est partie sans TVA alors que le client est à Abidjan.
+
+  La solution : écrire ces trois réponses **une fois** sur la fiche du client. Chaque nouveau devis les
+  reprend.
+
+  ## Le mécanisme : la fiche propose, le document retient
+  Trois champs de la fiche alimentent les nouveaux documents :
+  - les **Conditions de paiement** donnent la date d'échéance ;
+  - la **Liste de prix** donne le prix de vente ;
+  - la **Position fiscale** remplace les taxes habituelles de l'article par d'autres.
+  Le document copie ces valeurs **à sa création**. Si vous changez la fiche ensuite, les devis déjà créés
+  gardent leurs anciennes conditions. Seuls les nouveaux en profitent.
+
+  Ces trois réglages appartiennent à la **société commerciale**. Les personnes et les adresses rattachées les
+  reçoivent automatiquement. Vous réglez donc la société, pas ses contacts.
+
+  ## Préparer les conditions de paiement
+  1. Ouvrez *Comptabilité › Configuration › Facturation › Conditions de paiement*.
+  2. Plusieurs conditions existent déjà : Paiement immédiat, 15 jours, 30 jours, 30 % maintenant et le solde à
+     60 jours.
+  3. Cliquez sur **Nouveau** si aucune ne convient. Donnez un nom clair, que le vendeur comprendra sans vous
+     appeler et que le comptable reconnaîtra.
+  4. Ajoutez une ligne : un pourcentage, un nombre de jours, et le point de départ.
+  Le point de départ change tout. Pour une facture du **10 mars** :
+  - « 30 jours après la date de facturation » donne le **9 avril** (21 jours en mars, 9 en avril) ;
+  - « 30 jours après la fin du mois » part du 31 mars et donne le **30 avril**.
+  Même « 30 jours », trois semaines d'écart de trésorerie. Faites préciser l'accord au client avant de
+  choisir.
+
+  ## Préparer une liste de prix
+  1. Les listes de prix s'activent dans *Ventes › Configuration › Paramètres*. Demandez à l'administrateur si
+     le menu manque.
+  2. Ouvrez *Ventes › Produits › Listes de prix*, puis **Nouveau**.
+  3. Nommez-la, par exemple « Grossistes ».
+  4. Ajoutez une règle : remise de 10 % sur tous les articles.
+  Un carton de savon à 20 000 FCFA sort alors à 18 000 FCFA. Pour cinq cartons : 5 × 18 000 = 90 000 FCFA hors
+  taxes, au lieu de 100 000.
+
+  ## Comprendre la position fiscale
+  La **position fiscale** répond à une question : pour ce client, faut-il garder la taxe normale de l'article
+  ? Avec la localisation Côte d'Ivoire, Odoo crée deux positions :
+  - **National**, liée au pays Côte d'Ivoire : la taxe de vente à 18 % reste ;
+  - **International**, pour tous les autres pays : la taxe est remplacée par une taxe à 0 % d'exportation.
+  Elles se trouvent dans *Comptabilité › Configuration › Comptabilité › Positions fiscales*. Les deux portent
+  la case **Détecter automatiquement** : Odoo choisit d'après le **pays**, sans que vous remplissiez rien.
+
+  Odoo suit cet ordre :
+  1. une position écrite à la main sur la fiche gagne toujours ;
+  2. sinon, il compare le pays de l'**adresse de livraison** avec les positions automatiques ;
+  3. si le client n'a aucun pays, aucune position ne s'applique et la taxe de l'article reste.
+  Le choix d'une exonération se fait avec l'expert-comptable. Vous réglez Odoo, il valide la règle.
+
+  ## Remplir la fiche du client
+  1. Ouvrez la fiche de la **société**.
+  2. Vérifiez d'abord le **pays**. C'est lui qui commande la taxe.
+  3. Ouvrez l'onglet **Ventes & Achats**.
+  4. Dans la partie Ventes, choisissez les **Conditions de paiement** et la **Liste de prix**.
+  5. Laissez la **Position fiscale** vide si la détection automatique convient.
+  6. Créez un devis d'essai, regardez les trois valeurs, puis supprimez-le.
+  Sur une personne ou une adresse, ne changez rien : revenez à la société rattachée, sur sa propre fiche.
+
+  La fiche porte aussi des conditions de paiement côté **Achats**. Elles servent quand ce partenaire est votre
+  fournisseur. Ne confondez pas les deux : un transporteur peut vous payer à 30 jours et exiger d'être payé
+  comptant.
+
+  ## Les cas particuliers
+  - **Adresse de livraison sans pays** : piège important, traité plus bas.
+  - **Livraison à l'étranger pour un client ivoirien** : le pays de livraison l'emporte. Vérifiez que c'est
+    voulu.
+  - **Exception ponctuelle** : changez la condition sur le devis, pas sur la fiche. La fiche décrit la règle,
+    et le devis raconte l'histoire.
+  - **Plusieurs sociétés** : ces réglages se remplissent société par société. Une valeur saisie dans l'une
+    reste vide dans l'autre.
+
+  ## À vous de jouer
+  Savonnerie Kossiwa ouvre un compte au grossiste Marché Dodoma, à Abidjan : paiement à 30 jours, tarif
+  Grossistes. Il commande cinq cartons à 20 000 FCFA. Réglez la fiche et annoncez le total et l'échéance d'une
+  facture du 10 mars.
+
+  La correction : pays Côte d'Ivoire, conditions « 30 jours », liste « Grossistes », position fiscale vide.
+  Hors taxes : 5 × 18 000 = 90 000 FCFA. TVA à 18 % : 16 200 FCFA. Total : 106 200 FCFA. Échéance : 9 avril.
+  Contrôlez que le devis affiche la position **National**.
+
+  ## Bonne pratique : tester avec un devis, pas avec les yeux
+  Une fiche bien remplie ne prouve rien. Créez un devis d'essai pour chaque type de client : boutique,
+  grossiste, étranger. Lisez la date, le prix, la taxe. Cinq minutes d'essai évitent une correction de
+  facture. Notez aussi qui a accordé les conditions et à quelle date, dans les messages de la fiche : dans un
+  an, quelqu'un demandera pourquoi ce client paie à 45 jours.
+
+  ## Erreur à éviter : l'adresse de livraison sans pays
+  Symptôme : un client d'Abidjan reçoit une facture **sans TVA**. La fiche de la société est correcte. Mais
+  quelqu'un a ajouté une adresse « Dépôt » sans remplir le pays. Odoo regarde l'adresse de livraison, ne
+  trouve pas la Côte d'Ivoire, et applique **International**.
+
+  Pour 100 000 FCFA d'articles, le total passe de 118 000 à 100 000 FCFA. Il manque 18 000 FCFA de TVA, que
+  l'entreprise risque de payer elle-même. Remède : un pays sur **chaque** adresse, toujours.
+
+  ## Au client : comment lui expliquer
+  « Nous écrivons vos accords une seule fois, sur la fiche du client. Ensuite, chaque devis les applique tout
+  seul. Vous gardez la main pour une exception. Le pays de chaque adresse est essentiel : c'est lui qui décide
+  de la taxe. Votre expert-comptable valide les cas sans TVA. »
+
+  ## À retenir
+  - La fiche propose, le document copie à sa création.
+  - On règle la société ; ses contacts et adresses suivent.
+  - « 30 jours » et « 30 jours fin de mois » ne donnent pas la même date.
+  - Une position fiscale saisie à la main l'emporte sur la détection.
+  - La détection lit le pays de l'adresse de livraison.
+  - Chaque adresse doit porter un pays.
+questions:
+  - id: q1
+    enonce: "Vous passez un client de 30 jours à paiement immédiat. Que devient le devis créé hier pour lui ?"
+    choix:
+      - "Il passe en paiement immédiat"
+      - "Il garde 30 jours"
+      - "Il est annulé"
+      - "Il perd sa date d'échéance"
+    reponse: 1
+    explication: "Le document copie les conditions à sa création. Seuls les nouveaux documents prennent la nouvelle valeur."
+  - id: q2
+    enonce: "Une facture du 10 mars porte « 30 jours après la fin du mois ». Quelle est l'échéance ?"
+    choix:
+      - "Le 9 avril"
+      - "Le 31 mars"
+      - "Le 10 avril"
+      - "Le 30 avril"
+    reponse: 3
+    explication: "On part de la fin du mois de la facture, le 31 mars, puis on ajoute 30 jours : le 30 avril."
+  - id: q3
+    enonce: "Un client d'Abidjan reçoit une facture sans TVA. Sa fiche société porte bien « Côte d'Ivoire ». Que vérifiez-vous d'abord ?"
+    choix:
+      - "Le pays de son adresse de livraison"
+      - "La couleur de son étiquette"
+      - "Son vendeur"
+      - "Son compte bancaire"
+    reponse: 0
+    explication: "La détection automatique lit l'adresse de livraison. Sans pays, elle retient la position International, à 0 %."
+  - id: q4
+    enonce: "Où placez-vous la liste de prix « Grossistes » d'un client qui a quatre contacts ?"
+    choix:
+      - "Sur chacun des quatre contacts"
+      - "Sur le contact principal seulement"
+      - "Sur la fiche de la société"
+      - "Sur chaque devis, à la main"
+    reponse: 2
+    explication: "La liste de prix appartient à la société commerciale. Ses contacts et adresses la reçoivent automatiquement."
+  - id: q5
+    enonce: "Un client régulier demande exceptionnellement 45 jours pour une seule commande. Que faites-vous ?"
+    choix:
+      - "Vous changez sa fiche, puis vous la remettez comme avant"
+      - "Vous créez une seconde fiche client"
+      - "Vous modifiez la condition « 30 jours » pour tout le monde"
+      - "Vous changez la condition sur ce devis seulement"
+    reponse: 3
+    explication: "La fiche décrit la règle, le devis porte l'exception. Modifier la condition elle-même toucherait tous les clients."

@@ -1,6 +1,7 @@
 id: fabrication-02
 module: fabrication
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: L'ordre de fabrication de bout en bout
 duree_minutes: 18
@@ -18,7 +19,7 @@ contenu: |
   - **Confirmé** (`confirmed`) : après **Confirmer** ; les besoins en composants sont enregistrés ;
   - **En cours** (`progress`) : la production a commencé (quantités saisies ou ordre de travail lancé) ;
   - **À clôturer** (`to_close`) : tout est saisi, il reste à valider ;
-  - **Fait** (`done`) et **Annulé** (`cancel`).
+  - **Terminé** (`done`) et **Annulé** (`cancel`).
   Le bouton **Vérifier la disponibilité** réserve les composants en stock. Un composant manquant laisse
   l'ordre en attente : le fil des composants affiche les manques.
 

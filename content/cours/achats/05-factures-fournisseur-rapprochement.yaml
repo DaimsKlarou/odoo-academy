@@ -1,6 +1,7 @@
 id: achats-05
 module: achats
 niveau: debutant
+cible: Jr
 ordre: 5
 titre: Factures fournisseur et rapprochement à trois
 duree_minutes: 25

@@ -1,0 +1,180 @@
+id: kpi-03
+module: kpi
+niveau: avance
+cible: RSI
+ordre: 3
+titre: "La fiche d'indicateur : définition, formule, source, fréquence, seuil, responsable"
+duree_minutes: 35
+xp: 50
+lab: kpi-ava-1
+contenu: |
+  ## Le besoin : 45 jours ou 53 jours ?
+  Froid et Cuisines Lokoua équipe des restaurants. Au comité de novembre, la directrice financière annonce un
+  délai de paiement client de 45 jours. Le contrôleur de gestion trouve 53. Les deux ont pris les mêmes
+  factures.
+
+  La discussion dure vingt minutes. Aucune relance n'est décidée. Le mois suivant, on recommence.
+
+  Il manque un document d'une page : la **fiche d'indicateur**. Elle fixe une fois pour toutes ce que l'on
+  compte, comment, où, quand, à partir de quelle limite et sous la responsabilité de qui. C'est elle qui
+  transforme un chiffre en indicateur.
+  ## Le mécanisme : six rubriques, pas une de moins
+  - **Définition** : ce que l'on mesure, en une phrase qu'un nouvel employé comprend. Elle dit aussi ce qui
+    est **exclu**.
+  - **Formule** : le calcul exact, avec l'unité et l'arrondi.
+  - **Source** : l'écran d'Odoo, les filtres et le nom du favori. Quelqu'un d'autre doit pouvoir refaire le
+    chemin.
+  - **Fréquence** : quand le chiffre est lu et arrêté. « Mensuelle, arrêtée le 5 du mois suivant ».
+  - **Seuil** : l'objectif et la limite d'alerte.
+  - **Responsable** : une personne, pas un service. Elle explique le chiffre et propose l'action.
+  Ajoutez la date de validation et le numéro de version. Une rubrique vide signifie que la discussion n'est
+  pas terminée.
+  ## Exemple chiffré : retrouver l'erreur
+  Au 30 novembre, les clients doivent 36 000 000 FCFA toutes taxes comprises. Les ventes des 90 derniers jours
+  font 72 000 000 toutes taxes comprises.
+  - Calcul de la directrice financière : 36 000 000 ÷ 72 000 000 × 90 = **45 jours**.
+  - Le contrôleur a pris les ventes hors taxes : 72 000 000 ÷ 1,18 = 61 016 949. Il obtient 36 000 000 ÷ 61
+    016 949 × 90 = **53,1 jours**.
+  Il divise des créances avec taxe par des ventes sans taxe. Le numérateur et le dénominateur ne parlent pas
+  la même langue. La fiche règle la question en trois lettres : TTC en haut, TTC en bas.
+  ## Une fiche complète, telle qu'on la signe
+  **Nom** : Délai moyen de paiement client.
+
+  **Définition** : nombre moyen de jours de ventes encore dus par les clients à la fin du mois. Les avances
+  reçues et les factures en brouillon sont exclues.
+
+  **Formule** : créances clients TTC ÷ ventes TTC des 90 derniers jours × 90, en jours entiers.
+
+  **Source** : *Comptabilité*, analyse des factures pour les ventes, échéancier clients (Enterprise) arrêté au
+  dernier jour du mois pour les créances. Favori partagé « Délai client ».
+
+  **Fréquence** : mensuelle, arrêtée le 5 du mois suivant.
+
+  **Seuil** : objectif 40 jours, alerte au-delà de 50.
+
+  **Responsable** : la directrice financière.
+
+  **Version** : 1, validée le 8 décembre 2026.
+
+  Lisez-la à voix haute à quelqu'un qui ne connaît pas le sujet. S'il pose une question, la réponse doit
+  entrer dans la fiche.
+  ## Attention aux chiffres portant le même nom dans Odoo
+  Odoo calcule déjà certains délais, avec sa propre formule. Quand les limites de crédit sont activées en
+  comptabilité, la fiche d'un client affiche un **Délai moyen de paiement (DMP)**. Il divise ce que doit le
+  client par **tout** ce qui lui a été facturé, puis multiplie par le nombre de jours écoulés depuis sa **plus
+  ancienne** facture.
+
+  Ce n'est pas la formule de Froid et Cuisines Lokoua, qui regarde 90 jours. Les deux sont défendables. Mais
+  si personne ne l'écrit, la réunion compare des chiffres sans rapport.
+
+  Réflexe à prendre : quand un chiffre d'Odoo porte le nom de votre indicateur, cherchez sa définition avant
+  de l'adopter.
+  ## Fixer un seuil et désigner un vrai responsable
+  Un seuil sorti de l'air ne tient pas une réunion. Trois points d'appui existent :
+  - **le passé** : la médiane des douze derniers mois ;
+  - **l'engagement** : ce que l'on a promis à un client, à une banque, à un fournisseur ;
+  - **la conséquence** : le niveau à partir duquel l'entreprise souffre vraiment.
+  Chez Froid et Cuisines Lokoua, les fournisseurs sont payés à 50 jours. Au-delà, l'entreprise avance l'argent
+  de ses clients. L'alerte à 50 jours vient de là.
+
+  Écrivez deux valeurs, l'objectif et l'alerte. Entre les deux, on surveille. Au-delà de l'alerte, le
+  responsable présente une action. Précisez aussi le sens : pour un délai, plus haut est mauvais ; pour un
+  taux de service, c'est l'inverse.
+
+  Le responsable n'est pas celui qui extrait le chiffre. C'est celui qui peut **agir** dessus. La règle tient
+  en deux lignes :
+  - une personne nommée, avec un remplaçant ;
+  - elle a le pouvoir de décider, ou accès direct à celui qui décide.
+  « Le service comptabilité » n'est pas un responsable. En réunion, un service ne prend pas la parole.
+  ## Ranger les fiches et faire vivre les versions
+  Avec Odoo Enterprise, créez un article *Connaissances* par indicateur, sous un article « Fiches
+  d'indicateurs ». Le titre commence par un code court, repris dans le nom du favori partagé : la fiche et la
+  source se retrouvent d'un coup d'œil. Un article créé dans la section **Privée** n'est visible que par vous
+  : placez-le dans l'**Espace de travail**, ou utilisez **Partager**, puis vérifiez avec un lecteur.
+
+  Quand une définition change, n'écrasez rien en silence. Notez la nouvelle version, sa date et sa raison.
+  Recalculez aussi quelques mois passés avec la nouvelle formule. Sinon, la courbe fera un saut et quelqu'un y
+  verra une performance.
+  ## La grille de relecture
+  Avant de faire signer, relisez chaque fiche avec ces questions :
+  - Deux personnes peuvent-elles trouver le même chiffre sans se parler ?
+  - Les exclusions sont-elles écrites : annulations, brouillons, avoirs, dons ?
+  - Le numérateur et le dénominateur ont-ils la même base : taxe, période, périmètre ?
+  - Le favori contient-il une période claire ?
+  - La donnée a-t-elle été contrôlée : dossier saisi deux fois, charge sans affectation ?
+  - Sait-on ce qui se passe quand le seuil est dépassé ?
+  - Le responsable a-t-il dit oui ?
+  Un seul « non » : la fiche retourne en discussion.
+  ## À vous de jouer
+  On vous soumet : « Taux de service : pourcentage de commandes bien livrées. Source : Odoo. Seuil : le plus
+  haut possible. Responsable : la logistique. » Que corrigez-vous ?
+
+  La correction : tout, sauf le nom. « Bien livrées » devient « livrées en totalité, au plus tard à la date
+  promise ». La formule manque : commandes conformes ÷ commandes à livrer dans le mois. La source doit nommer
+  l'écran et le favori. Le seuil devient, par exemple, objectif 95 %, alerte sous 90 %. Le responsable devient
+  une personne. Il manque aussi la fréquence.
+  ## Bonne pratique : tester la fiche avec un inconnu
+  Donnez la fiche à un collègue d'un autre service et demandez-lui de retrouver le chiffre du mois passé, sans
+  aide. La raison : l'auteur comble les trous sans s'en rendre compte. Un inconnu les trouve en dix minutes.
+  ## Erreur à éviter : changer la formule quand le résultat déplaît
+  Le délai dépasse 50 jours. Quelqu'un propose d'exclure le plus gros client, « un cas à part ». Symptôme :
+  l'indicateur redevient vert et la trésorerie reste tendue. Correctif : gardez la définition, et ajoutez une
+  phrase d'explication sous le chiffre. Si l'exclusion est justifiée, elle passe par une nouvelle version,
+  validée et datée, appliquée aussi au passé.
+  ## Au client : comment lui expliquer
+  « Vos deux équipes ne se trompent pas, elles ne calculent pas la même chose. Nous écrivons la règle une
+  fois, sur une page : ce que l'on compte, où on le lit, qui en répond et à partir de quand on s'inquiète. La
+  prochaine réunion parlera des relances, plus du calcul. »
+  ## À retenir
+  - Six rubriques : définition, formule, source, fréquence, seuil, responsable.
+  - Même base en haut et en bas de la fraction.
+  - Un chiffre d'Odoo qui porte le même nom peut avoir une autre formule.
+  - Un objectif et une alerte, appuyés sur le passé, un engagement ou une conséquence.
+  - Un responsable est une personne qui peut agir.
+  - Une définition change par une nouvelle version datée, jamais en silence.
+questions:
+  - id: q1
+    enonce: "Les créances font 36 000 000 FCFA TTC et les ventes des 90 derniers jours 72 000 000 TTC. Quel est le délai moyen de paiement ?"
+    choix:
+      - "53 jours"
+      - "90 jours"
+      - "2 jours"
+      - "45 jours"
+    reponse: 3
+    explication: "36 ÷ 72 × 90 = 45. On trouve 53 en divisant du TTC par du hors taxes."
+  - id: q2
+    enonce: "Une fiche indique « Responsable : le service comptabilité ». Que demandez-vous ?"
+    choix:
+      - "Le nom d'une personne qui peut agir, et son remplaçant"
+      - "Le numéro de téléphone du service"
+      - "Le nom du logiciel utilisé"
+      - "Rien, un service suffit"
+    reponse: 0
+    explication: "Un service ne prend pas la parole en réunion et ne s'engage pas sur une action."
+  - id: q3
+    enonce: "L'indicateur dépasse l'alerte. Un chef de service propose d'exclure le plus gros client du calcul. Que faites-vous ?"
+    choix:
+      - "Vous acceptez pour ce mois seulement"
+      - "Vous retirez l'indicateur de la page"
+      - "Vous gardez la formule et vous expliquez le cas sous le chiffre"
+      - "Vous relevez l'alerte"
+    reponse: 2
+    explication: "Une définition ne change pas pour rendre un résultat agréable. Une exclusion justifiée passe par une nouvelle version."
+  - id: q4
+    enonce: "Vous changez la formule d'un indicateur en juillet. Comment évitez-vous une fausse impression de progrès ?"
+    choix:
+      - "En changeant aussi le nom du graphique"
+      - "En notant la version et en recalculant des mois passés avec la nouvelle formule"
+      - "En supprimant l'historique"
+      - "En attendant janvier sans rien dire"
+    reponse: 1
+    explication: "Sans recalcul, la courbe fait un saut dû à la formule, pas à l'activité."
+  - id: q5
+    enonce: "Quel seuil est le mieux justifié ?"
+    choix:
+      - "« Le plus haut possible »"
+      - "« 95 %, parce que c'est un beau chiffre »"
+      - "« Celui de notre concurrent, d'après une rumeur »"
+      - "« 50 jours, car nous payons nos fournisseurs à 50 jours »"
+    reponse: 3
+    explication: "Un seuil s'appuie sur le passé, un engagement ou une conséquence réelle."

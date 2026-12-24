@@ -1,6 +1,7 @@
 id: python-03
 module: python
 niveau: intermediaire
+cible: Dev
 ordre: 3
 titre: "Classes, héritage et MRO dans Odoo"
 duree_minutes: 18

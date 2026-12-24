@@ -1,0 +1,168 @@
+id: transit-15
+module: transit
+niveau: intermediaire
+cible: Dev
+ordre: 15
+titre: "Calculer surestaries et détention : jours, franchise, paliers, grille datée"
+duree_minutes: 35
+xp: 50
+lab: transit-int-3
+contenu: |
+  ## Le besoin : une facture que personne ne sait refaire
+  Transit de la Rade reçoit d'une compagnie maritime une facture de 475 000 FCFA pour un seul conteneur. Le
+  client refuse de payer. L'agent ouvre son tableur, trouve 700 000, puis 400 000 en changeant une formule. Il
+  ne peut défendre aucun des trois montants.
+
+  Le calcul paraît simple : des jours multipliés par un tarif. Les erreurs viennent d'ailleurs : quel est le
+  premier jour compté, que fait-on de la franchise, à partir de quand change le tarif, et quelle grille
+  s'applique ?
+
+  Odoo n'a pas d'application de transit. Ce calcul est donc à développer. Votre travail commence par des
+  questions, pas par du code.
+  ## Deux frais, deux périodes qui se suivent
+  Nous gardons les définitions du chapitre « Répondre au client : où est mon conteneur ? » :
+  - les **surestaries** : le conteneur plein reste trop longtemps au port. On compte du déchargement à la
+    sortie ;
+  - la **détention** : le conteneur est sorti, mais le vide n'est pas rendu à temps. On compte de la sortie au
+    retour.
+  Le premier frais pousse à dédouaner vite, le second à décharger vite chez le client. Ce ne sont pas les
+  mêmes équipes. Il faut donc deux montants séparés, jamais un total unique.
+
+  Certaines compagnies donnent une franchise pour chaque période, d'autres une seule pour l'ensemble. Ici,
+  chaque frais a la sienne. Le port peut aussi facturer un stationnement, qui est encore autre chose. Lisez
+  les conditions de chaque compagnie et faites confirmer votre lecture par un commissionnaire en douane.
+  ## Les cinq questions à poser avant de coder
+  1. Le jour du déchargement compte-t-il ? Et le jour de sortie, à qui appartient-il ?
+  2. Compte-t-on tous les jours du calendrier, ou seulement les jours ouvrés ?
+  3. Combien de jours de franchise, et sont-ils communs aux deux frais ?
+  4. Les paliers sont-ils numérotés depuis le premier jour de séjour, ou depuis le premier jour facturé ?
+  5. Quelle grille s'applique si le tarif change pendant le séjour ?
+  Écrivez les réponses avec un exemple chiffré, et faites-les signer. Dans la suite, nous prenons cette
+  convention fictive : tous les jours comptent, du déchargement à la sortie comprise ; la détention commence
+  le lendemain de la sortie, retour compris. Ainsi, aucun jour n'est facturé deux fois. Un autre contrat peut
+  faire partir le jour 1 du lendemain du déchargement, comme dans ce même chapitre : lisez toujours le vôtre.
+  ## Compter les jours sans se tromper d'un jour
+  En Python, `(fin - debut).days` donne l'écart entre deux dates, pas le nombre de jours. Du 3 au 5 mai,
+  l'écart est de 2, mais il y a trois jours : le 3, le 4 et le 5.
+  - `jours = max(0, (fin - debut).days + 1)`
+  Le `max` protège d'une date d'arrêté placée avant le déchargement. Pour la détention, on passe comme début
+  le lendemain de la sortie : `sortie + timedelta(days=1)`. La même méthode sert alors aux deux frais.
+
+  Travaillez avec des champs `Date`. Un champ `Datetime` est enregistré en heure universelle. Abidjan est à la
+  même heure, mais un collègue connecté depuis un autre fuseau verrait la sortie glisser d'un jour.
+  ## Des grilles dans des enregistrements, jamais dans le code
+  Deux modèles suffisent. La **grille** porte la compagnie, le type de conteneur, le frais, la date d'entrée
+  en vigueur et les jours de franchise. Le **palier** porte un numéro de premier jour et un tarif par jour.
+
+  Une nouvelle négociation crée une nouvelle grille. On ne modifie pas l'ancienne, sinon les dossiers passés
+  deviennent impossibles à refaire. Une contrainte empêche deux grilles identiques à la même date :
+  - `_grille_unique = models.Constraint("UNIQUE(compagnie_id, type_conteneur, nature, date_debut)", "Grille
+    déjà saisie.")`
+  Pour choisir, on cherche la dernière grille entrée en vigueur au premier jour du frais : un domaine avec
+  `("date_debut", "<=", debut)`, un `order="date_debut desc"` et `limit=1`. La grille retenue reste la même
+  jusqu'à la fin du séjour, dans notre convention.
+
+  Les agents lisent les grilles, le responsable seul les modifie. C'est le fichier des droits d'accès du
+  module qui le dit, pas une consigne orale.
+  ## Appliquer des paliers progressifs
+  **Progressif** veut dire que chaque jour est payé au tarif du palier où il tombe. Passer au troisième palier
+  ne renchérit pas les premiers jours. La version la plus lisible parcourt les jours facturés :
+  1. `factures = max(0, jours - grille.jours_franchise)`
+  2. `for rang in range(1, factures + 1):`
+  3. `atteints = grille.palier_ids.filtered(lambda p: p.a_partir_de <= rang)`
+  4. `montant += max(atteints, key=lambda p: p.a_partir_de).tarif_jour`
+  Un séjour dure quelques semaines : cette boucle coûte peu. Elle ne dépend pas de l'ordre de saisie des
+  paliers, contrairement à un code qui prend « le dernier de la liste ».
+
+  Contrôlez aussi que la grille commence au jour 1. Sinon, `atteints` peut être vide et `max` s'arrête sur une
+  erreur de programme.
+  ## Exemple chiffré : la facture refaite à la main
+  Grille fictive au port : 5 jours de franchise, 15 000 FCFA à partir du jour facturé 1, 30 000 à partir du 6,
+  50 000 à partir du 11. Hors du port : 7 jours de franchise, puis 10 000 par jour.
+
+  Le conteneur est déchargé le 3 mai, sorti le 21 mai, rendu le 2 juin.
+  - Au port : 19 jours, moins 5, soit 14 jours facturés. 5 × 15 000 + 5 × 30 000 + 4 × 50 000 = 75 000 + 150
+    000 + 200 000 = **425 000**.
+  - Dehors, du 22 mai au 2 juin : 12 jours, moins 7, soit 5 jours. 5 × 10 000 = **50 000**.
+  Total : 475 000 FCFA. La compagnie avait raison. L'agent, lui, avait multiplié les 14 jours par le tarif du
+  dernier palier : 14 × 50 000 = 700 000. L'erreur vaut 275 000 FCFA.
+  ## Le conteneur qui n'est pas encore sorti
+  C'est pourtant celui-là qu'il faut surveiller, car on peut encore agir. Ajoutez une date « arrêté au » : on
+  compte jusqu'à elle tant que la date réelle manque, puis la date réelle prend sa place.
+
+  N'utilisez pas la date du jour au milieu de la formule. Le calcul donnerait un résultat différent chaque
+  matin, et vos tests aussi. La date du jour sert de valeur par défaut du champ, rien de plus.
+
+  Donnez également la réponse que le client attend : le **dernier jour sans frais**. Avec le jour de
+  déchargement compté, c'est `dechargement + timedelta(days=franchise - 1)`. Pour notre exemple, le 7 mai.
+  ## À vous de jouer
+  Même grille. Un conteneur est déchargé le 10 juin et se trouve encore au port. On arrête le compte au 22
+  juin. Combien doit-on ? Quel était le dernier jour sans frais ? À quelle date commence le tarif de 50 000 ?
+
+  La correction : du 10 au 22 juin, 13 jours, donc 8 jours facturés. 5 × 15 000 + 3 × 30 000 = **165 000
+  FCFA**. Le dernier jour sans frais était le 14 juin. Le troisième palier commence au 11e jour facturé, donc
+  au 16e jour de séjour : le **25 juin**. Voilà la date à donner au client, avec le montant.
+  ## Bonne pratique : refuser de calculer plutôt que d'afficher zéro
+  S'il n'existe aucune grille en vigueur, levez une `UserError` qui nomme le conteneur, le frais et la date.
+  La raison : un zéro ressemble à une bonne nouvelle. L'agent l'annonce au client, et la vraie facture arrive
+  un mois plus tard.
+  ## Erreur à éviter : recalculer un montant déjà facturé
+  Le bouton « Calculer » passe sur toute la liste après un changement de grille. Symptôme : le dossier affiche
+  un montant, la facture envoyée en affiche un autre. Correctif : ignorer les conteneurs facturés, avec
+  `self.filtered(lambda c: c.etat != "facture")`, et traiter toute correction par un avoir.
+  ## Au client : comment lui expliquer
+  « Vous avez cinq jours sans frais au port. Ensuite, chaque jour coûte, et le prix par jour augmente avec le
+  temps. Une fois le conteneur sorti, un autre délai commence pour rendre le vide. Voici les deux dates à ne
+  pas dépasser. »
+  ## À retenir
+  - Surestaries au port, détention dehors : deux compteurs, deux montants.
+  - Le premier et le dernier jour comptés s'écrivent dans la règle, avec un exemple.
+  - La franchise se retire d'abord ; chaque jour facturé suit le tarif de son palier.
+  - Les tarifs vivent dans des grilles datées, jamais dans le code.
+  - Sans grille, on refuse ; une fois facturé, on ne recalcule plus.
+questions:
+  - id: q1
+    enonce: "Un conteneur est déchargé le 4 mars et sort le 10. Le contrat compte le premier et le dernier jour. Combien de jours au port ?"
+    choix:
+      - "6"
+      - "7"
+      - "8"
+      - "5"
+    reponse: 1
+    explication: "L'écart entre les deux dates est de 6, mais les deux extrémités comptent : il faut ajouter 1."
+  - id: q2
+    enonce: "Franchise 5 jours, puis 15 000 à partir du jour facturé 1 et 30 000 à partir du 6, paliers progressifs. Le séjour dure 12 jours. Quel montant ?"
+    choix:
+      - "210 000 FCFA"
+      - "105 000 FCFA"
+      - "360 000 FCFA"
+      - "135 000 FCFA"
+    reponse: 3
+    explication: "12 - 5 = 7 jours facturés : 5 × 15 000 + 2 × 30 000 = 75 000 + 60 000 = 135 000 FCFA."
+  - id: q3
+    enonce: "La compagnie change ses tarifs le 1er avril. Que faites-vous dans Odoo ?"
+    choix:
+      - "Une nouvelle grille avec sa date d'entrée en vigueur"
+      - "La modification de la grille existante"
+      - "Une condition sur la date dans le code"
+      - "La suppression de l'ancienne grille"
+    reponse: 0
+    explication: "L'ancienne grille reste nécessaire pour refaire et défendre les calculs des dossiers passés."
+  - id: q4
+    enonce: "Aucune grille n'existe pour un conteneur de 40 pieds. Quel comportement choisissez-vous ?"
+    choix:
+      - "Afficher 0 en attendant"
+      - "Prendre la grille des 20 pieds"
+      - "Refuser le calcul avec un message qui dit ce qui manque"
+      - "Prendre le tarif du dernier dossier"
+    reponse: 2
+    explication: "Un montant nul ou deviné serait annoncé au client. Un message clair fait saisir la grille manquante."
+  - id: q5
+    enonce: "Pourquoi ajouter une date « arrêté au » au lieu de lire la date du jour dans la formule ?"
+    choix:
+      - "Pour accélérer le calcul"
+      - "Parce qu'Odoo interdit la date du jour"
+      - "Pour éviter les droits d'accès"
+      - "Pour obtenir un résultat stable, que l'on peut refaire et tester"
+    reponse: 3
+    explication: "Avec la date du jour dans la formule, le même dossier donnerait un autre montant chaque matin."

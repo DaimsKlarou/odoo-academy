@@ -1,6 +1,7 @@
 id: owl-01
 module: owl
 niveau: intermediaire
+cible: Conf
 ordre: 1
 titre: Premier composant OWL
 duree_minutes: 15

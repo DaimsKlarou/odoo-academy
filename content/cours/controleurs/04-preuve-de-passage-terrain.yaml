@@ -1,6 +1,7 @@
 id: controleurs-04
 module: controleurs
 niveau: avance
+cible: Exp
 ordre: 4
 titre: "Prouver un passage sur le terrain : QR code à jeton changeant, géolocalisation et photo"
 duree_minutes: 20

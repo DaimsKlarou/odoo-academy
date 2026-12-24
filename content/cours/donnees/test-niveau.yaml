@@ -1,0 +1,384 @@
+module: donnees
+niveau: debutant
+cible: Jr
+questions:
+  - id: t01
+    cible: Stg
+    enonce: "Un tableau de bord Ventes s'ouvre sur 90 jours. Vous voulez le mois de novembre. Que faites-vous ?"
+    choix:
+      - "Vous divisez le total par trois"
+      - "Vous changez la période dans les filtres du tableau"
+      - "Vous supprimez les commandes des autres mois"
+      - "Vous attendez la fin du trimestre"
+    reponse: 1
+    explication: "Diviser donnerait une moyenne, pas les ventes de novembre. Le filtre de période recalcule tous les blocs."
+  - id: t02
+    cible: Stg
+    enonce: "Le total des commandes confirmées d'octobre dépasse l'argent reçu en banque. Que concluez-vous ?"
+    choix:
+      - "Il y a eu un vol"
+      - "Odoo compte mal"
+      - "Rien encore : commandé, facturé et encaissé sont trois mesures différentes"
+      - "Les prix sont trop élevés"
+    reponse: 2
+    explication: "Il faut comparer des chiffres de même définition et regarder ce qui reste à facturer et à payer."
+  - id: t03
+    cible: Stg
+    enonce: "Un article vendu 20 000 FCFA a un coût de 2 000 FCFA sur sa fiche, alors que les articles voisins coûtent autour de 17 000. Quel est votre premier réflexe ?"
+    choix:
+      - "Chercher la facture du fournisseur pour vérifier le coût"
+      - "Remplacer 2 000 par 17 000"
+      - "Augmenter le prix de vente"
+      - "Archiver l'article"
+    reponse: 0
+    explication: "L'ordre de grandeur est un signe, la facture est la preuve. On vérifie avant de signaler."
+  - id: t04
+    cible: Stg
+    enonce: "Pourquoi ajouter une activité à la note qui signale une erreur ?"
+    choix:
+      - "Pour effacer la note plus tard"
+      - "Pour envoyer un e-mail au client"
+      - "Pour corriger la valeur automatiquement"
+      - "Pour qu'une personne nommée doive agir avant une date"
+    reponse: 3
+    explication: "La note explique. L'activité désigne un responsable et une échéance."
+  - id: t05
+    cible: Jr
+    enonce: "Le gérant veut un favori visible par toute l'équipe. Que faites-vous du champ Partagé avec ?"
+    choix:
+      - "Vous y mettez votre nom"
+      - "Vous y mettez le nom du gérant"
+      - "Vous le laissez vide"
+      - "Vous y mettez le client"
+    reponse: 2
+    explication: "Vide, ce champ signifie « Tous les utilisateurs »."
+  - id: t06
+    cible: Jr
+    enonce: "Vous préparez une liste de factures en retard au 30 novembre, et nous sommes le 15 décembre. Pourquoi ne pas utiliser le filtre En retard ?"
+    choix:
+      - "Il compare l'échéance à la date du jour, pas au 30 novembre"
+      - "Il ne montre que les fournisseurs"
+      - "Il masque les montants"
+      - "Il est réservé à l'administrateur"
+    reponse: 0
+    explication: "Une facture échue le 5 décembre serait comptée. On filtre l'échéance avec une date fixe."
+  - id: t07
+    cible: Jr
+    enonce: "Un vendeur a 40 000 000 FCFA de ventes et 6 000 000 de marge. L'écran groupé affiche une Marge (%) de 21 %. Quel taux annoncez-vous ?"
+    choix:
+      - "21 %"
+      - "15 %"
+      - "6 %"
+      - "34 %"
+    reponse: 1
+    explication: "6 000 000 divisé par 40 000 000 donne 15 %. Les 21 % sont une moyenne des taux de chaque commande."
+  - id: t08
+    cible: Jr
+    enonce: "Le menu Exporter n'apparaît pas chez une utilisatrice. Quelle est la bonne réponse ?"
+    choix:
+      - "Elle doit prendre votre compte"
+      - "Elle doit recopier la liste"
+      - "La liste est trop longue"
+      - "Ce droit dépend de l'administrateur : on lui transmet la demande"
+    reponse: 3
+    explication: "L'export est une autorisation. On ne prête jamais son compte pour la contourner."
+  - id: t09
+    cible: Jr
+    enonce: "Dans une feuille de calcul reliée à Odoo, quelqu'un tape un montant à la place d'une formule. Que se passe-t-il ?"
+    choix:
+      - "La cellule ne se met plus à jour"
+      - "Odoo corrige la commande"
+      - "La feuille est supprimée"
+      - "Le montant est refusé"
+    reponse: 0
+    explication: "La cellule devient une valeur fixe. L'erreur se cherche dans Odoo, pas dans la cellule."
+  - id: t10
+    cible: Jr
+    enonce: "Le gérant veut modifier un tableau de bord standard d'Odoo. Que lui conseillez-vous ?"
+    choix:
+      - "De le modifier directement"
+      - "De créer son propre tableau, car les changements du standard peuvent être perdus à la montée de version"
+      - "De l'imprimer"
+      - "De le recopier dans Excel chaque semaine"
+    reponse: 1
+    explication: "Odoo prévient que les modifications d'un tableau standard sont perdues lors d'une montée de version."
+  - id: t11
+    cible: Jr
+    enonce: "Vous fusionnez deux fiches du même client. Que deviennent les factures de la fiche qui disparaît ?"
+    choix:
+      - "Elles sont supprimées"
+      - "Elles passent en brouillon"
+      - "Elles sont rattachées à la fiche principale"
+      - "Elles restent sans client"
+    reponse: 2
+    explication: "Les documents suivent la fiche principale. Leur nombre et leur total ne changent pas."
+  - id: t12
+    cible: Jr
+    enonce: "Le nettoyage propose 96 formats de téléphone. Quelle est la bonne méthode ?"
+    choix:
+      - "Tout valider sans lire"
+      - "Tout ignorer"
+      - "Passer la règle en automatique dès le premier jour"
+      - "Comparer Actuel et Suggéré, puis valider les lignes correctes"
+    reponse: 3
+    explication: "L'outil propose, la personne décide. Le mode manuel permet de relire avant de changer les fiches."
+  - id: v01
+    cible: Stg
+    enonce: "Un directeur vous demande par téléphone « le chiffre de novembre ». Quelle est la meilleure première réponse ?"
+    choix:
+      - "Donner le premier total affiché dans Odoo"
+      - "Demander ce qu'il veut compter : commandes, factures ou encaissements, et hors taxes ou non"
+      - "Envoyer un export complet des ventes"
+      - "Attendre la clôture annuelle"
+    reponse: 1
+    explication: "« Le chiffre » n'a pas de définition. On la précise avant de chercher."
+  - id: v02
+    cible: Stg
+    enonce: "Votre signalement dit : « Je crois que le coût du pneu est faux. » Que manque-t-il surtout pour que le responsable puisse décider ?"
+    choix:
+      - "La liste de tous les pneus"
+      - "Une copie d'écran en couleur"
+      - "La valeur juste, la pièce qui la prouve et l'effet en FCFA"
+      - "L'accord du client final"
+    reponse: 2
+    explication: "Un signalement utile donne le lieu, les deux valeurs, la preuve, l'effet et le destinataire."
+  - id: v03
+    cible: Jr
+    enonce: "Vous cochez « Commandes clients » et « Devis », deux filtres du même bloc. Que montre Odoo ?"
+    choix:
+      - "Rien, car aucun document n'est les deux à la fois"
+      - "Seulement les commandes confirmées"
+      - "Les devis et les commandes confirmées, ensemble"
+      - "Seulement les devis de clients connus"
+    reponse: 2
+    explication: "Dans un même bloc, les filtres s'additionnent : l'un ou l'autre."
+  - id: v04
+    cible: Jr
+    enonce: "Dans un tableau croisé, comment vérifier vite que votre lecture est complète ?"
+    choix:
+      - "Comparer le total général obtenu par les lignes et par les colonnes, puis avec la liste"
+      - "Changer la couleur des cellules"
+      - "Exporter deux fois le même tableau"
+      - "Masquer la ligne de total"
+    reponse: 0
+    explication: "Les deux sommes doivent être égales, et correspondre au total de la liste avec les mêmes filtres."
+  - id: v05
+    cible: Jr
+    enonce: "Où faut-il écrire l'objectif mensuel dans une feuille de calcul reliée à Odoo ?"
+    choix:
+      - "Directement dans la formule du taux"
+      - "Dans le nom de la feuille"
+      - "Dans une cellule à part, lue par les formules"
+      - "Sur une commande client fictive"
+    reponse: 2
+    explication: "Une cellule dédiée se modifie en un geste. Un document fictif fausserait les ventes."
+  - id: v06
+    cible: Jr
+    enonce: "Dans un groupe de doublons, Odoo propose comme principale la fiche la plus ancienne. Que devez-vous faire ?"
+    choix:
+      - "L'accepter toujours"
+      - "Choisir celle qui a le nom le plus court"
+      - "Fusionner puis tout ressaisir"
+      - "Vérifier quelle fiche a les bonnes valeurs et activer Est principal sur celle-là"
+    reponse: 3
+    explication: "La fiche principale garde ses propres valeurs. L'ancienneté ne garantit pas qu'elles sont justes."
+  - id: v07
+    cible: Dev
+    enonce: "Un export quotidien lit seulement les lignes modifiées depuis la veille. Pourquoi prévoir aussi un export complet par mois ?"
+    choix:
+      - "Pour renouveler la clé d'API"
+      - "Parce que `write_date` est vide sur les anciennes lignes"
+      - "Parce qu'une ligne supprimée dans Odoo n'apparaît jamais dans un export partiel"
+      - "Parce que l'API refuse plus de trente exports partiels"
+    reponse: 2
+    explication: "Un enregistrement supprimé n'a plus de date de modification. Seule une comparaison complète révèle sa disparition."
+  - id: v07b
+    cible: Dev
+    enonce: "Avant de livrer un fichier de ventes, quel contrôle a le plus de valeur ?"
+    choix:
+      - "Vérifier que le fichier s'ouvre dans Excel"
+      - "Comparer son total avec un total demandé à Odoo par une autre voie"
+      - "Compter le nombre de colonnes"
+      - "Relire les vingt premières lignes"
+    reponse: 1
+    explication: "Un fichier peut être bien formé et faux. Un total obtenu par un second chemin révèle les oublis et les signes inversés."
+  - id: v08
+    cible: Dev
+    enonce: "Dans Odoo 19, un outil extérieur cherche la vue `account_invoice_report` dans PostgreSQL et ne la trouve pas. Pourquoi ?"
+    choix:
+      - "Elle est cachée par une règle d'accès"
+      - "Ce rapport utilise `_table_query` : sa requête est insérée à chaque lecture, sans vue dans la base"
+      - "Elle n'existe qu'en Enterprise"
+      - "Elle est créée à la première ouverture"
+    reponse: 1
+    explication: "Avec `_table_query`, rien n'est créé dans la base. Seuls les rapports qui créent une vue dans `init()` y sont visibles."
+  - id: v08b
+    cible: Dev
+    enonce: "Un rapport doit garder les lignes de facture sans article. Quelle écriture choisissez-vous ?"
+    choix:
+      - "`JOIN product_product`, puis une ligne « Divers »"
+      - "`WHERE product_id IS NOT NULL`"
+      - "`UNION` avec les bons de commande"
+      - "`LEFT JOIN product_product`, avec une famille vide pour ces lignes"
+    reponse: 3
+    explication: "Un `JOIN` simple élimine les lignes sans article, et le total ne correspond plus à la comptabilité."
+  - id: v09
+    cible: Conf
+    enonce: "Pour mesurer l'exactitude de 2 000 fiches clients, quelle est la bonne méthode ?"
+    choix:
+      - "Compter les champs vides avec un filtre"
+      - "Lancer la déduplication sur tout le fichier"
+      - "Tirer un échantillon, contacter ces clients et compter les fiches fausses"
+      - "Vérifier que les téléphones ont tous dix chiffres"
+    reponse: 2
+    explication: "Odoo ne connaît pas la vérité. L'exactitude demande une comparaison avec la réalité, sur un échantillon tiré sans choisir."
+  - id: v09b
+    cible: Conf
+    enonce: "300 fiches ont toutes un e-mail. En regroupant la liste par e-mail, vous lisez 285 groupes. Que vaut l'unicité ?"
+    choix:
+      - "95 %"
+      - "5 %"
+      - "105 %"
+      - "90 %"
+    reponse: 0
+    explication: "285 adresses différentes pour 300 fiches : 285 ÷ 300 = 95 %. Il y a donc 15 fiches en trop."
+  - id: v10
+    cible: Conf
+    enonce: "Quel ordre de travail conseillez-vous pour qu'une erreur ne revienne pas ?"
+    choix:
+      - "Poser la règle, nettoyer six mois plus tard"
+      - "Comprendre la saisie, corriger l'existant, poser la règle, tester, surveiller chaque mois"
+      - "Nettoyer, puis nettoyer de nouveau au prochain problème"
+      - "Rendre tous les champs obligatoires, puis former"
+    reponse: 1
+    explication: "Une règle posée sur un fichier sale bloque tout le monde. Un nettoyage sans règle est à refaire."
+  - id: v10b
+    cible: Conf
+    enonce: "Sans aucun réglage particulier, lequel de ces doublons Odoo refuse-t-il de lui-même ?"
+    choix:
+      - "Deux clients avec le même e-mail"
+      - "Deux articles avec la même référence interne"
+      - "Deux clients avec le même nom"
+      - "Deux articles avec le même code-barres"
+    reponse: 3
+    explication: "Le code-barres est contrôlé par Odoo. Pour les autres cas, il faut une règle, une déduplication régulière ou les deux."
+  - id: v11
+    cible: Conf
+    enonce: "Quelle donnée peut-on supprimer sans grand risque, après sauvegarde et accord ?"
+    choix:
+      - "Un article vendu l'an dernier"
+      - "Un client avec une facture soldée"
+      - "Une fiche créée par erreur, sans aucun document lié"
+      - "Une commande confirmée il y a trois ans"
+    reponse: 2
+    explication: "Elle n'a jamais servi et rien n'en dépend. Les trois autres sont liées à des documents, et Odoo les refuserait."
+  - id: v11b
+    cible: Conf
+    enonce: "Un ancien client demande l'effacement de ses données. Par quoi commencez-vous ?"
+    choix:
+      - "Rechercher toutes ses traces, puis demander au juriste ce qui doit être gardé ou effacé"
+      - "Supprimer sa fiche tout de suite"
+      - "Archiver sa fiche et lui répondre que tout est effacé"
+      - "Lui répondre qu'Odoo ne le permet pas"
+    reponse: 0
+    explication: "Ses données peuvent se trouver dans plusieurs applications, et certaines pièces doivent être conservées. Archiver n'est pas effacer."
+  - id: v12
+    cible: Conf
+    enonce: "Dans quel ordre conduisez-vous un projet de tableau de bord ?"
+    choix:
+      - "Construire, montrer, corriger les données plus tard"
+      - "Écouter, définir, vérifier les données, construire, recetter, livrer"
+      - "Définir les droits, construire, écouter"
+      - "Copier un tableau standard, puis chercher à quoi il sert"
+    reponse: 1
+    explication: "La construction vient après la définition et le contrôle des données. Sinon, on met en page des chiffres contestés."
+  - id: v12b
+    cible: Conf
+    enonce: "Vous venez de créer un tableau de bord sensible pour la direction. Quel réglage contrôlez-vous avant de le montrer ?"
+    choix:
+      - "La police des titres"
+      - "Le nombre de feuilles"
+      - "L'ordre des colonnes"
+      - "Le groupe autorisé et la publication, car un nouveau tableau est ouvert à tous les utilisateurs internes"
+    reponse: 3
+    explication: "Par défaut, il est publié pour tous les internes. On restreint le groupe avant de publier, puis on teste avec un vrai compte."
+  - id: v13
+    cible: Exp
+    enonce: "Un client veut croiser Odoo avec un logiciel de réservation, pour vingt lecteurs sans compte Odoo. Les chiffres de la veille suffisent. Quel chemin proposez-vous en premier ?"
+    choix:
+      - "DirectQuery sur la base de production"
+      - "Un programme de nuit qui lit l'API et remplit un fichier ou une petite base lue par l'outil"
+      - "Vingt licences et des favoris partagés"
+      - "Un export manuel chaque matin"
+    reponse: 1
+    explication: "La fraîcheur demandée est faible et il y a deux sources. L'extraction de nuit protège la production et garde la clé hors des rapports."
+  - id: v13b
+    cible: Exp
+    enonce: "Deux services présentent deux marges différentes, calculées dans deux outils branchés sur la même copie. Quelle correction dure ?"
+    choix:
+      - "Supprimer un des deux outils"
+      - "Faire la moyenne"
+      - "Rafraîchir plus souvent"
+      - "Écrire la définition une seule fois dans une vue commune, que les deux outils lisent"
+    reponse: 3
+    explication: "Les données sont identiques, ce sont les règles qui diffèrent. Une couche de vues porte la définition validée."
+  - id: v14
+    cible: Exp
+    enonce: "Le stock de la filiale de Conakry n'a pas bougé en francs guinéens, mais il baisse de 7 % en FCFA. Que dites-vous au comité ?"
+    choix:
+      - "Des marchandises ont disparu"
+      - "La baisse vient du taux de change ; le montant local le prouve"
+      - "Le coût des articles a été révisé"
+      - "La photo doit être refaite au taux précédent"
+    reponse: 1
+    explication: "Garder les deux montants permet de séparer l'effet de la monnaie et la réalité du magasin."
+  - id: v14b
+    cible: Exp
+    enonce: "Dès le premier mois, tous les écarts entre photos et comptabilité sont exactement à zéro dans trois sociétés. Quelle est votre réaction ?"
+    choix:
+      - "Féliciter l'équipe et passer à la suite"
+      - "Supprimer la colonne d'écart"
+      - "Vérifier que la mesure ne recopie pas le solde comptable"
+      - "Figer toutes les photos"
+    reponse: 2
+    explication: "Avances, régularisations et clôtures décalées créent presque toujours des écarts. Un zéro parfait partout suggère une mesure copiée."
+  - id: v15
+    cible: Exp
+    enonce: "Un directeur veut recevoir chaque mois la liste nominative des absences par e-mail. Quelle est votre première démarche ?"
+    choix:
+      - "Joindre un fichier protégé et envoyer"
+      - "Programmer l'envoi à l'heure où il est seul"
+      - "Faire valider l'usage et les destinataires par le responsable des données et un juriste, et proposer un chiffre global"
+      - "Refuser tout indicateur d'absence"
+    reponse: 2
+    explication: "Des données de personnes quittent Odoo et ses droits. Un indicateur global répond souvent à la question sans exposer les salariés."
+  - id: v15b
+    cible: Exp
+    enonce: "Quel contrôle détecte le mieux qu'un rapport automatique ne part plus ?"
+    choix:
+      - "Relire le code de l'action"
+      - "Demander au gérant de prévenir"
+      - "Attendre la désactivation par Odoo"
+      - "Une seconde action qui vérifie le journal des envois et crée une activité s'il manque une période"
+    reponse: 3
+    explication: "Une panne d'envoi est silencieuse. Seul un contrôle indépendant remarque l'absence."
+  - id: v16
+    cible: DevOps
+    enonce: "Une copie ne contient plus de noms, mais garde commune, année de naissance et métier. Comment vérifier qu'on ne reconnaît personne ?"
+    choix:
+      - "Demander à trois collègues"
+      - "Vérifier que les noms sont vides"
+      - "Compter les personnes par combinaison, et regrouper les catégories quand un groupe est trop petit"
+      - "Chiffrer le fichier"
+    reponse: 2
+    explication: "Une combinaison rare désigne une personne aussi sûrement que son nom. On élargit les catégories, puis on recompte."
+  - id: v16b
+    cible: DevOps
+    enonce: "Pourquoi le SQL d'écriture est-il acceptable pour anonymiser une copie, alors qu'il est interdit pour corriger des données ?"
+    choix:
+      - "La copie est jetable et ne reviendra pas en production : aucun historique de l'entreprise n'est abîmé"
+      - "Parce que l'anonymisation est une lecture"
+      - "Parce que l'ORM ne sait pas modifier un nom"
+      - "Parce que PostgreSQL vérifie les droits d'Odoo"
+    reponse: 0
+    explication: "La règle protège les données vivantes de l'entreprise. Sur une copie détruite après usage, il n'y a rien à préserver."

@@ -1,6 +1,7 @@
 id: controleurs-02
 module: controleurs
 niveau: intermediaire
+cible: Conf
 ordre: 2
 titre: CSRF, formulaires et portail client
 duree_minutes: 15

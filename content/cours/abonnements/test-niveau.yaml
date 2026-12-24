@@ -1,0 +1,244 @@
+module: abonnements
+niveau: debutant
+cible: Jr
+questions:
+  - id: v01
+    cible: Stg
+    enonce: "Dans Odoo, qu'est-ce qu'un abonnement ?"
+    choix:
+      - "Une facture qui se copie toute seule"
+      - "Une commande client avec un plan récurrent"
+      - "Un contrat de travail"
+      - "Un paiement programmé à la banque"
+    reponse: 1
+    explication: "L'abonnement garde toutes les qualités d'une commande : client, lignes, prix. Le plan y ajoute la répétition."
+  - id: v01b
+    cible: Stg
+    enonce: "Un contrat en cours a une date de fin vide. Que faut-il comprendre ?"
+    choix:
+      - "Le contrat est terminé"
+      - "La saisie est incomplète et bloque la facture"
+      - "Le contrat s'arrête à la fin de l'année"
+      - "Le contrat continue sans limite, jusqu'à une résiliation"
+    reponse: 3
+    explication: "La date de fin est facultative. Sans elle, l'abonnement se prolonge de période en période."
+  - id: v01c
+    cible: Stg
+    enonce: "Un contrat mensuel de 25 000 FCFA hors taxes démarre le 15 octobre. Quel est le total de la facture du 15 novembre, avec une TVA de 18 % ?"
+    choix:
+      - "29 500 FCFA"
+      - "25 000 FCFA"
+      - "54 500 FCFA"
+      - "20 500 FCFA"
+    reponse: 0
+    explication: "25 000 x 1,18 = 29 500 FCFA, pour la période du 15 novembre au 14 décembre."
+  - id: v02
+    cible: Jr
+    enonce: "À quoi sert la Résiliation automatique, sur un plan récurrent ?"
+    choix:
+      - "À fermer le contrat après un nombre de factures"
+      - "À interdire au client de résilier"
+      - "À fixer le délai de tolérance quand le client ne paie pas"
+      - "À envoyer un rappel chaque mois"
+    reponse: 2
+    explication: "Passé ce délai, 15 jours par défaut, Odoo peut fermer le contrat resté impayé."
+  - id: v02b
+    cible: Jr
+    enonce: "Un contrat trimestriel de 54 000 FCFA hors taxes : quel est son MRR ?"
+    choix:
+      - "18 000 FCFA"
+      - "54 000 FCFA"
+      - "162 000 FCFA"
+      - "13 500 FCFA"
+    reponse: 0
+    explication: "Le MRR ramène le montant à un mois : 54 000 ÷ 3 = 18 000."
+  - id: v02c
+    cible: Jr
+    enonce: "Où fixe-t-on le prix d'un produit vendu par abonnement ?"
+    choix:
+      - "Dans l'onglet Comptabilité du produit"
+      - "Sur la fiche du client"
+      - "Dans les conditions de paiement"
+      - "Dans l'onglet Tarifs récurrents, une ligne par plan"
+    reponse: 3
+    explication: "Pour un produit d'abonnement, l'onglet des tarifs récurrents remplace le prix de vente unique."
+  - id: v03
+    cible: Jr
+    enonce: "Qu'est-ce qu'un jeton de paiement dans Odoo ?"
+    choix:
+      - "Le numéro complet de la carte du client"
+      - "Une référence donnée par le fournisseur, qui permet de redemander un paiement"
+      - "Un code reçu par SMS"
+      - "Un acompte versé d'avance"
+    reponse: 1
+    explication: "Odoo garde seulement la référence. Les données sensibles restent chez le fournisseur."
+  - id: v03b
+    cible: Jr
+    enonce: "Après combien de jours de retard les courriels de relance partent-ils, quand un débit automatique échoue ?"
+    choix:
+      - "1, 2 et 3 jours"
+      - "10, 20 et 30 jours"
+      - "Tous les jours"
+      - "2, 7 et 14 jours"
+    reponse: 3
+    explication: "Les tentatives sont quotidiennes, mais le client ne reçoit un courriel qu'à ces trois moments."
+  - id: v03c
+    cible: Jr
+    enonce: "À quoi sert le fournisseur de paiement Démo ?"
+    choix:
+      - "À simuler des succès et des échecs pendant les essais"
+      - "À encaisser gratuitement"
+      - "À recevoir les virements bancaires"
+      - "À payer les fournisseurs"
+    reponse: 0
+    explication: "Aucun argent ne circule. On ne l'active jamais dans une base réelle."
+  - id: v04
+    cible: Jr
+    enonce: "À quoi sert le bouton Vente incitative d'un contrat ?"
+    choix:
+      - "À accorder une remise de fidélité"
+      - "À vendre un ajout en cours de période, au prorata"
+      - "À envoyer une publicité"
+      - "À renouveler le contrat pour un an"
+    reponse: 1
+    explication: "C'est un devis rattaché au contrat, limité aux jours qui restent avant la prochaine facture."
+  - id: v04b
+    cible: Jr
+    enonce: "Pour quel type de produit Odoo calcule-t-il un prorata ?"
+    choix:
+      - "Un routeur vendu au client"
+      - "Des heures facturées après livraison"
+      - "Un service facturé selon la commande"
+      - "Tous les produits, sans distinction"
+    reponse: 2
+    explication: "Un service au temps se partage en jours. Un bien livré est dû en entier."
+  - id: v04c
+    cible: Jr
+    enonce: "Après la confirmation d'une vente incitative, quel prix porte la nouvelle ligne sur le contrat ?"
+    choix:
+      - "Le prix plein, pour les prochaines périodes"
+      - "Le prix réduit au prorata"
+      - "Zéro, car elle est déjà payée"
+      - "La moyenne des deux prix"
+    reponse: 0
+    explication: "Le prorata ne sert qu'une fois. Dès la prochaine facture, le client paie le tarif normal."
+  - id: v05
+    cible: Jr
+    enonce: "Que devient l'ancien contrat quand on confirme un devis de renouvellement ?"
+    choix:
+      - "Il est supprimé"
+      - "Il reste en cours à côté du nouveau"
+      - "Il passe en Perte"
+      - "Il passe au statut Renouvelé, et le nouveau prend la suite"
+    reponse: 3
+    explication: "Les deux contrats restent reliés, et seul le nouveau facture."
+  - id: v05b
+    cible: Jr
+    enonce: "Un contrat confirmé n'a jamais été facturé, et le client renonce. Quel bouton utilise-t-on ?"
+    choix:
+      - "Annuler"
+      - "Résilier"
+      - "Renouveler"
+      - "Reprendre"
+    reponse: 0
+    explication: "Odoo refuse de résilier un contrat jamais facturé. Dès la première facture, c'est l'inverse."
+  - id: v05c
+    cible: Jr
+    enonce: "Quel motif choisit-on pour un abonné coupé parce qu'il ne paie pas ?"
+    choix:
+      - "Autre"
+      - "Fin du contrat"
+      - "Abonnement impayé"
+      - "L'abonnement est trop cher"
+    reponse: 2
+    explication: "C'est un motif fourni et protégé par Odoo. Bien choisi, il permet de compter ces départs."
+  - id: v06
+    cible: Conf
+    enonce: "Le renouvellement d'un contrat démarre deux mois après sa prochaine facture. Comment Odoo le classe-t-il ?"
+    choix:
+      - "En transfert"
+      - "En contraction"
+      - "En expansion"
+      - "En attrition, puis en nouveau"
+    reponse: 3
+    explication: "Au-delà de 30 jours d'écart, Odoo considère que le client est parti puis revenu."
+  - id: v06b
+    cible: Conf
+    enonce: "Quel profil Ventes faut-il pour créer un motif de résiliation ?"
+    choix:
+      - "Administrateur"
+      - "Utilisateur : mes documents seulement"
+      - "Utilisateur : tous les documents"
+      - "Tout employé connecté"
+    reponse: 0
+    explication: "Les plans et les motifs sont réservés aux responsables. Les vendeurs les utilisent sans les modifier."
+  - id: v06c
+    cible: Conf
+    enonce: "Un contrat trimestriel rapporte 240 000 FCFA par facture. Quel MRR perd-on s'il est résilié ?"
+    choix:
+      - "240 000 FCFA"
+      - "80 000 FCFA"
+      - "20 000 FCFA"
+      - "960 000 FCFA"
+    reponse: 1
+    explication: "240 000 ÷ 3 = 80 000 FCFA par mois."
+  - id: v08
+    cible: Exp
+    enonce: "Quelle date sépare l'ancien système et Odoo pour un contrat repris ?"
+    choix:
+      - "La date de début"
+      - "La prochaine facture"
+      - "La date de fin"
+      - "La date de la commande"
+    reponse: 1
+    explication: "Tout ce qui précède la prochaine facture appartient à l'ancien système."
+  - id: v08b
+    cible: Exp
+    enonce: "Que montrera la Répartition du MRR pour le jour de la reprise ?"
+    choix:
+      - "Rien"
+      - "Des transferts neutres"
+      - "Tous les contrats repris, comptés comme nouveaux"
+      - "Une forte attrition"
+    reponse: 2
+    explication: "Odoo date la création du jour de la confirmation. Il faut prévenir la direction et filtrer ce jour."
+  - id: v08c
+    cible: Exp
+    enonce: "Quand réactive-t-on la tâche d'expiration des abonnements ?"
+    choix:
+      - "Après la première facturation, et une revue des contrats qu'elle fermerait"
+      - "Avant le premier import"
+      - "Pendant la répétition seulement"
+      - "Jamais"
+    reponse: 0
+    explication: "C'est la dernière à remettre en route : elle ferme des contrats, et chaque erreur se voit chez le client."
+  - id: v07
+    cible: Dev
+    enonce: "Pourquoi les méthodes mobile money livrées avec Odoo 19 ne suffisent-elles pas pour un prélèvement récurrent ?"
+    choix:
+      - "Elles refusent le franc CFA"
+      - "Elles ne permettent pas d'enregistrer le moyen de paiement"
+      - "Elles sont réservées aux achats"
+      - "Elles exigent une carte bancaire"
+    reponse: 1
+    explication: "Sans jeton, la tâche quotidienne n'a rien à débiter."
+  - id: v07b
+    cible: Dev
+    enonce: "Comment vérifie-t-on qu'une notification vient bien de l'opérateur ?"
+    choix:
+      - "Par son adresse de courriel"
+      - "Par le montant, s'il est rond"
+      - "Par l'heure de réception"
+      - "Par une signature calculée sur le corps brut, comparée avec `hmac.compare_digest`"
+    reponse: 3
+    explication: "La route est publique. Seule la signature, faite avec un secret partagé, prouve l'origine."
+  - id: v07c
+    cible: Dev
+    enonce: "Où place-t-on la référence de l'accord de débit donnée par l'opérateur ?"
+    choix:
+      - "Dans `provider_ref`, sur le jeton de paiement"
+      - "Dans la note interne du contrat"
+      - "Dans le nom du client"
+      - "Dans la référence de la facture"
+    reponse: 0
+    explication: "Le jeton relie le client, le fournisseur et l'accord. Le module le relit à chaque débit."

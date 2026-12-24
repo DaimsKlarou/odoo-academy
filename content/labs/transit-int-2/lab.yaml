@@ -1,0 +1,34 @@
+id: transit-int-2
+module: transit
+niveau: intermediaire
+cible: Conf
+titre: "Ticket : le coût du carrelage est faux depuis le dernier arrivage"
+xp: 550
+odoo_modules: [l10n_ci, purchase, stock_landed_costs, accountant]
+versions: [19]
+
+ticket:
+  client: Comptoir du Grès d'Anoumabo
+  commune: Marcory
+  interlocuteur: M. Fulgence Amani, directeur commercial
+  priorite: P2
+  sla_minutes: 80
+  message: |
+    Bonjour,
+    Le coût du carrelage est faux depuis l'arrivage d'octobre (conteneur CMGU7702416). Notre grès 60 x 60 semble moins cher qu'avant, alors que le transport n'a pas baissé, et nos mitigeurs sont devenus hors de prix. Je n'ose plus faire un devis. En septembre, tout était juste.
+    Voici nos règles, écrites avec notre expert-comptable :
+    - le transport et la manutention au port se partagent selon le poids des articles ;
+    - les droits de douane se partagent selon la valeur d'achat des articles ;
+    - ce que nous récupérons ensuite, comme la TVA, n'entre jamais dans un coût.
+    Je vous demande de :
+    - retrouver ce qui s'est mal passé et corriger les coûts d'octobre. Les factures des prestataires sont toutes enregistrées et justes : n'y touchez pas ;
+    - passer par des pièces que l'on peut relire, sans taper un coût à la main sur un article : notre expert-comptable le refuse ;
+    - faire en sorte que l'erreur ne revienne pas toute seule au prochain conteneur ;
+    - me laisser une note dans la discussion de la réception d'octobre : le coût juste d'un mètre carré de grès aujourd'hui, et la somme totale qui manquait dans le coût des 600 m² déjà livrés.
+
+objectifs:
+  - Comparer un coût d'approche aux factures qui le justifient
+  - Choisir une clé de répartition par nature de frais
+  - Corriger un coût déjà validé sans le supprimer
+  - Régler les articles de frais pour les prochains arrivages
+  - Mesurer l'effet de l'erreur sur la marchandise déjà vendue

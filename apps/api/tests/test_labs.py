@@ -27,6 +27,7 @@ FAKE_LAB = """
 id: contacts-deb-9
 module: contacts
 niveau: debutant
+cible: Stg
 titre: Lab de test
 xp: 300
 odoo_modules: [contacts]
@@ -58,6 +59,7 @@ FAKE_LESSON = """
 id: contacts-9{n}
 module: contacts
 niveau: debutant
+cible: Stg
 ordre: {n}
 titre: Leçon de test {n}
 duree_minutes: 5

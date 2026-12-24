@@ -1,5 +1,6 @@
 module: achats
 niveau: debutant
+cible: Jr
 questions:
   - id: t01
     enonce: Quel modèle porte demandes de prix et bons de commande fournisseurs ?
@@ -94,6 +95,7 @@ questions:
     reponse: 1
     explication: Odoo 19 n'a plus de statut Terminé ; le verrouillage est un indicateur sur une commande qui reste confirmée.
   - id: t13
+    cible: Conf
     enonce: Un fournisseur facture en EUR, la société tient ses comptes en FCFA. Que se passe-t-il ?
     choix:
       - La facture est en EUR et convertie en FCFA dans les écritures
@@ -117,6 +119,7 @@ questions:
     reponse: 3
     explication: Par défaut, un retour fournisseur diminue la quantité reçue, ce qui rend l'avoir visible.
   - id: t16
+    cible: Conf
     enonce: Où l'administrateur des Achats consulte-t-il le rapport d'analyse des achats ?
     choix:
       - Comptabilité › Clients
@@ -216,6 +219,7 @@ questions:
     reponse: 2
     explication: Odoo refuse l'annulation d'une commande dont une facture n'est ni brouillon ni annulée.
   - id: t27
+    cible: Conf
     enonce: Votre acheteuse, avec le droit Achats / Utilisateur, ne trouve pas le bouton Confirmer sur une facture fournisseur. Que concluez-vous ?
     choix:
       - Confirmer une facture demande le droit de facturation, distinct des droits Achats
@@ -225,6 +229,7 @@ questions:
     reponse: 0
     explication: Le bouton Confirmer d'une facture est réservé au droit de facturation ; l'acheteur contrôle la commande.
   - id: t28
+    cible: Conf
     enonce: Vous préparez la fiche d'un fabricant européen et le champ Devise du fournisseur n'apparaît pas. Que faites-vous ?
     choix:
       - Vous créez un nouvel utilisateur
@@ -251,3 +256,63 @@ questions:
       - Il prend le fournisseur placé en tête de la liste, puis sa ligne la moins chère
     reponse: 3
     explication: L'ordre de la liste des fournisseurs détermine le choix ; classez-la selon la préférence de l'entreprise.
+  - id: v09
+    cible: Stg
+    enonce: "Un vendeur vous demande pourquoi une commande fournisseur affiche deux dates d'arrivée différentes. Quelle est l'explication ?"
+    choix:
+      - "La commande a été dupliquée par erreur"
+      - "L'arrivée prévue se gère aussi ligne par ligne, et deux produits peuvent avoir deux dates"
+      - "La seconde date est celle de la facture"
+      - "Odoo ajoute toujours une semaine de sécurité"
+    reponse: 1
+    explication: "Chaque ligne de commande porte sa propre arrivée prévue."
+  - id: v10
+    cible: Jr
+    enonce: "Un gérant veut obtenir le même prix toute l'année chez un fournisseur déjà choisi, et suivre le volume commandé. Que lui proposez-vous ?"
+    choix:
+      - "Une alternative par commande"
+      - "Un modèle d'achat sans quantité"
+      - "Un contrat-cadre avec quantité, prix et dates de validité"
+      - "Une remise saisie à la main sur chaque ligne"
+    reponse: 2
+    explication: "Le contrat-cadre porte le prix et le volume négociés, et compte les commandes confirmées."
+  - id: v11
+    cible: Jr
+    enonce: "Un comptable baisse le prix d'une facture fournisseur pour tenir compte d'un acompte déjà versé. Quelle est la conséquence ?"
+    choix:
+      - "Aucune, le reste à payer est exact"
+      - "La facture ne correspond plus au document, et l'acompte reste ouvert chez le fournisseur"
+      - "L'acompte est supprimé automatiquement"
+      - "La commande est annulée"
+    reponse: 1
+    explication: "La facture se saisit telle quelle ; l'acompte vient en déduction par l'imputation."
+  - id: v12
+    cible: Conf
+    enonce: "Une entreprise reporte l'arrivée prévue à chaque appel du fournisseur. Quel est l'effet sur le taux dans les temps ?"
+    choix:
+      - "Il baisse à chaque report"
+      - "Il n'est plus calculé"
+      - "Il compte deux fois la commande"
+      - "Il devient flatteur, car les livraisons sont jugées sur la dernière date"
+    reponse: 3
+    explication: "Le calcul prend l'arrivée prévue actuelle de la ligne ; la promesse d'origine n'est plus visible."
+  - id: v13
+    cible: Conf
+    enonce: "Un client veut deux niveaux de validation selon le montant de la commande. Pourquoi le réglage natif des achats ne suffit-il pas ?"
+    choix:
+      - "Il ne fonctionne qu'en devise étrangère"
+      - "Il ne s'applique qu'aux demandes de prix annulées"
+      - "Il ne connaît qu'un seul seuil et un seul niveau d'approbation"
+      - "Il oblige à signer sur papier"
+    reponse: 2
+    explication: "Au-delà d'un niveau, il faut des règles Studio, l'application Validations ou un développement."
+  - id: v14
+    cible: Exp
+    enonce: "Un fournisseur traite trois commandes par mois et n'a pas de logiciel. Le client veut une API avec lui. Que recommandez-vous ?"
+    choix:
+      - "Développer l'API, pour être prêt"
+      - "Installer Odoo chez le fournisseur"
+      - "Refuser de travailler avec lui"
+      - "Garder le PDF et le portail : le volume ne justifie aucun développement"
+    reponse: 3
+    explication: "On choisit la solution la plus simple qui règle le problème, selon le volume et l'équipement du partenaire."

@@ -1,0 +1,157 @@
+id: usine-02
+module: usine
+niveau: debutant
+cible: Jr
+ordre: 2
+titre: "Calendriers d'atelier et équipes : dire à Odoo quand la machine est ouverte"
+duree_minutes: 25
+xp: 40
+lab: usine-deb-1
+contenu: |
+  ## Le besoin : des dates de fin que personne ne croit
+  Le Fournil de Gbagba cuit du pain de mie en sachet. Ses fours tournent en deux équipes, de 6 h à 22 h.
+  Pourtant Odoo annonce des dates de fin beaucoup trop tardives. Le chef d'atelier a cessé de les regarder et
+  tient son planning sur un cahier.
+
+  La cause est simple. Personne n'a dit à Odoo que les fours ouvrent à 6 h. Le poste de travail suit les
+  horaires des bureaux : 8 h à 17 h, avec une pause. Odoo calcule juste, mais sur de mauvais horaires.
+
+  Ce chapitre vous apprend à donner à chaque poste son vrai calendrier, sans toucher à celui des bureaux.
+  ## Le mécanisme : trois questions, trois réglages
+  Pour placer un ordre de travail, Odoo a besoin de trois réponses :
+  - **Quand le poste est-il ouvert ?** C'est le calendrier, dans le champ **Heures de travail** du poste.
+  - **Combien de temps dure le travail ?** C'est la durée de l'opération, avec le temps de configuration et
+    l'efficacité.
+  - **Le poste est-il déjà occupé ?** Odoo regarde les ordres de travail déjà programmés dessus.
+  Le calendrier ne change **pas** la durée d'un travail. Il change le moment où ce travail peut se faire.
+  Quatre heures de cuisson restent quatre heures, mais elles finissent le jour même ou le lendemain.
+  ## Un calendrier peut servir à plusieurs
+  Voici le piège principal. Un nouveau poste de travail reçoit d'office le calendrier de la société, celui des
+  bureaux. Ce même calendrier sert aussi aux employés.
+
+  Si vous ouvrez ce calendrier depuis le poste et ajoutez l'équipe du soir, vous changez les horaires de
+  **toute la société**. Les comptables travaillent alors jusqu'à 22 h aux yeux d'Odoo : leurs congés et leurs
+  absences se calculeront mal.
+
+  La règle : on **crée** un calendrier pour l'atelier, on ne modifie jamais celui des bureaux.
+  ## Configuration pas à pas
+  1. *Employés › Configuration › Employé › Horaires de travail*, puis **Nouveau**. Si ce menu ne vous est pas
+     ouvert, demandez à l'administrateur du projet de créer le calendrier avec vous.
+  2. Donnez un nom parlant : « Fours, deux équipes, 80 h ».
+  3. Vérifiez le **fuseau horaire** : `Africa/Abidjan` pour la Côte d'Ivoire.
+  4. Odoo a recopié les horaires de la société. Supprimez ces lignes, pauses comprises.
+  5. Ajoutez une ligne par équipe et par jour : lundi 6 h à 14 h, lundi 14 h à 22 h, et ainsi de suite.
+  6. Contrôlez le total d'**heures par semaine** affiché au-dessus des lignes.
+  7. *Fabrication › Configuration › Postes de travail* : ouvrez le four et choisissez ce calendrier dans
+     **Heures de travail**.
+  Le total se vérifie de tête : 2 équipes × 8 heures × 5 jours = 80 heures. Si Odoo affiche 85, une pause ou
+  un samedi traîne encore dans la liste. Le calendrier affiche aussi un **taux de temps de travail** de 200 %
+  : il compare le four à un temps plein de 40 heures. Pour une machine, ce chiffre ne veut rien dire de plus.
+  ## Exemple chiffré : la même cuisson, deux calendriers
+  Une série demande 20 heures de four. Elle peut commencer le lundi à 6 h.
+  - Avec les horaires des bureaux, 8 heures par jour : 8 h le lundi, 8 h le mardi, 4 h le mercredi. Fin :
+    **mercredi à 12 h**.
+  - Avec deux équipes, 16 heures par jour : 16 h le lundi, 4 h le mardi. Fin : **mardi à 10 h**.
+  La durée est la même, 20 heures. La promesse au client gagne plus d'une journée. À l'inverse, un calendrier
+  trop généreux promet des dates impossibles : c'est plus grave.
+  ## Les pauses et le travail de nuit
+  - **Pause pendant laquelle la machine s'arrête** : coupez la journée en deux lignes, par exemple 6 h à 10 h,
+    puis 10 h 30 à 14 h 30.
+  - **Pause avec relais** : la machine continue. Ne coupez pas la ligne : vous décrivez la machine, pas les
+    personnes.
+  - **Équipe de nuit** : une ligne ne peut pas aller de 22 h à 6 h. Coupez à minuit : lundi 22 h à 24 h, puis
+    mardi 0 h à 6 h.
+  - **Équipes qui se recouvrent** : Odoo refuse deux lignes qui se chevauchent. Pour une machine, écrivez une
+    seule ligne continue.
+  ## Les fermetures : jours fériés, entretien, panne
+  Un calendrier décrit la semaine normale. Les exceptions s'ajoutent à côté :
+  - un **jour férié** se déclare dans les congés de la société, avec l'application Congés si elle est
+    installée ;
+  - un **entretien prévu** se déclare avec l'application Maintenance : la demande peut bloquer le poste
+    pendant ce créneau (Enterprise) ;
+  - une **panne** ne se planifie pas : on bloque le poste au moment où elle arrive.
+  L'effet se voit tout de suite au moment de programmer. Avec une fermeture le mardi de 6 h à 14 h, notre
+  série de 20 heures finit le mardi à 18 h au lieu de 10 h.
+  ## Le processus au quotidien
+  Un changement de calendrier ne déplace pas les ordres déjà programmés. Après votre réglage :
+  1. Listez les ordres programmés sur ce poste.
+  2. Ouvrez chacun, cliquez sur **Déprogrammer**, puis sur **Programmer**.
+  3. Relisez les nouvelles dates avec le chef d'atelier.
+  4. Prévenez le commercial si une date promise change.
+  Faites-le à un moment calme, avec le chef d'atelier. Le planning est son outil de travail, pas le vôtre.
+  ## À vous de jouer
+  Un atelier de couture vous dit : « Nous travaillons du lundi au vendredi, de 7 h à 12 h et de 13 h à 16 h.
+  Le samedi, de 7 h à 12 h. Les bureaux font 8 h à 17 h. » Combien de calendriers faut-il, et quel total
+  devez-vous lire ?
+
+  La correction : deux calendriers. Celui des bureaux ne bouge pas. Celui de l'atelier compte 5 jours de 8
+  heures et un samedi de 5 heures, soit **45 heures**. Il contient 11 lignes : dix pour la semaine, une pour
+  le samedi. Affectez-le à chaque poste de couture.
+
+  Attention : 45 heures d'ouverture de l'atelier ne disent rien du temps de travail légal de chaque
+  couturière. Ce point se valide avec un juriste ou un spécialiste de la paie.
+  ## Bonne pratique : un calendrier par rythme, pas par machine
+  Trois fours au même rythme partagent un calendrier. Une ensacheuse en journée en prend un autre. La raison :
+  le jour où le rythme change, vous modifiez une seule fiche au lieu de huit. Nommez-les par le rythme : «
+  Deux équipes, 80 h ».
+  ## Erreur à éviter : décrire les personnes au lieu de la machine
+  Un junior additionne les heures des quatre ouvriers et ouvre le four 160 heures par semaine. Symptôme : Odoo
+  place des cuissons la nuit et le dimanche, quand l'usine est fermée. Correctif : le calendrier du poste
+  répond à « quand la machine peut-elle tourner ? ». Les heures des personnes sont sur leur fiche d'employé.
+  ## Au client : comment lui expliquer
+  « Odoo croyait que vos fours fermaient à 17 h, comme les bureaux. Nous leur avons donné leurs vrais
+  horaires, sans rien changer pour les bureaux. Les dates de fin tiennent maintenant compte de vos deux
+  équipes. Si vous ouvrez le samedi, dites-le-nous : une ligne suffit. »
+  ## À retenir
+  - Un nouveau poste suit d'office les horaires de la société.
+  - Créez un calendrier d'atelier ; ne modifiez pas celui des bureaux.
+  - Le calendrier change les dates, jamais la durée d'un travail.
+  - Contrôlez toujours le total d'heures par semaine.
+  - Une équipe de nuit se coupe à minuit.
+  - Les ordres déjà programmés doivent être reprogrammés.
+questions:
+  - id: q1
+    enonce: "Vous ajoutez l'équipe du soir directement dans le calendrier affiché sur le four, qui est celui de la société. Que se passe-t-il ?"
+    choix:
+      - "Seul le four change d'horaires"
+      - "Tous ceux qui utilisent ce calendrier changent d'horaires, bureaux compris"
+      - "Odoo refuse l'enregistrement"
+      - "Les ordres programmés sont annulés"
+    reponse: 1
+    explication: "Le calendrier est partagé. Il faut en créer un autre pour l'atelier."
+  - id: q2
+    enonce: "Une cuisson dure 20 heures et peut commencer lundi à 6 h. Le four est ouvert de 6 h à 22 h. Quand finit-elle ?"
+    choix:
+      - "Lundi à 22 h"
+      - "Mercredi à 12 h"
+      - "Mardi à 22 h"
+      - "Mardi à 10 h"
+    reponse: 3
+    explication: "Le lundi absorbe 16 heures. Les 4 heures restantes vont de 6 h à 10 h le mardi."
+  - id: q3
+    enonce: "Comment saisir une équipe qui travaille de 22 h à 6 h ?"
+    choix:
+      - "Deux lignes : 22 h à 24 h, puis 0 h à 6 h le lendemain"
+      - "Une ligne de 22 h à 6 h"
+      - "Une ligne de 6 h à 22 h"
+      - "En changeant le fuseau horaire"
+    reponse: 0
+    explication: "Une ligne appartient à un seul jour. L'équipe de nuit se coupe donc à minuit."
+  - id: q4
+    enonce: "Vous passez un poste de 40 à 80 heures d'ouverture par semaine. Que devient la durée prévue de ses ordres de travail ?"
+    choix:
+      - "Elle est divisée par deux"
+      - "Elle double"
+      - "Elle ne change pas"
+      - "Elle passe à zéro"
+    reponse: 2
+    explication: "Le calendrier dit quand la machine est ouverte. La durée vient de l'opération, du réglage et de l'efficacité."
+  - id: q5
+    enonce: "Le calendrier « deux équipes de 8 h, 5 jours » affiche 85 heures au lieu de 80. Que cherchez-vous ?"
+    choix:
+      - "Une erreur dans la nomenclature"
+      - "Des lignes en trop, par exemple une pause ou un samedi recopiés"
+      - "Un mauvais coût horaire"
+      - "Un employé en congé"
+    reponse: 1
+    explication: "Un nouveau calendrier recopie celui de la société. Il faut supprimer ses lignes avant de saisir les vôtres."

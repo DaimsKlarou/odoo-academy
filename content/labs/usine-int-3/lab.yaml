@@ -1,0 +1,32 @@
+id: usine-int-3
+module: usine
+niveau: intermediaire
+cible: Conf
+titre: Rappeler un lot défectueux
+xp: 550
+odoo_modules: [l10n_ci, mrp, quality_control, quality_mrp]
+versions: [19]
+
+ticket:
+  client: Nectars du Verger SARL
+  commune: Songon
+  interlocuteur: M. Armand Dagnogo, responsable qualité
+  priorite: P1
+  sla_minutes: 75
+  message: |
+    Bonjour, c'est urgent.
+    Le laboratoire vient de rejeter le lot de pulpe de mangue PM-0412 : début de fermentation. Nous en avons déjà transformé une partie, et des produits sont partis chez des clients. Tout ce qui contient cette pulpe, même un peu, est à retirer. Le lot PM-0413 est bon.
+    Voici ce qu'il me faut :
+    - Isolez tout ce qui reste chez nous et qui contient cette pulpe : matière, produits en cours et produits finis. Attention, en mai nous avions rangé un lot douteux dans notre emplacement Quarantaine, et Odoo l'a quand même réservé pour un client. Cela ne doit plus arriver.
+    - Ne jetez rien : le laboratoire doit refaire ses analyses sur les quantités exactes.
+    - Ouvrez une alerte qualité sur le lot PM-0412, avec la description du problème.
+    - Prévenez par écrit chaque client livré, dans le fil de discussion de sa livraison : le numéro du lot reçu et la quantité à retirer de la vente. N'inquiétez pas les autres clients.
+    - Le Restaurant La Pirogue attend 30 bouteilles de nectar demain. Sa livraison doit rester prête, avec des bouteilles saines.
+    Ce qui est sain doit rester en vente.
+
+objectifs:
+  - Remonter du lot de pulpe à tous les produits qui en contiennent, sur tous les niveaux
+  - Isoler le stock concerné pour qu'il ne puisse plus être réservé, sans rien détruire
+  - Ouvrir une alerte qualité sur le lot d'origine
+  - Prévenir par écrit les seuls clients concernés, avec le lot et la quantité
+  - Garder prête la livraison du Restaurant La Pirogue avec un lot sain

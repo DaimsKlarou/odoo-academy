@@ -1,6 +1,7 @@
 id: ventes-08
 module: ventes
 niveau: intermediaire
+cible: Conf
 ordre: 8
 titre: "Droits, marges, multi-devises et configuration de bout en bout"
 duree_minutes: 30
@@ -95,7 +96,7 @@ contenu: |
   Une configuration n'est terminée que testée avec les **vrais profils** : un utilisateur **mes
   documents seulement** (créer, envoyer et confirmer un devis ; voir la livraison), un magasinier (valider
   la livraison et un reliquat), une comptable (confirmer la facture, enregistrer un paiement, faire un avoir).
-  Testez aussi un retour et un avoir (leçon 7), car c'est là que les droits bloquent.
+  Testez aussi un retour et un avoir (leçon « Annulations, retours et avoirs »), car c'est là que les droits bloquent.
   - **Vendeur qui ne voit pas un devis** : il n'en est pas le vendeur et n'a pas « tous les documents ».
   - **Remise globale refusée** à un vendeur : le produit « Remise » n'existait pas encore ; un administrateur
     doit lancer la première remise.

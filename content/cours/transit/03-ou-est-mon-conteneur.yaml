@@ -1,0 +1,162 @@
+id: transit-03
+module: transit
+niveau: debutant
+cible: Stg
+ordre: 3
+titre: "Répondre au client : « où est mon conteneur ? »"
+duree_minutes: 20
+xp: 30
+lab: transit-deb-1
+contenu: |
+  ## Le besoin : une réponse exacte en deux minutes
+  Il est 9 h 10 chez Transit Passerelle. M. Djédjé, gérant de Luminaires Baobab, appelle : « Où est mon
+  conteneur ? » La semaine dernière, on lui a répondu « ça avance ». Il n'a pas aimé.
+
+  Sa vraie question est rarement géographique. Il veut savoir s'il peut réserver un camion, prévenir ses
+  poseurs ou promettre une date à ses propres clients. Une bonne réponse contient trois choses : **où en est
+  la marchandise**, **ce qui se passe ensuite**, et **une date ou un document précis**.
+
+  Vous n'avez rien à régler pour cela. Il faut chercher au bon endroit, dans le bon ordre.
+  ## Le mécanisme : cinq questions, dans l'ordre
+  1. **De quel conteneur parle-t-on ?** Un client fidèle a plusieurs dossiers.
+  2. **Quel est l'état du dossier ?** En mer, au port, en douane, livré.
+  3. **Que disent les dates ?** L'arrivée *prévue* n'est pas l'arrivée *réelle*.
+  4. **Que disent les documents ?** Le premier qui manque explique l'attente.
+  5. **Quelle est l'échéance suivante ?** Une arrivée, un bon à enlever, un dernier jour gratuit.
+  Arrêtez-vous dès que vous pouvez répondre à la question posée. Mais ne sautez pas la première : la plupart
+  des mauvaises réponses viennent d'un mauvais dossier.
+  ## Pas à pas : trouver le bon dossier
+  1. Demandez le **numéro du conteneur**. C'est l'information la plus sûre.
+  2. Ouvrez **Transit › Conteneurs** et tapez le numéro dans la recherche. La colonne **Dossier** donne le
+     bon.
+  3. Sans numéro, ouvrez **Transit › Dossiers** et cherchez le nom du client ou le numéro de connaissement.
+  4. S'il a plusieurs dossiers, faites préciser la **marchandise** : « Les lustres ou les ampoules ? »
+  5. Vérifiez l'état. Un dossier *Clos* ou *Livré* n'est sans doute pas celui dont il parle.
+  La personne au téléphone n'est pas toujours le nom inscrit sur le dossier. Le dossier porte la société
+  importatrice, votre interlocuteur en est le salarié ou le gérant.
+  ## Pas à pas : lire la situation
+  - **En mer** : lisez **Départ du navire** et **Arrivée prévue**. Annoncez une date prévue, jamais une
+    promesse.
+  - **Arrivé au port** : lisez **Arrivée réelle**, puis l'onglet **Documents**. Que manque-t-il avant la
+    déclaration ?
+  - **En douane** : la déclaration est en cours. Le conteneur peut encore être contrôlé.
+  - **Bon à enlever** : la date est dans **Bon à enlever obtenu le**. On peut organiser le camion.
+  - **Livré** : la marchandise est chez le client. Reste une question : le conteneur vide est-il rendu ?
+  Un état est posé par une personne, qui peut avoir oublié de le changer. Les documents et les dates
+  confirment. Si l'état dit *En mer* mais qu'une arrivée réelle est notée, demandez à la personne qui suit le
+  dossier.
+  ## Les jours gratuits, et les deux frais qui suivent
+  La compagnie prête son conteneur pendant un temps limité : c'est la **franchise**. Au-delà, deux frais
+  existent.
+  - **Les surestaries** : le conteneur plein reste trop longtemps au port.
+  - **La détention** : le conteneur est sorti, mais le vide n'est pas rendu à temps.
+  Certaines compagnies comptent une franchise pour chaque période, d'autres une seule pour l'ensemble. Le
+  premier jour compté, les week-ends et les jours fériés dépendent aussi du contrat. **Ne supposez jamais la
+  règle : lisez-la.** Le port peut aussi facturer un stockage, qui est encore une autre facture.
+
+  Dans notre exercice, la règle est simple. Le jour 1 est le lendemain du déchargement, tous les jours
+  comptent, et le vide doit être rendu au plus tard le dernier jour.
+  ## Exemple chiffré : le conteneur de M. Djédjé
+  Le conteneur est déchargé le **3 décembre**. La franchise est de **7 jours**, avec la règle ci-dessus.
+  - Jour 1 : le 4 décembre.
+  - Dernier jour gratuit : 3 + 7 = **le 10 décembre**.
+  Le conteneur est sorti le 8. M. Djédjé demande s'il peut le garder jusqu'au 13. Il paierait alors les 11, 12
+  et 13, soit 3 jours. Avec une grille fictive à 40 000 FCFA par jour, cela ferait 3 × 40 000 = **120 000
+  FCFA**.
+
+  Remarquez le piège : la date de sortie, le 8, n'entre pas dans ce calcul. Ici, tout part du
+  **déchargement**. Un dossier peut aussi contenir deux conteneurs, déchargés à deux dates. Lisez la bonne
+  ligne.
+  ## Écrire la réponse dans une note
+  Une réponse donnée au téléphone disparaît. Écrivez-la sur le dossier.
+  1. Ouvrez le **bon** dossier.
+  2. Dans l'historique, cliquez sur **Note**.
+  3. Écrivez trois lignes courtes, puis publiez.
+  Voici le modèle que nous utilisons :
+  - *Réponse : NON*
+  - *Motif : conteneur en mer, pas encore arrivé*
+  - *À retenir : arrivée prévue le 22/12*
+  La note reste interne. Le bouton **Envoyer message**, lui, écrit aux abonnés du dossier, qui peuvent être
+  des clients. Relisez le nom du bouton avant de publier.
+  ## À vous de jouer
+  Mme Bamba, de Luminaires Baobab, veut enlever ses ampoules demain. Le dossier est *Arrivé au port*. Dans
+  **Documents**, tout est *Reçu* jusqu'au BSC. Le RFCV est *À corriger*, avec la remarque « valeur différente
+  entre la facture et la demande ». La déclaration et le BAE sont *Attendus*. Rédigez la note.
+
+  La correction : « Réponse : NON. Motif : pas de bon à enlever, le RFCV a été refusé. À retenir : le RFCV, la
+  valeur de la facture est à corriger. » Vous donnez la cause, pas seulement la conséquence. Mme Bamba sait
+  qu'elle doit retrouver la bonne facture.
+  ## Bonne pratique : annoncer la suite, même sans bonne nouvelle
+  « Votre conteneur est en mer » laisse le client seul. « Il est en mer, l'arrivée est prévue le 22, et je
+  vous rappelle le 21 pour confirmer » le rassure. Il pourra s'organiser et ne rappellera pas trois fois.
+
+  Tenez cette promesse. Si vous ne pouvez pas rappeler, demandez qu'un collègue le fasse et écrivez-le dans la
+  note.
+  ## Erreur à éviter : donner une date prévue comme une certitude
+  Vous dites : « Il arrive le 22. » Le client convoque huit poseurs. Le navire a deux jours de retard, et vous
+  avez perdu sa confiance.
+
+  **Correctif** : utilisez toujours le mot *prévue*, et rappelez que l'arrivée du navire n'est pas la
+  livraison. Il reste la déclaration, le contrôle éventuel et le transport.
+
+  Autre prudence : ne donnez pas d'information à une personne que vous n'identifiez pas. Un numéro de
+  conteneur et une date de sortie intéressent aussi les voleurs. En cas de doute, rappelez au numéro inscrit
+  sur la fiche du client.
+  ## Au client : comment lui expliquer
+  « Votre conteneur est au port depuis le 11. Il ne peut pas encore sortir, car un document a été refusé : le
+  nombre de colis n'est pas le même sur les deux listes. Nous avons besoin d'une liste corrigée de votre
+  fournisseur. Dès que nous l'aurons, nous pourrons déposer la déclaration. Ne réservez pas de camion pour
+  l'instant, je vous appelle dès que nous avons le bon à enlever. »
+  ## À retenir
+  - Partez du numéro de conteneur : c'est le chemin le plus sûr vers le bon dossier.
+  - État, dates, documents : les trois doivent raconter la même histoire.
+  - Une arrivée prévue n'est pas une arrivée, et une arrivée n'est pas un enlèvement.
+  - Le premier document manquant donne la cause de l'attente.
+  - La franchise se compte selon la règle du contrat, jamais de mémoire.
+  - La réponse s'écrit dans une note, sur le bon dossier.
+questions:
+  - id: q1
+    enonce: "Un client régulier demande où est son conteneur. Il a trois dossiers. Quelle est votre première question ?"
+    choix:
+      - "« Quel est le nom du navire ? »"
+      - "« Avez-vous payé la douane ? »"
+      - "« Quel est le numéro du conteneur ? »"
+      - "« Quand voulez-vous être livré ? »"
+    reponse: 2
+    explication: "Le numéro mène directement au bon dossier. Une réponse exacte sur le mauvais dossier est une mauvaise réponse."
+  - id: q2
+    enonce: "Un conteneur est déchargé le 5 mars, avec 10 jours de franchise. Le jour 1 est le lendemain et tous les jours comptent. Quel est le dernier jour gratuit ?"
+    choix:
+      - "Le 14 mars"
+      - "Le 15 mars"
+      - "Le 16 mars"
+      - "Le 10 mars"
+    reponse: 1
+    explication: "Jour 1 le 6 mars, donc jour 10 le 15 mars : 5 + 10."
+  - id: q3
+    enonce: "Le conteneur est livré, mais le client garde le vide plus longtemps que prévu. Quel frais risque-t-il ?"
+    choix:
+      - "La détention"
+      - "Les droits de douane"
+      - "Le fret maritime"
+      - "La prime d'assurance"
+    reponse: 0
+    explication: "Hors du port, le retard à rendre le vide s'appelle la détention. Au port, conteneur plein, on parle de surestaries."
+  - id: q4
+    enonce: "Un dossier est « En mer », avec une arrivée prévue le 22. Quelle réponse est la meilleure ?"
+    choix:
+      - "« Il arrive le 22, réservez votre camion »"
+      - "« Je ne sais pas, il est en mer »"
+      - "« Il sera livré le 22 au matin »"
+      - "« L'arrivée est prévue le 22, je vous rappelle le 21 pour confirmer »"
+    reponse: 3
+    explication: "On annonce une date prévue et la suite. L'arrivée du navire n'est ni une certitude, ni une livraison."
+  - id: q5
+    enonce: "Vous voulez garder la réponse dans le dossier sans que le client la reçoive. Quel bouton utilisez-vous ?"
+    choix:
+      - "Envoyer message"
+      - "Note"
+      - "La barre d'état"
+      - "Aucun, l'historique est toujours public"
+    reponse: 1
+    explication: "Une note reste interne. Un message, lui, est envoyé aux abonnés du dossier."

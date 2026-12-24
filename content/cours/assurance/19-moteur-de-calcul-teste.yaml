@@ -1,0 +1,182 @@
+id: assurance-19
+module: assurance
+niveau: intermediaire
+cible: Dev
+ordre: 19
+titre: "Écrire un moteur de calcul paramétré et le prouver par des tests"
+duree_minutes: 35
+xp: 50
+lab: assurance-int-4
+contenu: |
+  ## Le besoin : deux gestionnaires, deux montants
+  Chez Assurances Frangipane, un client reçoit une lettre à 600 000 FCFA. Sa sœur, avec le même contrat et le
+  même dommage, reçoit 500 000. Les deux gestionnaires connaissent les règles. Ils ne les appliquent pas dans
+  le même ordre.
+
+  La direction veut un calcul unique dans Odoo. Elle pose surtout une question qui vous vise : « Comment
+  saurons-nous qu'il est juste, et qu'il le restera après votre prochaine modification ? »
+
+  Un moteur de calcul est donc deux livrables : une formule réglable et la preuve qu'elle fait ce que le
+  métier a écrit.
+  ## L'ordre des opérations est une règle, pas un détail
+  Dommage de 1 000 000 FCFA, taux de 80 %, franchise de 100 000, plafond de 600 000.
+  - Taux, franchise, plafond : 800 000, puis 700 000, puis **600 000**.
+  - Taux, plafond, franchise : 800 000, puis 600 000, puis **500 000**.
+  - Franchise, taux, plafond : 900 000, puis 720 000, puis 600 000.
+  Aucun de ces ordres n'est « le bon » en général. C'est le contrat qui décide. Votre premier travail est de
+  faire **écrire et signer** l'ordre par le métier, avec un exemple chiffré. Remarquez que la première et la
+  troisième version donnent ici le même résultat : un seul exemple ne suffit pas à les distinguer. Sans
+  plafond, elles donneraient 700 000 et 720 000.
+  ## Le mécanisme : séparer le calcul, l'enregistrement et les réglages
+  Écrivez deux méthodes. La première lit et rend un dictionnaire, elle ne modifie rien. La seconde écrit le
+  résultat.
+  1. `def _etapes(self):` rend `{"apres_proportionnelle": …, "apres_taux": …, "apres_franchise": …,
+     "indemnite": …, "motif": …}`.
+  2. `def action_calculer(self):` parcourt les dossiers ouverts et fait `sinistre.write(sinistre._etapes())`.
+  On y gagne trois fois : la formule se teste sans bouton, elle peut servir à une simulation, et chaque étape
+  reste visible. Un gestionnaire doit pouvoir dire au client d'où vient le montant. Un chiffre seul ne
+  s'explique pas.
+
+  Le code ne contient aucune valeur métier. Le taux, la franchise, le plafond et même la présence de la règle
+  proportionnelle sont des **champs** de la garantie.
+
+  Attention au zéro, qui porte deux sens. Un plafond à 0 veut dire « aucun plafond » ou « rien n'est dû » ?
+  Une valeur réelle à 0 veut dire « non expertisée » ou « sans valeur » ? Écrivez la réponse dans le libellé
+  du champ et dans un test. Sans cela, `min(montant, plafond)` ramène toutes les indemnités à zéro pour les
+  garanties sans plafond.
+
+  Une valeur qui change dans le temps demande plus qu'un champ : il lui faut une date de début. Le chapitre
+  sur la conformité, pour le responsable du système d'information, montre comment la gérer.
+  ## Le plafond a une mémoire
+  Le plafond vaut rarement pour un seul dossier. S'il vaut pour toute la période du contrat, il faut retirer
+  ce qui est déjà acquis :
+  1. `domaine = [("contrat_id", "=", self.contrat_id.id), ("garantie_id", "=", self.garantie_id.id), ("etat",
+     "=", "valide"), ("id", "!=", self.id)]`
+  2. `deja = self._read_group(domaine, [], ["indemnite:sum"])[0][0]`
+  3. `reste = max(0.0, garantie.plafond - deja)`
+  Seuls les dossiers **validés** comptent. Un brouillon ne consomme rien, sinon une simple simulation
+  priverait l'assuré de ses droits.
+
+  Cela crée une contrainte d'exécution : si l'on valide dix dossiers d'un coup, il faut calculer puis valider
+  **un par un**. Calculer les dix d'abord donnerait dix fois le même reste.
+  ## Arrondir une fois, puis figer ce qui a été annoncé
+  Le franc CFA n'a pas de centimes. Deux pièges vous attendent :
+  - **Arrondir à chaque étape** : l'écart est d'un franc, puis d'un franc par dossier, et la comptabilité ne
+    tombe plus juste.
+  - **La fonction `round` de Python** : elle arrondit 500,5 à 500, vers le nombre pair. Le métier attend 501.
+    Utilisez `float_round(montant, precision_digits=0)` de `odoo.tools`, qui rend 501.
+  Gardez les étapes intermédiaires sans arrondi et n'arrondissez que le montant dû.
+
+  Une indemnité validée a été écrite dans une lettre. Si la direction change le taux demain, le montant ne
+  doit pas bouger.
+
+  Un champ calculé qui dépend de la garantie se mettrait à jour tout seul. C'est commode pour une prime
+  affichée, dangereux pour une décision. L'indemnité est donc un champ **ordinaire**, rempli par une action,
+  et cette action ignore les dossiers validés : `self.filtered(lambda s: s.etat != "valide")`.
+
+  Pour corriger une erreur, on ne recalcule pas en silence. On annule la validation avec un motif, ou l'on
+  ouvre un dossier complémentaire.
+  ## La table de cas : le métier relit vos tests
+  Le test le plus utile est une liste que la responsable peut lire :
+  1. `cas = (("sous-assuré, plafonné", {}, 5_000_000), ("sous la franchise", {"montant_dommage": 300_000}, 0),
+     …)`
+  2. `for texte, valeurs, attendu in cas:`
+  3. `with self.subTest(texte):` crée le sinistre, le calcule, puis `self.assertEqual(sinistre.indemnite,
+     attendu)`.
+  Le `subTest` donne le nom du cas qui échoue et continue avec les autres. Les montants attendus sont calculés
+  **à la main** par le métier, jamais recopiés depuis le résultat du programme. Sinon, le test ne prouve que
+  la constance de l'erreur.
+
+  Lancez les tests sur une base d'essai : `odoo -d essai -i calcul_indemnite --test-enable --test-tags
+  /calcul_indemnite --stop-after-init`.
+  ## Exemple chiffré : choisir les cas qui comptent
+  Garantie incendie : règle proportionnelle, taux de 90 %, franchise de 250 000, plafond de 5 000 000. Le bien
+  est assuré 30 000 000 FCFA.
+  - Dommage 8 000 000, valeur réelle 40 000 000 : 6 000 000, puis 5 400 000, puis 5 150 000, plafonné à **5
+    000 000**.
+  - Dommage 2 000 000, valeur réelle 30 000 000 : pas de réduction, 1 800 000, puis **1 550 000**.
+  - Dommage 300 000, valeur réelle 40 000 000 : 225 000, puis 202 500, sous la franchise, donc **0**.
+  - Sinistre la veille de la date d'effet : **0**, avec un motif.
+  Quatre cas, quatre chemins différents. Dix dossiers de dommage moyen n'auraient exercé qu'un seul chemin.
+  ## Vérifier que les tests savent échouer
+  Un test vert ne prouve rien si l'on ne l'a jamais vu rouge. Cassez volontairement la formule : inversez le
+  taux et la franchise, remplacez `<` par `<=`, retirez le filtre sur les dossiers validés. Chaque sabotage
+  doit faire tomber au moins un cas.
+
+  Ajoutez quelques vérités générales, vraies pour tout dossier : l'indemnité n'est jamais négative, elle ne
+  dépasse jamais le dommage, elle ne dépasse jamais le plafond. Elles attrapent les erreurs auxquelles
+  personne n'a pensé.
+
+  Enfin, rejouez d'anciens dossiers réels, anonymisés, et faites expliquer chaque écart. Certains révéleront
+  une erreur du passé, pas du programme.
+  ## À vous de jouer
+  Une garantie santé prévoit un taux de 80 %, une franchise de 5 000 et un plafond de 1 500 000 FCFA. L'assuré
+  a déjà 1 400 000 validés. Il présente deux soins de 100 000 et 90 000 FCFA. Calculez les deux indemnités si
+  on les valide l'une après l'autre. Qu'obtiendrait un programme qui calcule les deux avant de valider ?
+
+  La correction : le premier soin donne 80 000, puis 75 000 ; le reste du plafond est de 100 000, donc **75
+  000**. Le second donne 72 000, puis 67 000 ; il ne reste que 25 000, donc **25 000**. Total : 1 500 000
+  exactement. Le programme pressé accorderait 75 000 et 67 000, soit 42 000 FCFA de trop.
+  ## Bonne pratique : un défaut trouvé devient un test
+  Quand un gestionnaire signale un montant faux, écrivez d'abord le test qui échoue, puis corrigez. La raison
+  : l'erreur ne reviendra plus sans se faire remarquer, et la table de cas devient la mémoire du métier.
+  ## Erreur à éviter : tester seulement en administrateur
+  Tous les tests passent, puis le premier jour l'agent reçoit une erreur d'accès. Symptôme : le bouton marche
+  chez vous, jamais chez elle. Correctif : créez un compte avec `new_test_user(self.env, "agent",
+  groups="base.group_user")` et faites tourner les cas avec `with_user`.
+  ## Au client : comment lui expliquer
+  « Le calcul suit l'ordre que vous avez signé, et chaque étape s'affiche. Vos propres exemples sont devenus
+  nos tests : à chaque modification, l'ordinateur les refait tous. Si un seul montant change, nous le savons
+  avant vous. »
+  ## À retenir
+  - L'ordre des opérations vient du contrat ; faites-le écrire avec un exemple.
+  - Une méthode calcule sans rien modifier, une autre enregistre.
+  - Les réglages sont des champs, et le sens du zéro est écrit.
+  - Le plafond déduit les seuls dossiers validés, traités un par un.
+  - Les montants attendus viennent du métier, et un test doit avoir été vu rouge.
+questions:
+  - id: q1
+    enonce: "Dommage 1 000 000 FCFA, taux 80 %, franchise 100 000, plafond 600 000. L'ordre écrit est : taux, plafond, franchise. Quelle indemnité ?"
+    choix:
+      - "600 000 FCFA"
+      - "700 000 FCFA"
+      - "500 000 FCFA"
+      - "620 000 FCFA"
+    reponse: 2
+    explication: "800 000 après le taux, 600 000 après le plafond, 500 000 après la franchise. L'ordre écrit change le résultat."
+  - id: q2
+    enonce: "Le programme rend 500 FCFA pour un calcul qui donne 500,5. Le métier attend 501. D'où vient l'écart ?"
+    choix:
+      - "D'une franchise oubliée"
+      - "De la fonction round de Python, qui arrondit au nombre pair"
+      - "D'un taux saisi en décimal"
+      - "De la langue de l'utilisateur"
+    reponse: 1
+    explication: "La fonction float_round d'Odoo rend 501. Le choix de l'arrondi doit être écrit dans la règle métier."
+  - id: q3
+    enonce: "Une indemnité validée change après une baisse du taux de la garantie. Quelle est la bonne correction ?"
+    choix:
+      - "Interdire tout changement de taux"
+      - "Demander à l'agent de noter l'ancien montant"
+      - "Remettre l'ancien taux"
+      - "En faire un champ rempli par une action, qui ignore les dossiers validés"
+    reponse: 3
+    explication: "Une décision annoncée ne se recalcule pas. Un champ calculé suivrait toujours son réglage."
+  - id: q4
+    enonce: "Dix dossiers sont calculés ensemble, puis validés ensemble. Le plafond du contrat est dépassé. Pourquoi ?"
+    choix:
+      - "Chaque calcul a vu le même reste de plafond, avant toute validation"
+      - "Le plafond est à zéro"
+      - "L'agent n'a pas les droits"
+      - "Les arrondis se sont additionnés"
+    reponse: 0
+    explication: "Il faut calculer et valider un dossier après l'autre, pour que chacun voie ce que le précédent a consommé."
+  - id: q5
+    enonce: "D'où doivent venir les montants attendus d'une table de cas ?"
+    choix:
+      - "Du premier résultat du programme"
+      - "D'un tableur écrit par le développeur"
+      - "D'un calcul fait à la main par le métier"
+      - "De la base de production, sans vérification"
+    reponse: 2
+    explication: "Recopier le résultat du programme prouve seulement qu'il se répète. Le métier apporte une référence indépendante."

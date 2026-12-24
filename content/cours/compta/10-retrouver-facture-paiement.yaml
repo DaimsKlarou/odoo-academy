@@ -1,0 +1,179 @@
+id: compta-10
+module: compta
+niveau: debutant
+cible: Stg
+ordre: 10
+titre: "Retrouver une facture ou un paiement à la demande d'un client"
+duree_minutes: 20
+xp: 30
+lab: compta-deb-1
+contenu: |
+  ## Le besoin : un client au téléphone et deux minutes pour répondre
+  Vous êtes en renfort chez l'Imprimerie des Deux Rives. À 9 h 10, le comptable de l'Hôtel L'Harmattan appelle
+  : « Vous me réclamez 770 000 FCFA. J'ai tout payé ! » La comptable est en réunion. C'est vous qui avez le
+  téléphone.
+
+  Vous n'allez pas trancher. Vous allez **retrouver** la facture, **lire** ce qu'Odoo en dit, puis
+  **transmettre** une demande claire. Un stagiaire qui fait cela proprement est déjà très utile : la plupart
+  des appels en comptabilité sont des questions de recherche.
+
+  Ce chapitre ne demande aucun réglage et aucune écriture. Vous consultez.
+  ## Avant de chercher : trois questions à poser
+  Une bonne recherche commence au téléphone. Demandez :
+  - **Au nom de quelle société** est la facture ? Celui qui appelle n'est pas toujours le client facturé.
+  - **Quel numéro** figure sur la facture, ou à défaut quel **montant** et quel **mois** ?
+  - Pour un paiement : **quel jour**, **quel moyen** (virement, chèque, espèces, Mobile Money) et **quelle
+    référence** ?
+
+  Notez les réponses mot pour mot. « J'ai payé en novembre » et « j'ai payé le 3 novembre par virement,
+  référence VIR-2214 » ne donnent pas le même temps de recherche.
+
+  Vérifiez aussi à qui vous parlez. Le solde d'une société ne se donne pas à un inconnu. En cas de doute,
+  proposez de répondre par e-mail, à l'adresse déjà inscrite sur la fiche du client.
+  ## Retrouver la facture pas à pas
+  1. Ouvrez *Comptabilité › Clients › Factures*.
+  2. Tapez le numéro dans la barre de recherche et choisissez **Facture**. Cette recherche regarde le numéro,
+     le document d'origine, la référence, la référence de paiement et le client.
+  3. Pas de numéro ? Tapez le nom du client et choisissez **Partenaire**.
+  4. Réduisez la liste avec un filtre : **À payer**, **En retard**, ou **Date** pour un mois précis.
+  5. Trop de lignes ? Regroupez par **Partenaire** ou par **Date**.
+  6. Ouvrez la facture et vérifiez le client et le total **avant** de répondre.
+
+  Autre chemin, souvent plus rapide : ouvrez la fiche du client et cliquez sur le bouton **Facturé**. Vous
+  obtenez toutes ses factures, et seulement les siennes.
+  ## Lire la facture : quatre informations suffisent
+  - **Le statut du document** : *Brouillon*, *Comptabilisé* ou *Annulé*. Un brouillon n'a pas été envoyé et
+    n'est pas dû.
+  - **L'échéance** : la date à laquelle le client doit payer.
+  - **Le montant dû**, en bas à droite : ce qu'il reste à payer, pas le total.
+  - **Le statut du paiement** : *Non payé*, *Partiellement réglé*, *En cours de paiement*, *Payé* ou
+    *Extourné*.
+
+  Deux statuts surprennent les débutants. **En cours de paiement** veut dire que le paiement est enregistré,
+  mais pas encore retrouvé sur le relevé de la banque. Le client a fait sa part : on ne le relance pas.
+  **Extourné** veut dire qu'un avoir a annulé la facture.
+
+  Sous le total, Odoo affiche les paiements déjà rattachés, avec leur date et leur montant.
+  ## Retrouver un paiement pas à pas
+  1. Ouvrez *Comptabilité › Clients › Paiements*.
+  2. Tapez la référence, le nom du client ou le montant, puis choisissez **Paiement** : la recherche regarde
+     le numéro, le client, le Mémo et le montant.
+  3. Filtrez par **Date de règlement** si le client connaît le jour.
+  4. Ouvrez le paiement et lisez le **Mémo**, le **Journal** et le statut.
+  5. Regardez en haut le bouton **Facture** : il montre la facture que ce paiement a réglée. Son absence est
+     une information : le paiement n'est rattaché à rien.
+
+  **La recherche ne donne rien ?** Ne concluez pas trop vite « ça n'existe pas ». Essayez dans cet ordre :
+  - **Retirez les filtres** déjà posés dans la barre de recherche. C'est la cause la plus fréquente.
+  - **Cherchez moins** : « Harmattan » plutôt que « Hôtel L'Harmattan SARL ».
+  - **Cherchez une autre fiche** : le client existe peut-être deux fois, ou la facture est au nom d'une
+    personne.
+  - **Regardez les avoirs** : *Comptabilité › Clients › Avoirs*.
+  - **Vérifiez la société** affichée en haut à droite, si l'entreprise en gère plusieurs.
+
+  Si rien n'y fait, demandez au client une photo de la facture ou de l'ordre de virement.
+  ## Exemple chiffré : l'appel de l'Hôtel L'Harmattan
+  Vous ouvrez la facture : total 1 770 000 FCFA, statut *Partiellement réglé*, montant dû 770 000. Un seul
+  paiement est affiché : 1 000 000 le 12 octobre.
+
+  Le client parle d'un second virement, le 3 novembre. Vous cherchez dans les paiements : il existe bien, 770
+  000 FCFA, Mémo « Harmattan solde ». Il n'a pas de bouton **Facture**.
+
+  Le calcul confirme l'histoire : 1 000 000 + 770 000 = 1 770 000. Le client a raison. L'argent est arrivé,
+  mais personne ne l'a rattaché à la facture. Sur la facture, Odoo signale d'ailleurs ce crédit disponible.
+
+  Vous ne cliquez pas sur **Ajouter**. Rattacher un paiement est une opération comptable : vous transmettez à
+  la comptable, avec les deux numéros.
+  ## Envoyer une copie ou un relevé
+  Le client demande souvent un document.
+  - **Une copie de facture** : ouvrez-la et cliquez sur **Imprimer** pour obtenir le PDF. Pour l'envoyer par
+    e-mail, le bouton est **Envoyer** ; vérifiez l'adresse avant de valider.
+  - **Un reçu** : ouvrez le paiement, puis imprimez **Reçu de paiement**.
+  - **La situation complète** : sur la fiche du client, le bouton **Dû** ouvre le relevé de compte. Il liste
+    les pièces, leurs échéances et le solde (version Enterprise).
+
+  Avant votre premier envoi, demandez à votre responsable qui a le droit d'écrire au client. Dans certaines
+  entreprises, seul le service comptable le fait.
+  ## Transmettre : le message qui fait gagner du temps
+  Un bon message contient cinq éléments : qui appelle, ce qu'il demande, ce que vous avez trouvé, ce qui
+  manque, et le délai promis.
+
+  « M. Assi, Hôtel L'Harmattan, conteste la relance. Facture FAC/2026/00218, 1 770 000, reste 770 000. J'ai
+  trouvé un paiement du 3 novembre de 770 000, Mémo "Harmattan solde", sans facture. À rattacher ? J'ai promis
+  une réponse avant 15 h. »
+
+  Écrivez-le dans la zone de discussion de la facture, avec le bouton **Note**. Attention : le bouton
+  **Envoyer message** écrit au client ; le bouton **Note** reste chez vous.
+  ## À vous de jouer
+  Une cliente appelle : « Votre facture de 354 000 FCFA, je l'ai payée la semaine dernière en espèces. » Vous
+  trouvez la facture. Statut du paiement : *En cours de paiement*. Montant dû : 0. Que lui dites-vous ? Que
+  transmettez-vous ?
+
+  La correction : elle a raison, son paiement est enregistré. Vous le lui confirmez et vous proposez le reçu
+  de paiement. Il n'y a rien à corriger. Le statut passera à *Payé* quand la comptable aura rapproché la
+  caisse ou la banque. Inutile de parler de rapprochement à la cliente.
+  ## Bonne pratique : confirmer trois éléments avant de répondre
+  Le nom du client, le numéro de la facture et le montant. Relisez-les à voix haute. La raison : deux clients
+  peuvent avoir une facture du même montant le même jour. Dix secondes évitent d'envoyer les comptes d'un
+  client à un autre.
+  ## Erreur à éviter : enregistrer un paiement « pour aider »
+  Le client affirme avoir payé, alors vous cliquez sur **Payer** pour solder la facture. Symptôme : le vrai
+  paiement existe déjà, l'argent est compté deux fois, et la banque ne correspond plus. Correctif : prévenez
+  la comptable, qui annulera le paiement en trop. Votre rôle est de chercher et de transmettre.
+  ## Au client : comment lui répondre
+  « Merci, j'ai bien retrouvé votre facture et votre virement du 3 novembre. Il reste à les rapprocher dans
+  notre système. Je transmets à ma collègue, et nous vous confirmons par e-mail avant 15 heures que votre
+  compte est soldé. »
+  ## À retenir
+  - Posez les questions avant de chercher : société, numéro, montant, date, moyen de paiement.
+  - La recherche **Facture** regarde aussi les références et le client ; le bouton **Facturé** de la fiche
+    client va encore plus vite.
+  - Lisez le montant dû et le statut du paiement, pas seulement le total.
+  - *En cours de paiement* : le client a payé, il ne faut pas le relancer.
+  - Un paiement sans bouton **Facture** n'est rattaché à rien : transmettez, ne corrigez pas.
+questions:
+  - id: q1
+    enonce: "Une facture affiche « En cours de paiement ». Le client demande s'il doit encore payer. Que répondez-vous ?"
+    choix:
+      - "Oui, le paiement n'a pas été accepté"
+      - "Non, son paiement est enregistré ; il reste une vérification interne avec la banque"
+      - "Oui, mais seulement la TVA"
+      - "Il faut refaire la facture"
+    reponse: 1
+    explication: "Ce statut signifie que le paiement existe et attend d'être retrouvé sur le relevé. Le client n'a plus rien à faire."
+  - id: q2
+    enonce: "Vous ne trouvez pas la facture d'un client qui en donne pourtant le numéro. Que faites-vous d'abord ?"
+    choix:
+      - "Vous créez une nouvelle facture"
+      - "Vous dites au client qu'il se trompe"
+      - "Vous supprimez la fiche du client"
+      - "Vous retirez les filtres de la barre de recherche et vous recommencez"
+    reponse: 3
+    explication: "Un filtre resté actif, comme « En retard », cache les factures qui n'y répondent pas."
+  - id: q3
+    enonce: "Facture de 1 770 000 FCFA, un paiement rattaché de 1 000 000. Vous trouvez un second paiement de 770 000 sans facture. Que concluez-vous ?"
+    choix:
+      - "Le client a sans doute tout payé : il manque un rattachement, à transmettre à la comptable"
+      - "Le client doit encore 770 000 FCFA"
+      - "Il faut rembourser 770 000 FCFA"
+      - "La facture est en double"
+    reponse: 0
+    explication: "1 000 000 + 770 000 = 1 770 000. Le paiement existe, il n'est simplement pas relié à la facture."
+  - id: q4
+    enonce: "Où écrivez-vous « le client conteste, à vérifier » pour que seule l'équipe le lise ?"
+    choix:
+      - "Dans un message envoyé depuis la facture"
+      - "Dans la référence du client"
+      - "Dans une note interne, sur la facture"
+      - "Dans le nom du client"
+    reponse: 2
+    explication: "Un message part vers le client, une note reste interne et garde la trace au bon endroit."
+  - id: q5
+    enonce: "Un inconnu appelle « de la part de l'Hôtel L'Harmattan » et demande le solde du compte. Quelle est la bonne réaction ?"
+    choix:
+      - "Donner le solde, la question est simple"
+      - "Raccrocher"
+      - "Envoyer le relevé à l'adresse qu'il dicte"
+      - "Proposer d'envoyer la réponse à l'adresse e-mail déjà enregistrée sur la fiche du client"
+    reponse: 3
+    explication: "Les comptes d'un client sont confidentiels. L'adresse connue protège tout le monde."

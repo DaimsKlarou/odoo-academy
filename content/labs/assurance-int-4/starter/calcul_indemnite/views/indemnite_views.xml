@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="indemnite_garantie_view_list" model="ir.ui.view">
+        <field name="name">indemnite.garantie.list</field>
+        <field name="model">indemnite.garantie</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="regle_proportionnelle"/>
+                <field name="taux"/>
+                <field name="franchise"/>
+                <field name="plafond"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="indemnite_contrat_view_list" model="ir.ui.view">
+        <field name="name">indemnite.contrat.list</field>
+        <field name="model">indemnite.contrat</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="assure_id"/>
+                <field name="date_effet"/>
+                <field name="date_echeance"/>
+                <field name="date_resiliation"/>
+                <field name="prime_acquise"/>
+                <field name="prime_a_rembourser"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="indemnite_contrat_view_form" model="ir.ui.view">
+        <field name="name">indemnite.contrat.form</field>
+        <field name="model">indemnite.contrat</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Contrat">
+                            <field name="name"/>
+                            <field name="assure_id"/>
+                            <field name="valeur_assuree"/>
+                            <field name="date_effet"/>
+                            <field name="date_echeance"/>
+                            <field name="date_resiliation"/>
+                        </group>
+                        <group string="Prime">
+                            <field name="prime_annuelle"/>
+                            <field name="prime_payee"/>
+                            <field name="prime_acquise"/>
+                            <field name="prime_a_rembourser"/>
+                        </group>
+                    </group>
+                    <field name="sinistre_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="garantie_id"/>
+                            <field name="date_survenance"/>
+                            <field name="indemnite"/>
+                            <field name="etat"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="indemnite_sinistre_view_list" model="ir.ui.view">
+        <field name="name">indemnite.sinistre.list</field>
+        <field name="model">indemnite.sinistre</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="contrat_id"/>
+                <field name="garantie_id"/>
+                <field name="date_survenance"/>
+                <field name="montant_dommage"/>
+                <field name="indemnite"/>
+                <field name="etat"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="indemnite_sinistre_view_form" model="ir.ui.view">
+        <field name="name">indemnite.sinistre.form</field>
+        <field name="model">indemnite.sinistre</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_calculer" type="object" string="Calculer" class="oe_highlight"/>
+                    <button name="action_valider" type="object" string="Valider" invisible="etat == 'valide'"/>
+                    <field name="etat" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Dossier">
+                            <field name="name" readonly="etat == 'valide'"/>
+                            <field name="contrat_id" readonly="etat == 'valide'"/>
+                            <field name="garantie_id" readonly="etat == 'valide'"/>
+                            <field name="date_survenance" readonly="etat == 'valide'"/>
+                            <field name="montant_dommage" readonly="etat == 'valide'"/>
+                            <field name="valeur_reelle" readonly="etat == 'valide'"/>
+                        </group>
+                        <group string="Calcul">
+                            <field name="apres_proportionnelle"/>
+                            <field name="apres_taux"/>
+                            <field name="apres_franchise"/>
+                            <field name="indemnite"/>
+                            <field name="motif"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="indemnite_garantie_action" model="ir.actions.act_window">
+        <field name="name">Garanties</field>
+        <field name="res_model">indemnite.garantie</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="indemnite_contrat_action" model="ir.actions.act_window">
+        <field name="name">Contrats</field>
+        <field name="res_model">indemnite.contrat</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="indemnite_sinistre_action" model="ir.actions.act_window">
+        <field name="name">Sinistres</field>
+        <field name="res_model">indemnite.sinistre</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="indemnite_menu" name="Indemnisation" sequence="5"/>
+    <menuitem id="indemnite_menu_sinistre" name="Sinistres" parent="indemnite_menu"
+              action="indemnite_sinistre_action" sequence="10"/>
+    <menuitem id="indemnite_menu_contrat" name="Contrats" parent="indemnite_menu"
+              action="indemnite_contrat_action" sequence="20"/>
+    <menuitem id="indemnite_menu_garantie" name="Garanties" parent="indemnite_menu"
+              action="indemnite_garantie_action" sequence="30"/>
+</odoo>

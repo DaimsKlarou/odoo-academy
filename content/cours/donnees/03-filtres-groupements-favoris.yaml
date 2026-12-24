@@ -1,0 +1,160 @@
+id: donnees-03
+module: donnees
+niveau: debutant
+cible: Jr
+ordre: 3
+titre: "Répondre à une question du gérant : filtres, groupements, favoris partagés"
+duree_minutes: 25
+xp: 40
+lab: donnees-deb-2
+contenu: |
+  ## Le besoin : la même question chaque lundi
+  Cosmétiques Akwaba Distribution vend à des salons et à des boutiques. Chaque lundi, le gérant demande : «
+  Combien avons-nous vendu à chaque client le mois dernier ? » Trois personnes répondent, avec trois totaux.
+  L'une a compté les devis. L'autre a pris toutes taxes comprises. La troisième a oublié la dernière semaine.
+
+  Le consultant junior ne se contente pas de donner un quatrième chiffre. Il construit **une recherche
+  juste**, l'enregistre et la partage. Le lundi suivant, tout le monde ouvre la même.
+  ## Le mécanisme : traduire la question en cinq choix
+  Une question orale devient une recherche quand vous avez fait cinq choix :
+  - **L'écran** : ventes, factures, achats, stock ? C'est lui qui fixe les documents comptés.
+  - **Le statut** : devis, commandes confirmées, factures comptabilisées ?
+  - **La période** : quelles dates, et quelle date du document ?
+  - **La mesure** : nombre, montant hors taxes, reste à payer ?
+  - **Le groupement** : par client, par vendeur, par mois ?
+  Écrivez ces cinq choix et faites-les valider **avant** d'ouvrir Odoo. Une définition validée évite une
+  discussion de vingt minutes le lundi.
+  ## Choisir le bon écran
+  - **Ce qui a été commandé** par les clients : *Ventes › Analyse › Ventes*, ou *Ventes › Commandes ›
+    Commandes*.
+  - **Ce qui a été facturé** : *Comptabilité › Analyse › Gestion › Analyse des factures*.
+  - **Ce qu'on nous doit** : *Comptabilité › Clients › Factures*, colonne du montant dû.
+  - **Ce que nous avons commandé aux fournisseurs** : *Achats › Analyse › Achats*.
+  La famille d'un article n'existe pas sur la commande entière, car une commande mélange plusieurs familles.
+  Pour un résultat **par famille**, il faut une analyse qui compte ligne par ligne, comme *Ventes › Analyse ›
+  Ventes*.
+  ## Les filtres pas à pas
+  1. Ouvrez l'écran choisi et regardez les filtres **déjà posés**. L'analyse des ventes s'ouvre avec
+     **Commandes clients** et les 365 derniers jours.
+  2. Retirez ceux qui ne correspondent pas à la question, avec la croix de l'étiquette.
+  3. Déroulez la barre de recherche. Cochez un filtre prêt, par exemple **Commandes clients**.
+  4. Pour la période, dépliez le filtre de date et choisissez un mois, un trimestre ou une année.
+  5. Si le choix proposé ne suffit pas, cliquez sur **Filtre personnalisé...**, prenez le champ, la condition
+     et la valeur.
+  Deux filtres d'un même bloc s'ajoutent : Odoo lit « l'un **ou** l'autre ». Deux filtres de blocs différents
+  se croisent : « l'un **et** l'autre ». Vérifiez toujours le nombre de résultats après chaque filtre.
+  ## Grouper pas à pas
+  1. Dans la même fenêtre, colonne **Regrouper par**, choisissez **Client**.
+  2. Ajoutez au besoin un second niveau, par exemple la date par mois.
+  3. Lisez le total de chaque groupe et le total général.
+  4. Contrôlez une ligne : ouvrez un groupe et additionnez deux ou trois montants.
+  Pour un champ absent de la liste, utilisez **Groupe personnalisé**. Un groupe nommé **Aucun** signale des
+  fiches dont le champ est vide. Ce n'est pas un détail : c'est une donnée à compléter.
+  ## Enregistrer un favori et le partager
+  1. Dans la colonne **Favoris**, ouvrez **Enregistrer la recherche actuelle**.
+  2. Donnez un nom qui contient la définition : « Commandes confirmées HT novembre 2026 par client ».
+  3. Laissez **Filtre par défaut** décoché, sauf si l'écran doit toujours s'ouvrir ainsi.
+  4. **Enregistrer** crée un favori **pour vous seul**. Cliquez plutôt sur **Modifier**.
+  5. Dans la fiche ouverte, videz le champ **Partagé avec**. Vide, il signifie *Tous les utilisateurs*.
+     Enregistrez.
+  6. Demandez à un collègue d'ouvrir l'écran et de vérifier qu'il voit le favori.
+  Un favori garde les filtres **et** les groupements. Chacun l'ouvre avec ses propres droits : un vendeur
+  limité à ses clients n'y verra que les siens.
+  ## Exemple chiffré : trois totaux, une définition
+  En novembre 2026, la liste complète des devis et commandes affiche 24 500 000 FCFA hors taxes. Vous posez
+  les filtres un par un :
+  - devis encore ouverts : 3 800 000 ;
+  - commandes annulées : 1 500 000 ;
+  - commandes confirmées : 24 500 000 − 3 800 000 − 1 500 000 = 19 200 000.
+  Le gérant voulait les ventes confirmées, hors taxes : la réponse est **19 200 000 FCFA**. Celui qui
+  annonçait 24 500 000 n'avait pas mal compté. Il avait oublié le statut.
+  ## Les définitions qui trompent
+  - **En retard** : sur les factures, ce filtre compare l'échéance à **aujourd'hui**. Pour une situation « au
+    30 novembre », filtrez l'échéance avec une date fixe.
+  - **À payer** : il garde aussi les factures en brouillon. Ajoutez **Comptabilisé**.
+  - **Factures et avoirs** : le menu *Factures* peut montrer les deux. Gardez le filtre **Factures** si les
+    avoirs ne doivent pas compter.
+  - **Devis** : dans l'analyse des ventes, ce filtre réunit les brouillons et les devis envoyés. Pour les
+    seuls devis envoyés, filtrez le **Statut** sur *Envoyé*.
+  - **Achats du mois** : la **date de confirmation** et la date de la commande peuvent tomber dans deux mois
+    différents.
+  - **Une période fixe ou qui glisse** : « novembre 2026 » donnera le même mois dans un an. « Les 365 derniers
+    jours » change chaque matin. Un rapport ou une preuve demandent une période fixe, une relance quotidienne
+    une période qui glisse. Écrivez-le dans le nom du favori.
+  ## À vous de jouer
+  Le gérant demande : « Quels clients nous devaient encore de l'argent à la fin du mois de novembre ? » Quels
+  sont vos cinq choix ?
+
+  La correction : l'écran *Comptabilité › Clients › Factures* ; le statut **Comptabilisé**, avec **À payer**
+  et le filtre **Factures** ; une échéance au plus tard le 30 novembre 2026 ; la mesure « montant dû » ; un
+  groupement par **Partenaire**.
+
+  Une précision honnête s'impose : la liste montre ce qui reste dû **aujourd'hui**. Un client qui a payé le 5
+  décembre n'y figure plus. Pour une vraie photo au 30 novembre, le comptable utilise l'**Échéancier clients**
+  (Enterprise), qui se règle à une date.
+  ## Bonne pratique : peu de favoris, bien nommés
+  Gardez une dizaine de favoris partagés par écran, avec un nom complet et une personne responsable. La raison
+  : un utilisateur interne peut modifier ou supprimer un favori partagé avec tous. S'ils sont nombreux et sans
+  nom clair, quelqu'un « nettoiera » celui dont le gérant se sert.
+  ## Erreur à éviter : garder un filtre caché
+  Vous enregistrez un favori sans voir que le filtre des 365 derniers jours est resté posé. Symptôme : le
+  résultat est juste aujourd'hui, puis il baisse au fil des mois sans que personne ne touche aux données.
+  Correctif : relisez toutes les étiquettes de la barre de recherche avant d'enregistrer, puis rouvrez le
+  favori depuis un écran vide.
+  ## Au client : comment lui expliquer
+  « Votre question a maintenant une seule réponse. Nous l'avons traduite ensemble : commandes confirmées, hors
+  taxes, du mois de novembre, par client. Elle porte un nom dans la liste des favoris et toute l'équipe voit
+  la même. Si vous changez d'avis sur la définition, nous modifions le favori, pas les chiffres. »
+  ## À retenir
+  - Une question devient une recherche avec cinq choix : écran, statut, période, mesure, groupement.
+  - Même bloc de filtres : « ou ». Blocs différents : « et ».
+  - **Enregistrer** crée un favori privé ; **Modifier** permet de le partager.
+  - Une période fixe pour prouver, une période qui glisse pour suivre.
+  - Un groupe **Aucun** montre une donnée manquante.
+  - Les filtres prêts ont leur propre définition : lisez-la avant de vous y fier.
+questions:
+  - id: q1
+    enonce: "Vous enregistrez un favori avec le bouton Enregistrer. Qui le voit ?"
+    choix:
+      - "Toute la société"
+      - "Vous seul"
+      - "Les administrateurs seulement"
+      - "Le client, sur son portail"
+    reponse: 1
+    explication: "Le favori est privé par défaut. On le partage par Modifier, en laissant vide le champ Partagé avec."
+  - id: q2
+    enonce: "Le gérant veut les ventes de novembre 2026 par famille de produits. Quel écran choisissez-vous ?"
+    choix:
+      - "La liste des commandes"
+      - "La liste des clients"
+      - "La liste des factures fournisseurs"
+      - "L'analyse des ventes, qui compte ligne par ligne"
+    reponse: 3
+    explication: "Une commande mélange plusieurs familles. Seule une analyse par ligne peut les séparer."
+  - id: q3
+    enonce: "Le filtre À payer donne plus de factures que prévu. Certaines n'ont pas de numéro définitif. Pourquoi ?"
+    choix:
+      - "Il garde aussi les brouillons : il faut ajouter Comptabilisé"
+      - "La numérotation est en panne"
+      - "Ces factures sont déjà payées"
+      - "Le filtre compte les commandes"
+    reponse: 0
+    explication: "À payer écarte seulement les pièces annulées. Les brouillons non payés restent comptés."
+  - id: q4
+    enonce: "Un favori partagé « Ventes du mois » donne un résultat différent chaque matin. Quelle est la cause probable ?"
+    choix:
+      - "Un collègue supprime des commandes"
+      - "Le serveur change d'heure"
+      - "Il contient une période qui glisse, comme les 365 derniers jours"
+      - "La devise varie"
+    reponse: 2
+    explication: "Une période glissante suit la date du jour. Pour un résultat stable, on choisit une période fixe."
+  - id: q5
+    enonce: "Dans une liste groupée par vendeur, un groupe s'appelle Aucun et pèse 2 000 000 FCFA. Que faites-vous ?"
+    choix:
+      - "Vous l'ignorez dans le rapport"
+      - "Vous ouvrez le groupe pour voir quelles commandes n'ont pas de vendeur, et vous le signalez"
+      - "Vous le répartissez entre les vendeurs"
+      - "Vous supprimez ces commandes"
+    reponse: 1
+    explication: "Ce groupe rassemble les documents dont le champ est vide : c'est une donnée à compléter."

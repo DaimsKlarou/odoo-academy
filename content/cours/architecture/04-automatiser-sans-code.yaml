@@ -1,6 +1,7 @@
 id: architecture-04
 module: architecture
 niveau: intermediaire
+cible: Conf
 ordre: 4
 titre: "Automatiser sans code : règles d'automatisation, actions de serveur et actions planifiées"
 duree_minutes: 20

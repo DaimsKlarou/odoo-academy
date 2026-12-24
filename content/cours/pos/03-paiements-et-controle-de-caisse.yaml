@@ -1,6 +1,7 @@
 id: pos-03
 module: pos
 niveau: debutant
+cible: Jr
 ordre: 3
 titre: "Modes de paiement et contrôle de la caisse"
 duree_minutes: 25

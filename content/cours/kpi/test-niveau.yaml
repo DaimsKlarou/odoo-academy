@@ -1,0 +1,244 @@
+module: kpi
+niveau: avance
+cible: RSI
+questions:
+  - id: v04
+    cible: RSI
+    enonce: "Un trimestre vaut 34 et la moyenne de son année est 50. Quel est son coefficient saisonnier, et que signifie-t-il ?"
+    choix:
+      - "1,47 : un trimestre fort"
+      - "16 : seize points de moins"
+      - "0,34 : un tiers de l'année"
+      - "0,68 : ce trimestre fait 68 % d'un trimestre moyen"
+    reponse: 3
+    explication: "34 ÷ 50 = 0,68. Sous 1, le trimestre est plus faible que la moyenne."
+  - id: v04b
+    cible: RSI
+    enonce: "Pour quelle donnée la moyenne et le total restent-ils préférables à la médiane ?"
+    choix:
+      - "Le budget de trésorerie du mois"
+      - "Le délai habituel de livraison"
+      - "Le salaire typique d'un service"
+      - "Le panier habituel d'un client"
+    reponse: 0
+    explication: "En trésorerie, chaque montant doit être payé, même exceptionnel. La médiane l'ignorerait."
+  - id: v04c
+    cible: RSI
+    enonce: "Un collègue annonce une « tendance à la hausse » sur deux mois. Que lui demandez-vous ?"
+    choix:
+      - "De changer la couleur du graphique"
+      - "D'arrondir les chiffres"
+      - "Davantage de points, et la comparaison avec les mêmes mois de l'an dernier"
+      - "De publier rapidement la nouvelle"
+    reponse: 2
+    explication: "Deux points ne séparent ni le bruit ni la saison d'une vraie évolution."
+  - id: v05
+    cible: RSI
+    enonce: "Des vendeurs volontaires pour une formation vendent plus que les autres. Quelle vérification est la plus utile ?"
+    choix:
+      - "Comparer leurs ventes avant la formation avec celles des autres"
+      - "Compter les heures de formation"
+      - "Demander aux volontaires s'ils sont contents"
+      - "Vérifier le prix de la formation"
+    reponse: 0
+    explication: "Les volontaires étaient peut-être déjà les meilleurs. On compare les évolutions, pas les niveaux."
+  - id: v05b
+    cible: RSI
+    enonce: "Les ventes et les erreurs de caisse montent toutes les deux en décembre. Quelle est l'explication la plus probable ?"
+    choix:
+      - "Les erreurs font vendre davantage"
+      - "Un troisième facteur, l'affluence des fêtes, augmente les deux"
+      - "Les ventes sont fausses"
+      - "Il n'y a aucun lien possible"
+    reponse: 1
+    explication: "L'affluence agit sur les deux chiffres. Agir sur l'un ne changerait pas l'autre."
+  - id: v05c
+    cible: RSI
+    enonce: "Vous comparez quarante indicateurs entre eux et vous en trouvez deux qui bougent ensemble. Que faites-vous avant d'en parler ?"
+    choix:
+      - "Vous les publiez dans la page de la direction"
+      - "Vous supprimez les trente-huit autres"
+      - "Vous vérifiez le lien sur une autre période"
+      - "Vous affirmez que l'un cause l'autre"
+    reponse: 2
+    explication: "En comparant tout avec tout, on trouve toujours des coïncidences. Un vrai lien se retrouve ailleurs."
+  - id: v06
+    cible: RSI
+    enonce: "Les ventes de 2026 par trimestre sont 44, 57, 34 et 65. Avec +10 %, que prévoyez-vous au quatrième trimestre 2027 ?"
+    choix:
+      - "55,0"
+      - "71,5"
+      - "66,1"
+      - "75,0"
+    reponse: 1
+    explication: "65 × 1,10 = 71,5. On part du même trimestre, pas de la moyenne annuelle."
+  - id: v06b
+    cible: RSI
+    enonce: "Pourquoi teste-t-on une méthode de prévision sur une année déjà passée ?"
+    choix:
+      - "Pour corriger les ventes de cette année-là"
+      - "Pour éviter de saisir les données récentes"
+      - "Pour obtenir un meilleur graphique"
+      - "Pour mesurer son erreur habituelle avant de lui faire confiance"
+    reponse: 3
+    explication: "On connaît le réalisé : l'écart donne la marge d'erreur et son sens."
+  - id: v06c
+    cible: RSI
+    enonce: "Quel élément transforme trois pourcentages en trois vrais scénarios ?"
+    choix:
+      - "Des hypothèses cohérentes, une décision et un signal pour chacun"
+      - "Trois couleurs différentes sur le graphique"
+      - "Une moyenne des trois résultats"
+      - "Des décimales supplémentaires"
+    reponse: 0
+    explication: "Sans hypothèse ni décision, ce ne sont que trois calculs."
+  - id: v07
+    cible: RSI
+    enonce: "Pourquoi calcule-t-on la rotation avec le coût des ventes plutôt qu'avec le chiffre d'affaires ?"
+    choix:
+      - "Parce que le chiffre d'affaires est secret"
+      - "Parce que le coût est toujours plus élevé"
+      - "Parce qu'Odoo ne connaît pas le chiffre d'affaires"
+      - "Parce que le stock est valorisé au coût : les deux termes doivent avoir la même base"
+    reponse: 3
+    explication: "Avec le chiffre d'affaires, la marge gonfle le résultat."
+  - id: v07b
+    cible: RSI
+    enonce: "Sur 40 lignes attendues, 34 arrivent à l'heure et 30 sont à la fois à l'heure et complètes. Quel est le taux « à l'heure et complet » ?"
+    choix:
+      - "85 %"
+      - "75 %"
+      - "88 %"
+      - "100 %"
+    reponse: 1
+    explication: "30 ÷ 40 = 75 %. Une livraison à l'heure mais incomplète n'est pas conforme."
+  - id: v07c
+    cible: RSI
+    enonce: "Vous voulez la valeur du stock au 30 juin dernier dans Odoo 19. Où la cherchez-vous ?"
+    choix:
+      - "Inventaire › Analyse › Stock, avec le bouton Stock à date"
+      - "Ventes › Analyse › Ventes, filtre juin"
+      - "Achats › Analyse › Achats, groupé par mois"
+      - "Dans la fiche de chaque fournisseur"
+    reponse: 0
+    explication: "Stock à date recalcule la situation à une date passée, avec la valeur totale."
+  - id: v08
+    cible: RSI
+    enonce: "Une entreprise passe de 48 à 52 salariés dans l'année, avec 6 départs. Quel est le taux de rotation ?"
+    choix:
+      - "11,5 %"
+      - "4 %"
+      - "12 %"
+      - "8,3 %"
+    reponse: 2
+    explication: "L'effectif moyen est de 50, et 6 ÷ 50 = 12 %."
+  - id: v08b
+    cible: RSI
+    enonce: "Où trouve-t-on dans Odoo 19 de quoi calculer l'écart de caisse d'une clôture ?"
+    choix:
+      - "Dans la liste des sessions du point de vente : solde final moins solde de clôture théorique"
+      - "Dans l'analyse des ventes, groupée par vendeur"
+      - "Dans la fiche de l'employé"
+      - "Dans l'inventaire physique"
+    reponse: 0
+    explication: "Le solde final est l'argent compté. La liste standard n'affiche pas la différence, il faut la calculer."
+  - id: v08c
+    cible: RSI
+    enonce: "Un responsable veut une prime pour les caisses sans aucun écart. Quel est le risque principal ?"
+    choix:
+      - "La prime coûte trop cher"
+      - "Les ventes baissent"
+      - "Le solde théorique devient faux"
+      - "Les caissiers cachent les écarts au lieu de les déclarer"
+    reponse: 3
+    explication: "On obtient le chiffre récompensé, pas le comportement voulu. Récompensez le comptage et la déclaration."
+  - id: v01
+    cible: RSI
+    enonce: "Dans quel ordre construit-on un indicateur utile ?"
+    choix:
+      - "Donnée disponible, graphique, seuil, réunion"
+      - "Indicateur, donnée, stratégie, décision"
+      - "Orientation, objectif, question, indicateur, décision"
+      - "Décision, logiciel, formule, orientation"
+    reponse: 2
+    explication: "On part de ce que l'entreprise veut changer. Partir de la donnée conduit à mesurer ce qui est facile."
+  - id: v01b
+    cible: RSI
+    enonce: "Le directeur suit sept indicateurs et veut en ajouter un huitième, puis un neuvième, à chaque réunion. Quelle règle proposez-vous ?"
+    choix:
+      - "Accepter toutes les demandes de la direction"
+      - "Ne plus jamais changer la liste"
+      - "Supprimer les seuils pour gagner de la place"
+      - "Un entrant, un sortant, avec une révision à date fixe"
+    reponse: 3
+    explication: "La règle garde la page lisible sans la figer."
+  - id: v01c
+    cible: RSI
+    enonce: "Un tableau de direction ne contient que des ventes, des marges et des encaissements du mois passé. Quel est son défaut principal ?"
+    choix:
+      - "Il prévient trop tard : il manque des signaux d'avance"
+      - "Il contient trop de montants"
+      - "Il devrait être en pourcentage"
+      - "Il n'est pas assez détaillé"
+    reponse: 0
+    explication: "Un indicateur de résultat constate. Il faut aussi des chiffres qui préviennent tant que l'on peut agir."
+  - id: v02
+    cible: RSI
+    enonce: "Quelle question fait le mieux apparaître le besoin réel d'un responsable ?"
+    choix:
+      - "« Quels indicateurs souhaitez-vous ? »"
+      - "« Racontez-moi la dernière décision difficile de votre service. »"
+      - "« Quel logiciel utilisiez-vous avant ? »"
+      - "« Combien de rapports voulez-vous ? »"
+    reponse: 1
+    explication: "Un cas réel montre la décision, le moment et l'information qui a manqué."
+  - id: v02b
+    cible: RSI
+    enonce: "Un service demande un classement nominatif des salariés absents afin de prévoir des remplaçants. Que proposez-vous ?"
+    choix:
+      - "Un taux d'absence par service et par mois"
+      - "Le classement, envoyé à tous les chefs de service"
+      - "Le classement avec le motif de chaque absence"
+      - "Aucun chiffre, le sujet est interdit"
+    reponse: 0
+    explication: "Le taux par service répond à la décision sans exposer des données personnelles."
+  - id: v02c
+    cible: RSI
+    enonce: "Sur 31 demandes, 9 sont des doublons, 8 ne servent aucune décision, 5 n'ont pas de donnée et 1 ne sert aucune orientation. Combien en restent-il ?"
+    choix:
+      - "14"
+      - "9"
+      - "8"
+      - "13"
+    reponse: 2
+    explication: "31 − 9 − 8 − 5 − 1 = 8."
+  - id: v03
+    cible: RSI
+    enonce: "Quelle rubrique permet à une autre personne de retrouver exactement le même chiffre dans Odoo ?"
+    choix:
+      - "Le seuil"
+      - "Le responsable"
+      - "La source : écran, filtres et nom du favori"
+      - "La fréquence"
+    reponse: 2
+    explication: "La source décrit le chemin. « Odoo » seul ne suffit pas."
+  - id: v03b
+    cible: RSI
+    enonce: "Un indicateur divise des créances TTC par des ventes hors taxes. Quel est le problème ?"
+    choix:
+      - "Les deux termes n'ont pas la même base, le résultat est gonflé"
+      - "Aucun, la taxe s'annule"
+      - "Le résultat est trop petit"
+      - "Il faut multiplier par la TVA à la fin"
+    reponse: 0
+    explication: "Le dénominateur est trop petit, donc le délai paraît plus long qu'il ne l'est."
+  - id: v03c
+    cible: RSI
+    enonce: "Un écran d'Odoo affiche un délai qui porte le même nom que votre indicateur, avec une valeur différente. Que faites-vous ?"
+    choix:
+      - "Vous signalez une panne d'Odoo"
+      - "Vous remplacez votre chiffre sans rien dire"
+      - "Vous faites la moyenne des deux"
+      - "Vous comparez les deux définitions et vous écrivez dans la fiche laquelle est retenue"
+    reponse: 3
+    explication: "Deux formules peuvent être justes et répondre à des questions différentes."

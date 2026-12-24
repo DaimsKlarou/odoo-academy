@@ -1,0 +1,177 @@
+id: achats-10
+module: achats
+niveau: debutant
+cible: Jr
+ordre: 10
+titre: "Accords-cadres et appels d'offres"
+duree_minutes: 25
+xp: 40
+lab: achats-deb-2
+contenu: |
+  ## Le besoin : négocier une fois, commander plusieurs fois
+  L'Imprimerie Lagune Graphique consomme 6 000 ramettes de papier par an. Jusqu'ici, l'assistante demande un
+  prix à chaque besoin et obtient, selon les mois, 2 600, 2 750 ou 2 900 FCFA. Le gérant a deux envies
+  différentes.
+
+  La première : **mettre en concurrence** plusieurs papetiers pour choisir le meilleur. C'est l'appel
+  d'offres. La seconde : une fois le papetier choisi, **bloquer un prix** pour l'année et commander au fil des
+  besoins. C'est l'accord-cadre.
+
+  Ce sont deux outils distincts d'Odoo. On les utilise souvent l'un après l'autre : on compare d'abord, on
+  s'engage ensuite.
+
+  ## Le réglage de départ
+  Dans **Achats › Configuration › Paramètres**, cochez **Conventions d'achat** et enregistrez. Le menu
+  **Achats › Commandes › Conventions d'achat** apparaît. Sous cette case, une seconde option permet de
+  connecter et de comparer plusieurs demandes de prix : cochez-la aussi si l'entreprise fait jouer la
+  concurrence.
+
+  Rien d'autre n'est à régler pour commencer. Les conventions sont numérotées à part, avec un préfixe **BO**,
+  pour ne pas les confondre avec les commandes.
+
+  ## Mettre en concurrence : les alternatives
+  1. Créez une demande de prix normale chez le premier fournisseur, avec les produits et les quantités.
+  2. Dans l'onglet **Alternatives**, cliquez sur **Créer une alternative**.
+  3. Choisissez le deuxième fournisseur et laissez l'option de copie des produits. Une nouvelle demande est
+     créée, reliée à la première. Recommencez pour le troisième.
+  4. Envoyez chaque demande, puis saisissez les prix reçus sur la demande de chaque fournisseur.
+  5. Cliquez sur **Comparer les lignes de produits**. Les lignes des demandes reliées s'affichent ensemble, et
+     les meilleures valeurs ressortent.
+  6. Sur la ligne retenue, cliquez sur **Choisir**. Les quantités des autres lignes du même produit passent à
+     zéro.
+  Si les demandes existaient déjà séparément, l'onglet permet de les relier après coup, avec **Lier à une
+  demande de prix existante**.
+
+  À la confirmation, Odoo demande quoi faire des autres demandes : **Annuler les alternatives** ou **Conserver
+  les alternatives**. Dans le doute, annulez : une demande perdante oubliée finit parfois confirmée par
+  erreur.
+
+  ## Comparer autre chose que le prix
+  Le prix le plus bas n'est qu'un critère. L'écran de comparaison aide aussi pour la date d'arrivée. Il ne dit
+  rien, en revanche, du transport, du délai de paiement ou de la qualité.
+
+  Ramenez toujours les offres à la même base : même unité, mêmes frais, même taxe. Une ramette à 2 600 FCFA à
+  enlever chez le fournisseur peut coûter plus cher qu'une ramette à 2 680 FCFA livrée. Écrivez la raison du
+  choix dans une note sur la demande retenue. Un an plus tard, c'est la seule trace qui restera.
+
+  ## Bloquer un prix : l'accord-cadre
+  Dans **Achats › Commandes › Conventions d'achat**, créez une convention.
+  1. **Fournisseur** : celui qui a été retenu.
+  2. **Type d'accord** : **Contrat-cadre**. L'autre choix, **Modèle d'achat**, sert à préparer des commandes
+     répétitives, sans engagement de volume.
+  3. **Validité de l'accord** : les dates de début et de fin.
+  4. **Référence** : le numéro du contrat signé, s'il existe.
+  5. Les lignes : produit, quantité totale négociée, prix unitaire. Un contrat-cadre exige une quantité et un
+     prix.
+  6. Cliquez sur **Confirmer**.
+  Ensuite, à chaque besoin, ouvrez la convention et cliquez sur **Nouveau devis**. Une demande de prix
+  s'ouvre, déjà reliée, au prix négocié, avec des **quantités à zéro** : saisissez la quantité du jour, puis
+  confirmez. Dans la convention, la colonne **Commandé** additionne les commandes confirmées.
+
+  ## Ce que l'accord fait, et ne fait pas
+  Trois comportements, vérifiés sur Odoo 19, surprennent les débutants.
+  - Le prix négocié ne s'applique **que** sur une commande reliée à la convention. Une demande de prix créée à
+    part reprend le tarif habituel de la fiche produit.
+  - Rien ne bloque un **dépassement** du volume. On peut commander 6 400 ramettes sur un accord de 6 000.
+  - Rien ne bloque une commande après la **date de fin**.
+  La convention est donc un outil de suivi et de prix, pas un gendarme. Les dates et les volumes doivent être
+  surveillés par une personne.
+
+  ## Exemple chiffré : 6 000 ramettes sur un an
+  Trois papetiers répondent pour 6 000 ramettes : 2 700, 2 580 et 2 640 FCFA hors taxes. Le deuxième demande
+  40 FCFA de transport par ramette, les autres livrent gratuitement. Coûts comparables : 2 700, 2 620 et 2
+  640. Le deuxième reste le meilleur, mais l'écart avec le troisième n'est plus que de 20 FCFA, soit 120 000
+  FCFA sur l'année.
+
+  Le gérant choisit le deuxième. L'accord porte sur 6 000 × 2 580 = 15 480 000 FCFA hors taxes, transport à
+  part.
+
+  Au 30 juin, trois commandes sont confirmées : 1 000, 1 500 et 1 200 ramettes, soit 3 700 dans la colonne
+  **Commandé**. Il reste 2 300 ramettes, soit 38 % du volume, pour la moitié de l'année. L'imprimerie consomme
+  plus vite que prévu : il faut renégocier avant l'automne, pas en décembre.
+
+  ## Fermer un accord
+  En fin de période, cliquez sur **Fermer**. Odoo refuse tant qu'une demande de prix reliée reste ouverte :
+  confirmez-la ou annulez-la d'abord. Après la fermeture, le prix négocié disparaît du produit et l'historique
+  reste consultable.
+
+  Ne supprimez pas un ancien accord. Pour l'année suivante, créez-en un nouveau : vous pourrez comparer les
+  deux.
+
+  ## À vous de jouer
+  Une école commande chaque trimestre des fournitures d'entretien. Elle a négocié 480 bidons de détergent à 3
+  200 FCFA pour l'année. Une collègue crée une commande de 120 bidons depuis le menu des demandes de prix, et
+  obtient 3 600 FCFA. Que s'est-il passé, et combien l'école paierait-elle en trop ?
+
+  La correction : la commande n'est pas reliée à la convention, donc Odoo a pris le tarif habituel. Il faut
+  annuler cette demande et repartir de la convention avec **Nouveau devis**. Le surcoût aurait été de 120 ×
+  400 = 48 000 FCFA hors taxes. Et le suivi du volume aurait été faux : la colonne **Commandé** serait restée
+  à zéro.
+
+  ## Bonne pratique : une alerte avant la fin
+  Odoo ne prévient pas quand un accord arrive à son terme. Au moment de le confirmer, planifiez une
+  **Activité** pour l'acheteur, deux mois avant la date de fin. Ajoutez un contrôle mensuel de la colonne
+  **Commandé** : le rythme compte autant que le total.
+
+  ## Erreur à éviter : deux accords ouverts pour le même fournisseur
+  Odoo affiche un avertissement quand un contrat-cadre est déjà ouvert avec ce fournisseur. Ne le fermez pas
+  par réflexe. Avec deux accords actifs, chacun commande sur celui qu'il trouve, et aucun des deux suivis
+  n'est juste. Fermez l'ancien, puis confirmez le nouveau.
+
+  ## Au client : comment lui expliquer
+  « L'appel d'offres vous aide à choisir. L'accord-cadre vous aide à tenir le prix obtenu. Odoo compte ce que
+  vous avez commandé, mais c'est à vous de décider quand vous arrêter ou quand renégocier. »
+
+  ## À retenir
+  - Les alternatives comparent ; le contrat-cadre fixe un prix et un volume.
+  - **Choisir** met à zéro les quantités des offres concurrentes pour ce produit.
+  - Le prix négocié ne vaut que pour une commande reliée à la convention, créée avec **Nouveau devis**.
+  - Ni le volume dépassé, ni la date de fin ne bloquent une commande.
+  - **Commandé** ne compte que les commandes confirmées.
+  - Une activité de rappel remplace l'alerte de fin qu'Odoo ne donne pas.
+questions:
+  - id: q1
+    enonce: "Une acheteuse crée une demande de prix hors de la convention. Quel prix Odoo propose-t-il ?"
+    choix:
+      - "Le prix négocié, car le fournisseur est le même"
+      - "Le tarif habituel du produit chez ce fournisseur"
+      - "Zéro, tant que la convention est ouverte"
+      - "La moyenne des deux prix"
+    reponse: 1
+    explication: "Le prix de l'accord ne s'applique que si la commande est reliée à la convention."
+  - id: q2
+    enonce: "Un accord porte sur 1 000 sacs. 950 sont déjà commandés et un collègue en commande 200. Que fait Odoo ?"
+    choix:
+      - "Il refuse la commande"
+      - "Il réduit la quantité à 50"
+      - "Il ferme l'accord tout seul"
+      - "Il accepte : le dépassement doit être surveillé par une personne"
+    reponse: 3
+    explication: "La convention suit les quantités, mais ne bloque pas un dépassement."
+  - id: q3
+    enonce: "Trois offres sont reliées comme alternatives. Que se passe-t-il quand vous cliquez sur **Choisir** ?"
+    choix:
+      - "Les quantités du même produit passent à zéro sur les autres offres"
+      - "La commande retenue est payée"
+      - "Les autres fournisseurs reçoivent un refus par e-mail"
+      - "Un contrat-cadre est créé"
+    reponse: 0
+    explication: "Choisir retient une ligne et met à zéro celles des concurrents ; les demandes elles-mêmes existent encore."
+  - id: q4
+    enonce: "Vous cliquez sur **Fermer** et Odoo refuse. Quelle est la cause la plus probable ?"
+    choix:
+      - "Le volume n'est pas entièrement commandé"
+      - "La date de fin n'est pas atteinte"
+      - "Une demande de prix reliée est encore ouverte"
+      - "Le fournisseur n'a pas signé"
+    reponse: 2
+    explication: "Il faut d'abord confirmer ou annuler les demandes de prix reliées à la convention."
+  - id: q5
+    enonce: "Offre A : 1 500 FCFA livrée. Offre B : 1 420 FCFA, plus 100 FCFA de transport. Laquelle coûte le moins cher ?"
+    choix:
+      - "B, car le prix unitaire est plus bas"
+      - "A, car B revient à 1 520 FCFA une fois livrée"
+      - "Elles sont égales"
+      - "On ne peut pas les comparer dans Odoo"
+    reponse: 1
+    explication: "On compare des offres ramenées à la même base : 1 420 + 100 = 1 520 FCFA."

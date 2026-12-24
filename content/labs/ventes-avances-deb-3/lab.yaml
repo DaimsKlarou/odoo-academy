@@ -1,0 +1,28 @@
+id: ventes-avances-deb-3
+module: ventes-avances
+niveau: debutant
+cible: Jr
+titre: Mettre en place les commissions de trois vendeurs
+xp: 450
+odoo_modules: [l10n_ci, sale_management, accountant, sale_commission]
+versions: [19]
+
+ticket:
+  client: Pompes & Forages du Banco
+  commune: Yopougon
+  interlocuteur: Mme Estelle Dogbo, directrice commerciale
+  priorite: P3
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Je calcule les primes de mes vendeurs dans un tableur et je veux arrêter. Les factures de novembre 2026 sont déjà dans Odoo. Merci de créer les plans de commission, du 1er janvier au 31 décembre 2026, calculés chaque mois :
+    - Adama Sangaré touche 3 % de tout ce qu'il facture hors taxes.
+    - Clarisse N'Dri a un objectif : 5 000 000 FCFA facturés par mois, pour une prime de 100 000 FCFA si elle l'atteint. Gardez les paliers proposés par Odoo. Votre prédécesseur a laissé un brouillon « Objectif Clarisse », mais il est faux : corrigez-le et utilisez-le.
+    - Yves Tano touche 2 000 FCFA par kit solaire facturé, et rien sur le reste.
+    Pour novembre, mon tableur donne 120 000 FCFA pour Adama, 60 000 pour Clarisse et 24 000 pour Yves. Si Odoo trouve la même chose, nous sommes bons.
+
+objectifs:
+  - Créer et approuver le plan d'Adama Sangaré (3 % du montant facturé)
+  - Corriger et approuver le plan « Objectif Clarisse » (objectif mensuel de 5 000 000 FCFA)
+  - Créer et approuver le plan d'Yves Tano (2 000 FCFA par kit solaire facturé)
+  - Retrouver dans le rapport les trois montants de novembre

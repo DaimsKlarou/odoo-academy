@@ -1,7 +1,8 @@
-"""Déblocage des labs : un lab s'ouvre quand le cours de son module est terminé ou le test de niveau réussi.
+"""Déblocage des labs : un lab s'ouvre quand le cours est terminé jusqu'à la cible du lab, ou le test de niveau réussi.
 
-Réussir le test de niveau valide toutes les leçons du module (routers/academie.py, submit_test) : une seule règle,
-« toutes les leçons du module sont validées pour la version d'Odoo de l'apprenant », couvre donc les deux chemins.
+Réussir le test de niveau valide les leçons du module à la portée de l'apprenant (routers/academie.py, submit_test) :
+une seule règle, « toutes les leçons du module jusqu'à la cible du lab sont validées pour la version d'Odoo de
+l'apprenant », couvre donc les deux chemins. Un lab n'attend jamais une leçon d'une cible supérieure à la sienne.
 Les défis d'Aventure gardent leur propre déblocage, par points (routers/labs.py, _check_adventure_unlocked).
 """
 
@@ -17,9 +18,8 @@ from app.models import LessonProgress
 LOCKED_MESSAGE = "Ce lab se débloque quand vous avez terminé le cours du module ou réussi son test de niveau."
 
 
-def unlocked_modules(db: Session, user_id: uuid.UUID, version: str, courses: Courses) -> set[str]:
-    """Modules dont toutes les leçons sont validées pour cette version d'Odoo (un module sans leçon reste fermé)."""
-    validated = set(
+def validated_lessons(db: Session, user_id: uuid.UUID, version: str) -> set[str]:
+    return set(
         db.scalars(
             select(LessonProgress.lesson_id).where(
                 LessonProgress.user_id == user_id,
@@ -28,13 +28,14 @@ def unlocked_modules(db: Session, user_id: uuid.UUID, version: str, courses: Cou
             )
         )
     )
-    by_module: dict[str, list[str]] = {}
-    for lesson in courses.lessons.values():
-        by_module.setdefault(lesson.module, []).append(lesson.id)
-    return {module for module, ids in by_module.items() if all(lesson_id in validated for lesson_id in ids)}
+
+
+def is_unlocked(lab: LabDefinition, courses: Courses, validated: set[str]) -> bool:
+    if lab.kind != "lab":
+        return True
+    lessons = courses.module_lessons(lab.module, lab.cible)
+    return bool(lessons) and all(les.id in validated for les in lessons)  # un module sans leçon reste fermé
 
 
 def lab_unlocked(db: Session, user_id: uuid.UUID, version: str, courses: Courses, lab: LabDefinition) -> bool:
-    if lab.kind != "lab":
-        return True
-    return lab.module in unlocked_modules(db, user_id, version, courses)
+    return is_unlocked(lab, courses, validated_lessons(db, user_id, version))

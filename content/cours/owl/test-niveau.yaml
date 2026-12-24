@@ -1,5 +1,6 @@
 module: owl
 niveau: debutant
+cible: Conf
 questions:
 - id: t01
   enonce: Sur quel framework repose le client web Odoo 17 à 19 ?

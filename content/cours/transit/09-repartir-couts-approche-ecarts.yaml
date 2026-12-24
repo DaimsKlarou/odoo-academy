@@ -1,0 +1,177 @@
+id: transit-09
+module: transit
+niveau: intermediaire
+cible: Conf
+ordre: 9
+titre: "Répartir les coûts d'approche et traiter les écarts"
+duree_minutes: 30
+xp: 45
+lab: transit-int-2
+contenu: |
+  ## Le besoin : un lavabo à 46 000 francs
+  La société Sanitaires du Bandama reçoit un conteneur mixte : du grès, très lourd, et des lavabos, plus
+  chers. Un collègue a partagé les frais à parts égales entre les deux articles. Résultat : le lavabo coûte 46
+  000 FCFA au lieu de 38 400, et le grès paraît bon marché.
+
+  Les vendeurs baissent le prix du grès et perdent de l'argent à chaque mètre carré. Pourtant, le total des
+  frais était juste. Seul le **partage** était faux.
+
+  « Les coûts d'approche : donner son vrai coût à la marchandise » vous a appris à choisir une méthode et à
+  créer le document. Ici, vous arrivez **après** l'erreur : enquêter, réparer, mesurer l'effet sur les ventes
+  et l'expliquer au comptable.
+  ## Le mécanisme : trois contrôles, dans l'ordre
+  Un coût d'approche peut être faux de trois façons. Contrôlez-les dans cet ordre.
+  - **Le total** : toutes les factures du conteneur, et rien d'autre. Une manutention oubliée baisse le coût,
+    une TVA récupérable le gonfle.
+  - **La clé** : chaque nature de frais suit sa règle. Le poids pour le fret lourd, la valeur pour les droits.
+  - **La base** : les poids, volumes et valeurs sur lesquels Odoo a calculé.
+  Deux erreurs peuvent se compenser. Un coût qui « a l'air normal » n'est donc pas une preuve. Un total juste
+  non plus.
+  ## Exemple chiffré : le bon partage
+  Le conteneur : 800 m² de grès à 6 000 FCFA et 18 kg/m², 100 lavabos à 32 000 FCFA et 16 kg.
+  - Valeur : 4 800 000 + 3 200 000 = 8 000 000.
+  - Poids : 14 400 + 1 600 = 16 000 kg.
+  - Fret, 1 600 000, par poids : 100 FCFA/kg. Grès 1 440 000, lavabos 160 000.
+  - Droits, 1 200 000, par coût actuel : 15 %. Grès 720 000, lavabos 480 000.
+  Le grès reçoit 2 160 000, soit 2 700 par m² : il coûte **8 700 FCFA**. Le lavabo reçoit 640 000, soit 6 400
+  pièce : il coûte **38 400 FCFA**.
+
+  À parts égales, chaque article aurait reçu 1 400 000. Le grès serait à 7 750, le lavabo à 46 000. Le total
+  est le même : 10 800 000 FCFA. C'est pourquoi un contrôle du total ne suffit pas.
+  ## Quand un droit ne concerne qu'un article
+  Le grès et le lavabo n'ont pas toujours le même taux de douane. Or une ligne de coût se partage entre
+  **tous** les articles de la réception au coût moyen ou en FIFO : on ne peut pas y choisir un article.
+
+  La solution tient dans l'onglet **Correction de valorisation**. Tant que le document est en brouillon, la
+  colonne *Coûts logistiques additionnels* se modifie.
+  1. Saisissez la ligne de droits, au total de la liquidation, puis cliquez sur **Calculer**.
+  2. Remplacez chaque part par le droit réellement payé pour cet article, lu sur la liquidation.
+  3. Validez, sans recalculer : **Calculer** effacerait vos parts.
+  La somme des parts doit être égale à la ligne. Sinon, Odoo refuse et signale que les lignes de coût et
+  d'ajustement ne correspondent pas. Notez dans la discussion pourquoi vous avez modifié les parts.
+  ## Pas à pas : enquêter sur un coût suspect
+  1. Dans *Inventaire › Opérations › Ajustements › Coûts logistiques*, retrouvez **tous** les documents de
+     l'arrivage, à partir du transfert.
+  2. Dressez en face la liste des factures : fret, douane, manutention, transit. Pointez les montants hors
+     taxe récupérable.
+  3. Pour chaque ligne, comparez la méthode à la règle du client.
+  4. Contrôlez la base : un article sans poids ne reçoit **rien**. Si aucun n'a de poids, Odoo partage à parts
+     égales, sans message. Un petit volume peut être arrondi à 2 décimales : 0,0125 devient 0,01.
+  5. Regardez l'ordre : des droits partagés *Par coût actuel* après le fret l'ont été sur valeur + fret.
+  6. Refaites le calcul complet pour un article.
+  Le menu demande le rôle **Inventaire / Administrateur**. Dans notre essai, il ne suffit pas : sans accès aux
+  écritures comptables, par exemple le rôle **Facturation**, Odoo refuse. Pour régler les articles de frais,
+  ajoutez **Produits / Créer**. Sur une base ivoirienne neuve, le journal par défaut des coûts logistiques est
+  vide : sans lui, la création échoue.
+  ## Quand une partie est déjà vendue : coût moyen et FIFO
+  Reprenons le grès : 800 m² reçus, 300 livrés à 6 000 FCFA, puis 2 160 000 FCFA de frais.
+
+  Sans stock ancien, au coût moyen comme en FIFO, le coût du grès restant passe à 8 700. Il en reste 500 m²,
+  soit 4 350 000 FCFA.
+  - Part qui entre dans le stock : 500 x 2 700 = 1 350 000.
+  - Part des m² déjà livrés : 300 x 2 700 = 810 000.
+  Odoo **ne réécrit pas** la valeur des livraisons passées : elles restent à 1 800 000 FCFA. Les 810 000 FCFA
+  restent en charge. Le résultat de l'entreprise est juste, mais la marge affichée sur ces ventes est trop
+  belle. Dites-le au directeur commercial.
+
+  **S'il reste du stock ancien, la méthode compte.** Il reste 500 m² à 5 000 FCFA, 1 000 m² arrivent au même
+  prix, 500 sont vendus, puis 600 000 FCFA de fret arrivent.
+  - **FIFO** : les 500 anciens sont sortis. Les 1 000 nouveaux portent tout le fret : 5 600 FCFA.
+  - **Coût moyen** : le fret se dilue sur les 1 500 m² : 5 400 FCFA. Le stock gagne 400 000, et 200 000
+    suivent les m² vendus.
+  En valorisation perpétuelle, l'écriture de notre essai a pourtant ajouté 600 000 au compte de stock dans les
+  deux cas. Au coût moyen, il reste donc 200 000 FCFA d'écart entre le compte et la valeur du stock.
+  Contrôlez-le à chaque clôture avec l'expert-comptable.
+  ## Corriger un coût déjà validé
+  Odoo refuse d'annuler ou de supprimer un coût validé. On passe un document **négatif** sur le même arrivage.
+  1. Reprenez les mêmes lignes et les mêmes méthodes, en montants négatifs. Cliquez sur **Calculer**.
+  2. Comparez chaque part à celle du premier document. Une ligne *Par coût actuel* peut différer, car la
+     valeur de base a changé : rétablissez la part à la main. Puis validez.
+  3. Contrôlez : le coût est revenu à ce qu'il était avant l'erreur.
+  4. Créez alors le document juste. Pas avant : les droits se partageraient sur une valeur encore fausse.
+  5. Corrigez la cause : méthode par défaut de l'article de frais, poids manquant, article de TVA marqué à
+     tort.
+  Les trois documents restent visibles. C'est une qualité : on peut relire l'histoire.
+  ## Estimé contre réel
+  Au moment de fixer un prix, vous n'avez que des estimations. Gardez-les : elles ne s'effacent pas quand le
+  réel arrive.
+
+  Exemple : 2 800 000 FCFA estimés, 3 150 000 payés. L'écart est de 350 000, soit 12,5 %. Cherchez sa nature
+  avant d'agir. Un fret qui a monté changera les prochains devis. Des surestaries dues à un document en retard
+  se corrigent par l'organisation. Demandez à l'expert-comptable si cette dépense anormale doit entrer dans le
+  coût du stock.
+
+  Un frais arrivé après la validation donne simplement un **nouveau** coût logistique sur le même arrivage.
+  ## À vous de jouer
+  Un fret de 900 000 FCFA a été validé à parts égales entre 300 pièces A de 10 kg et 100 pièces B de 60 kg. La
+  règle du client est le poids. Que valent les parts justes ? Quels documents passez-vous ?
+
+  La correction : A pèse 3 000 kg et B 6 000 kg, soit 100 FCFA par kilo. A doit porter 300 000 et B 600 000,
+  au lieu de 450 000 chacun. Vous passez un coût de -900 000 en Égal, puis un coût de 900 000 par poids. A
+  baisse de 500 FCFA la pièce, B monte de 1 500.
+  ## Bonne pratique : une règle écrite, une fois
+  Faites valider par le client une demi-page : une ligne par nature de frais, sa clé et sa raison. Réglez
+  ensuite les articles de frais selon cette page. La raison : deux personnes qui partagent différemment
+  rendent les arrivages impossibles à comparer.
+  ## Erreur à éviter : taper le bon coût sur la fiche article
+  C'est tentant : on calcule 8 700, on l'écrit dans le champ Coût. Symptôme : aucune pièce ne justifie le
+  montant et, dans nos essais, un coût logistique validé ensuite sur cet arrivage **ne change plus rien** au
+  coût moyen. Le prochain frais disparaît sans message. Correctif : passez toujours par un coût logistique,
+  positif ou négatif.
+  ## Au client : comment lui expliquer
+  « Le total de vos frais était juste, mais mal partagé. Le lavabo payait le transport du grès. Nous avons
+  annulé ce partage et refait le calcul selon vos règles. Le grès coûte 8 700 francs, le lavabo 38 400. Les
+  ventes déjà faites ne sont pas modifiées, et je vous donne le montant que cela représente. »
+  ## À retenir
+  - Contrôlez le total, puis la clé, puis la base du calcul.
+  - Un droit propre à un article se saisit dans les parts, avant de valider.
+  - Un coût validé se corrige par un coût négatif, dont on vérifie chaque part.
+  - Ce qui est déjà vendu garde son ancienne valeur.
+  - La TVA récupérable n'entre jamais dans le coût.
+  - Un coût tapé à la main peut neutraliser les frais suivants.
+questions:
+  - id: q1
+    enonce: "Seul le grès du conteneur a payé un droit particulier. Comment l'affecter au grès dans Odoo ?"
+    choix:
+      - "Choisir le grès sur la ligne de coût"
+      - "Prendre la méthode Égal"
+      - "Calculer, puis modifier les parts avant de valider"
+      - "Changer le coût sur la fiche du grès"
+    reponse: 2
+    explication: "Une ligne se partage entre tous les articles concernés. En brouillon, les parts se corrigent, à total égal."
+  - id: q2
+    enonce: "Un coût logistique validé contient une erreur de partage. Que faites-vous ?"
+    choix:
+      - "Un coût négatif avec la même méthode, puis un coût juste"
+      - "Vous le supprimez et recommencez"
+      - "Vous l'annulez avec le bouton Annuler"
+      - "Vous changez le coût sur la fiche article"
+    reponse: 0
+    explication: "Odoo refuse d'annuler un coût validé et propose un coût négatif. L'historique reste lisible."
+  - id: q3
+    enonce: "800 m² reçus, 300 déjà livrés, puis 2 160 000 FCFA de frais arrivent. Quelle part augmente le stock ?"
+    choix:
+      - "2 160 000 FCFA"
+      - "810 000 FCFA"
+      - "Rien, il est trop tard"
+      - "1 350 000 FCFA"
+    reponse: 3
+    explication: "2 700 FCFA par m² sur les 500 m² restants. Les 810 000 FCFA des m² livrés restent en charge."
+  - id: q4
+    enonce: "Un article ne reçoit aucune part du fret réparti par poids. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Son prix de vente"
+      - "Le poids sur sa fiche"
+      - "Son fournisseur"
+      - "Sa quantité en stock"
+    reponse: 1
+    explication: "Sans poids, sa part est nulle, et les autres articles paient pour lui."
+  - id: q5
+    enonce: "Le fret est validé un lundi. Le mardi, vous partagez les droits « Par coût actuel » dans un autre document. Quel est le risque ?"
+    choix:
+      - "Le document sera refusé"
+      - "Les droits seront comptés deux fois"
+      - "Les droits se partagent sur une valeur qui contient déjà le fret"
+      - "Aucun, l'ordre ne compte pas"
+    reponse: 2
+    explication: "La valeur d'origine est lue au moment du calcul. Mettez fret et droits dans le même document."

@@ -109,7 +109,9 @@ function Path() {
   }, []);
 
   const byCode = Object.fromEntries((academie?.modules ?? []).map((m) => [m.module, m]));
-  const recommended = (parcours?.modules ?? []).map((m) => m.code).filter((code) => byCode[code]);
+  const recommended = (parcours?.modules ?? []).map((m) => m.code)
+    // Un module dont toutes les leçons s'ouvrent avec un grade supérieur n'est pas encore à suivre.
+    .filter((code) => byCode[code]?.lessons.length);
   const total = academie?.modules.reduce((n, m) => n + m.lessons.length, 0) ?? 0;
   const done = academie?.modules.reduce((n, m) => n + m.lessons.filter((l) => l.validated).length, 0) ?? 0;
 
@@ -180,7 +182,9 @@ function Path() {
                   {style.icon}
                 </span>
                 <h3 className="text-xl font-bold">{track.label}</h3>
-                <span className="ml-auto font-mono text-sm opacity-80">{mods.length} modules</span>
+                <span className="ml-auto font-mono text-sm opacity-80">
+                  {mods.length} module{mods.length > 1 ? "s" : ""}
+                </span>
               </div>
               <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {mods.map((m) => (

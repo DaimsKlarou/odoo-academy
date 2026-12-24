@@ -13,11 +13,12 @@ modules approfondis — Ventes, Achats, Inventaire, Comptabilité, Point de vent
 id: inventaire-04            # <module>-NN, unique, stable (ne jamais renuméroter une leçon publiée)
 module: inventaire           # clé du dossier (compta pour la comptabilité)
 niveau: debutant             # debutant | intermediaire | avance
-ordre: 4
+cible: Jr                    # Stg | Jr | Dev | Conf | Exp | DevOps | RSI (règle 6 de modules-fonctionnels.md)
+ordre: 4                     # ordre parmi les chapitres de la même cible
 titre: Réapprovisionnement : règles min/max et délais
 duree_minutes: 25
 xp: 40
-lab: inventaire-deb-1        # TOUJOURS le lab débutant du module (test_every_module_has_a_beginner_lab…)
+lab: inventaire-deb-1        # un lab du même module, si possible de la même cible
 contenu: |
   ## Titre de diapositive
   ...
@@ -45,6 +46,10 @@ Seuls ces éléments existent : paragraphes, listes `- `, étapes numérotées `
 
 Les listes numérotées `1. 2. 3.` sont rendues comme un **parcours d'étapes** : à utiliser pour toute
 configuration pas à pas (menu → réglage → résultat attendu). Une liste à puces sert aux énumérations.
+
+Dans `test-niveau.yaml`, `cible:` en tête vaut pour toute la banque ; une question peut porter la sienne. Il faut au
+moins 15 questions à la portée d'un grade pour que le test lui soit proposé. Ne citez jamais un autre chapitre par son
+numéro : l'apprenant voit une numérotation qui dépend de son grade. Citez son titre.
 
 ## 2. Structure obligatoire d'une leçon (1 200 à 1 800 mots)
 

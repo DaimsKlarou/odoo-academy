@@ -1,0 +1,40 @@
+id: donnees-ava-1
+module: donnees
+niveau: avance
+cible: Exp
+titre: "Trois sociétés, une photo par mois : historiser et rapprocher"
+xp: 650
+odoo_modules: [l10n_ci, accountant, stock_account]
+versions: [19]
+api_key_users: [mariam.conakry]
+
+# Espace de code : l'apprenant corrige et complète le module photo_mensuelle (squelette dans starter/).
+workspace:
+  modules: [photo_mensuelle]
+  starter: starter
+  ouvrir: photo_mensuelle/models/photo.py
+
+ticket:
+  client: Groupe Comoé Négoce
+  commune: Treichville
+  interlocuteur: M. Ibrahim Koffi, directeur financier du groupe
+  priorite: P1
+  sla_minutes: 130
+  message: |
+    Bonjour,
+    Le groupe compte trois sociétés dans la même base : Abidjan, Bouaké et Conakry (en francs guinéens). Je veux garder, à chaque fin de mois, une photo des créances clients et du stock, comparée à la comptabilité. Votre collègue a commencé le module « photo_mensuelle » (onglet « Code »), mais il photographie une seule société, avec les chiffres du jour, et crée tout en double quand on le relance. Voici ce que j'attends de la méthode « prendre_photos », qui reçoit une date :
+    1. une ligne par société et par mesure (créances, stock) à cette date, pour les trois sociétés ;
+    2. les créances sont le reste dû des factures et des avoirs clients comptabilisés, tel qu'il était ce jour-là : un paiement reçu après la date ne le diminue pas ;
+    3. le stock est la valeur de tous les articles stockés, avec les quantités et le coût de ce jour-là, et celui de la société seulement ;
+    4. en face, le solde comptable à la même date : comptes clients pour les créances, comptes de stock pour le stock. L'écart est la mesure moins la comptabilité. Un écart est une information : je ne veux ni le masquer, ni que vous corrigiez les écritures ;
+    5. les montants restent dans la monnaie de la société, avec une colonne « montant_groupe » en FCFA, au taux de la date de la photo ;
+    6. relancer le traitement met à jour les lignes sans en créer de nouvelles, et la base elle-même refuse un doublon. Une photo cochée « Figée » a été présentée au conseil : elle ne change plus, même si on relance ;
+    7. la gérante de Conakry (Mariam) lit les photos de sa société, pas celles des deux autres.
+    Les photos du 31 octobre et du 30 novembre 2026 seront contrôlées. Les mois de janvier à mars 2027 sont réservés au correcteur, qui y créera sa propre facture à Bouaké.
+
+objectifs:
+  - Photographier les créances et le stock de trois sociétés à une date passée
+  - Rapprocher chaque mesure du solde comptable à la même date et montrer l'écart
+  - Convertir chaque montant dans la monnaie du groupe, au taux de la date
+  - Relancer le traitement sans doublon et sans toucher aux photos figées
+  - Limiter chaque gérant aux photos de sa société

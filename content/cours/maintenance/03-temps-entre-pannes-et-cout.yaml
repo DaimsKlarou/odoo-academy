@@ -1,0 +1,169 @@
+id: maintenance-03
+module: maintenance
+niveau: intermediaire
+cible: Conf
+ordre: 3
+titre: "Temps entre pannes, temps de réparation et coût"
+duree_minutes: 30
+xp: 45
+lab: maintenance-deb-1
+contenu: |
+  ## Le besoin : réparer encore, ou remplacer ?
+  La Briqueterie d'Anyama possède une mouleuse mise en service le 1er janvier 2026. En sept mois, elle a eu
+  trois pannes. Le directeur veut savoir s'il doit la remplacer. Le chef d'atelier répond : « Elle est
+  toujours en panne. » Le comptable répond : « Elle ne coûte presque rien. »
+
+  Odoo affiche deux indicateurs sur la fiche de la machine. Votre travail est de dire ce qu'ils mesurent, ce
+  qu'ils ne mesurent pas, et comment obtenir le coût, qu'Odoo ne calcule pas ici.
+  ## Le mécanisme : ce que contient chaque chiffre
+  Sur la fiche de l'équipement, l'onglet **Maintenance** affiche le **MTBF**, le **MTTR**, la **Dernière
+  défaillance** et l'**Estimation de la prochaine défaillance**.
+
+  Le **MTBF** est le temps moyen entre deux pannes. Odoo compte les jours entre la date d'effet et la date de
+  la dernière panne, puis divise par le nombre de pannes.
+
+  Le **MTTR** est le temps moyen de réparation. Pour chaque panne, Odoo compte les jours entre la date de la
+  demande et la date de clôture, puis fait la moyenne.
+
+  Trois règles comptent autant que les formules. Seules les demandes **correctives terminées** sont prises en
+  compte. Les durées sont en **jours entiers**. Et le préventif ne change rien à ces chiffres.
+  ## Le calcul : la mouleuse, à la main
+  Voici les trois pannes, avec la date de la demande et la date de clôture : du 2 au 4 mars, du 10 au 11 mai,
+  du 20 au 26 juillet.
+
+  MTTR : 2 jours, 1 jour et 6 jours. Le total est 9 jours. 9 ÷ 3 = 3 jours.
+
+  MTBF : du 1er janvier au 20 juillet, il y a 200 jours. 200 ÷ 3 = 66,7. Odoo affiche 66, car il garde le
+  nombre entier.
+
+  Prochaine panne estimée : 20 juillet plus 66 jours, soit le 24 septembre. Ce n'est pas une prévision
+  savante. C'est la dernière panne plus la moyenne. Avec trois pannes, présentez-la comme un ordre de
+  grandeur.
+  ## Les pièges : quand le chiffre est faux
+  **La date d'effet.** Odoo propose la date du jour à la création. Une machine de 2020 saisie en 2026 sans
+  correction aura un MTBF absurde. Vérifiez cette date avant toute discussion.
+
+  **La demande déclarée en retard.** La panne du lundi saisie le mercredi fait perdre deux jours au calcul. La
+  date de la demande n'est pas modifiable dans le formulaire.
+
+  **Le doublon terminé.** Deux demandes pour une panne, toutes deux passées à « Réparé », font deux pannes.
+  Annuler le doublon après coup ne suffit pas : nous l'avons vérifié, une demande terminée puis annulée compte
+  encore.
+
+  **La demande oubliée.** Réparée en un jour, terminée trois semaines plus tard, elle ajoute 21 jours au
+  total. Le MTTR mesure alors la discipline de saisie, pas le technicien.
+  ## Le coût : ce qu'Odoo ne fait pas
+  Une demande de maintenance n'a pas de champ pour les pièces, la main-d'œuvre ou la production perdue. Elle a
+  une durée, déduite des dates planifiées. Le champ **Coût** de l'équipement est son prix d'achat, pas son
+  entretien. Dites-le tôt : beaucoup de clients croient l'inverse.
+
+  Il existe quand même des appuis. Les factures des prestataires et des pièces peuvent recevoir un **compte
+  analytique** par machine importante. Les sorties de pièces peuvent passer par l'inventaire. Les heures
+  peuvent être relevées par les techniciens, puis valorisées.
+
+  Un simple tableau mensuel suffit souvent. Il doit suivre une règle écrite, la même pour toutes les machines.
+  ## Le calcul complet : la panne de juillet
+  Prenons la troisième panne. Le technicien a travaillé 14 heures, valorisées à 3 500 FCFA : 49 000 FCFA. Les
+  pièces ont coûté 185 000 FCFA. Total visible : 234 000 FCFA.
+
+  Reste la production perdue. L'usine a perdu 20 heures de moulage. La marge perdue est estimée à 45 000 FCFA
+  par heure : 20 × 45 000 = 900 000 FCFA.
+
+  Coût complet : 234 000 + 900 000 = 1 134 000 FCFA. La réparation ne représente que 21 % du total. Le
+  comptable et le chef d'atelier avaient chacun une partie de la vérité.
+
+  Restez prudent : une heure d'arrêt ne coûte 45 000 FCFA que si la production ne peut pas être rattrapée.
+  Faites valider cette valeur par la direction.
+  ## Les droits : qui déclare, qui voit
+  Le groupe **Gestionnaire d'équipements** voit tout et crée les équipements. Un utilisateur interne sans ce
+  droit voit les équipements qu'il suit, et les demandes qu'il a créées, qu'il suit ou dont il est
+  responsable.
+
+  Testez toujours avec un compte d'opérateur, jamais avec le vôtre. Dans notre base d'essai, où la gestion du
+  personnel était installée, un utilisateur sans fiche employé ne pouvait pas créer de demande. Avec une fiche
+  employé reliée à son compte, il le pouvait.
+
+  En multi-société, un équipement rattaché à une société n'est visible que depuis celle-ci. Sans société, il
+  est visible de toutes. Un parc partagé entre deux filiales demande donc une décision, pas une case cochée au
+  hasard.
+  ## À vous de jouer
+  Une machine est en service depuis le 1er mars. Pannes terminées : demande du 10 avril, close le 12 avril ;
+  demande du 30 mai, close le 3 juin. Un doublon de la seconde panne a aussi été passé à « Réparé », avec les
+  mêmes dates. Quels chiffres affiche Odoo, et lesquels sont justes ?
+
+  La correction : du 1er mars au 30 mai, il y a 90 jours. Odoo compte trois pannes : MTBF 90 ÷ 3 = 30 jours.
+  Le vrai chiffre est 90 ÷ 2 = 45 jours. Pour le MTTR, les durées sont 2, 4 et 4 jours : 10 ÷ 3 = 3,3, affiché
+  3. Le vrai chiffre est (2 + 4) ÷ 2 = 3 jours. Le MTTR semble bon par hasard. Il ne prouve donc pas que les
+  données sont propres.
+
+  Pour corriger, remettez d'abord le doublon dans une étape non terminée, puis annulez-le.
+  ## Bonne pratique : une décision, trois chiffres
+  Ne présentez jamais le MTBF seul. Donnez le nombre de pannes, le MTBF et le coût complet sur la même
+  période. Comparez ensuite avec le coût annuel d'une machine neuve.
+
+  Écrivez aussi la règle de saisie : la demande est créée le jour de la panne, et terminée le jour de la
+  remise en service. Sans cette règle, les indicateurs n'ont pas de sens.
+  ## Erreur à éviter : noter les techniciens au MTTR
+  Un MTTR de 6 jours peut venir d'une pièce attendue 5 jours. Si le client s'en sert pour juger une personne,
+  celle-ci terminera les demandes trop tôt, ou n'en créera plus. Vous perdrez la mesure et la confiance.
+  Suivez à part les temps d'attente, par exemple avec la pastille « Bloqué » et une note.
+  ## Au client : comment lui expliquer
+  Dites-lui : « Odoo vous dit à quel rythme la machine tombe en panne et combien de jours durent les
+  réparations. Il ne vous dit pas ce que cela coûte. Nous ajoutons ce calcul, avec vos valeurs. Ensuite, vous
+  décidez. »
+
+  Et précisez : « La date de prochaine panne est une moyenne. Elle sert à préparer un entretien, pas à
+  promettre une date. »
+  ## À retenir
+  - MTBF : jours entre la date d'effet et la dernière panne, divisés par le nombre de pannes.
+  - MTTR : moyenne, en jours entiers, entre la demande et la clôture.
+  - Seules les demandes correctives terminées comptent, doublons compris.
+  - La demande de maintenance ne suit ni les pièces, ni la main-d'œuvre, ni la perte de production.
+  - Les droits se testent avec un vrai compte d'opérateur.
+  - Un indicateur sert à décider sur une machine, pas à noter une personne.
+questions:
+  - id: q1
+    enonce: "Une machine est en service depuis le 1er janvier. Sa quatrième panne terminée a été demandée 120 jours plus tard. Quel MTBF affiche Odoo ?"
+    choix:
+      - "120 jours"
+      - "40 jours"
+      - "30 jours"
+      - "24 jours"
+    reponse: 2
+    explication: "120 jours divisés par 4 pannes donnent 30 jours. Odoo compte depuis la date d'effet."
+  - id: q2
+    enonce: "Le client double les entretiens préventifs. Le mois suivant, le MTBF n'a pas bougé. Que lui dites-vous ?"
+    choix:
+      - "Le MTBF ne tient compte que des pannes terminées : le préventif n'y entre pas directement"
+      - "Le calcul est en panne, il faut ouvrir un ticket chez Odoo"
+      - "Il fallait passer les entretiens en corrective"
+      - "Le MTBF ne se met à jour qu'une fois par an"
+    reponse: 0
+    explication: "Le préventif agit sur le MTBF seulement s'il espace les pannes. Le calcul, lui, ne lit que les demandes correctives terminées."
+  - id: q3
+    enonce: "Le directeur demande le coût d'entretien d'une machine « puisqu'il est dans Odoo ». Que répondez-vous ?"
+    choix:
+      - "Il se lit dans le champ Coût de l'équipement"
+      - "Il se calcule en multipliant le MTTR par le MTBF"
+      - "Il apparaît quand la demande passe à « Réparé »"
+      - "La demande ne porte pas de coût : il faut le construire avec les achats, les heures et la perte de production"
+    reponse: 3
+    explication: "Le champ Coût est le prix d'achat. Le coût d'entretien se construit avec d'autres données et une règle écrite."
+  - id: q4
+    enonce: "Le MTTR passe de 2 à 9 jours. Les techniciens jurent réparer aussi vite. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Le prix d'achat des machines"
+      - "Les dates de clôture : des demandes sont peut-être terminées longtemps après la réparation"
+      - "Le nombre d'entretiens préventifs"
+      - "La fin de garantie des équipements"
+    reponse: 1
+    explication: "Le MTTR va de la demande à la clôture dans Odoo. Une clôture tardive le gonfle."
+  - id: q5
+    enonce: "Une opératrice ne peut pas créer de demande, alors que votre compte y arrive. Quelle démarche choisissez-vous ?"
+    choix:
+      - "Lui donner tous les droits d'administration"
+      - "Déclarer les pannes à sa place"
+      - "Refaire l'essai avec son compte, vérifier sa fiche employé et ses droits, puis corriger le strict nécessaire"
+      - "Lui prêter le compte du technicien"
+    reponse: 2
+    explication: "Un compte administrateur ne prouve rien. On reproduit avec le compte concerné, puis on corrige au plus juste."

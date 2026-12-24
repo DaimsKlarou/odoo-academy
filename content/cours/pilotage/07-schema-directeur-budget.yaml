@@ -1,0 +1,173 @@
+id: pilotage-07
+module: pilotage
+niveau: avance
+cible: RSI
+ordre: 7
+titre: "Schéma directeur, budget et retour sur investissement"
+duree_minutes: 35
+xp: 50
+lab: pilotage-ava-3
+contenu: |
+  ## Le besoin : neuf demandes, un seul budget
+  Distribution Sanitaire du Banco vend des articles de plomberie. En un trimestre, la direction a reçu neuf
+  demandes : un site marchand, des tablettes au dépôt, une nouvelle paie, un tableau de bord, et cinq autres.
+  Chaque chef de service juge la sienne urgente. L'an dernier, l'entreprise a dit oui au plus insistant. Les
+  tablettes sont arrivées avant le réseau sans fil du dépôt. Elles dorment dans une armoire.
+
+  Le schéma directeur évite cela. C'est un document court qui dit où va le système d'information en deux ou
+  trois ans, dans quel **ordre**, avec quel argent, et pour quel résultat.
+  ## Le mécanisme : quatre questions
+  - **Où en est-on ?** Applications, contrats, coûts, points faibles.
+  - **Où va l'entreprise ?** Trois objectifs de la direction, pas trente.
+  - **Quels projets y mènent ?** Chacun relié à un objectif.
+  - **Dans quel ordre et à quel prix ?** Un calendrier, un budget, des points de décision.
+  Un projet qui ne sert aucun objectif de l'entreprise n'a pas sa place, même s'il est passionnant. À
+  l'inverse, si un objectif n'a aucun projet, dites-le à la direction : c'est une vraie information.
+
+  La note de cadrage porte sur **un** projet. Le schéma directeur porte sur l'ensemble et leurs dépendances.
+  ## Classer les projets
+  Notez chaque projet de 1 à 5 sur la valeur pour l'entreprise et sur l'effort. Puis regardez deux choses que
+  la note ne dit pas : les **dépendances** et les **obligations**.
+
+  Extrait du schéma de l'entreprise :
+
+  « 1. Fiabiliser les articles et le stock ; valeur 4, effort 2. Condition des projets 2 et 3. »
+
+  « 2. Réseau sans fil et tablettes au dépôt ; valeur 4, effort 3. »
+
+  « 3. Site marchand ; valeur 5, effort 4. Impossible tant que le stock affiché est faux. »
+
+  Le site a la meilleure valeur, et pourtant il passe en troisième. Vendre en ligne un stock faux, c'est
+  promettre ce qu'on n'a pas. L'ordre vient des dépendances autant que des notes.
+  ## Le budget complet, pas le prix du devis
+  Un projet coûte au départ, puis chaque année. Additionnez le tout sur trois ans : c'est le **coût total de
+  possession**.
+  - Au départ : prestation, reprise des données, matériel, formation, temps de vos équipes.
+  - Chaque année : licences, hébergement, support, évolutions, montées de version.
+  Pour le projet « stock et tablettes » :
+  - départ : 18 000 000 FCFA ;
+  - chaque année : 4 200 000 FCFA ;
+  - sur trois ans : 18 000 000 + 3 × 4 200 000 = 30 600 000 FCFA.
+  Le devis de départ ne représente que 59 % du total. Une direction qui découvre le reste en deuxième année se
+  sent trompée, même si c'était écrit en petit.
+  ## Compter les gains honnêtement
+  Trois sortes de gains, du plus solide au plus fragile :
+  - **l'argent mesuré** : pertes évitées, achats en moins, heures supplémentaires supprimées ;
+  - **le temps libéré** : il ne devient de l'argent que si l'on évite une embauche ou si l'on vend plus ;
+  - **le confort et l'image** : réels, mais sans montant. Citez-les, ne les additionnez pas.
+  Pour ce projet, on retient deux gains mesurés : 700 000 FCFA par mois de pertes de stock évitées et 400 000
+  FCFA d'achats urgents en moins. Total : 1 100 000 FCFA par mois, soit 13 200 000 par an.
+
+  Le chef de dépôt proposait d'ajouter une heure gagnée par jour et par personne. On l'écrit dans le texte,
+  pas dans le calcul : personne ne sera payé moins.
+  ## Exemple chiffré : le retour sur investissement
+  Avec les chiffres précédents, sur trois ans :
+  - gains : 3 × 13 200 000 = 39 600 000 FCFA ;
+  - coûts : 30 600 000 FCFA ;
+  - gain net : 9 000 000 FCFA ;
+  - retour sur investissement : 9 000 000 ÷ 30 600 000 = 29 %.
+  Délai de récupération : le gain net annuel est de 13 200 000 - 4 200 000 = 9 000 000 FCFA. L'investissement
+  de départ se rembourse en 18 000 000 ÷ 9 000 000 = 2 ans.
+
+  Écrivez toujours la durée à côté du taux. « 29 % » sans « sur trois ans » n'est pas une information.
+  ## Tester la solidité : le scénario prudent
+  Que se passe-t-il si les gains sont inférieurs de 30 % ?
+  - Gains : 39 600 000 × 70 % = 27 720 000 FCFA.
+  - Coûts : 30 600 000 FCFA.
+  - Résultat : une perte de 2 880 000 FCFA sur trois ans.
+  Calculez aussi le point d'équilibre : 30 600 000 ÷ 36 mois = 850 000 FCFA de gain par mois. Le projet a donc
+  besoin d'environ 77 % du gain espéré.
+
+  La direction sait maintenant ce qu'elle parie. Elle peut demander un essai de trois mois sur un seul dépôt,
+  pour vérifier les 850 000 FCFA avant de tout engager. C'est souvent la meilleure recommandation.
+  ## Présenter la décision, puis faire vivre le document
+  Extrait de la page remise à la direction :
+
+  « Je recommande d'engager le projet 1 en janvier 2027 et le projet 2 en avril, pour 30 600 000 FCFA sur
+  trois ans. Gain net attendu : 9 000 000 FCFA. Si les gains sont inférieurs de 30 %, nous perdons 2 880 000
+  FCFA. Point de décision le 30 juin : nous poursuivons si le gain mesuré dépasse 850 000 FCFA par mois. Le
+  site marchand est proposé pour 2028. »
+
+  Tout y est : quoi, quand, combien, le risque, la porte de sortie. Le traitement comptable, entre
+  immobilisation et charge, est à valider avec l'expert-comptable.
+
+  Un schéma directeur se relit deux fois par an. On compare le budget dépensé, le gain **mesuré** et le
+  calendrier. Dans Odoo, suivez un projet par ligne du schéma, avec ses jalons et ses mises à jour de statut.
+  En comptabilité, un compte analytique par projet réunit les dépenses réelles.
+
+  Si un objectif de l'entreprise change, le schéma change. Un document jamais modifié n'est sans doute plus
+  lu.
+  ## À vous de jouer
+  Un projet coûte 6 000 000 FCFA au départ et 1 000 000 par an. Il rapporte 350 000 FCFA par mois. Calculez le
+  coût total et le gain net sur trois ans, puis le délai de récupération.
+
+  La correction : coût total 6 000 000 + 3 000 000 = 9 000 000. Gains : 350 000 × 36 = 12 600 000. Gain net :
+  3 600 000 FCFA, soit 40 % sur trois ans. Gain net annuel : 4 200 000 - 1 000 000 = 3 200 000. Récupération :
+  6 000 000 ÷ 3 200 000 = 1,9 an, soit environ 23 mois.
+
+  Relisez votre dossier avec cette grille : chaque projet sert-il un objectif ? les coûts annuels y sont-ils ?
+  les gains sont-ils mesurables ? un scénario prudent ? un point de décision daté ?
+  ## Bonne pratique : faire signer le gain par celui qui le promet
+  Le chef de dépôt annonce 700 000 FCFA de pertes évitées par mois. Il devient responsable de cet indicateur.
+  Les promesses deviennent plus justes, et le suivi a déjà un nom.
+  ## Erreur à éviter : le calcul fait pour plaire
+  Le projet est déjà choisi, et l'on gonfle les gains pour atteindre un bon taux. Symptôme : deux ans plus
+  tard, personne ne retrouve l'argent, et le prochain budget est refusé. Correctif : montrez le scénario
+  prudent, même s'il dérange. Votre crédit vaut plus qu'un projet.
+  ## Au client : comment lui expliquer
+  « Vous avez neuf demandes et un budget. Nous allons les relier à vos trois objectifs, les mettre dans
+  l'ordre et compter ce qu'elles coûtent sur trois ans. Pour la première, vous saurez ce que vous gagnez, ce
+  que vous risquez, et la date où vous pourrez arrêter. »
+  ## À retenir
+  - Un schéma directeur relie chaque projet à un objectif de l'entreprise.
+  - L'ordre vient de la valeur, de l'effort et surtout des dépendances.
+  - Le coût se compte sur trois ans, coûts annuels compris.
+  - Seuls les gains mesurables entrent dans le calcul.
+  - Un taux s'écrit avec sa durée et un scénario prudent.
+  - Un point de décision daté permet d'arrêter à temps.
+questions:
+  - id: q1
+    enonce: "Le site marchand a la meilleure valeur, mais le stock affiché est faux. Quel ordre proposez-vous ?"
+    choix:
+      - "Le site d'abord, car sa note est la plus haute"
+      - "Les deux en même temps, pour gagner du temps"
+      - "Aucun des deux"
+      - "Fiabiliser le stock, puis ouvrir le site"
+    reponse: 3
+    explication: "La dépendance l'emporte sur la note : un site qui vend un stock faux crée des promesses non tenues."
+  - id: q2
+    enonce: "Un projet coûte 18 000 000 FCFA au départ et 4 200 000 par an. Quel est son coût total sur trois ans ?"
+    choix:
+      - "18 000 000 FCFA"
+      - "30 600 000 FCFA"
+      - "22 200 000 FCFA"
+      - "12 600 000 FCFA"
+    reponse: 1
+    explication: "18 000 000 + 3 × 4 200 000 = 30 600 000 FCFA. Le devis de départ n'en est qu'une partie."
+  - id: q3
+    enonce: "Un outil fait gagner une heure par jour à trois salariés, sans supprimer d'heure payée. Comment le traitez-vous ?"
+    choix:
+      - "En argent, au coût horaire complet"
+      - "Vous n'en parlez pas"
+      - "Vous le citez dans le texte, sans l'ajouter aux gains chiffrés"
+      - "En argent, au double, à cause de la motivation"
+    reponse: 2
+    explication: "Le temps libéré ne devient de l'argent que s'il évite une dépense ou apporte des ventes."
+  - id: q4
+    enonce: "Coûts sur trois ans : 30 600 000 FCFA. Gains attendus : 39 600 000. Avec 30 % de gains en moins, quel est le résultat ?"
+    choix:
+      - "Une perte de 2 880 000 FCFA"
+      - "Un gain de 9 000 000 FCFA"
+      - "Un gain de 6 300 000 FCFA"
+      - "Un résultat nul"
+    reponse: 0
+    explication: "39 600 000 × 70 % = 27 720 000, soit 2 880 000 de moins que les coûts."
+  - id: q5
+    enonce: "La direction hésite devant un projet rentable mais fragile. Quelle recommandation est la plus utile ?"
+    choix:
+      - "Augmenter les gains prévus de 20 %"
+      - "Retirer les coûts annuels du dossier"
+      - "Un essai limité, avec un seuil de gain et une date de décision"
+      - "Attendre que tous les services soient d'accord"
+    reponse: 2
+    explication: "L'essai vérifie l'hypothèse la plus importante avant d'engager tout le budget."

@@ -1,0 +1,171 @@
+id: kpi-01
+module: kpi
+niveau: avance
+cible: RSI
+ordre: 1
+titre: "Comprendre la stratégie et choisir 5 à 10 indicateurs, pas 50"
+duree_minutes: 35
+xp: 50
+lab: kpi-ava-1
+contenu: |
+  ## Le besoin : un tableau de 47 lignes que personne ne lit
+  Blanchisserie Colombe exploite neuf laveries à Abidjan et nettoie aussi le linge des entreprises. Chaque
+  mois, l'assistante remplit un tableau de 47 chiffres. Le directeur général l'ouvre, regarde le chiffre
+  d'affaires, puis le referme.
+
+  Il vous dit : « J'ai tous les chiffres, et je ne sais toujours pas si nous avançons. » Le problème n'est pas
+  la qualité du tableau. Personne n'a écrit **vers quoi** l'entreprise veut avancer.
+
+  Votre rôle de responsable du système d'information commence ici. Vous n'ajoutez pas un quarante-huitième
+  chiffre. Vous partez de la stratégie, et vous retirez tout ce qui n'aide pas à la conduire.
+  ## Le mécanisme : de la stratégie à la décision
+  Un indicateur est le dernier maillon d'une chaîne. Construisez-la toujours dans cet ordre :
+  1. **Orientation** : ce que la direction veut changer.
+  2. **Objectif** : de combien, et pour quand.
+  3. **Question** : ce qu'il faut savoir pour piloter cet objectif.
+  4. **Indicateur** : le chiffre qui répond à la question.
+  5. **Décision** : ce que l'on fera si le chiffre passe la limite.
+  Quand on part du quatrième maillon, on mesure ce qui est facile à compter. Quand on part du premier, on
+  mesure ce qui compte. Un chiffre sans orientation ni décision est une information. Elle peut rester dans
+  Odoo sans monter sur la page du directeur.
+  ## Faire dire la stratégie, puis l'écrire
+  Peu de dirigeants ont une stratégie écrite. Ils l'ont en tête, et elle sort par morceaux. Prévoyez une heure
+  et posez ces questions :
+  - Dans deux ans, qu'est-ce qui aura changé dans l'entreprise ?
+  - Si vous ne pouviez réussir que trois choses cette année, lesquelles ?
+  - À quoi êtes-vous prêt à **renoncer** pour y arriver ?
+  - Quelle mauvaise nouvelle voulez-vous apprendre avant tout le monde ?
+  La troisième question est la plus utile. Une stratégie qui ne renonce à rien est une liste d'envies, et elle
+  ne permet pas de choisir entre deux indicateurs.
+
+  Reformulez, puis faites signer. Voici l'extrait remis au directeur de Blanchisserie Colombe :
+
+  « **Orientation 1.** Faire passer le linge des entreprises de 30 % à 50 % des ventes d'ici décembre 2027.
+  **Orientation 2.** Tenir le délai de 48 heures promis à ces clients. **Orientation 3.** Encaisser plus vite,
+  car les entreprises paient à crédit. **Ce que nous ne ferons pas** : ouvrir une dixième laverie avant 2028.
+  »
+
+  Quatre phrases suffisent. Elles éliminent déjà des dizaines de chiffres : le nombre de visiteurs du site, le
+  classement des laveries, le projet de nouvelle boutique.
+  ## Passer chaque candidat au tamis
+  Reprenez tous les chiffres existants et ceux que l'on vous demande. Pour chacun, posez cinq questions et
+  donnez 0, 1 ou 2 points :
+  - **Lien** : quelle orientation sert-il ?
+  - **Décision** : que fera-t-on s'il devient mauvais ?
+  - **Mesure** : la donnée existe-t-elle aujourd'hui, de façon fiable ?
+  - **Responsable** : une personne peut-elle agir dessus ?
+  - **Solidité** : peut-on l'améliorer sans améliorer l'entreprise ?
+  Gardez les candidats à 8 points ou plus sur 10. Une règle passe avant le total : un zéro en **Lien** ou en
+  **Décision** élimine le candidat, même s'il a dix sur dix ailleurs.
+  ## Exemple chiffré : ce que coûte un chiffre de trop
+  Chez Blanchisserie Colombe, préparer un chiffre prend en moyenne 12 minutes par mois : extraire, vérifier,
+  recopier.
+  - 47 chiffres : 47 × 12 = 564 minutes, soit 9 h 24 par mois.
+  - 7 indicateurs : 7 × 12 = 84 minutes, soit 1 h 24 par mois.
+  - Temps libéré : 564 − 84 = 480 minutes, soit **8 heures par mois**.
+  Ces huit heures servent à expliquer les écarts. C'est ce qui manquait au directeur. Le nombre de laveries
+  ouvertes le dimanche obtient ainsi 2 points en mesure et 2 en responsable, mais 0 en lien : il sort. La part
+  des ventes aux entreprises obtient 10 : elle entre.
+  ## Mélanger résultats et signaux d'avance
+  Un **indicateur de résultat** dit ce qui s'est passé : ventes du mois, marge, encaissements. Il est solide,
+  mais il arrive tard. Un **indicateur d'avance** prévient : devis envoyés aux entreprises, sacs en retard ce
+  matin, factures qui échoient la semaine prochaine.
+
+  Pour chaque orientation, cherchez un résultat et, si possible, un signal d'avance. Pour le linge des
+  entreprises : la part des ventes, qui est le résultat, et le montant des devis en attente, qui prévient deux
+  mois plus tôt.
+
+  Une page composée seulement de résultats fait un bon historique. Elle ne laisse aucune chance de corriger à
+  temps.
+  ## Combien, et sur combien d'étages ?
+  Cinq à dix indicateurs, c'est une limite **par lecteur**. Le directeur en a sept. Le responsable de
+  l'atelier en a cinq, dont deux communs avec le directeur. Chaque responsable descend plus bas dans le détail
+  de son métier, sans l'imposer aux autres.
+
+  Les autres chiffres ne sont pas perdus. Ils restent dans Odoo, à un clic : listes, tableaux croisés,
+  favoris. Un indicateur ouvre une question, le détail y répond.
+
+  Pour une usine, le chapitre « Choisir sa stratégie de production et ses indicateurs » applique la même
+  logique aux machines et aux stocks.
+  ## Annoncer ce que l'on retire
+  Supprimer un chiffre inquiète celui qui le produisait. Écrivez-le simplement. Un message court suffit :
+
+  « Bonjour à tous. À partir de janvier, la page de la direction passe de 47 à 7 chiffres. Ils ont été choisis
+  à partir des trois orientations validées le 4 décembre. Les autres restent disponibles dans Odoo. La liste
+  des chiffres retirés est jointe, avec la raison de chaque retrait. Si l'un d'eux vous sert à prendre une
+  décision, dites-moi laquelle avant le 20 décembre. Nous reverrons ce choix en juin. »
+
+  La phrase importante demande la **décision**, pas l'avis.
+  ## À vous de jouer
+  Le responsable marketing de Blanchisserie Colombe demande d'ajouter le nombre d'abonnés à la page de
+  l'entreprise sur les réseaux sociaux. Il argumente : « Il monte tous les mois. » Quelle est votre réponse ?
+
+  La correction : passez-le au tamis. Lien avec les trois orientations : 0, car les entreprises signent après
+  une visite commerciale. Décision si le chiffre baisse : aucune. Il est donc éliminé, quel que soit le reste.
+  Proposez un échange : le nombre de demandes de devis d'entreprises reçues par mois. S'il vient des réseaux
+  sociaux, son effort se verra. Le chiffre qui monte tous les mois est agréable. Ce n'est pas un indicateur.
+  ## Bonne pratique : une date de révision et une règle d'entrée
+  Fixez dès le départ une révision tous les six mois, et une règle : un indicateur entre, un autre sort. La
+  raison : sans elle, chaque réunion ajoute un chiffre et personne n'en retire. En deux ans, vous retrouvez 47
+  lignes.
+  ## Erreur à éviter : copier la liste d'une autre entreprise
+  On télécharge « les 50 indicateurs indispensables » et on les branche. Symptôme : la réunion passe son temps
+  à demander ce que veut dire tel sigle, et aucune décision n'est prise. Correctif : fermez la liste, relisez
+  les orientations et cherchez, pour chacune, la seule question à laquelle la direction ne sait pas répondre
+  aujourd'hui.
+  ## Au client : comment lui expliquer
+  « Votre tableau n'est pas faux, il est trop long. Nous avons écrit vos trois priorités, puis gardé seulement
+  les chiffres qui vous disent si vous avancez. Il y en a sept. Pour chacun, nous avons noté ce que vous ferez
+  s'il devient mauvais. Le reste est toujours dans Odoo, à portée de clic. »
+  ## À retenir
+  - On part de l'orientation, jamais de la donnée disponible.
+  - Une stratégie dit aussi à quoi l'on renonce.
+  - Pas de décision associée : ce n'est pas un indicateur pour la direction.
+  - Cinq à dix par lecteur, avec des résultats et des signaux d'avance.
+  - Un entrant, un sortant, et une révision tous les six mois.
+questions:
+  - id: q1
+    enonce: "Le directeur vous demande des indicateurs, mais aucune stratégie n'est écrite. Par quoi commencez-vous ?"
+    choix:
+      - "Par la liste des rapports disponibles dans Odoo"
+      - "Par une heure d'entretien pour écrire et faire valider ses orientations"
+      - "Par une liste d'indicateurs trouvée sur Internet"
+      - "Par un tableau de bord d'essai avec trente chiffres"
+    reponse: 1
+    explication: "Sans orientation, rien ne permet de choisir. Une demi-page validée suffit pour éliminer la plupart des candidats."
+  - id: q2
+    enonce: "Un candidat obtient 2 en mesure, 2 en responsable, 2 en solidité, 2 en décision et 0 en lien. Que faites-vous ?"
+    choix:
+      - "Vous le gardez : il a 8 points"
+      - "Vous le gardez à l'essai pendant un an"
+      - "Vous changez la stratégie pour qu'il ait un lien"
+      - "Vous l'écartez : aucun lien avec une orientation"
+    reponse: 3
+    explication: "Un zéro en lien ou en décision élimine, quel que soit le total."
+  - id: q3
+    enonce: "Préparer un chiffre prend 12 minutes par mois. On passe de 47 à 7 chiffres. Combien de temps libère-t-on ?"
+    choix:
+      - "8 heures par mois"
+      - "1 h 24 par mois"
+      - "9 h 24 par mois"
+      - "40 minutes par mois"
+    reponse: 0
+    explication: "40 chiffres en moins × 12 minutes = 480 minutes, soit 8 heures."
+  - id: q4
+    enonce: "Laquelle de ces mesures est un signal d'avance pour l'objectif « vendre plus aux entreprises » ?"
+    choix:
+      - "Le chiffre d'affaires de l'année passée"
+      - "La marge du dernier trimestre"
+      - "Le montant des devis d'entreprises en attente de réponse"
+      - "Le nombre de factures payées"
+    reponse: 2
+    explication: "Les devis en attente annoncent les ventes à venir. Les trois autres décrivent le passé."
+  - id: q5
+    enonce: "Un responsable refuse que « son » chiffre quitte la page de la direction. Quelle question fait avancer la discussion ?"
+    choix:
+      - "« Qui a créé ce chiffre ? »"
+      - "« Quelle décision prenez-vous grâce à lui ? »"
+      - "« Est-il facile à calculer ? »"
+      - "« Depuis quand le suivez-vous ? »"
+    reponse: 1
+    explication: "La décision est le seul argument qui justifie une place. Le chiffre reste de toute façon disponible dans Odoo."

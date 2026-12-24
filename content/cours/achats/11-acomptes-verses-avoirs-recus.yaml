@@ -1,0 +1,167 @@
+id: achats-11
+module: achats
+niveau: debutant
+cible: Jr
+ordre: 11
+titre: "Acomptes versés aux fournisseurs et avoirs reçus"
+duree_minutes: 25
+xp: 40
+lab: achats-deb-2
+contenu: |
+  ## Le besoin : ne pas payer deux fois
+  Mobilier Riviera Sud commande 100 fauteuils à un fabricant. Le fabricant demande 30 % avant de lancer la
+  production. Un mois plus tard arrive la facture du total. Si personne ne se souvient de l'acompte,
+  l'entreprise paie 130 %.
+
+  L'autre situation est l'inverse : trois fauteuils arrivent cassés, le fabricant envoie un avoir, et l'avoir
+  reste dans un tiroir. L'entreprise paie alors des fauteuils qu'elle a rendus.
+
+  Dans les deux cas, la solution est la même : enregistrer le document tout de suite, puis l'**imputer** sur
+  la bonne facture. Imputer, c'est dire : « cette somme vient en déduction de cette facture ».
+
+  ## La question qui décide de tout
+  Avant de saisir un acompte, posez une question au fournisseur : « M'envoyez-vous une **facture d'acompte** ?
+  »
+  - **Non**, seulement un reçu ou rien : on enregistre un simple **paiement**, qui attendra la facture finale.
+  - **Oui**, une vraie facture avec la TVA : on enregistre cette facture, on la paie, et on la **déduit** de
+    la facture finale.
+  Les deux chemins ne se mélangent pas. Le traitement de la TVA sur un acompte est à valider avec
+  l'expert-comptable : c'est lui qui dit quel document exiger du fournisseur.
+
+  ## Premier chemin : un paiement en attente
+  1. Ouvrez **Comptabilité › Fournisseurs › Paiements** et créez un paiement **sortant**.
+  2. Indiquez le fournisseur, le montant, la date réelle, le journal de banque ou de caisse, et un mémo qui
+     cite la commande.
+  3. Confirmez. Une écriture est créée au compte du fournisseur, si le journal a bien ses comptes en suspens.
+     Sans cela, le paiement se confirme mais la comptabilité ne bouge pas : signalez-le.
+  4. À l'arrivée de la facture, créez-la depuis la commande et confirmez-la.
+  5. En bas de la facture apparaît le bloc **Débits en circulation**, avec l'acompte. Cliquez sur **Ajouter**.
+  Le reste à payer diminue aussitôt. Tant que vous n'avez pas cliqué, Odoo **propose** l'acompte, mais ne le
+  déduit pas.
+
+  ## Second chemin : la facture d'acompte
+  1. Enregistrez la facture d'acompte du fournisseur dans **Factures fournisseurs**, avec sa référence, sa
+     date et sa taxe. Confirmez-la et payez-la.
+  2. Ouvrez la commande et cliquez sur le bouton **Rapprochement des factures**.
+  3. Sélectionnez la ligne de la facture d'acompte, puis **Ajouter au bon de commande**.
+  4. Choisissez **Ajouter un acompte**. La commande reçoit une section **Acomptes**, avec la somme versée.
+  5. Plus tard, créez la facture finale depuis la commande. Odoo y place une ligne négative, qui retire
+     l'acompte.
+  Le compte de charge ou d'avance à choisir sur la ligne d'acompte se décide avec le comptable. Le plan
+  ivoirien d'Odoo contient un compte 409300 pour les avances versées. Celui que vous choisissez sur la facture
+  d'acompte est repris pour la déduction, ce qui le ramène à zéro.
+
+  ## Exemple chiffré : 100 fauteuils, deux chemins
+  Commande : 100 fauteuils à 45 000 FCFA, soit 4 500 000 hors taxes. TVA à 18 % : 810 000. Total : 5 310 000
+  FCFA.
+
+  **Sans facture d'acompte.** Un virement de 1 350 000 FCFA part le 3 mars. La facture finale est de 5 310
+  000. Après **Ajouter**, il reste 5 310 000 − 1 350 000 = 3 960 000 FCFA.
+  **Avec facture d'acompte de 30 %.** Elle est de 1 350 000 hors taxes, plus 243 000 de TVA, soit 1 593 000
+  FCFA payés. La facture finale affiche 4 500 000 − 1 350 000 = 3 150 000 hors taxes, plus 567 000 de TVA,
+  soit 3 717 000 FCFA.
+
+  Vérifiez la somme du second cas : 1 593 000 + 3 717 000 = 5 310 000. Faites toujours ce contrôle. Dans les
+  deux chemins, l'entreprise paie le même total, une seule fois.
+
+  ## L'avoir reçu du fournisseur
+  Trois fauteuils sont cassés. Le fabricant envoie un avoir : 3 × 45 000 = 135 000 hors taxes, soit 159 300
+  FCFA avec la TVA.
+  1. Ouvrez la facture concernée et cliquez sur **Extourner**.
+  2. Indiquez le motif, puis validez avec **Extourner**. Un avoir en brouillon est créé, avec **toutes** les
+     lignes.
+  3. Ramenez la quantité à 3. C'est l'étape que l'on oublie.
+  4. Reportez la référence et la date du document du fournisseur, puis confirmez.
+  5. Si la facture n'est pas encore soldée, vérifiez que son reste à payer a baissé de 159 300. Sinon, cliquez
+     sur **Ajouter** dans le bloc des débits en circulation.
+  Attention au bouton voisin, **Extourner et créer une facture** : il annule toute la facture et en prépare
+  une nouvelle. Il sert quand la facture entière est fausse, pas pour trois fauteuils.
+
+  Dernier détail : l'avoir réduit la quantité facturée de la commande. Elle passe de 100 à 97, et la commande
+  redevient « à facturer » pour 3. Si les fauteuils ne seront pas remplacés, faites aussi le retour en stock ;
+  s'ils le sont, la facture suivante soldera l'écart.
+
+  ## Quand la facture est déjà payée
+  Il ne reste alors rien à diminuer. Deux solutions, à choisir avec le fournisseur.
+  - Garder l'avoir ouvert : il apparaîtra dans le bloc **Débits en circulation** de la prochaine facture.
+  - Se faire rembourser : depuis l'avoir, cliquez sur **Payer**. Odoo enregistre une entrée d'argent en banque
+    ou en caisse, venant du fournisseur.
+  N'enregistrez jamais un remboursement avant d'avoir vu l'argent sur le relevé ou dans la caisse.
+
+  ## À vous de jouer
+  Une boulangerie verse 500 000 FCFA d'acompte, sans facture d'acompte, pour un pétrin de 2 000 000 hors
+  taxes. La facture finale arrive avec 18 % de TVA. Le vendeur accorde aussi un avoir de 100 000 hors taxes
+  pour une rayure. Combien reste-t-il à payer ?
+
+  La correction : facture : 2 000 000 + 360 000 = 2 360 000. Avoir : 100 000 + 18 000 = 118 000. Reste : 2 360
+  000 − 500 000 − 118 000 = 1 742 000 FCFA. L'acompte se retire toutes taxes comprises, tel qu'il a été versé
+  ; on ne lui ajoute pas de TVA.
+
+  ## Bonne pratique : contrôler avant chaque paiement
+  Avant de cliquer sur **Payer**, regardez deux endroits : le bloc **Débits en circulation** de la facture, et
+  l'**Échéancier fournisseurs** dans les rapports de la comptabilité. Un montant en notre faveur chez un
+  fournisseur que l'on s'apprête à payer est un signal d'arrêt.
+
+  ## Erreur à éviter : modifier la facture pour « retirer l'acompte »
+  Certains baissent le prix ou ajoutent une ligne de remise pour arriver au bon montant. La facture dans Odoo
+  ne ressemble alors plus au document du fournisseur, la TVA est fausse, et l'acompte reste ouvert sur son
+  compte. La facture se saisit telle qu'elle est ; la déduction se fait par l'imputation ou par la ligne
+  d'acompte.
+
+  ## Au client : comment lui expliquer
+  « Un acompte et un avoir sont de l'argent à vous, chez votre fournisseur. Odoo les garde en vue et vous les
+  propose à chaque facture. À une condition : les enregistrer le jour même, pas le jour du paiement final. »
+
+  ## À retenir
+  - Première question : y a-t-il une facture d'acompte, oui ou non ?
+  - Sans facture : paiement sortant, puis **Ajouter** depuis **Débits en circulation**.
+  - Avec facture : **Rapprochement des factures**, puis **Ajouter un acompte** ; la facture finale le déduit.
+  - Un avoir partiel passe par **Extourner**, puis par la correction des quantités.
+  - Le total payé, acompte compris, doit toujours égaler le total de la commande, moins les avoirs.
+  - Compte d'avance et TVA de l'acompte se valident avec l'expert-comptable.
+questions:
+  - id: q1
+    enonce: "Un fournisseur encaisse 400 000 FCFA d'acompte et n'envoie qu'un reçu. Que créez-vous dans Odoo ?"
+    choix:
+      - "Une facture fournisseur de 400 000 FCFA"
+      - "Un avoir fournisseur"
+      - "Un paiement sortant au nom du fournisseur"
+      - "Une remise sur la commande"
+    reponse: 2
+    explication: "Sans facture d'acompte, on enregistre un simple paiement, que l'on imputera sur la facture finale."
+  - id: q2
+    enonce: "La facture finale est confirmée et affiche l'acompte dans **Débits en circulation**, mais le reste à payer n'a pas baissé. Pourquoi ?"
+    choix:
+      - "Il faut cliquer sur **Ajouter** : Odoo propose l'acompte, il ne le déduit pas seul"
+      - "L'acompte a été versé trop tôt"
+      - "La facture doit être remise en brouillon"
+      - "Le fournisseur doit d'abord signer"
+    reponse: 0
+    explication: "Le bloc montre les sommes disponibles ; l'imputation est un geste volontaire."
+  - id: q3
+    enonce: "Une facture porte sur 50 chaises. 4 sont rendues. Après **Extourner**, que faut-il absolument vérifier sur l'avoir en brouillon ?"
+    choix:
+      - "Le nom du vendeur"
+      - "La couleur des chaises"
+      - "Le compte bancaire"
+      - "La quantité, qui reprend les 50 chaises et doit être ramenée à 4"
+    reponse: 3
+    explication: "L'avoir reprend toutes les lignes de la facture ; on garde seulement ce qui est réellement crédité."
+  - id: q4
+    enonce: "Facture d'acompte : 236 000 FCFA TTC. Commande totale : 1 180 000 FCFA TTC. De combien doit être la facture finale ?"
+    choix:
+      - "1 180 000 FCFA"
+      - "944 000 FCFA"
+      - "980 000 FCFA"
+      - "1 416 000 FCFA"
+    reponse: 1
+    explication: "1 180 000 − 236 000 = 944 000 : les deux factures ensemble doivent égaler la commande."
+  - id: q5
+    enonce: "L'avoir concerne une facture déjà payée, et le fournisseur rembourse en espèces. Que faites-vous ?"
+    choix:
+      - "Supprimer l'avoir, puisqu'il est remboursé"
+      - "Refaire la facture au bon montant"
+      - "Utiliser **Payer** depuis l'avoir, une fois l'argent reçu en caisse"
+      - "Enregistrer une vente"
+    reponse: 2
+    explication: "Le paiement lancé depuis l'avoir enregistre une entrée d'argent et solde l'avoir."

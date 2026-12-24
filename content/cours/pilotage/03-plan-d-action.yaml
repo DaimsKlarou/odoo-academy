@@ -1,0 +1,160 @@
+id: pilotage-03
+module: pilotage
+niveau: avance
+cible: RSI
+ordre: 3
+titre: "Plan d'action correctif : cause, action, responsable, échéance, indicateur"
+duree_minutes: 35
+xp: 50
+lab: pilotage-ava-2
+contenu: |
+  ## Le besoin : un bon rapport, et rien ne change
+  Les Boulangeries Épi Doré ont sept boutiques. Un rapport a montré que 9,2 % du pain cuit est jeté. Tout le
+  monde l'a trouvé excellent. Trois mois plus tard, la perte est de 9,4 %.
+
+  Que s'est-il passé ? Le rapport se terminait par « il faut mieux planifier les fournées ». Aucun nom, aucune
+  date, aucun chiffre visé. Chaque gérant a cru que la phrase parlait des autres.
+
+  Une analyse n'a de valeur que si elle change une habitude. Le plan d'action correctif est le pont entre les
+  deux. Il tient sur une page, et chaque ligne engage quelqu'un.
+  ## Le mécanisme : cinq colonnes, aucune facultative
+  Une ligne de plan répond à cinq questions :
+  - **Cause** : quel mécanisme démontré veut-on supprimer ?
+  - **Action** : que fait-on de concret, une fois ou chaque jour ?
+  - **Responsable** : une personne, pas un service.
+  - **Échéance** : une date complète.
+  - **Indicateur** : quel chiffre doit bouger, de combien, et quand le relit-on ?
+  Enlevez une seule réponse et la ligne ne vit pas. Sans cause, on soigne au hasard. Sans indicateur, on ne
+  saura jamais si l'action a servi.
+  ## Partir de la cause, pas du symptôme
+  Le symptôme est « trop de pain jeté ». Une analyse plus fine donne la cause : quatre boutiques sur sept
+  cuisent la même quantité tous les jours, alors qu'il s'en vend 30 % de moins le lundi que le samedi.
+
+  Voyez la différence :
+  - contre le symptôme : « sensibiliser les équipes au gaspillage » ;
+  - contre la cause : « fixer une quantité de cuisson par jour de la semaine, dans ces quatre boutiques ».
+  Si vous n'avez pas démontré la cause, écrivez-le. La première ligne du plan devient alors une vérification :
+  « Compter les invendus par heure pendant deux semaines. » C'est une action honnête et utile.
+  ## Extrait : une ligne complète
+  « Cause : même quantité cuite chaque jour dans les boutiques 2, 3, 5 et 6. Action : appliquer un tableau de
+  cuisson par jour, calculé sur les ventes de huit semaines. Responsable : Mme Kra, responsable de production.
+  Échéance : 14 septembre 2026. Indicateur : pain jeté ÷ pain cuit dans ces quatre boutiques, de 12,0 % à 7,0
+  %, relu le 14 octobre. »
+
+  Un lecteur absent de la réunion comprend tout. L'indicateur vise les quatre boutiques concernées, pas
+  l'ensemble : sinon les trois autres dilueraient l'effet.
+  ## Exemple chiffré : que rapporte cette ligne ?
+  Les quatre boutiques cuisent 48 000 pains par mois. Un pain coûte 95 FCFA à produire.
+  - Perte actuelle : 48 000 × 12 % = 5 760 pains, soit 547 200 FCFA par mois.
+  - Perte visée : 48 000 × 7 % = 3 360 pains, soit 319 200 FCFA.
+  - Gain attendu : 547 200 - 319 200 = 228 000 FCFA par mois.
+  L'action demande deux jours de travail et une réunion. Elle passe avant une autre idée, l'achat d'une
+  chambre de pousse à 4 500 000 FCFA, qui économiserait 90 000 FCFA par mois. Il faudrait 50 mois pour la
+  rembourser.
+
+  Ce calcul donne l'ordre des lignes. On commence par ce qui rapporte vite et coûte peu. On garde le reste
+  visible, avec la raison de l'attente.
+  ## Curatif, correctif, préventif
+  Trois sortes d'actions se mélangent souvent :
+  - **Curative** : réparer le dégât d'aujourd'hui. On corrige les 212 fiches articles sans coût.
+  - **Corrective** : supprimer la cause. Le créateur de l'article renseigne le coût avant la première vente.
+  - **Préventive** : empêcher un problème voisin. On applique la même règle aux fournisseurs.
+  Un plan qui ne contient que du curatif recommencera dans six mois. Pour les données, la règle ne change pas
+  : on corrige dans Odoo, jamais en SQL, afin de garder les contrôles et l'historique.
+  ## Choisir le responsable, l'échéance et le nombre d'actions
+  Le responsable n'est pas forcément celui qui exécute. C'est celui qui **répond** du résultat et qui a le
+  pouvoir d'agir. Désigner un magasinier responsable des délais d'un fournisseur, c'est désigner un coupable.
+
+  Demandez l'accord de la personne avant la réunion. Une date acceptée tient mieux qu'une date subie.
+
+  Séparez deux dates : celle où l'action est **faite**, et celle où l'on **mesure**. Entre les deux, laissez à
+  l'effet le temps d'apparaître.
+
+  Le premier plan des Boulangeries Épi Doré comptait 34 lignes. Quatre ont été faites. Le second en comptait
+  6. Cinq ont été faites.
+
+  Un responsable de boutique a son travail quotidien. Comptez une ou deux actions ouvertes par personne. Les
+  autres idées vont dans une réserve, avec une phrase : « Reprise au comité de janvier. »
+  ## Le plan dans Odoo
+  1. Créez un projet « Plan d'action », avec les étapes À faire, En cours, Terminé.
+  2. Créez une **tâche** par ligne. Le titre commence par un verbe.
+  3. Renseignez l'**assigné** et la **date limite**.
+  4. Dans la description, écrivez trois lignes : Cause, Action, Indicateur.
+  5. Ajoutez une **étiquette** pour l'origine : audit, comité, réclamation.
+  6. Planifiez une **activité** au responsable pour le jour de la mesure.
+  Une tâche peut porter plusieurs assignés. Pour un plan d'action, n'en mettez qu'un. Les aides vont dans la
+  description ou parmi les abonnés.
+  ## À vous de jouer
+  Corrigez cette ligne : « Améliorer la saisie des clients. Responsable : le service commercial. Échéance :
+  dès que possible. »
+
+  Une correction possible : « Cause : le téléphone n'est pas demandé à la création de la fiche, 31 % des
+  fiches n'en ont pas. Action : demander le téléphone à chaque création, et compléter les 180 clients actifs.
+  Responsable : M. Ouattara, chef des ventes. Échéance : 30 octobre 2026. Indicateur : clients actifs avec
+  téléphone, de 69 % à 95 %, relu le 30 novembre. »
+
+  Relisez votre version avec cette grille : la cause est-elle démontrée ? une seule personne ? une date
+  complète ? un chiffre de départ et un chiffre visé ? une date de mesure ?
+  ## Bonne pratique : noter aussi ce qu'on arrête
+  Ajoutez au plan une ligne du type : « Arrêt du rapport Excel du vendredi, remplacé par le tableau de bord. »
+  Une action nouvelle prend du temps. Si rien ne s'arrête, elle s'arrêtera d'elle-même.
+  ## Erreur à éviter : clore quand la tâche est faite
+  Le tableau de cuisson est affiché, la tâche passe à *Terminé*. Symptôme : le comité voit 100 % d'actions
+  terminées et une perte toujours à 12 %. Correctif : une action correctrice se clôt quand l'indicateur a été
+  **relu**. Avant cela, elle est appliquée, pas réussie.
+  ## Au client : comment lui expliquer
+  « Votre rapport dit ce qui ne va pas. Ce plan dit qui fait quoi, pour quand, et quel chiffre doit bouger.
+  Six lignes, six noms. Dans un mois, nous relirons les six chiffres ensemble. »
+  ## À retenir
+  - Une ligne de plan : cause, action, responsable, échéance, indicateur.
+  - On agit sur la cause démontrée ; sinon, la première action est de la chercher.
+  - Le responsable est une personne qui a le pouvoir d'agir.
+  - La date de mesure vient après la date de réalisation.
+  - Peu d'actions, classées par gain et par coût.
+  - Une action se clôt quand le chiffre a été relu.
+questions:
+  - id: q1
+    enonce: "Quelle ligne de plan d'action est complète ?"
+    choix:
+      - "« Sensibiliser les équipes au gaspillage, dès que possible »"
+      - "« Tableau de cuisson par jour ; Mme Kra ; 14 septembre ; pertes de 12 % à 7 %, relues le 14 octobre »"
+      - "« Le service production réduit les pertes de 5 points »"
+      - "« Acheter une chambre de pousse avant décembre »"
+    reponse: 1
+    explication: "On y lit l'action, une personne, une date, un chiffre de départ, un chiffre visé et la date de mesure."
+  - id: q2
+    enonce: "La cause des retards n'est pas démontrée, mais la direction veut un plan demain. Que mettez-vous en première ligne ?"
+    choix:
+      - "La cause la plus probable, présentée comme certaine"
+      - "Une formation générale"
+      - "Rien, vous refusez de faire un plan"
+      - "Une vérification courte, avec un responsable et une date"
+    reponse: 3
+    explication: "Chercher la cause est une action honnête. Présenter une hypothèse comme un fait oriente l'argent au hasard."
+  - id: q3
+    enonce: "Une perte passe de 12 % à 7 % sur 48 000 pains à 95 FCFA. Quel est le gain mensuel ?"
+    choix:
+      - "547 200 FCFA"
+      - "319 200 FCFA"
+      - "228 000 FCFA"
+      - "2 400 FCFA"
+    reponse: 2
+    explication: "48 000 × 5 % = 2 400 pains, et 2 400 × 95 = 228 000 FCFA."
+  - id: q4
+    enonce: "Qui doit être responsable d'une action sur les délais d'un fournisseur ?"
+    choix:
+      - "La personne qui négocie avec lui et peut changer les conditions"
+      - "Le magasinier qui constate les retards"
+      - "« Le service achats »"
+      - "Le prestataire informatique"
+    reponse: 0
+    explication: "Le responsable répond du résultat : il lui faut le pouvoir d'agir, et ce doit être une personne."
+  - id: q5
+    enonce: "Toutes les tâches du plan sont à l'état Terminé, mais l'indicateur n'a pas bougé. Que dites-vous au comité ?"
+    choix:
+      - "« Le plan est un succès, tout est fait »"
+      - "« L'indicateur est faux »"
+      - "« Les actions sont appliquées, l'effet n'est pas là : revoyons la cause »"
+      - "« Il faut ajouter vingt actions »"
+    reponse: 2
+    explication: "Faire et réussir sont deux choses. Seul le chiffre relu permet de clore une action correctrice."

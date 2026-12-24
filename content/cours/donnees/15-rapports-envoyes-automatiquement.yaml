@@ -1,0 +1,179 @@
+id: donnees-15
+module: donnees
+niveau: avance
+cible: Exp
+ordre: 15
+titre: "Rapports envoyés automatiquement"
+duree_minutes: 35
+xp: 50
+lab: donnees-ava-1
+contenu: |
+  ## Le besoin : un rapport que personne n'attend plus
+  Boulangeries du Moronou exploite huit points de vente. Chaque lundi, un contrôleur passe deux heures à
+  copier des chiffres dans un message. Le gérant demande : « Que ça parte tout seul. »
+
+  Avant d'automatiser, posez trois questions. Qui lit ce rapport ? Que décide-t-il avec ? Que se passe-t-il
+  s'il n'arrive pas ? Si personne ne sait répondre à la dernière, le rapport n'a pas besoin d'exister.
+
+  Un envoi automatique est aussi une **sortie de données**. Le message quitte Odoo, se transfère, reste dans
+  des boîtes pendant des années. Cela se décide avec le responsable des données, pas seulement avec le
+  développeur.
+  ## Le mécanisme : quatre pièces
+  - **Un calcul**, avec une période fixe et une définition écrite.
+  - **Un déclencheur** : l'action planifiée, dans *Paramètres › Technique › Automatisation › Actions
+    planifiées*, en mode développeur.
+  - **Un message** : un modèle d'e-mail, avec un rapport joint ou un lien.
+  - **Une trace** : ce qui est parti, pour quelle période, à qui, avec quel résultat.
+  Les trois premières pièces se montrent en démonstration. La quatrième fait la différence entre un essai et
+  un service.
+  ## Ce qu'Odoo fait déjà
+  Le **digest d'e-mails** envoie des chiffres clés à une liste d'utilisateurs, chaque jour, semaine, mois ou
+  trimestre. Il se règle dans *Paramètres › Technique › E-mail › Digest d'e-mails*. Trois points à connaître :
+  - il affiche toujours trois colonnes glissantes : 24 heures, 7 jours, 30 jours. Ce n'est **pas** le mois
+    civil ;
+  - chaque destinataire reçoit les chiffres de **sa** société, avec **ses** droits. Un indicateur interdit
+    disparaît de son message ;
+  - si aucun destinataire ne se connecte pendant un moment, Odoo espace les envois de lui-même.
+  Il convient pour garder le pouls. Il ne convient pas pour un rapport de gestion, dont la période doit être
+  exacte.
+
+  Les rapports comptables d'Enterprise s'envoient depuis leur écran, avec *Envoyer*. L'action planifiée «
+  Envoi automatique de rapports de compte » traite alors la file : elle ne décide pas seule d'un envoi chaque
+  lundi.
+  ## Construire un envoi fiable
+  1. Écrivez une méthode qui reçoit la période : `envoyer(debut, fin)`. Elle doit pouvoir se relancer pour une
+     semaine passée.
+  2. L'action planifiée calcule la période précédente **complète**, puis appelle cette méthode.
+  3. La méthode vérifie que les données sont prêtes : toutes les caisses clôturées, par exemple.
+  4. Elle prépare le message, avec `modele.send_mail(fiche.id, email_values=…)`. Le champ *Rapports
+     dynamiques* du modèle y joint un PDF.
+  5. Elle note l'envoi dans un journal : rapport, période, destinataires, heure, total annoncé.
+  Une contrainte d'unicité sur le rapport et la période empêche le double envoi. C'est le même principe que
+  pour une photo mensuelle.
+  ## Les surprises de l'action planifiée
+  - **L'heure.** La prochaine exécution est stockée en temps universel. Abidjan n'a pas d'écart, mais
+    Libreville en a un. Pour « lundi 7 h », vérifiez avec le fuseau de l'utilisateur de l'action.
+  - **Le retard.** Si le serveur est arrêté trois semaines, l'action s'exécute **une** fois au retour, pas
+    trois. Les périodes manquées restent à relancer : votre journal montre lesquelles.
+  - **L'utilisateur.** L'action tourne avec un compte technique, dont les droits sont élevés et la société
+    peut être différente. Le filtre de société doit être écrit, pas supposé.
+  - **Les échecs.** Après au moins cinq échecs de suite, étalés sur plus de sept jours, Odoo désactive
+    l'action et prévient l'administrateur. Un rapport hebdomadaire peut donc échouer plusieurs semaines avant
+    toute désactivation. Ne comptez pas sur ce mécanisme pour être averti.
+  - **La copie de test.** Sur une base neutralisée, les actions planifiées et les serveurs d'envoi sont
+    coupés. C'est voulu.
+  ## Écrire un message utile
+  Un tableau de quarante lignes ne se lit pas sur un téléphone. Voici un message complet :
+
+  « Objet : Ventes du 30 novembre au 6 décembre : 18,4 M FCFA (−8 %).
+
+  Les ventes baissent de 1,6 M par rapport à la semaine précédente. Deux boutiques expliquent l'essentiel :
+  Koumassi, fermée deux jours pour travaux (−0,9 M), et Port-Bouët (−0,5 M, cause à confirmer par le gérant).
+
+  Source : ventes de caisse clôturées, hors taxes, huit boutiques sur huit. Calculé le 7 décembre à 6 h 10.
+  Une question : le contrôleur de gestion. Détail dans Odoo : lien. »
+
+  Tout y est : la période, le chiffre, la comparaison, la cause connue, la source et la personne à contacter.
+  Un programme peut écrire les chiffres. La **cause** vient d'une personne : laissez-lui un champ à remplir,
+  ou dites « cause à confirmer ». N'inventez jamais une explication automatique.
+  ## Exemple chiffré : période civile ou glissante
+  Le digest du lundi 7 décembre affiche 79 M sur « 30 jours ». Le gérant compare avec novembre dans Odoo : 74
+  M. Il croit à une erreur.
+
+  La fenêtre du digest va du 7 novembre au 7 décembre. Elle retire les six premiers jours de novembre, qui
+  valaient 13 M, et ajoute les six premiers jours de décembre, qui valent 18 M. Vérification : 74 − 13 + 18 =
+  **79 M**. Les deux chiffres sont justes, ils ne parlent pas de la même période.
+
+  Vérifiez aussi le message ci-dessus : 18,4 / (18,4 + 1,6) = 18,4 / 20 = 0,92, soit bien −8 %. Et 0,9 + 0,5 =
+  1,4 M sur 1,6 M : « l'essentiel » est exact.
+  ## Lien ou pièce jointe ?
+  **Le lien** ouvre Odoo : les droits s'appliquent, le chiffre est vivant, et un départ coupe l'accès. **La
+  pièce jointe** se lit hors connexion et prouve ce qui a été annoncé, mais elle échappe à tout contrôle.
+
+  Règle simple : le résumé et un lien pour tous. Une pièce jointe seulement si un lecteur n'a pas de compte,
+  et sans données de personnes. Salaires, absences, dettes nominatives : jamais par un envoi automatique sans
+  accord écrit, à valider avec un juriste.
+
+  Envoyez à une fonction, pas à un nom : la liste des destinataires se relit à chaque départ de l'entreprise.
+  ## Être prévenu du silence
+  Une panne d'envoi ne fait pas de bruit : il ne se passe rien. Ajoutez un second contrôle, indépendant :
+  chaque lundi à 9 h, une action vérifie que le journal contient l'envoi de la semaine. Sinon, elle crée une
+  activité pour le responsable.
+
+  Regardez aussi *Paramètres › Technique › E-mail › E-mails* : un message peut être créé, puis refusé par le
+  serveur de messagerie. « Créé » ne veut pas dire « reçu ».
+  ## À vous de jouer
+  Le serveur s'est arrêté du 10 au 25 novembre. Le rapport part le lundi, pour la semaine précédente. Les
+  lundis 16 et 23 sont donc passés sans envoi. Le 30 novembre, le gérant dit : « Il m'en manque. » Combien de
+  périodes manquent vraiment ?
+
+  La correction : une seule, la semaine du 9 au 15. Au redémarrage, le 25, Odoo a exécuté l'action une fois :
+  elle a calculé la dernière semaine complète, du 16 au 22, et l'a envoyée avec deux jours de retard. Celle du
+  9 au 15 n'a jamais été demandée. Vérifiez-le dans le journal, puis relancez `envoyer` pour cette période. La
+  contrainte évite de renvoyer celle qui est déjà partie.
+  ## Bonne pratique : une date de fin
+  Donnez à chaque rapport automatique un propriétaire et une date de revue, tous les six mois. La raison : un
+  rapport utile en période de crise continue d'arriver trois ans plus tard, et noie ceux qui comptent. Sans
+  réponse du propriétaire, on l'arrête.
+  ## Erreur à éviter : envoyer un chiffre incomplet
+  Une boutique n'a pas clôturé sa caisse. Le rapport part quand même, avec sept boutiques sur huit. Symptôme :
+  une « chute » de 12 %, une réunion, puis un démenti. Correctif : le programme contrôle les données
+  attendues. S'il en manque, il envoie un message différent : « Rapport en attente : caisse de Koumassi non
+  clôturée. »
+  ## Au client : comment lui expliquer
+  « Le rapport part chaque lundi, sur la semaine complète, et il dit d'où viennent les chiffres. S'il manque
+  une boutique, vous recevez un avertissement à la place. Et si rien n'arrive, quelqu'un est prévenu avant
+  vous. »
+  ## À retenir
+  - Un envoi automatique a un lecteur, une décision et un propriétaire.
+  - Le digest montre des périodes glissantes, pas un mois civil.
+  - La méthode reçoit la période, pour rejouer une semaine manquée.
+  - Un journal unique par période empêche le double envoi.
+  - Un silence se surveille par un contrôle séparé.
+  - Un lien garde les droits ; une pièce jointe les perd.
+questions:
+  - id: q1
+    enonce: "Le serveur s'arrête pendant trois lundis. Au redémarrage, combien de fois l'action planifiée hebdomadaire s'exécute-t-elle ?"
+    choix:
+      - "Trois fois, une par semaine manquée"
+      - "Une fois, puis elle reprend son rythme"
+      - "Aucune, il faut la recréer"
+      - "Jusqu'à ce que le gérant réponde"
+    reponse: 1
+    explication: "Odoo calcule la prochaine date future après une seule exécution. Les périodes manquées se relancent à partir du journal."
+  - id: q2
+    enonce: "Le digest annonce 79 M sur 30 jours, le mois de novembre fait 74 M dans Odoo. Que répondez-vous ?"
+    choix:
+      - "Le digest compte la TVA"
+      - "Le digest contient les brouillons"
+      - "Il faut réinstaller le digest"
+      - "Le digest suit une fenêtre glissante, qui ne correspond pas au mois civil"
+    reponse: 3
+    explication: "La fenêtre couvre les trente derniers jours. Elle perd le début de novembre et ajoute le début de décembre."
+  - id: q3
+    enonce: "Vous relancez le rapport après une panne et le gérant le reçoit en double. Que manquait-il ?"
+    choix:
+      - "Un journal des envois avec une contrainte d'unicité par rapport et par période"
+      - "Un second serveur de messagerie"
+      - "Une pièce jointe plus légère"
+      - "Une liste de destinataires plus courte"
+    reponse: 0
+    explication: "Le journal dit ce qui est déjà parti, et la contrainte refuse un second envoi pour la même période."
+  - id: q4
+    enonce: "Une boutique n'a pas clôturé sa caisse au moment du calcul. Quel comportement est le meilleur ?"
+    choix:
+      - "Envoyer le total des sept autres sans commentaire"
+      - "Remplacer la boutique par sa moyenne"
+      - "Envoyer un avis « rapport en attente », avec la boutique concernée"
+      - "Ne rien envoyer et ne rien dire"
+    reponse: 2
+    explication: "Un chiffre partiel déclenche de fausses alertes, et un silence inquiète ou passe inaperçu. L'avis dit quoi faire."
+  - id: q5
+    enonce: "Un rapport échoue chaque lundi depuis trois semaines. L'action planifiée est toujours active. Pourquoi ?"
+    choix:
+      - "Odoo ignore les erreurs des rapports"
+      - "Odoo désactive une action après au moins cinq échecs de suite sur plus de sept jours"
+      - "L'administrateur a refusé l'arrêt"
+      - "Une action hebdomadaire ne peut pas échouer"
+    reponse: 1
+    explication: "Trois échecs ne suffisent pas. Un contrôle séparé doit vérifier que l'envoi a bien eu lieu."

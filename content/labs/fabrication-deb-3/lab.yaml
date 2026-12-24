@@ -1,0 +1,35 @@
+id: fabrication-deb-3
+module: fabrication
+niveau: debutant
+cible: Jr
+titre: Une ébénisterie de la nomenclature à la commande
+xp: 450
+odoo_modules: [l10n_ci, sale_management, mrp, mrp_workorder]
+versions: [19]
+
+ticket:
+  client: Ébénisterie de Songon
+  commune: Songon
+  interlocuteur: M. Désiré Aka, gérant
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Nous lançons notre bureau « Directeur ». Les articles et le stock de matières sont dans Odoo, mais rien n'est réglé pour la fabrication. Voici tout ce qu'il faut savoir.
+    - Le bureau [BUR-DIR] se vend en iroko ou en teck. Je veux un seul modèle, et le vendeur choisit le bois.
+    - Nous fabriquons d'abord un caisson [CAI-3T], identique pour les deux bois : 2 m² de panneau, 6 coulisses et 12 vis. Il sera compté en stock.
+    - Un bureau se compose d'un caisson, d'un plateau du bois choisi, de 4 pieds et de 8 vis. Le teck reçoit en plus 1 flacon d'huile ; jamais l'iroko.
+    - Découpe des caissons : scie à panneaux, 6 000 FCFA l'heure. À chaque série, 30 minutes de réglage et 10 minutes de nettoyage. La scie traite 4 caissons par passage, un passage dure 12 minutes.
+    - Assemblage des bureaux : établi de montage, 3 000 FCFA l'heure, ni réglage ni nettoyage, 45 minutes par bureau, un seul à la fois.
+    - Nous ne gardons d'avance ni bureaux ni caissons. Dès qu'une commande est confirmée, la fabrication du bureau et celle de ses caissons doivent se lancer toutes seules.
+    - Première commande à enregistrer et à confirmer : la Résidence Les Rôniers prend 8 bureaux en teck à 285 000 FCFA hors taxes pièce.
+    - Les 8 caissons de cette commande viennent d'être terminés. Chaque série de caissons doit porter un numéro de lot : celle-ci est la CAI-0912. Le découpeur a pris les panneaux uniquement dans le lot PAN-B ; le lot PAN-A est promis à un autre chantier, il ne faut pas y toucher.
+    - Les bureaux seront montés demain : leur ordre reste ouvert.
+
+objectifs:
+  - Proposer le bureau en iroko et en teck avec un seul modèle
+  - Écrire les nomenclatures du caisson et du bureau, justes pour chaque bois
+  - Décrire les deux postes et les deux opérations, avec leurs temps et leurs coûts
+  - Faire partir la fabrication des bureaux et des caissons dès la commande
+  - Confirmer la commande de 8 bureaux en teck
+  - Déclarer les 8 caissons terminés avec leur lot et les panneaux réellement utilisés

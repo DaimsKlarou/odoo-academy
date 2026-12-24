@@ -1,6 +1,7 @@
 id: recrutement-01
 module: recrutement
 niveau: debutant
+cible: Jr
 ordre: 1
 titre: Postes, candidatures et étapes
 duree_minutes: 13

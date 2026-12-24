@@ -1,0 +1,173 @@
+id: compta-14
+module: compta
+niveau: intermediaire
+cible: Conf
+ordre: 14
+titre: "Budgets et suivi des écarts"
+duree_minutes: 30
+xp: 45
+lab: compta-deb-1
+contenu: |
+  ## Le besoin : savoir en juin, pas en décembre
+  Le Groupe Scolaire Les Tisserins a voté 12 000 000 FCFA d'entretien pour l'année. En novembre, la directrice
+  découvre que 15 000 000 sont déjà dépensés. Personne n'a triché : chaque facture était justifiée. Mais
+  personne ne regardait le total.
+
+  Un budget répond à trois questions, toute l'année : combien avions-nous prévu, combien avons-nous dépensé,
+  et est-ce normal à cette date ? Dans Odoo, c'est une fonction de la version **Enterprise**, activée par le
+  réglage **Gestion du budget**.
+  ## Le mécanisme : le budget lit l'analytique, pas les comptes
+  C'est le point qui surprend. Un budget Odoo ne surveille pas le compte `624100`. Il surveille un **compte
+  analytique**, par exemple « Entretien des bâtiments ».
+
+  La conséquence est directe : une facture sans distribution analytique **n'existe pas** pour le budget. Avant
+  de parler budget, relisez le chapitre « Comptabilité analytique : rentabilité par équipement, par zone ou
+  par commercial ». Sans imputation fiable, vous suivrez un budget toujours vide, donc toujours rassurant.
+
+  Chaque ligne affiche quatre valeurs :
+  - **Budgeté** : ce qui est prévu ;
+  - **Réalisé** : ce qui est comptabilisé ;
+  - **Engagé** : le réalisé, plus les commandes d'achat confirmées (avec l'application Achats) ;
+  - **Théorique** : ce qui serait normal aujourd'hui, au prorata des jours écoulés.
+  ## Préparer le terrain avec le client
+  Réunissez trois décisions avant de créer quoi que ce soit.
+  1. **Quels axes ?** Un budget par service, par bâtiment ou par projet. Un seul axe pour commencer.
+  2. **Quel niveau de détail ?** Dix lignes suivies valent mieux que soixante lignes ignorées.
+  3. **Qui répond de chaque ligne ?** Un budget sans responsable est une statistique.
+
+  Vérifiez ensuite que chaque compte analytique existe et que les achats s'y imputent, de préférence
+  automatiquement avec les modèles de répartition.
+  ## Créer un budget pas à pas
+  1. *Comptabilité › Comptabilité › Transactions › Budget analytique*. Le menu est visible pour
+     l'administrateur de la comptabilité.
+  2. **Nouveau** : nommez-le « Fonctionnement 2027 » et fixez la **Période**.
+  3. Choisissez le **Type de budget** : *Dépense*, *Revenu* ou *Les deux*.
+  4. Ajoutez une ligne par compte analytique, avec son montant **Budgeté**.
+  5. Relisez avec le responsable, puis cliquez sur **Ouvrir**.
+
+  Pour un suivi mensuel ou trimestriel, l'action **Générer** crée une série de budgets découpés par mois,
+  trimestre ou année. Ils arrivent **vides** : il reste à saisir les montants. C'est l'occasion d'être
+  réaliste, car l'entretien d'une école se concentre pendant les vacances.
+  ## Ce qui compte et ce qui ne compte pas
+  Sur une ligne de type *Dépense*, voici le comportement vérifié :
+  - une facture fournisseur **comptabilisée** compte pour son montant hors taxes ;
+  - une facture en **brouillon** ne compte pas ;
+  - une facture **sans analytique** ne compte pas ;
+  - une facture datée **hors de la période** ne compte pas ;
+  - un **avoir** fournisseur réduit le réalisé ;
+  - une **vente** ne modifie pas un budget de dépense.
+
+  Avec *Les deux*, Odoo compense recettes et dépenses. C'est pratique pour un projet, mais trompeur pour un
+  service : une recette exceptionnelle y masque un dépassement.
+  ## Exemple chiffré : lire un écart à mi-année
+  Ligne « Entretien des bâtiments » : 12 000 000 FCFA pour 2027. Au 30 juin, le réalisé est de 7 500 000 et
+  l'engagé de 9 000 000.
+  - **Théorique** : 181 jours sur 365, soit 12 000 000 x 181 / 365 = 5 950 685 FCFA.
+  - **Écart au théorique** : 7 500 000 - 5 950 685 = 1 549 315 FCFA de plus que le rythme prévu.
+  - **Encore disponible** : 12 000 000 - 9 000 000 = 3 000 000 FCFA, et non 4 500 000.
+
+  Trois lectures, trois réponses. Le réalisé dit « 62,5 % consommés ». Le théorique dit « trop vite ».
+  L'engagé dit « il reste vraiment 3 000 000 pour six mois ». C'est cette dernière phrase que la directrice
+  doit entendre.
+
+  Avant d'alerter, posez une question : la dépense est-elle saisonnière ? Le théorique suppose un rythme
+  régulier. Si la peinture se fait chaque année en avril, l'avance est normale.
+  ## Engagé : voir la dépense avant la facture
+  Quand les applications Budget et Achats sont liées, la commande compte dès sa **confirmation**. Une demande
+  de prix ne compte pas. Une commande confirmée de 4 000 000 donne 4 000 000 d'engagé et 0 de réalisé. À la
+  facture, les deux valent 4 000 000 : rien n'est compté deux fois.
+
+  Si une commande dépasse le budget, Odoo la signale en rouge. Il **ne la bloque pas**. Si le client veut un
+  vrai barrage, il faut une règle d'approbation des achats, qui est un autre sujet. Dites-le avant la
+  signature du projet : beaucoup de clients pensent acheter un verrou.
+  ## Réviser sans effacer l'histoire
+  En mars, le conseil ajoute 2 000 000 à l'entretien. Ne modifiez pas le chiffre d'origine en cachette.
+  1. Ouvrez le budget et cliquez sur **Réviser**. Odoo crée une copie, marquée « REV » avec la date.
+  2. Corrigez le montant et notez la décision dans la discussion.
+  3. Cliquez sur **Ouvrir** : l'ancien budget passe à l'état **Révisé**.
+
+  Vous gardez les deux versions. En fin d'année, on peut distinguer l'écart de gestion de l'écart de
+  prévision.
+  ## Le rituel mensuel des écarts
+  Le rapport se trouve dans *Comptabilité › Analyse › Gestion › Rapport de budget*. Installez un rendez-vous
+  de trente minutes, une fois les factures du mois saisies.
+  1. Triez les lignes par écart, du plus grand au plus petit.
+  2. Pour les trois premières, ouvrez les écritures et cherchez la cause.
+  3. Classez : **erreur d'imputation**, **décalage de date**, ou **vraie dérive**.
+  4. Écrivez une décision et un responsable.
+
+  Les deux premières causes se corrigent dans Odoo. Seule la troisième se traite avec le responsable du
+  service.
+  ## À vous de jouer
+  Un client s'étonne : son budget « Transport scolaire » affiche 0 de réalisé en mai. Il a pourtant payé
+  quatre factures de carburant. Citez deux causes et l'ordre de contrôle.
+
+  La correction : ouvrez une des factures. D'abord, la ligne porte-t-elle le compte analytique « Transport
+  scolaire » ? C'est la cause la plus fréquente. Ensuite, la date comptable est-elle dans la période du
+  budget, et la facture est-elle comptabilisée ? Corrigez l'imputation, puis créez un modèle de répartition
+  pour que l'erreur ne revienne pas.
+  ## Bonne pratique : deux mois d'analytique avant le premier budget
+  Faites imputer les achats pendant deux mois, contrôlez, puis ouvrez le budget. La raison : si 30 % des
+  factures n'ont pas d'analytique, tous les écarts seront faux et le client perdra confiance dès la première
+  réunion.
+  ## Erreur à éviter : piloter sur le réalisé seul
+  Le réalisé de juin paraît sage, alors qu'une commande de 6 000 000 est déjà signée. Symptôme : le budget «
+  explose » en un jour, à l'arrivée de la facture. Correctif : affichez la colonne **Engagé** et faites passer
+  les achats importants par des commandes.
+  ## Au client : comment lui expliquer
+  « Pensez à une enveloppe par service. Odoo vous montre ce qui est sorti, ce qui est déjà promis à un
+  fournisseur, et ce qui devrait être sorti à cette date. Il vous prévient quand vous allez trop vite. La
+  décision de dire non reste la vôtre. »
+  ## À retenir
+  - Un budget Odoo suit des comptes analytiques : sans imputation, il reste vide.
+  - Seules les pièces comptabilisées, dans la période, entrent dans le réalisé.
+  - L'engagé ajoute les commandes confirmées et montre ce qui reste vraiment.
+  - Le théorique suppose un rythme régulier : pensez aux saisons.
+  - Le dépassement est signalé, jamais bloqué.
+  - Révisez un budget au lieu de réécrire son montant.
+questions:
+  - id: q1
+    enonce: "Une facture de 800 000 FCFA est comptabilisée, mais le budget n'a pas bougé. Que contrôlez-vous d'abord ?"
+    choix:
+      - "Le paiement de la facture"
+      - "Le taux de TVA"
+      - "La distribution analytique de la ligne"
+      - "Le nom du fournisseur"
+    reponse: 2
+    explication: "Le budget lit les comptes analytiques. Une ligne sans imputation lui est invisible."
+  - id: q2
+    enonce: "Budget 12 000 000, réalisé 7 500 000, engagé 9 000 000. Combien peut-on encore commander ?"
+    choix:
+      - "4 500 000 FCFA"
+      - "3 000 000 FCFA"
+      - "1 500 000 FCFA"
+      - "12 000 000 FCFA"
+    reponse: 1
+    explication: "L'engagé contient déjà le réalisé et les commandes confirmées : 12 000 000 - 9 000 000."
+  - id: q3
+    enonce: "Le client veut qu'Odoo empêche toute commande au-delà du budget. Que lui répondez-vous ?"
+    choix:
+      - "C'est le comportement normal du budget"
+      - "Il suffit de cliquer sur Terminé"
+      - "Il faut passer le budget en « Les deux »"
+      - "Le budget alerte seulement ; un blocage demande une règle d'approbation des achats"
+    reponse: 3
+    explication: "Odoo signale le dépassement sur la commande sans la bloquer. L'attente doit être clarifiée tôt."
+  - id: q4
+    enonce: "Le conseil augmente une enveloppe en cours d'année. Quelle est la bonne méthode ?"
+    choix:
+      - "Réviser le budget, pour garder l'ancienne version"
+      - "Supprimer le budget et le recréer"
+      - "Modifier les factures passées"
+      - "Attendre l'année suivante"
+    reponse: 0
+    explication: "La révision crée une nouvelle version et conserve l'ancienne, ce qui permet d'expliquer les écarts."
+  - id: q5
+    enonce: "En avril, une ligne dépasse nettement le théorique. La peinture de l'école se fait toujours en avril. Que concluez-vous ?"
+    choix:
+      - "Il faut bloquer les achats"
+      - "Le rapport est faux"
+      - "L'avance peut être normale : le théorique suppose un rythme régulier"
+      - "Le budget est mal ouvert"
+    reponse: 2
+    explication: "Le théorique est un simple prorata des jours. Il ignore les saisons."

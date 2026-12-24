@@ -1,0 +1,198 @@
+id: assurance-23
+module: assurance
+niveau: avance
+cible: RSI
+ordre: 23
+titre: "Mesurer la santé d'un assureur : sinistralité, impayés, délais, résiliations"
+duree_minutes: 35
+xp: 50
+lab: assurance-int-3
+contenu: |
+  ## Le besoin : quatre chiffres et une décision
+  Le comité d'Assurances Fromager se réunit demain. Le directeur commercial annonce une année record : un
+  milliard de primes. Le directeur technique est inquiet pour l'automobile. Le directeur financier regarde la
+  trésorerie. Le service client parle des départs.
+
+  Chacun a son chiffre, son tableur et sa définition. On vous demande « un tableau de bord dans Odoo ».
+
+  Odoo n'a pas d'indicateur d'assurance prêt à l'emploi. Votre premier travail n'est donc pas un graphique.
+  C'est une page de définitions, signée, qui rend les chiffres comparables d'un mois à l'autre.
+  ## Indicateur 1 : la sinistralité
+  La sinistralité, ou ratio sinistres sur primes, répond à une question simple : sur 100 FCFA de primes
+  gagnées, combien vont aux sinistres ?
+
+  La formule retenue : **sinistres survenus ÷ primes acquises**, sur la même période.
+  - Les sinistres survenus additionnent les montants **réglés** et les **provisions** des dossiers encore
+    ouverts.
+  - Les primes **acquises** correspondent au temps de couverture déjà écoulé, et non aux primes émises ou
+    encaissées.
+  Le chapitre « Primes acquises et non acquises : le bon résultat à la clôture » explique ce calcul. Les
+  règles comptables exactes sont à valider avec l'expert-comptable.
+  ## Exemple chiffré : le même portefeuille, deux conclusions
+  Primes émises : 1 000 000 000 FCFA. Primes acquises : 800 000 000. Sinistres réglés : 420 000 000.
+  Provisions : 140 000 000.
+  - Calcul pressé : 420 ÷ 1 000 = **42 %**. L'année paraît excellente.
+  - Calcul convenu : (420 + 140) ÷ 800 = 560 ÷ 800 = **70 %**.
+  Les frais de l'entreprise représentent 240 000 000 FCFA, soit 30 % des primes acquises. Ajoutés aux 70 %,
+  ils donnent 100 % : l'activité ne gagne rien avant les placements. Avec le premier calcul, le comité aurait
+  peut-être voté une baisse des tarifs.
+
+  Les deux erreurs vont dans le même sens. Oublier les provisions diminue les sinistres, prendre les primes
+  émises gonfle le dénominateur.
+  ## Découper pour trouver la cause, avec prudence
+  Un total cache toujours une branche malade. Voici le détail :
+  - automobile : 425 sur 500 millions acquis, soit **85 %** ;
+  - santé : 110 sur 200, soit **55 %** ;
+  - habitation : 25 sur 100, soit **25 %**.
+  Les sinistres font bien 560 et les primes 800. Le problème est l'automobile. Poussons d'un cran : 8 500
+  contrats, 680 sinistres, donc une **fréquence** de 8 % et un **coût moyen** de 625 000 FCFA.
+
+  Une fréquence élevée appelle de la prévention ou une sélection. Un coût moyen élevé appelle une franchise,
+  un contrôle des devis ou un réseau de garages. Le même ratio, deux décisions opposées.
+
+  L'habitation affiche 25 %. Un seul incendie de 60 000 000 FCFA la ferait passer à 85 %. Sur une petite
+  branche, le chiffre d'une année ne prouve rien : montrez trois à cinq ans, et signalez les sinistres
+  exceptionnels à part.
+
+  La provision est une estimation humaine. Si un gestionnaire la sous-évalue, la sinistralité s'améliore sans
+  que rien n'aille mieux. Suivez donc un contrôle : la somme finalement payée, comparée à la première
+  provision. Si l'écart penche toujours du même côté, la méthode est à revoir.
+  ## Indicateur 2 : les impayés
+  Définition : primes échues et non encaissées ÷ primes échues, à une date fixe. Exemple : 300 000 000 FCFA
+  échus, 264 000 000 encaissés, donc 36 ÷ 300 = **12 %**.
+
+  Ajoutez toujours l'ancienneté : moins de 30 jours, 30 à 60, plus de 60. Un impayé de dix jours est souvent
+  un oubli. Un impayé de trois mois pose une autre question : ce client se croit-il encore couvert ?
+
+  C'est pourquoi l'indicateur a un jumeau : le nombre de contrats affichés « en vigueur » avec une prime
+  impayée. Il doit être suivi un par un, jamais en moyenne. Le chapitre « Primes impayées : relancer,
+  suspendre, résilier sans se tromper » détaille le traitement.
+  ## Indicateurs 3 et 4 : les délais de règlement et les résiliations
+  Deux mesures se complètent :
+  - la **médiane** du délai entre le dossier complet et le paiement ;
+  - la **part des dossiers réglés dans le délai promis**.
+  Sur 200 dossiers, la médiane est de 18 jours et la moyenne de 34. L'écart révèle quelques dossiers très
+  longs. Sur ces 200, 176 sont réglés en moins de 30 jours, soit **88 %**.
+
+  La moyenne seule ne décrit ici personne : la plupart attendent moins, quelques-uns beaucoup plus. Demandez
+  la liste des 24 dossiers hors délai, avec la cause : pièce manquante, expert, validation interne. Attention
+  aussi au piège classique : ne compter que les dossiers réglés fait disparaître ceux qui attendent encore.
+
+  Pour les résiliations, la définition est : contrats résiliés dans l'année ÷ contrats présents au début. Avec
+  8 500 contrats et 1 020 départs, le taux est de **12 %**.
+
+  Le motif compte plus que le taux :
+  - impayé : 510, soit la moitié ;
+  - prix : 306, soit 30 % ;
+  - autres motifs : 204, soit 20 %.
+  La moitié des « départs » n'est donc pas une question de tarif. C'est un problème d'encaissement, que l'on
+  retrouve dans l'indicateur 2. Le motif doit être une **liste** courte et obligatoire dans l'outil. Avec un
+  texte libre, ce découpage est impossible.
+  ## La fiche de définition : extrait à adapter
+  « **Indicateur** : sinistralité automobile.
+
+  **Question** : le tarif couvre-t-il les sinistres ?
+
+  **Formule** : (réglé + provisions au dernier jour) ÷ primes acquises, par année de survenance.
+
+  **Exclusions** : frais de gestion, recours encaissés, montrés à part.
+
+  **Source** : module sinistres, module contrats. **Extraction** : le 5 du mois.
+
+  **Responsable** : directeur technique. **Seuils** : attention à 70 %, alerte à 80 %.
+
+  **Décision déclenchée** : au-dessus de 80 % deux trimestres de suite, revue du tarif et de la franchise.
+
+  **Limites connues** : provisions estimées, dossiers déclarés tard. »
+
+  Les seuils sont un exemple : votre comité fixe les siens. Sans la ligne « décision déclenchée », supprimez
+  l'indicateur.
+  ## Rédiger la note au comité : extrait
+  « **Constat** : la sinistralité est de 70 %, dont 85 % en automobile. La fréquence est de 8 %, le coût moyen
+  de 625 000 FCFA.
+
+  **Cause probable** : le coût moyen. Il augmente alors que la fréquence est stable. À confirmer sur les devis
+  de garage du dernier trimestre.
+
+  **Proposition** : contrôler tout devis au-dessus de 800 000 FCFA pendant trois mois. Coût estimé : une
+  demi-journée par semaine.
+
+  **Mesure du résultat** : coût moyen, à relire le 5 avril.
+
+  **Ce que nous ne savons pas** : 38 dossiers ouverts n'ont pas encore de provision. »
+
+  Une bonne note finit par ses limites. Le comité décide mieux quand il sait ce qui manque.
+  ## À vous de jouer
+  Une petite branche affiche : primes émises 90 000 000 FCFA, primes acquises 60 000 000, sinistres réglés 21
+  000 000, provisions 18 000 000. Le commercial annonce une sinistralité de 23 %. Quel est le bon chiffre, et
+  quelle phrase écrivez-vous au comité ?
+
+  La correction : (21 + 18) ÷ 60 = 39 ÷ 60 = **65 %**. Une phrase possible : « Le chiffre de 23 % compare des
+  paiements partiels à des primes qui couvrent aussi l'an prochain ; selon notre définition signée, la
+  sinistralité est de 65 %, à lire avec prudence sur un volume aussi faible. » Restez factuel : la définition
+  tranche, pas la personne.
+  ## Bonne pratique : photographier les chiffres à la clôture
+  Enregistrez les valeurs à la date d'extraction, avec les provisions du jour. La raison : une provision
+  change chaque semaine. Sans photo, le rapport de mars recalculé en juin donne un autre résultat, et le
+  comité perd confiance dans tout le tableau.
+  ## Erreur à éviter : récompenser un indicateur isolé
+  La direction fixe une prime sur le délai de règlement. Symptôme : le délai baisse, les rejets et les
+  réclamations montent, car les dossiers difficiles sont fermés trop vite. Correctif : associez chaque
+  indicateur à son contrepoids. Le délai se lit avec le taux de rejet contesté, la sinistralité avec les
+  résiliations.
+  ## Au client : comment lui expliquer
+  À la direction, dites : « Quatre indicateurs suffisent : ce que coûtent les sinistres, ce qui n'est pas
+  payé, le temps que nos clients attendent, et ceux qui nous quittent. Chacun a une définition signée, un
+  responsable et une décision prévue. »
+  ## À retenir
+  - La sinistralité divise les sinistres survenus, provisions comprises, par les primes acquises.
+  - On découpe par branche, puis par fréquence et coût moyen, avant de décider.
+  - Le délai se lit avec une médiane et une part tenue, sans oublier les dossiers ouverts.
+  - Le motif de résiliation est une liste obligatoire.
+  - Un indicateur sans responsable ni décision se supprime.
+questions:
+  - id: q1
+    enonce: "Primes émises 1 000 millions, acquises 800, réglés 420, provisions 140. Quelle sinistralité annoncez-vous ?"
+    choix:
+      - "42 %"
+      - "56 %"
+      - "70 %"
+      - "52,5 %"
+    reponse: 2
+    explication: "(420 + 140) ÷ 800 = 70 %. Les provisions comptent, et le dénominateur est la prime acquise."
+  - id: q2
+    enonce: "La fréquence des accidents est stable et le coût moyen monte. Quelle piste étudier d'abord ?"
+    choix:
+      - "Le contrôle des devis et la franchise"
+      - "Une campagne de prévention"
+      - "Le refus de nouveaux clients"
+      - "Une baisse du tarif"
+    reponse: 0
+    explication: "Il n'y a pas plus d'accidents, chacun coûte plus cher. L'action doit porter sur le coût, pas sur la fréquence."
+  - id: q3
+    enonce: "La moyenne des délais est de 34 jours, la médiane de 18. Que faut-il en comprendre ?"
+    choix:
+      - "La moitié des clients attend 34 jours"
+      - "Le calcul est faux"
+      - "Le délai s'améliore"
+      - "Quelques dossiers très longs tirent la moyenne vers le haut"
+    reponse: 3
+    explication: "La médiane décrit le dossier du milieu. L'écart invite à lire la liste des dossiers hors délai."
+  - id: q4
+    enonce: "La moitié des résiliations a pour motif l'impayé. Quelle action est la plus logique ?"
+    choix:
+      - "Baisser tous les tarifs"
+      - "Revoir les moyens de paiement et les relances"
+      - "Recruter des commerciaux"
+      - "Supprimer le motif de la liste"
+    reponse: 1
+    explication: "Ces clients ne partent pas pour le prix. Le problème est l'encaissement, déjà visible dans l'indicateur des impayés."
+  - id: q5
+    enonce: "Le rapport de mars, recalculé en juin, donne un autre ratio. Quelle mesure prenez-vous ?"
+    choix:
+      - "Interdire de changer les provisions"
+      - "Ne plus publier en mars"
+      - "Enregistrer une photo des valeurs à chaque date d'extraction"
+      - "Arrondir les résultats"
+    reponse: 2
+    explication: "Les provisions évoluent, c'est normal. Seule une photo datée permet de retrouver le chiffre présenté au comité."

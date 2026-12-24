@@ -1,6 +1,7 @@
 id: debogage-03
 module: debogage
 niveau: avance
+cible: Conf
 ordre: 3
 titre: 'Mises en situation : accès, vues et lenteurs'
 duree_minutes: 20

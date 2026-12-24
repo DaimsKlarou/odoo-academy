@@ -1,0 +1,30 @@
+id: logistique-deb-1
+module: logistique
+niveau: debutant
+cible: Stg
+titre: Une matinée au quai
+xp: 300
+odoo_modules: [l10n_ci, sale_management, stock_delivery]
+versions: [19]
+
+ticket:
+  client: Comptoir Ménager de Williamsville
+  commune: Adjamé
+  interlocuteur: Mme Affoué Brou, responsable du quai
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Je suis en réunion toute la matinée, vous tenez le quai. Voici ce qui vous attend dans Odoo :
+    - Le car de Korhogo part le premier. Le Grossiste du Poro a une commande complète de 30 cartons de savon : faites-la partir et notez le numéro du bordereau de car, KHG-0812. Le client le demande toujours.
+    - La Clinique des Cocotiers doit recevoir ses 35 bidons de javel ce matin, elle n'en a plus. Il y a 40 bidons au dépôt, mais ils sont en partie promis à la Cantine du Banco. J'ai appelé la Cantine : elle accepte d'attendre la prochaine arrivée. Sa commande reste valable, ne l'annulez pas.
+    - Le camion de la Savonnerie du Sud est là. Le bon annonce 120 cartons de lessive. J'en ai compté 112 avec le chauffeur, et j'ai recompté. Les cartons manquants arriveront avec le prochain camion.
+    - Le Lycée Les Palmiers attend 25 balais. Odoo en annonce 25, mais il n'y en a que 18 dans le rayon, nous avons cherché partout. Le lycée veut les 18 aujourd'hui et le reste dès que possible.
+    Pour la lessive et pour les balais, laissez une trace écrite de l'écart sur le document concerné, avec les chiffres : je la lirai à midi. Ne corrigez pas le stock vous-même, je ferai recompter le rayon.
+
+objectifs:
+  - Expédier la commande du Grossiste du Poro et noter le numéro du bordereau
+  - Donner la javel à la Clinique des Cocotiers et la livrer, sans annuler la Cantine du Banco
+  - Recevoir la lessive réellement comptée et garder le reste attendu
+  - Livrer les balais trouvés au Lycée Les Palmiers et garder le reste à livrer
+  - Signaler les deux écarts par écrit sur les documents, sans corriger le stock

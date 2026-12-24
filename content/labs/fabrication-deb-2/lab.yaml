@@ -1,0 +1,30 @@
+id: fabrication-deb-2
+module: fabrication
+niveau: debutant
+cible: Stg
+titre: Déclarer une journée d'atelier, avec de la casse et une panne
+xp: 300
+odoo_modules: [l10n_ci, mrp, mrp_workorder, maintenance, mrp_maintenance]
+versions: [19]
+
+ticket:
+  client: Pavés et Briques d'Anyama
+  commune: Anyama
+  interlocuteur: Mme Rosine Achi, responsable d'atelier
+  priorite: P2
+  sla_minutes: 45
+  message: |
+    Bonjour,
+    Voici la feuille d'atelier du 9 décembre 2026. Rien n'a encore été saisi, merci de mettre Odoo à jour. Les trois ordres de fabrication existent déjà ; leur source est notée entre guillemets.
+    - « Équipe du matin » : les 500 parpaings prévus sont sortis bons. Nous avons utilisé 21 sacs de ciment au lieu de 20 ; le sable est conforme. Le moulage a duré 130 minutes.
+    - Après le comptage, 12 de ces parpaings se sont cassés au rangement. Ils sont perdus. Je veux retrouver cette casse sur l'ordre qui les a produits.
+    - « Chantier de l'école » : 260 bordures faites sur 400, avec les consommations normales. L'équipe fera le reste demain.
+    - À 14 h, la courroie de la presse n° 2 a cassé. Personne ne doit pouvoir lancer du travail sur ce poste avant la réparation, et le bilan du mois devra montrer que c'est une panne de machine. Le mécanicien attend aussi une demande d'intervention sur la presse vibrante n° 2, qui figure déjà parmi les équipements.
+    - « Équipe de l'après-midi » : les 300 pavés attendront la réparation. Ne les déclarez pas et n'annulez rien.
+
+objectifs:
+  - Déclarer les 500 parpaings, avec le ciment réellement consommé et la durée réelle du moulage
+  - Déclarer la casse de 12 parpaings sur l'ordre qui les a produits
+  - Déclarer 260 bordures et garder les 140 restantes à produire
+  - Signaler l'arrêt du poste de la presse n° 2 avec le bon motif
+  - Transmettre une demande de réparation pour la presse vibrante n° 2

@@ -1,0 +1,168 @@
+id: logistique-09
+module: logistique
+niveau: intermediaire
+cible: Conf
+ordre: 9
+titre: "Rappeler un lot quand on est distributeur"
+duree_minutes: 30
+xp: 45
+lab: logistique-int-2
+contenu: |
+  ## Le besoin : le fournisseur appelle un vendredi à 16 h
+  Le Comptoir des Conserves de Vridi distribue du concentré de tomate à des supérettes et à des cantines. Le
+  fournisseur écrit : « Lot T-2208, défaut de sertissage. Bloquez la vente et récupérez les boîtes. » Le
+  camion du soir est déjà chargé.
+
+  Un fabricant cherche quels produits contiennent une matière. Un **distributeur** n'a rien transformé : son
+  lot est le même du début à la fin. Sa difficulté est ailleurs. La marchandise est dispersée dans plusieurs
+  dépôts, elle est réservée pour demain, et surtout elle est chez des clients qui la revendent.
+
+  On vous demande quatre réponses, dans cet ordre : où est ce lot, comment l'empêcher de partir, qui l'a reçu,
+  et combien de boîtes manquent encore.
+  ## Le mécanisme : ce que le lot permet, et ce qu'il ne permet pas
+  Un article suivi **Par lots** oblige à indiquer le lot sur chaque réception et chaque livraison. Odoo relie
+  alors le lot à tous ses mouvements. C'est la base de tout rappel.
+
+  Trois limites à dire au client dès le départ :
+  - la trace commence le jour où le suivi est activé ; les livraisons plus anciennes n'ont pas de lot ;
+  - Odoo sait quel lot a été **saisi**, pas quel carton a été chargé ; un magasinier qui valide le lot proposé
+    sans regarder l'étiquette fausse la trace ;
+  - la trace s'arrête à votre client direct. La supérette sait à qui elle a vendu, pas vous.
+  ## Première urgence : arrêter les départs
+  Avant toute analyse, on empêche le lot de sortir. Odoo n'a pas, en standard, de bouton « bloquer ce lot ».
+  La bonne méthode est de le changer d'emplacement.
+  1. Créez un emplacement **Quarantaine**, de type interne, rattaché à l'entrepôt et **non** au Stock.
+     L'administrateur de l'inventaire le fait en une minute ; mieux, il existe déjà.
+  2. Ouvrez **Inventaire › Produits › Lots / Numéros de série**, cherchez T-2208 et affichez ses emplacements.
+  3. Déplacez tout le lot vers la Quarantaine, dans chaque entrepôt, par un transfert interne. Odoo ne propose
+     que la quantité **non réservée** : corrigez la ligne pour y mettre tout le lot. L'administrateur de
+     l'inventaire peut aussi utiliser **Relocaliser**, un bouton refusé au simple utilisateur.
+  4. Rouvrez les livraisons du lendemain qui avaient réservé ce lot. Odoo libère la réservation et prend un
+     autre lot s'il en reste ; sinon, le bon repasse en attente. Lisez le lot affiché avant de laisser partir
+     le camion.
+  Pourquoi hors du Stock ? Les livraisons réservent dans le Stock **et tous ses sous-emplacements**. Une
+  quarantaine rangée sous le Stock serait encore proposée aux clients.
+  ## Deuxième étape : qui l'a reçu
+  Sur la fiche du lot, le bouton des transferts liste les livraisons qui le contiennent. Le bouton
+  **Traçabilité** déroule chaque mouvement, de la réception aux clients.
+
+  Ne vous contentez pas des noms. Pour chaque client, il faut une **quantité**. Dans **Inventaire › Analyse ›
+  Historique des mouvements**, filtrez sur le lot et le statut Terminé, puis regroupez par transfert. Déduisez
+  les retours déjà faits.
+
+  Vérifiez aussi trois cas oubliés : la boutique qui se sert par transfert interne, l'échantillon donné par un
+  commercial, et le bon parti ce matin mais pas encore validé.
+  ## Exemple chiffré : le bilan matière du rappel
+  Le fournisseur a livré 1 200 boîtes du lot T-2208. Vous devez retrouver les 1 200, sans exception.
+  - Dépôt de Vridi : 330 ; boutique de Marcory : 60 ; soit 390 boîtes à isoler.
+  - Livré aux clients : 840 ; déjà revenu : 30 ; reste chez eux 840 - 30 = 810.
+  - Contrôle : 390 + 810 = 1 200. Le compte est bon.
+  Une semaine plus tard, les clients ont rendu 650 boîtes. Le taux de récupération est de 650 ÷ 810 = 80,2 %.
+  Il manque 160 boîtes, déjà vendues au public. Ce chiffre doit partir au fournisseur : lui seul, avec
+  l'autorité compétente, décide s'il faut prévenir les consommateurs.
+
+  Si le contrôle ne tombe pas juste, arrêtez-vous. Une différence de 24 boîtes est un client que personne n'a
+  appelé.
+  ## Troisième étape : prévenir, avec une preuve
+  Écrivez à chaque client concerné depuis le fil de discussion de **sa** livraison. Le message part, et la
+  trace reste attachée au bon document : date, destinataire, contenu. Donnez quatre informations : le numéro
+  du lot, la quantité livrée, ce qu'il faut faire des boîtes et le nom de la personne à appeler.
+
+  Écrivez aux clients concernés, et à eux seuls. Un message envoyé à tout le fichier affole ceux qui n'ont
+  rien et noie ceux qui doivent agir.
+
+  Le contenu du message, le délai et l'obligation de prévenir une autorité dépendent du produit. **À valider
+  avec le juriste** et le fournisseur, avant le premier vrai rappel.
+  ## Quatrième étape : faire revenir la marchandise
+  1. Ouvrez la livraison du client et cliquez sur **Retour**. Saisissez la quantité réellement rendue.
+  2. Sur le transfert créé, changez l'**emplacement de destination** : Quarantaine, et non Stock. C'est le
+     geste que tout le monde oublie.
+  3. Contrôlez que la ligne porte bien le lot T-2208, puis validez.
+  4. La quantité livrée baisse sur la commande de vente. La comptabilité établit l'avoir à partir de là.
+  Quand tout est réuni, faites le **Retour** sur la réception d'origine, avec la Quarantaine comme emplacement
+  d'origine, et **relisez le lot** : par défaut, Odoo puise dans le Stock et propose un lot sain. La commande
+  d'achat affiche la quantité vraiment gardée : c'est la pièce de votre réclamation. Ne détruisez rien sans
+  accord écrit du fournisseur, car sans marchandise ni constat il peut refuser l'avoir.
+  ## Qui décide quoi
+  - Le **magasinier** isole, compte et reçoit les retours. Le droit Inventaire / Utilisateur lui suffit pour
+    les transferts.
+  - L'**administrateur de l'inventaire** crée l'emplacement et lit l'historique complet.
+  - Le **commercial** appelle ses clients, avec la liste des quantités sous les yeux.
+  - La **direction** décide du message, du remboursement et de la reprise des ventes.
+  Écrivez ces quatre noms sur une page, avec un remplaçant pour chacun. Un rappel tombe rarement un mardi
+  matin.
+  ## À vous de jouer
+  Un autre lot, H-310, est rappelé. Reçu : 500 bidons. En dépôt : 120, dont 40 réservés pour demain. Livré :
+  370 à trois clients. Un client en a déjà rendu 15, remis en rayon. Combien de bidons isoler, combien
+  réclamer aux clients, et le compte est-il bon ?
+
+  La correction : les 120 bidons du dépôt sont **tous** à isoler, réservés ou non, et les 15 rendus sont déjà
+  dedans. Chez les clients : 370 - 15 = 355. Total : 120 + 355 = 475. Il manque **25 bidons**. On cherche
+  avant d'appeler : un transfert vers la boutique, un rebut, un échantillon ou un bon non validé. Ici,
+  l'historique montre 25 bidons envoyés à la boutique : 120 + 25 + 355 = 500.
+  ## Bonne pratique : un exercice à blanc par an
+  Choisissez un lot au hasard et chronométrez l'équipe : bilan matière complet, liste des clients avec
+  quantités, sans rien envoyer. La raison : l'exercice révèle les lots saisis au hasard et les fiches clients
+  sans adresse électronique. Visez une demi-journée la première fois, une heure ensuite.
+  ## Erreur à éviter : remettre les retours en rayon
+  Le retour d'un client propose le Stock comme destination. Si personne ne la change, les boîtes défectueuses
+  redeviennent disponibles. Symptôme : deux jours après le rappel, une livraison neuve part avec le lot
+  T-2208. Correctif immédiat : déplacer le lot en Quarantaine et rappeler ce client. Correctif durable : un
+  seul poste reçoit les retours d'un rappel, avec la destination écrite sur sa procédure.
+  ## Au client : comment lui expliquer
+  « Le jour d'un rappel, vous saurez en une heure combien de boîtes sont chez vous, combien sont chez vos
+  clients et lesquels appeler. À une condition : que chaque carton soit reçu et livré avec son vrai numéro de
+  lot. L'outil ne devine pas, il se souvient. »
+  ## À retenir
+  - Un distributeur suit le même lot partout ; sa difficulté est la dispersion.
+  - On arrête les départs d'abord, on analyse ensuite.
+  - La quarantaine se place hors du Stock, sinon le lot reste réservable.
+  - Le bilan matière doit retrouver chaque pièce reçue : isolé + chez les clients = reçu.
+  - Un retour de rappel va en Quarantaine, jamais en rayon.
+  - Obligations et messages officiels : à valider avec le juriste.
+questions:
+  - id: q1
+    enonce: "Un emplacement « Quarantaine » a été créé sous « Stock ». Quel est le risque ?"
+    choix:
+      - "Aucun, son nom suffit"
+      - "Le lot ne sera plus visible"
+      - "Le lot pourra encore être réservé pour une livraison"
+      - "Le fournisseur ne pourra plus être remboursé"
+    reponse: 2
+    explication: "Les livraisons réservent dans le Stock et ses sous-emplacements. La quarantaine doit être à côté, pas dessous."
+  - id: q2
+    enonce: "Reçu 1 200 boîtes ; 390 en stock ; 840 livrées ; 30 rendues et déjà comptées en stock. Combien en réclamer aux clients ?"
+    choix:
+      - "810"
+      - "840"
+      - "780"
+      - "1 200"
+    reponse: 0
+    explication: "840 - 30 = 810. Contrôle : 390 + 810 = 1 200."
+  - id: q3
+    enonce: "Un client rend 40 boîtes du lot rappelé. Que vérifiez-vous avant de valider le retour ?"
+    choix:
+      - "Le prix de vente"
+      - "La date de la commande"
+      - "Le nom du vendeur"
+      - "L'emplacement de destination : la Quarantaine"
+    reponse: 3
+    explication: "Le retour propose la destination habituelle. Sans changement, le lot défectueux redevient vendable."
+  - id: q4
+    enonce: "À qui envoyer le message de rappel ?"
+    choix:
+      - "À tous les clients, par prudence"
+      - "Aux clients livrés avec ce lot, depuis le fil de leur livraison"
+      - "Au seul plus gros client"
+      - "À personne, le fournisseur s'en charge"
+    reponse: 1
+    explication: "Le message ciblé fait agir ceux qui sont concernés et laisse une preuve sur le bon document."
+  - id: q5
+    enonce: "Votre bilan matière retrouve 475 pièces sur 500. Que faites-vous ?"
+    choix:
+      - "Vous ajustez l'inventaire de 25 pièces"
+      - "Vous lancez le rappel sans rien dire"
+      - "Vous cherchez les 25 : transfert, rebut, échantillon, bon non validé"
+      - "Vous demandez 25 pièces de plus au plus gros client"
+    reponse: 2
+    explication: "Les pièces manquantes sont quelque part. L'ajustement effacerait la piste d'un lot défectueux."

@@ -1,5 +1,6 @@
 module: recrutement
 niveau: debutant
+cible: Jr
 questions:
 - id: t01
   enonce: Quel modèle représente une candidature ?

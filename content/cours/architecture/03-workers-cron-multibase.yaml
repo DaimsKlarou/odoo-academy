@@ -1,6 +1,7 @@
 id: architecture-03
 module: architecture
 niveau: intermediaire
+cible: Exp
 ordre: 3
 titre: "Workers, crons et multi-base"
 duree_minutes: 18

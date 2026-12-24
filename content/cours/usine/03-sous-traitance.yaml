@@ -1,0 +1,155 @@
+id: usine-03
+module: usine
+niveau: debutant
+cible: Jr
+ordre: 3
+titre: "Sous-traitance : faire fabriquer ailleurs sans perdre la marchandise de vue"
+duree_minutes: 25
+xp: 40
+lab: usine-deb-1
+contenu: |
+  ## Le besoin : la marchandise part, revient, et personne ne sait ce qu'elle coûte
+  Uniformes du Dokui coud des blouses d'école. La broderie de l'écusson est faite par un voisin, Broderie
+  Abobo-Gare. On lui porte 200 blouses et 200 écussons. Il rend des blouses brodées et une facture.
+
+  Dans Odoo, le magasinier a sorti 200 blouses par un ajustement d'inventaire. Quinze jours plus tard, il en a
+  ajouté 200 brodées de la même façon. Entre les deux, 840 000 FCFA de tissu cousu avaient disparu des
+  comptes. Et la blouse brodée n'a pas de coût.
+
+  La sous-traitance d'Odoo règle ces deux problèmes : elle suit la marchandise chez le sous-traitant et
+  additionne le coût des composants et celui du service.
+  ## Le mécanisme : un achat qui cache une fabrication
+  Pour vous, la sous-traitance commence par un **bon de commande fournisseur**. En dessous, Odoo fait trois
+  choses :
+  - il prépare un **transfert** des composants vers l'emplacement **Sous-traitance** ;
+  - il crée un **ordre de fabrication** au nom du sous-traitant ;
+  - à la réception, il termine cet ordre : les composants sont consommés, le produit fini entre en stock.
+  La marchandise prêtée reste donc **à vous**. Elle est comptée dans un emplacement à part, tant que le
+  sous-traitant ne vous a pas livré.
+  ## Configuration pas à pas
+  1. *Fabrication › Configuration › Paramètres*, bloc **Opérations** : cochez **Sous-traitance**, puis
+     enregistrez.
+  2. Créez l'article obtenu, « Blouse brodée », avec **Suivre l'inventaire**.
+  3. *Fabrication › Produits › Nomenclatures › Nouveau* : choisissez la blouse brodée.
+  4. Dans **Type de nomenclature**, choisissez **Sous-traitance**, puis indiquez le ou les **sous-traitants**.
+  5. Ajoutez comme composants **ce que vous fournissez** : 1 blouse cousue, 1 écusson.
+  6. Sur la fiche de l'article, onglet **Achats**, ajoutez le sous-traitant avec le prix de son **service** :
+     900 FCFA.
+  7. Laissez cochée l'option **Réapprovisionner les sous-traitants** de l'entrepôt : elle l'est par défaut.
+     C'est elle qui prépare l'envoi des composants.
+  Une nomenclature de sous-traitance n'accepte ni opération ni sous-produit : ce qui se passe chez le voisin
+  n'est pas votre gamme.
+  ## Ce que vous fournissez, ce qu'il fournit
+  La nomenclature ne contient que les composants qui viennent de **chez vous**. Le fil du brodeur, son
+  électricité et son temps sont dans son prix.
+
+  Posez la question clairement au client : « Qu'est-ce que votre camion emporte ? » La réponse est la liste
+  des composants. Si le sous-traitant achète tout lui-même, ce n'est plus de la sous-traitance au sens d'Odoo
+  : c'est un achat ordinaire.
+  ## Le processus au quotidien
+  1. L'acheteur crée une demande de prix de 200 blouses brodées, puis confirme la commande.
+  2. Un bouton de réapprovisionnement apparaît en haut de la commande : il mène au transfert des composants.
+  3. Le magasinier prépare 200 blouses et 200 écussons, puis valide ce transfert quand le camion part.
+  4. La marchandise est maintenant dans l'emplacement **Sous-traitance**, et n'est plus disponible chez vous.
+  5. Au retour, il ouvre la réception, saisit la quantité reçue et valide.
+  6. L'acheteur contrôle la facture du brodeur : 200 × 900 = 180 000 FCFA hors taxes.
+  L'étape 3 est la plus souvent oubliée, car le camion part même si personne ne clique.
+  ## Exemple chiffré : le coût de la blouse brodée
+  Une blouse cousue coûte 4 200 FCFA et un écusson 150 FCFA. Le service coûte 900 FCFA.
+  - Composants : 4 200 + 150 = 4 350 FCFA ;
+  - service : 900 FCFA ;
+  - coût d'une blouse brodée : **5 250 FCFA** ;
+  - pour 200 blouses : 1 050 000 FCFA, dont 870 000 de composants et 180 000 de service.
+  La blouse brodée entre en stock à ce coût quand l'article est en coût moyen. En prix standard, elle garde le
+  coût inscrit sur sa fiche : demandez au comptable quelle méthode il suit.
+  ## Cas particuliers
+  - **Retour partiel** : le brodeur rend 150 blouses. Recevez 150 et gardez un reliquat pour les 50 autres.
+    Leurs composants restent chez lui.
+  - **Pièces perdues** : il en a abîmé 5. Ne les faites pas disparaître par un ajustement silencieux. Notez la
+    perte et demandez au responsable qui la paie.
+  - **Deux sous-traitants** : une seule nomenclature peut porter les deux noms si les composants sont
+    identiques.
+  - **Autre fournisseur** : si vous commandez la blouse à quelqu'un qui n'est pas sur la nomenclature, Odoo
+    traite un achat ordinaire. Aucun composant n'est consommé.
+  ## Vérifier ce qui est chez le sous-traitant
+  Une fois par mois, comparez l'emplacement **Sous-traitance** avec ce que déclare le brodeur.
+  - Un stock **positif** : il détient de la marchandise à vous. C'est normal s'il a des commandes en cours.
+  - Un stock **négatif** : vous avez reçu des produits finis sans avoir enregistré l'envoi des composants.
+    Odoo l'accepte sans vous arrêter.
+  - Un stock positif **sans commande ouverte** : pertes, vols ou envois en trop. Il faut l'appeler.
+  Demandez-lui un relevé signé. Pour une marchandise qui dort chez un tiers, c'est la seule preuve.
+  ## À vous de jouer
+  Une entreprise fait remplir ses bidons chez un voisin. Elle fournit le bidon vide à 350 FCFA et 5 litres de
+  savon à 420 FCFA le litre. Le voisin facture 125 FCFA par bidon et fournit le bouchon. Que mettez-vous dans
+  la nomenclature, et quel est le coût d'un bidon plein ?
+
+  La correction : deux composants, 1 bidon vide et 5 litres de savon. Le bouchon n'y figure pas : il est dans
+  le prix du voisin. Le coût est de 350 + 5 × 420 + 125 = **2 575 FCFA**.
+
+  Allez plus loin : la commande porte sur 80 bidons. Quel transfert attendez-vous ? 80 bidons vides et 400
+  litres de savon. Si vous voyez 5 litres seulement, la quantité de la nomenclature est fausse.
+  ## Bonne pratique : faire valider l'envoi avant le départ du camion
+  Imprimez le bon de transfert et faites-le signer par le chauffeur. La raison : ce papier prouve ce que le
+  sous-traitant a reçu. Le jour où il manque dix blouses, la discussion dure cinq minutes au lieu d'une
+  semaine.
+  ## Erreur à éviter : recevoir sans avoir envoyé
+  Le magasinier valide la réception des 200 blouses, mais le transfert des composants est toujours en attente.
+  Symptôme : l'emplacement Sous-traitance affiche -200 blouses, et votre magasin en montre 200 qui n'y sont
+  plus. Correctif : validez le transfert oublié avec les quantités réellement parties, puis vérifiez que
+  l'emplacement revient à zéro.
+  ## Au client : comment lui expliquer
+  « Quand vous commandez la broderie, Odoo prépare aussi le bon d'envoi des blouses. Elles restent à vous,
+  dans une case "chez le brodeur". Quand il vous livre, la case se vide et la blouse brodée prend son vrai
+  prix : la blouse, l'écusson et la broderie. Vous savez à tout moment ce qui dort chez lui. »
+  ## À retenir
+  - La sous-traitance démarre par un bon de commande fournisseur.
+  - La nomenclature de type **Sous-traitance** liste seulement ce que vous fournissez.
+  - Le prix chez le fournisseur est celui du **service**, pas du produit entier.
+  - Coût du fini = composants consommés + service, pour un article en coût moyen.
+  - Un stock négatif chez le sous-traitant signale un envoi non enregistré.
+questions:
+  - id: q1
+    enonce: "Votre sous-traitant brode des blouses avec son propre fil. Que mettez-vous dans la nomenclature de sous-traitance ?"
+    choix:
+      - "Les blouses, les écussons et le fil"
+      - "Seulement le service de broderie"
+      - "Les blouses et les écussons que vous lui fournissez"
+      - "Rien, puisque le travail est fait ailleurs"
+    reponse: 2
+    explication: "La nomenclature liste ce qui part de chez vous. Le fil est compris dans le prix du service."
+  - id: q2
+    enonce: "Composants 4 350 FCFA, service 900 FCFA, article en coût moyen. À quel coût la blouse brodée entre-t-elle en stock ?"
+    choix:
+      - "5 250 FCFA"
+      - "900 FCFA"
+      - "4 350 FCFA"
+      - "3 450 FCFA"
+    reponse: 0
+    explication: "Odoo additionne les composants consommés et le prix payé au sous-traitant."
+  - id: q3
+    enonce: "L'emplacement Sous-traitance affiche -200 blouses. Que s'est-il passé ?"
+    choix:
+      - "Le sous-traitant a perdu 200 blouses"
+      - "La réception a été validée sans que l'envoi des composants le soit"
+      - "La commande a été annulée"
+      - "Le prix du service est vide"
+    reponse: 1
+    explication: "Odoo a consommé des composants qui n'ont jamais été enregistrés comme partis."
+  - id: q4
+    enonce: "Vous commandez l'article sous-traité à un fournisseur absent de la nomenclature. Que fait Odoo ?"
+    choix:
+      - "Il refuse la commande"
+      - "Il lui envoie les composants"
+      - "Il ajoute ce fournisseur à la nomenclature"
+      - "Il traite un achat ordinaire, sans consommer de composants"
+    reponse: 3
+    explication: "Seuls les partenaires indiqués comme sous-traitants déclenchent la fabrication cachée."
+  - id: q5
+    enonce: "Le brodeur rend 150 blouses sur 200 et promet le reste pour lundi. Que faites-vous ?"
+    choix:
+      - "Vous recevez 200 blouses pour solder la commande"
+      - "Vous attendez lundi pour tout saisir"
+      - "Vous recevez 150 blouses et gardez un reliquat de 50"
+      - "Vous faites un ajustement d'inventaire de 150"
+    reponse: 2
+    explication: "La réception partielle garde la trace des 50 blouses et de leurs composants, toujours chez lui."

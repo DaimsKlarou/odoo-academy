@@ -1,6 +1,7 @@
 id: modules-sur-mesure-01
 module: modules-sur-mesure
 niveau: debutant
+cible: Dev
 ordre: 1
 titre: Anatomie d'un module Odoo
 duree_minutes: 15

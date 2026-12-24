@@ -1,6 +1,7 @@
 id: controleurs-deb-1
 module: controleurs
 niveau: debutant
+cible: Exp
 titre: Recevoir un webhook de paiement signé
 xp: 450
 odoo_modules: [base]

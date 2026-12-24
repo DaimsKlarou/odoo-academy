@@ -1,5 +1,6 @@
 module: modules-sur-mesure
 niveau: debutant
+cible: Dev
 questions:
 - id: t01
   enonce: Quel fichier décrit le nom, la version et les dépendances d'un module ?

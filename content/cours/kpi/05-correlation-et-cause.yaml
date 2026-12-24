@@ -1,0 +1,170 @@
+id: kpi-05
+module: kpi
+niveau: avance
+cible: RSI
+ordre: 5
+titre: "Corrélation n'est pas cause : éviter les fausses conclusions"
+duree_minutes: 35
+xp: 50
+lab: kpi-ava-1
+contenu: |
+  ## Le besoin : la direction veut changer de transporteur
+  Cosmétique Karité Doré livre des boutiques avec deux transporteurs. Le tableau de novembre est clair :
+  Rapidex livre 79 % des colis à l'heure, Bandama Fret 66 %. Le directeur vous demande de préparer la rupture
+  du contrat avec Bandama Fret.
+
+  Avant d'écrire la lettre, vous ouvrez le détail. Et le détail dit exactement le contraire.
+
+  Un responsable du système d'information a une grande influence : c'est lui qui met deux courbes côte à côte.
+  S'il laisse la salle tirer une mauvaise conclusion, la décision coûtera cher, avec un graphique à l'appui.
+  ## Le mécanisme : ensemble ne veut pas dire à cause de
+  Deux chiffres sont **corrélés** quand ils bougent ensemble. L'un est la **cause** de l'autre seulement si,
+  en agissant sur le premier, on fait changer le second.
+
+  Quand deux chiffres A et B bougent ensemble, cinq explications sont possibles :
+  - A provoque B ;
+  - B provoque A ;
+  - un troisième facteur provoque les deux ;
+  - on a mélangé des groupes qui ne se ressemblent pas ;
+  - c'est le hasard.
+  Votre travail consiste à éliminer les quatre dernières avant de retenir la première. On n'y arrive pas
+  toujours. Dans ce cas, on l'écrit.
+  ## Exemple chiffré : le transporteur injustement accusé
+  Voici le détail de novembre, en colis livrés à l'heure :
+  - **Bandama Fret**, Abidjan : 90 sur 100, soit 90 %. Intérieur du pays : 240 sur 400, soit 60 %. Total : 330
+    sur 500, soit **66 %**.
+  - **Rapidex**, Abidjan : 340 sur 400, soit 85 %. Intérieur du pays : 55 sur 100, soit 55 %. Total : 395 sur
+    500, soit **79 %**.
+  Bandama Fret est meilleur à Abidjan **et** meilleur à l'intérieur. Il est pourtant moins bon au total, car
+  on lui confie quatre fois plus de livraisons difficiles.
+
+  Avec une répartition égale entre les deux zones, Bandama Fret donnerait 75 % et Rapidex 70 %. Rompre le
+  contrat aurait dégradé le service. Ce renversement est assez fréquent pour porter un nom : le paradoxe de
+  Simpson.
+  ## Le réflexe : découper avant de conclure
+  Devant tout écart entre deux groupes, demandez : « Font-ils le même travail ? » Puis découpez selon ce qui
+  rend le travail plus ou moins difficile :
+  - pour un transporteur : la zone, le poids, le jour ;
+  - pour un vendeur : le portefeuille, l'ancienneté, la région ;
+  - pour une boutique : la taille, le quartier, les horaires ;
+  - pour un fournisseur : la famille d'articles, le pays, l'urgence.
+  Dans Odoo, c'est un simple regroupement supplémentaire dans le tableau croisé. Si l'information n'existe pas
+  sur le document, notez-le : l'analyse a une limite, et vous venez de trouver une donnée à saisir.
+  ## La cause à l'envers et le troisième facteur
+  La même entreprise remarque : les clients les plus relancés sont ceux qui paient le plus tard. Un chef de
+  service conclut : « Les relances agacent, arrêtons-les. »
+
+  La flèche est à l'envers. On relance **parce que** le client paie tard. Arrêter les relances aggraverait le
+  retard.
+
+  Pour vérifier le sens, regardez les dates. Une cause passe **avant** son effet. Ici, le premier retard
+  précède toujours la première relance. Cette question simple, « lequel arrive en premier ? », élimine
+  beaucoup d'erreurs.
+
+  Les mois où l'entreprise vend beaucoup de crème solaire, les ventes d'éventails montent aussi. Personne ne
+  pense que la crème fait vendre des éventails : la chaleur fait vendre les deux.
+
+  En entreprise, le troisième facteur est moins visible :
+  - les fêtes de fin d'année augmentent les ventes **et** les erreurs de caisse ;
+  - la taille d'une boutique augmente ses ventes **et** son budget d'affichage ;
+  - l'arrivée d'un nouveau chef change l'équipe **et** la façon de saisir.
+  Cherchez-le toujours avec cette phrase : « Qu'est-ce qui a changé d'autre au même moment ? » Notez les
+  réponses des gens du terrain, pas seulement les vôtres.
+  ## Le hasard et le retour à la normale
+  Avec quarante indicateurs, certains bougent ensemble par pur hasard. Plus on cherche, plus on trouve. Un
+  lien découvert après avoir comparé tout avec tout doit être confirmé sur une **autre** période.
+
+  Méfiez-vous aussi des extrêmes. La boutique la plus mauvaise de mars reçoit une formation, et remonte en
+  avril. Peut-être grâce à la formation. Peut-être parce qu'un très mauvais mois est souvent suivi d'un mois
+  plus ordinaire. Sans comparaison, on ne peut pas savoir.
+
+  Enfin, regardez les effectifs. « 100 % de clients satisfaits » sur trois réponses ne prouve rien.
+  ## Tester une cause avec un groupe témoin
+  Le moyen le plus simple d'approcher une cause est l'essai comparé.
+  1. Choisissez l'action : un nouveau présentoir en boutique.
+  2. Prenez dix boutiques qui l'installent et dix boutiques **semblables** qui ne changent rien.
+  3. Mesurez les mêmes semaines, avant et après.
+  4. Comparez les deux évolutions.
+  Résultat : les boutiques équipées passent de 22,00 à 24,64 millions FCFA, soit +12 %. Les autres passent de
+  20,0 à 21,8 millions, soit +9 %. L'effet du présentoir n'est pas de 12 %. Il est d'environ **3 points**,
+  soit 0,66 million sur la période. À comparer avec le prix des présentoirs avant de généraliser.
+  ## Choisir ses mots
+  Les mots engagent. Voici une échelle à utiliser dans vos rapports :
+  - « **Nous observons** que les deux chiffres montent ensemble. » C'est un fait.
+  - « **Il est possible que** la nouvelle organisation y contribue. » C'est une hypothèse.
+  - « **L'essai montre** un écart de 3 points avec les boutiques témoins. » C'est une preuve partielle.
+  - « **Nous ne savons pas** si l'effet durera. » C'est une limite, et elle vous protège.
+  Évitez « grâce à », « à cause de » et « prouve » tant que l'essai n'est pas fait.
+  ## À vous de jouer
+  Le directeur lit : « Les vendeurs qui ont suivi la formation vendent 20 % de plus que les autres. » Il veut
+  former tout le monde le mois prochain. Quelles questions posez-vous ?
+
+  La correction : d'abord, **qui a choisi** les participants ? Si les volontaires étaient déjà les meilleurs,
+  la formation n'explique rien. Ensuite, que vendaient-ils **avant** ? Comparez les évolutions, pas les
+  niveaux. Puis, ont-ils les mêmes portefeuilles ? Enfin, combien sont-ils ? Proposez un essai : former la
+  moitié de l'équipe, tirée au sort, puis comparer dans deux mois. La formation de l'autre moitié suivra si
+  l'effet est réel.
+  ## Bonne pratique : écrire l'explication qui vous contredit
+  Avant de remettre une analyse, ajoutez une ligne : « Autre explication possible, et ce que nous avons
+  vérifié. » La raison : c'est la première question d'un bon directeur. Mieux vaut l'avoir posée vous-même.
+  ## Erreur à éviter : superposer deux courbes sans rien dire
+  On place la publicité et les ventes sur le même graphique. Symptôme : la salle conclut seule, et le budget
+  de publicité double. Correctif : n'associez deux courbes que si vous pouvez expliquer le lien. Sinon,
+  écrivez sous le graphique ce qui n'est pas démontré, ou séparez-les.
+  ## Au client : comment lui expliquer
+  « Bandama Fret paraît moins bon parce que nous lui donnons les trajets les plus difficiles. À trajet égal,
+  il est meilleur que l'autre, à Abidjan comme à l'intérieur. Je vous déconseille de rompre le contrat sur ce
+  chiffre. Je vous propose de suivre les deux transporteurs zone par zone, pendant trois mois. »
+  ## À retenir
+  - Bouger ensemble n'est pas agir l'un sur l'autre.
+  - Découpez toujours par difficulté avant de comparer deux groupes.
+  - Une cause passe avant son effet : vérifiez les dates.
+  - Cherchez ce qui a changé d'autre au même moment.
+  - Un groupe témoin mesure l'effet réel d'une action.
+  - Dites ce que vous observez, ce que vous supposez et ce que vous ignorez.
+questions:
+  - id: q1
+    enonce: "Bandama Fret fait mieux que Rapidex dans chaque zone, mais moins bien au total. Comment est-ce possible ?"
+    choix:
+      - "Une erreur d'addition dans Odoo"
+      - "Il reçoit une part bien plus grande des livraisons difficiles"
+      - "Les pourcentages ne s'appliquent pas au transport"
+      - "Rapidex a livré plus de colis au total"
+    reponse: 1
+    explication: "Les deux livrent 500 colis. C'est la répartition entre zones faciles et difficiles qui renverse le total."
+  - id: q2
+    enonce: "Les clients les plus relancés paient le plus tard. Que concluez-vous ?"
+    choix:
+      - "Les relances provoquent les retards"
+      - "Il faut arrêter les relances"
+      - "Le hasard explique tout"
+      - "Le retard provoque la relance : il faut regarder les dates"
+    reponse: 3
+    explication: "La cause passe avant l'effet. Le premier retard précède la première relance."
+  - id: q3
+    enonce: "Les boutiques équipées progressent de 12 %, les boutiques témoins de 9 %. Quel est l'effet approximatif du présentoir ?"
+    choix:
+      - "3 points"
+      - "12 %"
+      - "21 %"
+      - "9 %"
+    reponse: 0
+    explication: "Les 9 % seraient arrivés sans lui. Seule la différence peut lui être attribuée."
+  - id: q4
+    enonce: "La plus mauvaise boutique de mars reçoit une visite et remonte en avril. Quelle conclusion est prudente ?"
+    choix:
+      - "La visite est efficace, il faut en faire partout"
+      - "La boutique avait triché en mars"
+      - "Un très mauvais mois est souvent suivi d'un mois plus normal : il faut comparer avec d'autres boutiques"
+      - "Le chiffre d'avril est faux"
+    reponse: 2
+    explication: "C'est le retour à la normale. Sans comparaison, on ne peut pas attribuer la hausse à la visite."
+  - id: q5
+    enonce: "Vous observez un lien entre deux courbes, sans essai ni comparaison. Quelle phrase écrivez-vous ?"
+    choix:
+      - "« La publicité a fait monter les ventes. »"
+      - "« Il est prouvé que la publicité fonctionne. »"
+      - "« Les ventes montent grâce à la publicité. »"
+      - "« Les deux montent ensemble ; d'autres causes n'ont pas été écartées. »"
+    reponse: 3
+    explication: "Le constat reste vrai quoi qu'il arrive. Les trois autres phrases affirment une cause non démontrée."

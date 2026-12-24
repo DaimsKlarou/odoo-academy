@@ -1,0 +1,161 @@
+id: ventes-avances-04
+module: ventes-avances
+niveau: debutant
+cible: Stg
+ordre: 4
+titre: "Lire un relevé de commission et répondre à un commercial"
+duree_minutes: 20
+xp: 30
+lab: ventes-avances-deb-1
+contenu: |
+  ## Le besoin : « Il manque de l'argent sur ma commission »
+  Chez Équip'Bureau Marcory, trois vendeurs touchent une commission sur leurs ventes de mobilier. En début de
+  mois, l'un d'eux arrive à l'assistance : « J'ai vendu pour 6 millions et je ne vois presque rien ! »
+
+  Le sujet est sensible : il touche au salaire. Une réponse floue crée de la méfiance envers le directeur, le
+  comptable et Odoo. Votre rôle est de **lire** le relevé, d'expliquer le calcul et de repérer ce qui manque.
+  Vous ne changez ni le plan, ni les taux.
+
+  ## Le mécanisme : trois briques
+  L'application Commissions (version Enterprise d'Odoo) repose sur trois éléments.
+  - Le **plan de commission** fixe la règle : qui, sur quoi, à quel taux, pendant quelle période.
+  - Les **réalisations** sont les ventes qui comptent, selon cette règle.
+  - La **commission** est le résultat, période par période.
+
+  Odoo recalcule tout à partir des commandes et des factures. Personne ne saisit la commission à la main. Si
+  le résultat semble faux, l'explication est donc dans une vente, une date, un vendeur ou la règle.
+
+  ## Deux familles de plans
+  Le vocabulaire du relevé dépend du plan.
+  - **Accomplissements** : le vendeur touche un pourcentage de ce qu'il réalise. 3 % de 2 000 000 FCFA donnent
+    60 000 FCFA. C'est direct.
+  - **Objectifs** : le vendeur vise un montant. La commission dépend du **taux atteint**. À 100 % de
+    l'objectif, il touche la **commission cible** prévue. En dessous d'un seuil, il peut ne rien toucher.
+
+  Un vendeur habitué au premier système comprend mal le second. Commencez donc par regarder quel plan
+  s'applique à lui.
+
+  ## Pas à pas : lire le relevé avec le vendeur
+  1. Le vendeur ouvre *Ventes › Commissions › Mes commissions*. Il ne voit que ses propres lignes.
+  2. Lisez la **période** et la **Date de règlement**. Est-ce bien le mois dont il parle ?
+  3. Lisez le montant **Réalisé**, puis l'**Objectif** s'il y en a un, et le **Taux atteint**.
+  4. Cliquez sur la ligne pour voir les réalisations : chaque facture ou commande comptée y figure.
+  5. Comparez avec la liste que le vendeur a en tête. Cherchez la vente absente.
+  6. Ouvrez cette vente et lisez trois champs : le **Vendeur**, la **date** et le **statut**.
+
+  ## Les quatre raisons d'une vente absente
+  - **Elle n'est pas facturée.** Si le plan est basé sur le montant facturé, une commande confirmée ne suffit
+    pas.
+  - **Le vendeur est un autre.** Sur une facture, c'est le vendeur de la facture qui compte, pas celui qui a
+    reçu le client.
+  - **La date est hors de la période.** Une facture du 2 novembre compte pour novembre, même si la vente a été
+    conclue le 30 octobre.
+  - **La règle vise d'autres articles.** Certains plans ne paient que les bureaux, pas les fournitures.
+
+  À cela s'ajoute l'**avoir** : une marchandise rendue diminue le réalisé. Un client qui rend 1 000 000 FCFA
+  de mobilier fait baisser la commission.
+
+  ## Exemple chiffré : l'objectif de Bakary
+  Bakary a un objectif mensuel de 5 000 000 FCFA hors taxes et une commission cible de 100 000 FCFA. Son plan
+  ne paie rien jusqu'à 50 % de l'objectif, puis monte progressivement jusqu'à 100 %.
+  - Il facture 4 000 000 FCFA : 4 ÷ 5 = 80 % de l'objectif.
+  - Entre 50 % et 100 %, il a parcouru 30 points sur 50, soit 60 %.
+  - Commission : 60 % de 100 000 = 60 000 FCFA.
+
+  Puis un client rend pour 1 000 000 FCFA. Bakary n'est plus qu'à 60 % de l'objectif : 10 points sur 50, soit
+  20 %. Sa commission tombe à 20 000 FCFA. Un avoir de 1 million lui coûte 40 000 FCFA. Le relevé est juste,
+  mais il faut le lui montrer.
+
+  ## Cas particuliers
+  - **Hors taxes** : les réalisations sont calculées sans la TVA. Une facture de 1 180 000 FCFA compte pour 1
+    000 000.
+  - **Un plan en brouillon** : tant qu'il n'est pas approuvé, aucun chiffre n'apparaît.
+  - **Un vendeur arrivé en cours de mois** : ses dates dans le plan peuvent commencer plus tard.
+  - **Un ajustement** : le responsable peut ajouter ou retirer un montant à la main, avec une note. Il figure
+    dans *Ventes › Commissions › Ajustements*.
+  - **Facture non payée par le client** : elle compte quand même si le plan est basé sur le facturé.
+
+  ## À vous de jouer
+  Rokia vient vous voir : « J'ai fait trois ventes en novembre et je n'en vois qu'une. » Son plan verse 3 % du
+  montant facturé, par mois. Vous ouvrez les trois ventes.
+  - Vente A : 1 500 000 FCFA hors taxes, facturée le 12 novembre au nom de Rokia.
+  - Vente B : 900 000 FCFA hors taxes, commande confirmée le 25 novembre, pas encore facturée.
+  - Vente C : 2 200 000 FCFA hors taxes, facturée le 18 novembre au nom de Bakary.
+
+  Que lui répondez-vous ? La vente A compte : 1 500 000 × 3 % = 45 000 FCFA. La vente B comptera le mois où
+  elle sera facturée, et rapportera 27 000 FCFA. La vente C pose question : le vendeur de la facture est
+  Bakary.
+
+  Vous ne changez rien vous-même. Vous écrivez au responsable : « Facture du 18 novembre, 2 200 000 FCFA hors
+  taxes, au nom de Bakary. Rokia dit avoir fait la vente. Enjeu : 66 000 FCFA. Merci de trancher. » Le
+  responsable a tout pour décider, et Rokia sait que sa demande est écrite.
+
+  Remarquez ce que vous n'avez pas dit : ni « c'est une erreur », ni « vous serez payée ». Peut-être les deux
+  collègues s'étaient-ils mis d'accord. Un assistant qui prend parti dans une question de prime perd la
+  confiance de l'un des deux.
+
+  ## Bonne pratique : partir de la vente, pas du total
+  Demandez : « Quelle vente ne retrouvez-vous pas ? » La raison : discuter du total ne mène nulle part. Une
+  vente précise se vérifie en une minute, avec son vendeur, sa date et sa facture.
+
+  ## Erreur à éviter : promettre une correction
+  L'assistant répond : « Je vais vous rajouter ça. » Symptôme : le vendeur attend un paiement qui ne vient
+  pas, et le directeur découvre une promesse qu'il n'a pas faite. Correctif : expliquez le calcul, notez
+  l'écart constaté et transmettez-le au responsable commercial. Lui seul peut décider d'un ajustement.
+
+  ## Au client : comment expliquer le relevé
+  « Votre commission est calculée sur vos ventes facturées, hors taxes, entre le 1er et le 31. Voici les
+  factures comptées. Celle de l'école Les Palmiers date du 2 : elle sera sur le relevé du mois prochain. Si
+  une facture porte le nom d'un collègue par erreur, je le signale à votre responsable. »
+
+  ## À retenir
+  - Le plan fixe la règle, les réalisations sont les ventes comptées, la commission est le résultat.
+  - Une vente absente s'explique : non facturée, autre vendeur, autre date, autre article.
+  - Les montants sont hors taxes et les avoirs se soustraient.
+  - L'assistant explique et transmet ; il ne promet pas de correction.
+questions:
+  - id: q1
+    enonce: "Un vendeur a une commande confirmée de 2 000 000 FCFA qui n'apparaît pas dans sa commission. Son plan est basé sur le montant facturé. Quelle est l'explication probable ?"
+    choix:
+      - "Odoo a oublié la vente"
+      - "La commande n'est pas encore facturée"
+      - "Le client est archivé"
+      - "La TVA dépasse la limite"
+    reponse: 1
+    explication: "Avec la base « Montant facturé », seule une facture comptabilisée entre dans le calcul."
+  - id: q2
+    enonce: "Un plan verse 3 % du montant facturé. Le vendeur a une facture de 1 180 000 FCFA toutes taxes comprises (TVA 18 %). Quelle commission ?"
+    choix:
+      - "35 400 FCFA"
+      - "21 240 FCFA"
+      - "30 000 FCFA"
+      - "300 000 FCFA"
+    reponse: 2
+    explication: "Le calcul se fait hors taxes : 1 180 000 ÷ 1,18 = 1 000 000, puis 3 % donnent 30 000 FCFA."
+  - id: q3
+    enonce: "Le mois dernier, un client a rendu du mobilier et un avoir a été établi. Quel effet sur la commission du vendeur ?"
+    choix:
+      - "Elle diminue : l'avoir se soustrait des réalisations"
+      - "Aucun, l'avoir ne concerne que la comptabilité"
+      - "Elle double"
+      - "Le plan repasse en brouillon"
+    reponse: 0
+    explication: "Les avoirs entrent dans le calcul avec un signe négatif."
+  - id: q4
+    enonce: "Une facture porte le nom de Rokia alors que c'est Bakary qui a reçu le client. Pour qui compte-t-elle ?"
+    choix:
+      - "Pour Bakary, car il a reçu le client"
+      - "Pour les deux, à moitié"
+      - "Pour personne"
+      - "Pour Rokia, le vendeur inscrit sur la facture"
+    reponse: 3
+    explication: "Odoo lit le vendeur de la facture. Si c'est une erreur, elle doit être signalée au responsable."
+  - id: q5
+    enonce: "Un vendeur insiste : « Ajoutez-moi 40 000 FCFA, on verra après. » Que répondez-vous ?"
+    choix:
+      - "D'accord, c'est fait"
+      - "Vous expliquez le calcul, notez l'écart et transmettez au responsable commercial"
+      - "Vous modifiez le taux du plan"
+      - "Vous lui donnez l'accès administrateur"
+    reponse: 1
+    explication: "Une commission est une rémunération. L'ajustement appartient au responsable, qui laisse une note."

@@ -1,6 +1,7 @@
 id: orm-02
 module: orm
 niveau: debutant
+cible: Dev
 ordre: 2
 titre: "Recordsets, domaines et environnement"
 duree_minutes: 16

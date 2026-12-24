@@ -1,5 +1,6 @@
 module: contacts
 niveau: debutant
+cible: Stg
 questions:
   - {id: t01, enonce: "Quel modèle stocke clients et fournisseurs ?", choix: [res.partner, res.users, res.company, product.product], reponse: 0}
   - {id: t02, enonce: "Comment retirer un contact inutilisé sans perdre son historique ?", choix: [Le supprimer, L'archiver, Le dupliquer, Vider son nom], reponse: 1}
@@ -19,3 +20,83 @@ questions:
   - {id: t16, enonce: "Le pays et la devise d'un contact influencent…", choix: [les positions fiscales et listes de prix proposées, ses droits d'accès, la paie, le stock], reponse: 0}
   - {id: t17, enonce: "Qui peut-on rattacher à une société ?", choix: [Des personnes et des adresses, Uniquement des utilisateurs, Uniquement des produits, Personne], reponse: 0}
   - {id: t18, enonce: "Pourquoi archiver plutôt que supprimer un fournisseur ?", choix: [Pour garder la traçabilité des achats passés, Pour libérer de la place, Pour changer sa devise, Pour le rendre client], reponse: 0}
+  - id: v08
+    cible: Conf
+    enonce: "Dans l'application Nettoyage de données, pourquoi éviter le mode Automatique pour les contacts au départ ?"
+    choix:
+      - "Il est réservé aux articles"
+      - "Des homonymes très peu remplis peuvent dépasser le seuil et être fusionnés définitivement"
+      - "Il ralentit la facturation"
+      - "Il supprime les factures des clients"
+    reponse: 1
+    explication: "La similitude monte vite entre fiches peu remplies. Une fusion automatique à tort ne s'annule pas."
+  - id: v09
+    cible: Conf
+    enonce: "Deux sociétés d'un groupe ont des conditions de paiement différentes avec le même client. Faut-il deux fiches ?"
+    choix:
+      - "Non : une fiche partagée porte des conditions propres à chaque société"
+      - "Oui, une fiche par société est obligatoire"
+      - "Oui, sinon la facturation est bloquée"
+      - "Non, mais il faut alors les mêmes conditions partout"
+    reponse: 0
+    explication: "Conditions de paiement, liste de prix et position fiscale se règlent société par société sur une fiche commune."
+  - id: v10
+    cible: Conf
+    enonce: "Pourquoi garder l'ancien code client dans le champ Référence ?"
+    choix:
+      - "C'est obligatoire pour facturer"
+      - "Pour calculer la remise"
+      - "Pour empêcher la suppression de la fiche"
+      - "Pour que les équipes retrouvent un client avec le code qu'elles connaissent"
+    reponse: 3
+    explication: "La recherche de contacts regarde aussi la référence. Les habitudes des équipes restent utiles après la bascule."
+  - id: v11
+    cible: RSI
+    enonce: "Vous préparez une règle de recyclage automatique des contacts anciens. Quel réglage retenir au démarrage ?"
+    choix:
+      - "Mode automatique avec suppression"
+      - "Mode automatique, sans filtre"
+      - "Suppression manuelle de toutes les fiches archivées"
+      - "Mode manuel avec archivage, et relecture des listes"
+    reponse: 3
+    explication: "L'action par défaut est la suppression. Commencer en manuel et en archivage laisse le temps de vérifier le filtre."
+  - id: v04
+    cible: Stg
+    enonce: "Vous filtrez les contacts sur « Sociétés » (96 fiches) puis vous regroupez par vendeur. Combien de fiches restent affichées au total ?"
+    choix:
+      - "Une par vendeur"
+      - "Aucune tant que les paquets sont repliés"
+      - "48, la moitié"
+      - "96, réparties en paquets"
+    reponse: 3
+    explication: "Le regroupement range les fiches sans en cacher : le total des paquets reste 96."
+  - id: v05
+    cible: Stg
+    enonce: "Un vendeur recrée un client « introuvable » qui était en fait archivé. Quelle est la conséquence directe ?"
+    choix:
+      - "L'ancienne fiche est supprimée"
+      - "L'historique est coupé en deux : la nouvelle fiche est vide"
+      - "Odoo fusionne les deux fiches pendant la nuit"
+      - "Les anciennes factures passent sur la nouvelle fiche"
+    reponse: 1
+    explication: "Les documents restent attachés à l'ancienne fiche. La nouvelle repart sans factures, sans adresses et sans conditions."
+  - id: v06
+    cible: Jr
+    enonce: "Dans quel ordre Odoo choisit-il la position fiscale d'une vente ?"
+    choix:
+      - "Le pays du vendeur, puis celui de la société"
+      - "La position saisie à la main, puis la détection selon le pays de livraison"
+      - "Toujours la première position de la liste"
+      - "La détection automatique, puis la position saisie à la main"
+    reponse: 1
+    explication: "Une position écrite sur la fiche gagne toujours. Sans elle, Odoo compare le pays de l'adresse de livraison."
+  - id: v07
+    cible: Jr
+    enonce: "Quel est l'état d'un compte bancaire qu'un utilisateur sans droit d'approbation vient de créer ?"
+    choix:
+      - "Sécurisé pendant 24 heures"
+      - "Archivé"
+      - "Non sécurisé, jusqu'à l'approbation d'une personne désignée"
+      - "Sécurisé si la banque est connue"
+    reponse: 2
+    explication: "Un nouveau compte part toujours non sécurisé. La confiance est donnée ensuite, après vérification."

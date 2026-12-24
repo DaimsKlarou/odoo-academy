@@ -1,0 +1,169 @@
+id: logistique-08
+module: logistique
+niveau: intermediaire
+cible: Conf
+ordre: 8
+titre: "Organiser des tournées de livraison avec la flotte"
+duree_minutes: 30
+xp: 45
+lab: logistique-int-1
+contenu: |
+  ## Le besoin : trois camions, et personne ne sait qui va où
+  Le Dépôt de Boissons La Palmeraie Bleue livre 35 clients par jour avec un camion et deux fourgons. Chaque
+  matin, le chef de quai répartit les bons à la main sur une table. Un fourgon part surchargé, l'autre à
+  moitié vide, et deux camions se croisent à Marcory.
+
+  Le client demande « un logiciel qui calcule les tournées ». Dites-lui la vérité tout de suite. Odoo sait
+  **affecter** des livraisons à un véhicule, **contrôler** la charge et **imprimer** la tournée dans l'ordre.
+  Il ne calcule pas le meilleur itinéraire. Pour cela, on utilise une cartographie externe, ou l'expérience du
+  chauffeur.
+
+  Le chapitre sur la flotte montre comment créer véhicules et conducteurs. Celui sur les emplacements mobiles
+  traite la vente au camion. Ici, le client a déjà commandé : il s'agit de le livrer.
+  ## Le mécanisme : une tournée est un lot de livraisons
+  Odoo ne crée pas un objet « tournée ». Il enrichit le **transfert par lot** avec les informations du
+  transport :
+  - le **véhicule** et sa **catégorie**, qui porte le poids et le volume maximum ;
+  - le **conducteur**, repris de la fiche du véhicule et modifiable ;
+  - le **quai** de chargement, si l'entrepôt en a plusieurs ;
+  - le **poids** et le **volume** chargés, comparés à la capacité sous forme de pourcentage ;
+  - l'**ordre** des livraisons, que l'on change en glissant les lignes.
+  La vue Carte et le planning des quais en diagramme de Gantt sont réservés à la version **Enterprise**. La
+  carte exige aussi des adresses reconnues, ce qui est rare quand le client habite « derrière la pharmacie,
+  portail vert ».
+  ## Mettre en place, dans l'ordre
+  1. Dans **Inventaire › Configuration › Paramètres**, cochez les transferts par lot, puis le **Système de
+     gestion des envois**. L'application Parc automobile s'installe avec lui.
+  2. Renseignez **poids** et **volume** sur la fiche de chaque article, onglet Inventaire. Sans eux, la jauge
+     reste à zéro.
+  3. Dans **Parc automobile › Configuration**, ouvrez les **catégories** de modèles et saisissez **Poids max**
+     et **Volume max**.
+  4. Affectez une catégorie et un conducteur à chaque véhicule.
+  5. Sur le type d'opération *Livraisons*, vérifiez que **Gestion des expéditions** est coché.
+  6. Donnez à la personne qui planifie un droit sur l'inventaire **et** un droit sur le parc automobile. Avec
+     le seul droit inventaire, elle ne peut pas choisir le véhicule.
+  Prenez la charge utile de la carte grise, pas celle annoncée par le vendeur du camion. La limite légale et
+  les règles de circulation des poids lourds sont **à valider** avec le transporteur ou l'autorité compétente.
+  ## Construire la tournée du matin
+  1. Listez les livraisons **prêtes** de la date voulue et cochez celles d'une même zone.
+  2. **Actions › Ajouter au lot**, avec une description parlante : « Tournée Sud, 7 h ».
+  3. Ouvrez le lot, choisissez le **Véhicule**. Le conducteur et la capacité apparaissent.
+  4. Lisez les deux jauges. Au-delà de 100 %, retirez une livraison ou changez de véhicule.
+  5. Dans l'onglet **Transferts**, glissez les lignes dans l'ordre des arrêts.
+  6. Imprimez le lot : le document reprend le véhicule et le numéro d'ordre de chaque arrêt.
+  Odoo **signale** une surcharge, il ne l'interdit pas. Le contrôle reste humain : écrivez qui a le droit de
+  laisser partir un camion à 105 %.
+  ## Exemple chiffré : le poids ou le volume ?
+  Le camion porte 3 500 kg et 18 m³. Le fourgon porte 1 000 kg et 6 m³.
+
+  **Tournée 1**, 140 casiers de 18 kg et 0,05 m³. Poids : 140 × 18 = 2 520 kg. Volume : 140 × 0,05 = 7 m³. Sur
+  le camion : 2 520 ÷ 3 500 = 72 % du poids et 7 ÷ 18 = 39 % du volume. C'est bon.
+
+  **Tournée 2**, 90 cartons de biscuits de 3 kg et 0,12 m³. Poids : 270 kg, soit 27 % du fourgon. Volume :
+  10,8 m³, soit **180 %**. Le fourgon est loin d'être lourd, et pourtant la moitié des cartons restera sur le
+  quai.
+
+  La première limite atteinte décide. Un chef de quai habitué aux casiers ne regarde que le poids ; avec des
+  biscuits, il se trompe chaque fois.
+  ## Regrouper par zone quand il n'y a pas de code postal
+  Odoo sait trier les arrêts par code postal. Ce champ est rarement rempli à Abidjan, et ce tri n'agit qu'à la
+  création du lot avec ses livraisons. Ne construisez pas votre méthode dessus.
+
+  Une solution simple et robuste : créez une **étiquette de contact** par zone de livraison (Nord, Sud,
+  Bassam) et posez-la sur les adresses. Filtrez les livraisons par contact de cette zone, puis créez le lot.
+  Limitez-vous à six ou huit zones : au-delà, chacune contient deux clients.
+
+  Pour l'itinéraire, exportez les adresses vers l'outil de cartographie choisi, ou demandez au chauffeur.
+  Reportez ensuite l'ordre dans le lot. Avant d'envoyer des adresses de clients à un service externe, faites
+  valider ce partage par la direction.
+  ## Au retour du camion
+  La tournée n'est pas finie quand le camion part. Au retour, on traite chaque bon signé.
+  - **Livré en entier** : la quantité est confirmée.
+  - **Livré en partie** : on saisit la quantité signée, puis un reliquat ou un abandon, selon la décision du
+    vendeur.
+  - **Client absent** : on ne saisit rien. À la validation du lot, ce bon en sort et reste à livrer.
+  - **Refus pour casse** : quantité signée sur le bon, puis rebut avec son motif.
+  On valide ensuite le lot, **le soir même**. Un bon qui dort trois jours dans la cabine fausse le stock et le
+  comptage suivant. Si l'entreprise préfère valider au départ, un client absent devra faire l'objet d'un
+  retour. Choisissez une seule règle et écrivez-la.
+  ## Mesurer ce que coûte un arrêt
+  Tournée de 64 km, 12 arrêts. Coût du véhicule : 350 FCFA par km, donc 64 × 350 = 22 400 FCFA. Équipage : 15
+  000 FCFA la journée. Total : 37 400 FCFA, soit 37 400 ÷ 12 = 3 117 FCFA par arrêt.
+
+  Si deux clients sont absents, il ne reste que 10 livraisons utiles : 3 740 FCFA chacune, et il faudra
+  revenir. Un appel la veille coûte moins cher. Voilà un conseil que le directeur retiendra mieux qu'une
+  démonstration d'écran.
+  ## À vous de jouer
+  Demain, trois groupes de livraisons sont prêts : Nord 900 kg et 7 m³, Sud 2 800 kg et 9 m³, Bassam 400 kg et
+  3 m³. Vous avez le camion (3 500 kg, 18 m³) et un fourgon (1 000 kg, 6 m³). Le second fourgon est en panne.
+  Que proposez-vous ?
+
+  La correction : le Nord ne tient pas dans le fourgon, car 7 m³ dépassent 6 m³. Sud et Nord ensemble pèsent 3
+  700 kg : trop pour le camion. Sud et Bassam pèsent 3 200 kg et 12 m³ : le camion les prend, à 91 % du poids.
+  Reste le Nord : le fourgon fait deux voyages, ou l'on reporte 1 m³ non urgent. La solution dépend des
+  promesses faites aux clients ; appelez le commercial avant de trancher.
+  ## Bonne pratique : figer la tournée à une heure fixe
+  Fixez une heure limite, par exemple 16 h pour le lendemain. Après cette heure, une nouvelle commande attend
+  la tournée suivante, sauf accord du responsable. La raison : une livraison ajoutée à 7 h 30 oblige à
+  décharger pour atteindre les colis du premier client.
+  ## Erreur à éviter : les fiches articles sans poids
+  La jauge affiche 12 % et le camion touche presque le sol. La moitié des articles n'a pas de poids : Odoo les
+  compte pour zéro. Correctif : listez les articles expédiés dont le poids est nul, pesez-les, puis refaites
+  le contrôle. Tant que la liste n'est pas vide, la jauge ne prouve rien.
+  ## Au client : comment lui expliquer
+  « Odoo vous dira quelles livraisons partent, dans quel camion, avec quel chauffeur, et si la charge est
+  raisonnable. Il ne choisira pas la route à la place de votre chauffeur. Commençons par des camions bien
+  remplis et des bons rendus chaque soir ; l'optimisation de l'itinéraire viendra après, si les chiffres la
+  justifient. »
+  ## À retenir
+  - Une tournée est un transfert par lot avec un véhicule, un conducteur et un ordre d'arrêts.
+  - La capacité vient de la catégorie du véhicule, la charge vient des fiches articles.
+  - La première limite atteinte, poids ou volume, décide.
+  - Odoo signale la surcharge sans l'interdire, et ne calcule pas l'itinéraire.
+  - Les bons signés sont traités et le lot validé le soir même.
+questions:
+  - id: q1
+    enonce: "Un fourgon porte 1 000 kg et 6 m³. Vous chargez 90 cartons de 3 kg et 0,12 m³. Le chargement est-il possible ?"
+    choix:
+      - "Oui, 27 % du poids seulement"
+      - "Non, le volume atteint 180 %"
+      - "Oui, Odoo n'a pas bloqué"
+      - "Non, le poids atteint 180 %"
+    reponse: 1
+    explication: "90 × 0,12 = 10,8 m³ pour 6 m³ disponibles. La première limite atteinte décide."
+  - id: q2
+    enonce: "La jauge de poids affiche 12 % alors que le camion est plein de ciment. Quelle est la cause probable ?"
+    choix:
+      - "Le conducteur n'est pas renseigné"
+      - "Le quai est mal choisi"
+      - "La carte n'est pas activée"
+      - "Des articles n'ont pas de poids sur leur fiche"
+    reponse: 3
+    explication: "Un article sans poids compte pour zéro. La jauge n'est fiable que si les fiches sont complètes."
+  - id: q3
+    enonce: "Le client demande qu'Odoo calcule le meilleur itinéraire. Que répondez-vous ?"
+    choix:
+      - "Odoo affecte, contrôle et ordonne ; l'itinéraire vient du chauffeur ou d'un outil externe"
+      - "C'est automatique dès que le véhicule est choisi"
+      - "Il suffit de trier par code postal"
+      - "C'est impossible, même avec un outil externe"
+    reponse: 0
+    explication: "Promettre un calcul d'itinéraire serait faux. On peut en revanche reporter dans Odoo l'ordre décidé ailleurs."
+  - id: q4
+    enonce: "Un client était absent. La tournée est validée au retour du camion. Que faites-vous pour son bon ?"
+    choix:
+      - "Vous le validez, puis vous le rappelez"
+      - "Vous annulez sa commande"
+      - "Vous ne saisissez aucune quantité : il sort du lot et reste à livrer"
+      - "Vous le passez en rebut"
+    reponse: 2
+    explication: "Un bon sans quantité est retiré du lot à la validation. La livraison sera replanifiée."
+  - id: q5
+    enonce: "La personne qui planifie ne peut pas choisir le véhicule sur le lot. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Le poids des articles"
+      - "Son droit sur le parc automobile"
+      - "La date de la commande"
+      - "L'étiquette du client"
+    reponse: 1
+    explication: "Le véhicule appartient à l'application Parc automobile. Le seul droit inventaire ne suffit pas."

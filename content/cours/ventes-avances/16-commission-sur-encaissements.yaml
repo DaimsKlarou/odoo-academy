@@ -1,0 +1,176 @@
+id: ventes-avances-16
+module: ventes-avances
+niveau: intermediaire
+cible: Dev
+ordre: 16
+titre: "Développer une commission sur les montants encaissés"
+duree_minutes: 35
+xp: 50
+lab: ventes-avances-int-2
+contenu: |
+  ## Le besoin : ne payer que sur l'argent reçu
+  Le directeur d'Équip'Bureau Marcory a payé 180 000 FCFA de commission sur une école qui n'a jamais réglé sa
+  facture. Il décide : « Désormais, le vendeur touche quand le client paie. » Odoo ne propose que le vendu et
+  le facturé. C'est donc un développement, et il est bien délimité.
+
+  L'objectif est d'ajouter une base **Montant encaissé** aux plans existants. Tout le reste doit continuer à
+  fonctionner : plans, périodes, objectifs, ajustements et relevés.
+
+  ## Le mécanisme : comment Odoo calcule
+  Le rapport des réalisations (`sale.commission.achievement.report`) n'a pas de table. C'est une requête SQL
+  construite par des méthodes Python. Elle assemble plusieurs blocs :
+  - les ajustements manuels ;
+  - les commandes ;
+  - les factures.
+
+  La méthode `_commission_lines_cte` renvoie la liste de ces blocs, sous la forme de couples : le SQL, puis le
+  nom de la table temporaire. Ajouter une base revient à ajouter **un bloc** à cette liste. Aucun code d'Odoo
+  n'est copié ni modifié.
+
+  ## Où lire l'argent réellement reçu
+  Une facture payée n'a pas de champ « encaissé le ». L'information est dans `account.partial.reconcile`, qui
+  relie une ligne débitrice à une ligne créditrice, avec un montant.
+  - Côté débit : la facture du client.
+  - Côté crédit : un paiement… ou un avoir, ou une écriture.
+
+  Seul le paiement compte. On vérifie donc que la pièce créditrice a un `origin_payment_id`. Un avoir réduit
+  la dette sans faire entrer un franc : il ne doit pas produire de commission.
+
+  ## Hors taxes, au prorata
+  Le client paie toutes taxes comprises, mais la commission porte sur le hors taxes. On applique la proportion
+  de la facture :
+
+  `encaissé HT = montant lettré × total HT ÷ total TTC`
+
+  Un paiement partiel de 590 000 FCFA sur une facture de 1 000 000 hors taxes, soit 1 180 000 TTC, donne 590
+  000 × 1 000 000 ÷ 1 180 000 = 500 000 FCFA. Le vendeur est payé sur la moitié, et le reste viendra avec le
+  solde.
+
+  ## Pas à pas : le module
+  1. Créez `commission_encaissement`, qui dépend de `sale_commission`.
+  2. Ajoutez la base : sur `sale.commission.plan.achievement`, `type =
+     fields.Selection(selection_add=[("amount_collected", "Montant encaissé")], ondelete={"amount_collected":
+     "cascade"})`.
+  3. Héritez de `sale.commission.achievement.report` et surchargez `_commission_lines_cte` : `return
+     super()._commission_lines_cte(users, teams) + [self._encaissements(users, teams)]`.
+  4. Écrivez `_encaissements`, qui renvoie le SQL et le nom `encaissements`.
+  5. Respectez l'**ordre des colonnes** des autres blocs : ils sont assemblés par un `UNION ALL`.
+  6. Installez, créez un plan, puis vérifiez avec une facture non payée, à moitié payée et entièrement payée.
+
+  ## Le contrat des colonnes
+  Votre bloc doit renvoyer, dans cet ordre : `id`, `user_id`, `team_id`, `plan_id`, `achieved`, `currency_id`,
+  `date`, `plan_company_id`, `achievement_company_id`, `related_res_id`, `partner_id`, `related_res_model`.
+
+  Un ordre différent ne provoque pas toujours une erreur. PostgreSQL additionne sans broncher des identifiants
+  de clients à la place des montants si les types s'accordent. Relisez deux fois, puis contrôlez un résultat à
+  la main.
+
+  La colonne `date` décide de la période. Prenez la date du **paiement**, pas celle de la facture : c'est tout
+  l'intérêt du développement.
+
+  ## Les filtres à ne pas oublier
+  - Le plan est **actif** et **approuvé**.
+  - La ligne du plan a le type `amount_collected`.
+  - La facture est une facture client **comptabilisée**.
+  - La date du paiement est dans la période du plan, et dans celle du vendeur s'il a ses propres dates.
+  - Les paramètres `users` et `teams`, s'ils sont fournis, limitent les lignes. Construisez ces listes à
+    partir d'identifiants entiers, jamais avec un texte saisi par un utilisateur.
+
+  Le relevé d'un vendeur s'appuie sur ces filtres et sur les règles d'accès existantes. Testez avec un vendeur
+  : il ne doit voir que ses lignes.
+
+  ## Exemple chiffré : trois factures d'Awa, taux de 3 %
+  - Facture 1 : 1 000 000 HT, entièrement payée en novembre. Encaissé HT : 1 000 000, commission 30 000 FCFA.
+  - Facture 2 : 1 000 000 HT, payée à moitié en novembre. Encaissé HT : 500 000, commission 15 000 FCFA.
+  - Facture 3 : 6 000 000 HT, impayée. Encaissé : 0, commission 0 FCFA.
+
+  Total : 45 000 FCFA, contre 240 000 avec la base « facturé ». L'écart de 195 000 FCFA est exactement le
+  risque que le directeur ne veut plus porter.
+
+  ## Cas particuliers
+  - **Avance imputée** : l'argent est entré avant la facture. La commission naît à l'imputation, mais à la
+    date du paiement. Si la période est déjà payée, il faut une règle : prendre la plus récente des deux
+    dates.
+  - **Paiement sans pièce comptable** : sans compte en suspens, il n'y a pas de lettrage, donc pas de
+    commission. Le module dépend d'un réglage : vérifiez-le à l'installation.
+  - **Lettrage direct avec le relevé bancaire** : la pièce créditrice vient alors d'une ligne de relevé, et
+    non d'un paiement. Ajoutez `statement_line_id` à la condition.
+  - **Chèque rejeté** : l'annulation du paiement supprime le lettrage, et la commission disparaît d'elle-même.
+  - **Rapport en `_auto = False`** : aucune donnée n'est stockée, donc aucune migration n'est à prévoir.
+
+  ## À vous de jouer
+  Relisez cette condition proposée par un collègue : `WHERE inv.payment_state IN ('paid', 'in_payment')`, puis
+  la somme des totaux hors taxes. Cherchez trois scénarios où la commission est fausse.
+
+  La correction : un paiement partiel ne compte pas du tout, alors qu'une partie de l'argent est là ; un avoir
+  total rend la facture soldée et rapporte une commission sans argent ; une facture payée en deux mois est
+  rangée entièrement à une seule date. Trois tests, trois échecs, une même cause : le statut résume la
+  facture, il ne raconte pas les paiements.
+
+  ## Bonne pratique : ajouter un bloc, ne pas réécrire la requête
+  Appelez toujours `super()` et complétez. La raison : à la prochaine version, Odoo changera sa requête. Un
+  module qui l'a recopiée gardera l'ancienne, avec ses défauts. Un module qui ajoute un bloc n'a que son bloc
+  à relire.
+
+  ## Erreur à éviter : se fier au statut « Payé » de la facture
+  Un développeur filtre les factures dont `payment_state` vaut `paid` et prend leur total. Symptôme : les
+  paiements partiels ne comptent jamais, et une facture annulée par un avoir total rapporte une commission
+  entière. Correctif : partez des lettrages avec un paiement, au prorata.
+
+  ## Au client : comment lui expliquer
+  « Le vendeur sera payé au rythme de l'argent qui entre. Si votre client paie en trois fois, la commission
+  viendra en trois fois. Le module dépend d'une chose : que les paiements soient enregistrés et reliés aux
+  factures. »
+
+  ## À retenir
+  - Une nouvelle base = une valeur dans la sélection, plus un bloc dans `_commission_lines_cte`.
+  - L'argent reçu se lit dans `account.partial.reconcile`, avec un paiement en face.
+  - On calcule hors taxes, au prorata, à la date du paiement.
+  - L'ordre des colonnes est un contrat : le `UNION ALL` ne le vérifie pas pour vous.
+  - On teste avec un impayé, un paiement partiel, un avoir et un vendeur.
+questions:
+  - id: q1
+    enonce: "Une facture de 1 180 000 FCFA TTC (1 000 000 HT) reçoit un paiement de 590 000 FCFA. Quel est l'encaissé hors taxes ?"
+    choix:
+      - "590 000 FCFA"
+      - "1 000 000 FCFA"
+      - "500 000 FCFA"
+      - "410 000 FCFA"
+    reponse: 2
+    explication: "590 000 × 1 000 000 ÷ 1 180 000 = 500 000 FCFA."
+  - id: q2
+    enonce: "Pourquoi exiger un paiement en face de la facture dans le lettrage ?"
+    choix:
+      - "Parce qu'un avoir solde aussi la facture, sans aucune entrée d'argent"
+      - "Pour accélérer la requête"
+      - "Parce que les paiements n'ont pas de TVA"
+      - "Pour trier par date"
+    reponse: 0
+    explication: "Sans ce filtre, une facture annulée par un avoir rapporterait une commission."
+  - id: q3
+    enonce: "Quelle méthode surcharger pour ajouter une base sans toucher aux autres ?"
+    choix:
+      - "`create` sur la facture"
+      - "`_table_query`, en recopiant toute la requête"
+      - "`write` sur le plan"
+      - "`_commission_lines_cte`, en ajoutant un bloc au résultat de `super()`"
+    reponse: 3
+    explication: "On complète la liste des blocs. Le code d'Odoo reste intact et suivra les mises à jour."
+  - id: q4
+    enonce: "Vos colonnes sont dans un autre ordre que celles des blocs natifs. Que risque-t-on ?"
+    choix:
+      - "Rien, PostgreSQL associe les noms"
+      - "Des montants faux sans message d'erreur, si les types sont compatibles"
+      - "Une suppression des factures"
+      - "Un arrêt du serveur à chaque fois"
+    reponse: 1
+    explication: "`UNION ALL` associe les colonnes par position. Une inversion peut passer inaperçue."
+  - id: q5
+    enonce: "Le module est installé, une facture est « En cours de paiement », mais aucune commission n'apparaît. Quelle cause d'installation vérifiez-vous ?"
+    choix:
+      - "La langue de l'utilisateur"
+      - "Le logo de la société"
+      - "Le compte en suspens du mode de paiement : sans lui, il n'y a ni écriture ni lettrage"
+      - "La version de Python"
+    reponse: 2
+    explication: "Le calcul lit les lettrages. Un paiement sans pièce comptable n'en crée aucun."

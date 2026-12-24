@@ -1,6 +1,7 @@
 id: contacts-02
 module: contacts
 niveau: debutant
+cible: Stg
 ordre: 2
 titre: Doublons, étiquettes et archivage
 duree_minutes: 20

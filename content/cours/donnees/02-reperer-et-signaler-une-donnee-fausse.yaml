@@ -1,0 +1,153 @@
+id: donnees-02
+module: donnees
+niveau: debutant
+cible: Stg
+ordre: 2
+titre: "Repérer une donnée fausse et la signaler avec preuve"
+duree_minutes: 20
+xp: 30
+lab: donnees-deb-1
+contenu: |
+  ## Le besoin : une marge qui ne ressemble à rien
+  Pneus Services Yopougon vend des pneus et des batteries. D'habitude, sa marge tourne autour de 14 % des
+  ventes. En octobre 2026, l'analyse d'Odoo donne 1 900 000 FCFA de marge pour 20 000 000 de ventes hors
+  taxes, soit 9,5 %. Le gérant s'inquiète : ses vendeurs accordent-ils trop de remises ?
+
+  Avant d'accuser quelqu'un, il faut regarder si les données sont justes. Une seule valeur mal saisie suffit à
+  fausser un total. Votre rôle est de la trouver, de le **prouver** et de prévenir la bonne personne. Pas de
+  la corriger.
+  ## Le mécanisme : d'où vient la marge affichée
+  Quand la marge est activée dans les ventes, Odoo la calcule ligne par ligne : prix de vente hors taxes,
+  moins **coût**. Le coût vient de la fiche de l'article. Il est **recopié sur la ligne** au moment où
+  l'article est ajouté à la commande.
+
+  Deux conséquences importantes :
+  - si le coût de la fiche est faux, toutes les commandes saisies ensuite ont une marge fausse ;
+  - corriger la fiche plus tard ne change pas les commandes déjà saisies. Le passé garde l'ancien coût.
+  C'est pourquoi un signalement précis vaut mieux qu'une correction rapide : quelqu'un doit décider quoi faire
+  du passé.
+  ## Les cinq signes d'une donnée fausse
+  - **L'ordre de grandeur** : un coût dix fois trop petit, une quantité de 1 000 au lieu de 10.
+  - **L'intrus** : un article à −40 % quand tous les autres sont entre 10 et 20 %.
+  - **L'impossible** : une livraison avant la commande, un prix à zéro.
+  - **Le vide** : pas de catégorie, pas de date, pas de vendeur.
+  - **Le contradictoire** : la fiche dit une chose, la facture du fournisseur en dit une autre.
+  Un signe n'est pas une preuve. Un accessoire peut gagner 50 %, et une promotion peut faire perdre de
+  l'argent. Il faut vérifier avant de conclure.
+  ## Chercher pas à pas
+  1. Ouvrez *Ventes › Analyse › Ventes*. Gardez le filtre **Commandes clients** et fixez la période étudiée.
+  2. Passez en vue **tableau croisé**. Dans **Mesures**, choisissez **Total hors taxes** et **Marge**.
+  3. Regroupez les lignes par **Produit**.
+  4. Comparez chaque marge à la vente de l'article. Repérez celui qui s'écarte des autres.
+  5. Ouvrez la fiche de cet article et lisez son **Coût**.
+  6. Cherchez la pièce qui fait foi : dans *Comptabilité › Fournisseurs › Factures fournisseurs*, la facture
+     de cet article.
+  Si vous n'avez pas accès à l'un de ces écrans, demandez à la personne qui l'utilise de le regarder avec
+  vous.
+  ## Exemple chiffré : la batterie à 63 000
+  Le tableau montre un intrus : 40 batteries vendues 45 000 FCFA chacune, soit 1 800 000 de ventes, avec une
+  marge de −720 000. La fiche affiche un coût de 63 000 FCFA. La facture du fournisseur indique 36 000. Deux
+  chiffres ont été inversés à la saisie.
+  - Marge affichée : 40 × (45 000 − 63 000) = −720 000.
+  - Marge réelle : 40 × (45 000 − 36 000) = 360 000.
+  - Écart : 40 × 27 000 = 1 080 000 FCFA.
+  La marge d'octobre devient 1 900 000 + 1 080 000 = 2 980 000, soit 14,9 % des ventes. Les vendeurs n'y
+  étaient pour rien.
+
+  Ce calcul est votre meilleur argument : l'écart d'une seule fiche explique tout le problème. S'il n'en
+  expliquait qu'une partie, il faudrait continuer à chercher.
+  ## Constituer la preuve
+  Un bon signalement tient en six points :
+  - **où** : la fiche, la ligne ou la facture en cause ;
+  - **la valeur fausse**, telle qu'elle est lue aujourd'hui ;
+  - **la valeur juste**, si elle est connue ;
+  - **la preuve** : la référence de la pièce, pas « je crois que » ;
+  - **l'effet** : combien de FCFA, sur quel rapport, pour quelle période ;
+  - **à qui** : la personne responsable de cette donnée.
+  Avec ces six points, le responsable décide en deux minutes. Sans eux, il refait toute votre recherche.
+  ## Signaler dans Odoo pas à pas
+  Le signalement se fait sur la fiche elle-même. Il reste ainsi visible pour tous ceux qui l'ouvriront.
+  1. Ouvrez la fiche en cause. Dans la zone de discussion, cliquez sur **Note**.
+  2. Écrivez les six points en phrases courtes, puis cliquez sur **Publier**. Une note reste interne.
+  3. Cliquez sur **Activité** et choisissez le type **To-Do**.
+  4. Dans **Résumé**, écrivez l'action attendue : « Vérifier le coût de la batterie ».
+  5. Dans **Assigné à**, choisissez le responsable, puis fixez une **Date d'échéance**. Enregistrez.
+  La note explique, l'activité oblige à répondre. L'une sans l'autre se perd facilement.
+  ## Et ensuite ?
+  Le responsable vérifie, corrige dans Odoo avec ses propres droits et marque l'activité comme terminée. S'il
+  faut aussi traiter les commandes passées, c'est lui qui tranche avec la direction ou la comptabilité.
+
+  Personne ne modifie les données **directement dans la base**, en SQL. Odoo ne recalculerait pas les montants
+  liés, ne contrôlerait rien et ne garderait aucune trace. Retenez cette règle pour toute votre carrière : on
+  corrige dans Odoo, jamais en SQL.
+  ## À vous de jouer
+  Dans une analyse, un tapis de sol montre 55 % de marge. Les autres articles sont autour de 14 %. Le coût de
+  la fiche est de 4 500 FCFA. La dernière facture du fournisseur indique 4 500. Que faites-vous ?
+
+  La correction : **rien à signaler**. La valeur est inhabituelle, mais la pièce la confirme. Vous notez que
+  vous avez vérifié, puis vous passez à l'article suivant. Signaler un article sain fait perdre du temps et
+  affaiblit vos prochains messages.
+  ## Bonne pratique : une donnée, un responsable
+  Demandez au client qui répond de chaque type de fiche : articles, clients, fournisseurs, comptes. Écrivez
+  cette liste. La raison : une erreur envoyée « à tout le monde » n'est corrigée par personne.
+  ## Erreur à éviter : corriger soi-même pour rendre service
+  Le stagiaire remplace 63 000 par 36 000 sans rien dire. Symptôme : la fiche est juste, mais la marge
+  d'octobre reste à 9,5 %, car les lignes gardent l'ancien coût. Le gérant ne comprend plus rien. Correctif :
+  laissez la valeur en place, écrivez la note avec la preuve et planifiez l'activité pour le responsable.
+  ## Au client : comment lui expliquer
+  « Votre marge n'a pas baissé. Le coût d'une batterie a été saisi à 63 000 FCFA au lieu de 36 000. La facture
+  de votre fournisseur le montre. Cette seule fiche explique 1 080 000 FCFA d'écart. J'ai prévenu la personne
+  qui gère les articles, avec la preuve. Elle décidera aussi de ce qu'on fait pour les ventes d'octobre. »
+  ## À retenir
+  - Une valeur étrange est un signe, pas une preuve.
+  - La preuve est une pièce : facture, bon de livraison, relevé.
+  - Chiffrez l'écart et vérifiez qu'il explique le problème.
+  - Le coût est recopié sur la ligne de commande : corriger la fiche ne change pas le passé.
+  - Une note pour expliquer, une activité pour faire agir.
+  - On corrige dans Odoo, jamais en SQL, et c'est le responsable qui corrige.
+questions:
+  - id: q1
+    enonce: "Le coût d'un article est corrigé sur sa fiche aujourd'hui. Que devient la marge des commandes du mois dernier ?"
+    choix:
+      - "Elle se recalcule toute seule"
+      - "Elle ne change pas : le coût a été recopié sur les lignes à la saisie"
+      - "Elle passe à zéro"
+      - "Les commandes repassent en devis"
+    reponse: 1
+    explication: "Le coût est copié sur la ligne au moment où l'article est ajouté. Le passé garde l'ancienne valeur."
+  - id: q2
+    enonce: "Un article montre 55 % de marge, les autres 14 %. Son coût est confirmé par la facture du fournisseur. Que faites-vous ?"
+    choix:
+      - "Vous signalez l'article en urgence"
+      - "Vous baissez son prix"
+      - "Vous l'archivez"
+      - "Vous notez la vérification et vous continuez la recherche"
+    reponse: 3
+    explication: "Une valeur inhabituelle mais prouvée n'est pas une erreur."
+  - id: q3
+    enonce: "Vous avez trouvé un coût faux, avec sa preuve. Quelle est la bonne suite ?"
+    choix:
+      - "Une note sur la fiche avec la preuve, et une activité pour le responsable"
+      - "Un message oral au premier collègue venu"
+      - "Une correction directe dans la base de données"
+      - "Une correction discrète de la fiche"
+    reponse: 0
+    explication: "La note garde la trace et l'activité désigne qui doit agir. Le responsable décide de la correction."
+  - id: q4
+    enonce: "40 batteries sont vendues 45 000 FCFA. Le coût enregistré est 63 000, le vrai coût 36 000. De combien la marge est-elle faussée ?"
+    choix:
+      - "360 000 FCFA"
+      - "720 000 FCFA"
+      - "1 080 000 FCFA"
+      - "1 800 000 FCFA"
+    reponse: 2
+    explication: "L'écart de coût est de 27 000 FCFA par pièce, multiplié par 40 pièces."
+  - id: q5
+    enonce: "Pourquoi ne corrige-t-on jamais une donnée directement en SQL ?"
+    choix:
+      - "Parce que le SQL est trop lent"
+      - "Parce que la base est en anglais"
+      - "Parce qu'il faut attendre la nuit"
+      - "Parce qu'Odoo ne contrôle rien, ne recalcule rien et ne garde aucune trace"
+    reponse: 3
+    explication: "Une valeur changée dans la base contourne les règles d'Odoo et laisse des totaux incohérents."

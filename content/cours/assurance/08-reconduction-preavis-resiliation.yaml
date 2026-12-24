@@ -1,0 +1,168 @@
+id: assurance-08
+module: assurance
+niveau: debutant
+cible: Jr
+ordre: 8
+titre: "Reconduction, préavis et résiliation d'une police"
+duree_minutes: 25
+xp: 40
+lab: assurance-deb-2
+contenu: |
+  ## Le besoin : la lettre arrivée trop tard
+  Mme Oulaï assure sa boutique chez Assurances du Fleuve Calme. Elle pensait que son contrat s'arrêtait tout
+  seul en décembre. En janvier, elle reçoit une facture pour une nouvelle année. Elle est furieuse. L'agent
+  lui montre une phrase de sa police : « Le contrat se renouvelle par tacite reconduction. »
+
+  Un contrat d'assurance peut donc continuer sans que personne ne dise rien. Il peut aussi s'arrêter, mais en
+  respectant un délai. En tant que consultant junior, vous devez savoir lire ces dates et les traduire en
+  gestes justes dans Odoo.
+  ## Le mécanisme : continuer, ou arrêter
+  - **La tacite reconduction** : à l'échéance, si personne ne s'y oppose, le contrat repart. D'après l'article
+    24 du code CIMA, chaque reconduction ne peut pas dépasser un an.
+  - **Le préavis** : le délai à respecter pour dire non. D'après l'article 21, une lettre recommandée part au
+    moins deux mois avant l'échéance. L'assuré a ce droit, et l'assureur aussi.
+  - **La résiliation** : la fin du contrat, à l'échéance ou, dans certains cas, avant.
+  L'article 21 prévoit des exceptions, par exemple pour les contrats individuels d'assurance maladie, et ne
+  s'applique pas à l'assurance vie. Toutes ces règles sont à faire valider par un juriste. Et la police du
+  client passe d'abord : lisez toujours ses conditions.
+  ## Exemple chiffré : trois lettres pour une même échéance
+  La police de Mme Oulaï finit le 31 décembre 2027. Deux mois avant, la limite est le **31 octobre 2027**.
+  Voici trois cas.
+  - Lettre postée le 20 octobre : à temps. Le contrat s'arrête le 31 décembre 2027.
+  - Lettre postée le 31 octobre : dernier jour. Faites confirmer par le responsable.
+  - Lettre postée le 12 novembre : trop tard. En principe, le contrat repart jusqu'au 31 décembre 2028.
+  D'après l'article 21, le délai court à partir de la date du cachet de la poste. Gardez donc l'enveloppe, pas
+  seulement la lettre.
+
+  Avant d'annoncer le troisième cas, vérifiez un point : l'avis d'échéance a-t-il bien été envoyé à la cliente
+  ? Si non, transmettez à un responsable avant de répondre.
+  ## Ce que fait Odoo quand personne ne dit rien
+  Un abonnement **sans date de fin** continue seul. Chaque jour, une tâche automatique cherche les contrats à
+  facturer et crée la facture de la période suivante. C'est une forme de reconduction tacite, faite par
+  l'application Abonnements (Enterprise).
+
+  Mais la police, elle, est dans l'application d'assurance sur mesure des labs. Son champ **Échéance** ne
+  bouge pas tout seul. Après un renouvellement accepté et payé :
+  1. Ouvrez la police et avancez l'**Échéance** d'un an.
+  2. Écrivez une **Note** : « Reconduite du 01/01/2028 au 31/12/2028, prime payée le 20/12/2027. »
+  3. Laissez l'état **En vigueur**.
+  Si la prime n'est pas payée, n'avancez rien. Le chapitre sur les primes impayées prend le relais.
+  ## Reconduire avec un nouveau prix
+  Changer le tarif du produit ne change pas les contrats en cours : chaque abonnement garde le prix signé.
+  Pour appliquer un nouveau prix :
+  1. Ouvrez l'abonnement et cliquez sur **Renouveler**.
+  2. Odoo crée un **Devis de renouvellement**, qui commence à la prochaine facture de l'ancien contrat.
+  3. Contrôlez le **Prix unitaire** : tant que le plan ne change pas, le devis reprend l'**ancien** prix.
+     Corrigez-le.
+  4. Envoyez le devis. À l'accord du client, cliquez sur **Confirmer**.
+  5. L'ancien abonnement passe à **Renouvelé**, et le nouveau est **En cours**.
+  6. Sur la police, choisissez le nouvel abonnement dans le champ **Abonnement** et mettez à jour la **Prime
+     annuelle**.
+  L'étape 6 est propre à l'assurance. Sans elle, la police pointe vers un abonnement fermé, et le contrôle du
+  paiement se fait sur la mauvaise facture.
+
+  Odoo refuse de renouveler un abonnement jamais facturé : modifiez alors le contrat directement.
+  ## Arrêter à l'échéance
+  La lettre est arrivée à temps, le 20 octobre. Le contrat doit vivre jusqu'au 31 décembre.
+  1. Joignez la lettre et l'enveloppe à la police, avec une note.
+  2. Sur l'abonnement, saisissez la **Date de fin** à côté du plan : 31 décembre 2027. Odoo le fermera à cette
+     date.
+  3. Ne cliquez pas sur **Résilier** aujourd'hui : la fermeture serait immédiate.
+  4. Laissez la police **En vigueur** jusqu'au 31 décembre. La cliente a payé, elle est couverte.
+  5. Le jour venu, passez la police à **Résiliée**, puis saisissez la **Date de résiliation** et le **Motif de
+     résiliation**.
+  6. Vérifiez qu'aucune facture n'a été créée pour janvier.
+  Planifiez une activité au 31 décembre sur l'abonnement, sinon l'étape 5 sera oubliée.
+  ## Arrêter avant l'échéance
+  Certaines situations permettent de sortir plus tôt. D'après l'article 25 du code CIMA, c'est possible après
+  un changement de domicile, de profession ou de situation matrimoniale, ou un départ à la retraite, si le
+  risque assuré a changé. La demande se fait dans les trois mois, et l'arrêt prend effet un mois après la
+  notification. L'assureur rembourse alors la part de prime de la période non couverte. L'assurance vie n'est
+  pas concernée. À faire valider par un juriste.
+
+  Dans Odoo, le bouton **Résilier** ferme l'abonnement, mais ne rembourse rien. La part à rendre se calcule et
+  se corrige par un avoir. Le chapitre sur la prime au prorata explique ce calcul ; votre rôle ici est de
+  réunir les dates et les pièces, puis de transmettre.
+  ## Trois états, trois sens
+  - **Résiliée** : le contrat est fini. Un sinistre postérieur n'est pas couvert.
+  - **Suspendue** : le contrat existe, la garantie est interrompue pour un temps. Utilisez cet état seulement
+    si la procédure du client le prévoit.
+  - **En vigueur** : le contrat protège, si la prime est payée.
+  Une police résiliée ne se supprime jamais. Un assuré peut déclarer en février un sinistre survenu en
+  décembre, quand il était encore couvert. Le dossier s'ouvre alors sur l'ancienne police.
+  ## À vous de jouer
+  Le 10 juin 2027, M. Gueu écrit : « Je résilie mon contrat auto. » Sa police va jusqu'au 30 septembre 2027.
+  Sa lettre porte le cachet du 9 juin. Son abonnement annuel a été facturé et payé jusqu'au 30 septembre. Que
+  faites-vous aujourd'hui, et que faites-vous plus tard ?
+
+  La correction : la limite du préavis tombe **fin juillet 2027**, deux mois avant le 30 septembre ; la lettre
+  du 9 juin est largement à temps. Aujourd'hui : joindre la lettre, saisir la **Date de fin** de l'abonnement
+  au 30 septembre, écrire une note et planifier une activité. La police reste **En vigueur**, car la prime est
+  payée. Le 30 septembre : la passer à **Résiliée**, avec la date et le motif « Demande de l'assuré ». Il n'y
+  a rien à rembourser, puisque toute la période payée a été couverte.
+  ## Bonne pratique : confirmer par écrit la date de fin
+  Dès réception d'une lettre, répondez : « Votre contrat prendra fin le 30 septembre 2027. Vous restez couvert
+  jusqu'à cette date. » La raison : le client peut signer ailleurs sans trou ni double assurance, et une
+  erreur de date se voit tout de suite.
+  ## Erreur à éviter : résilier le jour où la lettre arrive
+  L'agent clique sur **Résilier** en juin et passe la police à **Résiliée**. Symptôme : en août, M. Gueu a un
+  accident ; le service sinistres voit une police résiliée et refuse, alors que la prime était payée jusqu'en
+  septembre. Correctif : cliquez sur **Rouvrir** dans l'abonnement, ce qui efface la date de fin, puis
+  saisissez la bonne, remettez la police en vigueur avec une note, et prévenez le responsable.
+  ## Au client : comment lui expliquer
+  « Votre contrat continue d'année en année si personne ne dit non. Pour l'arrêter, il faut nous écrire au
+  moins deux mois avant la date d'échéance. Nous avons bien reçu votre lettre. Vous restez couvert jusqu'au 30
+  septembre, puis il n'y aura plus de facture. »
+  ## À retenir
+  - La reconduction tacite prolonge le contrat d'un an au plus à chaque fois.
+  - Le préavis de deux mois se compte avant l'échéance, avec la date du cachet comme preuve.
+  - Pour arrêter à l'échéance, on saisit une date de fin ; on ne clique pas sur Résilier.
+  - Renouveler reprend l'ancien prix : on le contrôle, puis on relie la police au nouvel abonnement.
+  - Une police résiliée se garde : un ancien sinistre peut encore arriver.
+  - Les règles viennent de la police et du code CIMA, à faire valider par un juriste.
+questions:
+  - id: q1
+    enonce: "Une police finit le 31 décembre. La lettre de résiliation est postée le 15 octobre. Que faites-vous aujourd'hui sur l'abonnement ?"
+    choix:
+      - "Je clique sur Résilier"
+      - "Je ne fais rien et j'attends janvier"
+      - "J'annule toutes les factures de l'année"
+      - "Je saisis une date de fin au 31 décembre"
+    reponse: 3
+    explication: "La lettre est à temps et la prime est payée jusqu'à l'échéance. La date de fin arrête l'abonnement au bon moment."
+  - id: q2
+    enonce: "Vous cliquez sur Renouveler après une hausse de tarif, sans changer de plan. Quel prix porte le devis de renouvellement ?"
+    choix:
+      - "Le nouveau tarif, automatiquement"
+      - "L'ancien prix, que vous devez corriger"
+      - "Zéro"
+      - "La moyenne des deux"
+    reponse: 1
+    explication: "Le devis de renouvellement reprend les lignes du contrat en cours, avec leur prix."
+  - id: q3
+    enonce: "Après un renouvellement confirmé, que faut-il changer sur la police ?"
+    choix:
+      - "Rien, tout se met à jour"
+      - "Son numéro"
+      - "L'abonnement relié, la prime annuelle et l'échéance"
+      - "Le nom du souscripteur"
+    reponse: 2
+    explication: "La police est dans une application séparée. Sans ces mises à jour, elle pointe vers un abonnement fermé et une date dépassée."
+  - id: q4
+    enonce: "Un sinistre du 20 décembre est déclaré le 10 janvier. La police est résiliée depuis le 31 décembre. Que faites-vous ?"
+    choix:
+      - "J'ouvre le sinistre sur cette police, car elle était en vigueur le 20 décembre"
+      - "Je refuse, la police est résiliée"
+      - "Je remets la police en vigueur"
+      - "Je crée une nouvelle police"
+    reponse: 0
+    explication: "C'est la date de survenance qui compte. On garde les polices résiliées pour cette raison."
+  - id: q5
+    enonce: "Un client veut arrêter son contrat avant l'échéance parce qu'il déménage. Que faites-vous en premier ?"
+    choix:
+      - "Je rembourse la moitié de la prime"
+      - "Je supprime sa police"
+      - "Je réunis la date du déménagement, la preuve et la lettre, puis je fais valider le cas"
+      - "Je lui dis que c'est impossible"
+    reponse: 2
+    explication: "L'article 25 du code CIMA prévoit ce cas sous conditions et avec des délais. La décision et le calcul viennent après les pièces."

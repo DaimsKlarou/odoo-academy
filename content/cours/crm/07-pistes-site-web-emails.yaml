@@ -1,0 +1,177 @@
+id: crm-07
+module: crm
+niveau: debutant
+cible: Jr
+ordre: 7
+titre: "Pistes depuis le site web et les e-mails"
+duree_minutes: 25
+xp: 40
+lab: crm-deb-1
+contenu: |
+  ## Le besoin : que chaque message arrive au bon endroit
+  Solaire Djigui, à Marcory, installe des panneaux solaires. Les demandes arrivent par le site web et par une
+  adresse `projets`. Aujourd'hui, elles tombent dans une boîte partagée. Le mois dernier, sur 40 messages, 9
+  n'ont jamais reçu de réponse. Soit 9 ÷ 40 = 22,5 %.
+
+  On veut que chaque demande devienne une piste dans le CRM, avec un responsable et une trace.
+
+  Odoo propose deux entrées : le **formulaire du site** et l'**adresse de l'équipe**. Les deux se règlent sans
+  programmation. Mais un piège attend au départ : le formulaire de contact livré n'alimente **pas** le CRM.
+
+  ## Le mécanisme : deux portes, un même pipeline
+  - **Le formulaire** : le visiteur remplit des champs. Odoo crée une affaire avec un nom, un téléphone, une
+    société. Les données sont rangées.
+  - **L'e-mail** : le message devient une affaire. L'objet de l'e-mail devient le titre, l'expéditeur est
+    noté. Le reste est à compléter par un humain.
+  Dans les deux cas, l'équipe choisie décide de la suite. Si elle utilise les pistes, on obtient une **piste**
+  à trier. Sinon, une **opportunité** entre directement dans le pipeline.
+
+  ## Brancher le formulaire du site
+  1. Ouvrez le site web, page **Contactez-nous**, puis cliquez sur **Modifier**.
+  2. Cliquez sur le formulaire pour afficher ses options.
+  3. Cherchez **Action**. Au départ, le formulaire envoie un simple **e-mail**.
+  4. Choisissez **Créer une opportunité**. Les champs changent : nom, téléphone, e-mail, société, sujet,
+     question.
+  5. Dans les options, indiquez l'**Équipe commerciale**. Vous pouvez aussi fixer un **Vendeur**.
+  6. Cliquez sur **Sauvegarder**.
+  Cette option demande que le CRM et le site web soient installés dans la même base. Si « Créer une
+  opportunité » n'est pas proposé, c'est la première chose à vérifier.
+
+  ## Tester comme un visiteur
+  1. Ouvrez la page dans une fenêtre de navigation **privée**, sans être connecté.
+  2. Remplissez le formulaire avec un nom reconnaissable : « Essai site ».
+  3. Envoyez, et lisez la page de remerciement.
+  4. Dans Odoo, retrouvez l'affaire. Vérifiez l'équipe, le vendeur et le texte.
+  5. Supprimez ou marquez perdu cet essai.
+  Ouvrez l'onglet **Infos supplémentaires** : le **Médium** indique que la demande vient du site. Le champ
+  **Source** sert aux campagnes. Un lien de publicité peut porter la source dans son adresse, et Odoo la
+  recopie sur l'affaire.
+
+  ## Brancher l'adresse de l'équipe
+  1. Ouvrez *CRM › Configuration › Équipes commerciales*, puis l'équipe « Projets ».
+  2. Remplissez **Alias de messagerie** : `projets`.
+  3. Choisissez **Accepter les e-mails de** : pour des prospects, il faut **Tout le monde**.
+  4. Enregistrez, puis envoyez un message d'essai depuis une boîte personnelle.
+  Le nom de domaine et la réception des e-mails sont préparés par l'administrateur. Si aucun domaine n'est
+  proposé après l'alias, demandez-lui.
+
+  Exemple vérifié : un message « Demande de prix pompe » crée une affaire portant ce titre. L'adresse de
+  l'expéditeur y est, mais aucun client n'est créé. Le texte du message est dans l'historique.
+
+  ## Qui reçoit la demande ?
+  - **Un vendeur est fixé** sur le formulaire : il la reçoit.
+  - **Pas de vendeur, mais un chef d'équipe** : elle lui est confiée. Pour un e-mail, un message le signale
+    dans l'historique.
+  - **Ni l'un ni l'autre** : elle reste **non assignée**. Personne n'est prévenu personnellement.
+  Une exception : quand l'entreprise active l'**assignation basée sur des règles**, la demande reste non
+  assignée en attendant la répartition automatique. Ce réglage est présenté dans « Attribution automatique et
+  notation des pistes ».
+
+  Donnez donc toujours un chef à chaque équipe. C'est la protection la plus simple contre les oublis.
+
+  ## Le suivi au quotidien
+  Chaque matin, une personne ouvre le pipeline ou le menu des pistes, avec le filtre des affaires **non
+  assignées**. Pour chacune :
+  1. lire la demande et compléter le téléphone, la société, le pays ;
+  2. ouvrir **Pistes similaires**, s'il apparaît ;
+  3. confier l'affaire à un vendeur et planifier un appel.
+  Répondez au client **depuis l'affaire**. Sa réponse revient alors dans le même historique, et l'équipe suit
+  l'échange.
+
+  Un message publicitaire se marque **Perdu**, avec un motif « Hors sujet ». Vous pourrez ainsi compter le
+  bruit.
+
+  ## Compléter une demande reçue par e-mail
+  L'e-mail donne peu d'informations rangées. Prenez une minute pour le compléter :
+  1. Lisez la signature : elle contient souvent le téléphone, la société et la ville.
+  2. Recopiez ces éléments dans leurs champs, un par un.
+  3. Changez le titre s'il est vague. « Bonjour » ou « Demande » ne disent rien ; « Pompe solaire pour ferme,
+     Dabou » se comprend dans une liste.
+  4. Répondez au client avec une question utile et une date de rappel.
+  Si trois informations manquent toujours, votre page de contact peut les demander. C'est le meilleur usage de
+  ces e-mails : ils montrent ce que le formulaire devrait contenir.
+
+  ## Les cas particuliers
+  - **Adresse `info` déjà utilisée** : un alias ne sert qu'à une seule destination. Choisissez un autre nom.
+  - **Un client connu écrit** : Odoo reconnaît son e-mail et relie son contact, si l'adresse est la bonne.
+  - **Formulaire trop long** : chaque champ obligatoire fait fuir des visiteurs. Nom, téléphone ou e-mail, et
+    besoin suffisent.
+
+  ## À vous de jouer
+  Un client affirme : « Depuis l'installation du CRM, aucune demande du site n'arrive. » Le formulaire affiche
+  pourtant « message envoyé ». Que vérifiez-vous, dans l'ordre ?
+
+  La correction : d'abord l'**Action** du formulaire. Elle est sans doute restée sur l'envoi d'un e-mail : les
+  demandes dorment dans une boîte. Ensuite, le filtre actif dans le pipeline : la demande est peut-être non
+  assignée, alors que l'écran ne montre que **Mon pipeline**. Changez l'action, refaites un essai en
+  navigation privée, et récupérez les anciens messages à la main.
+
+  ## Bonne pratique : mesurer le délai, pas seulement le nombre
+  Notez chaque mois le nombre de demandes, le nombre d'affaires et le délai de première réponse. Sur 40
+  demandes, 10 devenues des affaires sérieuses font 25 %. Une demande traitée le jour même a plus de chances
+  d'aboutir qu'une demande lue le lundi suivant.
+
+  ## Erreur à éviter : publier sans tester
+  Symptôme : le site est en ligne depuis trois semaines, et la première demande est découverte par hasard. Le
+  formulaire n'a jamais été essayé après la mise en ligne. Testez après chaque changement de page, d'équipe ou
+  d'alias, et mettez un essai mensuel dans votre agenda. Notez la date du dernier essai réussi, avec le nom de
+  la personne qui l'a fait.
+
+  ## Au client : comment lui expliquer
+  « Votre site et votre adresse e-mail deviennent deux portes d'entrée du CRM. Chaque demande crée une ligne,
+  avec un responsable. Le formulaire donne des informations rangées ; l'e-mail demande un petit tri. Nous
+  allons faire un essai ensemble, comme si vous étiez un visiteur. »
+
+  ## À retenir
+  - Le formulaire livré envoie un e-mail : il faut choisir « Créer une opportunité ».
+  - L'équipe décide : piste ou opportunité.
+  - Un alias par équipe, ouvert à tout le monde pour les prospects.
+  - Un chef d'équipe évite les demandes orphelines.
+  - On répond depuis l'affaire, jamais depuis sa boîte personnelle.
+  - On teste en navigation privée après chaque changement.
+questions:
+  - id: q1
+    enonce: "Le formulaire de contact du site fonctionne, mais rien n'arrive dans le CRM. Quelle est la première vérification ?"
+    choix:
+      - "La couleur du bouton"
+      - "Le mot de passe de l'administrateur"
+      - "L'action du formulaire, qui envoie un e-mail par défaut"
+      - "Le nombre de pages du site"
+    reponse: 2
+    explication: "À l'installation, le formulaire envoie un e-mail. Il faut choisir « Créer une opportunité »."
+  - id: q2
+    enonce: "Un prospect inconnu écrit à l'adresse de l'équipe. Que contient l'affaire créée ?"
+    choix:
+      - "L'objet du message en titre et l'adresse de l'expéditeur"
+      - "Une fiche client complète"
+      - "Un devis brouillon"
+      - "Le chiffre d'affaires du prospect"
+    reponse: 0
+    explication: "Le message crée l'affaire, sans créer de client. Le téléphone et la société restent à compléter."
+  - id: q3
+    enonce: "L'équipe « Projets » a un chef, aucun vendeur n'est fixé et la répartition automatique est désactivée. Qui reçoit un e-mail entrant ?"
+    choix:
+      - "Personne"
+      - "Tous les vendeurs"
+      - "L'administrateur"
+      - "Le chef de l'équipe"
+    reponse: 3
+    explication: "Sans vendeur désigné ni règle automatique, l'affaire est confiée au chef d'équipe, et un message le signale."
+  - id: q4
+    enonce: "Pour recevoir les demandes de prospects, quel choix faut-il dans « Accepter les e-mails de » ?"
+    choix:
+      - "Partenaires authentifiés"
+      - "Tout le monde"
+      - "Abonnés uniquement"
+      - "Aucun, le champ est facultatif"
+    reponse: 1
+    explication: "Un prospect n'est pas encore connu d'Odoo. Les deux autres choix rejetteraient son message."
+  - id: q5
+    enonce: "Sur 40 demandes du mois, 9 sont restées sans réponse. Quelle part cela représente-t-il ?"
+    choix:
+      - "9 %"
+      - "4,4 %"
+      - "22,5 %"
+      - "31 %"
+    reponse: 2
+    explication: "9 ÷ 40 = 0,225, soit 22,5 %. Ce chiffre, suivi chaque mois, montre si l'organisation progresse."

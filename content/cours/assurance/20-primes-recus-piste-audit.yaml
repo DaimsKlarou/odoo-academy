@@ -1,0 +1,193 @@
+id: assurance-20
+module: assurance
+niveau: avance
+cible: Exp
+ordre: 20
+titre: "Primes récurrentes : encaisser une seule fois, donner un reçu, garder la preuve"
+duree_minutes: 35
+xp: 50
+lab: assurance-ava-1
+contenu: |
+  ## Le besoin : « j'ai payé deux fois »
+  Chez Assurances Calao, 6 000 assurés paient chaque mois par téléphone. Un lundi, le réseau est lent. La
+  plateforme de paiement n'a pas reçu notre réponse, elle renvoie donc sa notification. L'outil enregistre
+  deux paiements. L'assuré reçoit deux reçus pour un seul débit, et son mois suivant apparaît réglé.
+
+  En décembre, un contrôleur demande : « Qui a changé la prime de ce contrat, et quand ? » L'historique a été
+  modifié.
+
+  Votre mission d'expert technique : une échéance, un encaissement, un reçu, une trace. Quoi qu'il arrive sur
+  le réseau.
+  ## Ce qu'Odoo apporte, ce qu'il faut construire
+  Odoo fournit de bonnes briques. Les Abonnements, en Enterprise, créent les factures répétées et savent
+  débiter un moyen de paiement enregistré. La Comptabilité imprime un *Reçu de paiement*. Les séquences
+  numérotent.
+
+  Il ne fournit ni la prime d'assurance, ni le raccordement à chaque plateforme locale, ni un journal métier
+  que personne ne peut réécrire.
+
+  La règle d'architecture : la **facture** et le **paiement** restent dans la Comptabilité. Votre module gère
+  l'échéance d'assurance, la notification reçue, le reçu et le journal, puis se relie aux pièces comptables.
+  ## Créer les échéances sans doublon ni dérive
+  Une action planifiée peut s'arrêter au milieu, ou être relancée par un collègue. Trois protections :
+  1. **Compléter au lieu de créer** : lisez les dates existantes du contrat et n'ajoutez que celles qui
+     manquent. Un jour manqué se rattrape seul.
+  2. **Faire refuser le double par la base** : `models.Constraint("UNIQUE(contrat_id, date_echeance)",
+     "Échéance déjà créée.")`. Deux traitements simultanés peuvent tous deux lire « rien » ; seule la base les
+     départage.
+  3. **Toujours repartir de la première date** : `date_debut + relativedelta(months=rang * periodicite)`.
+  Le troisième point évite un défaut discret. En ajoutant un mois à l'échéance précédente, un contrat du 31
+  janvier passe au 28 février, puis reste au 28 pour toujours. En comptant depuis le début, il revient au 31
+  mars.
+  ## Recevoir une notification deux fois sans encaisser deux fois
+  Le terme technique est l'**idempotence** : le même message, traité une ou dix fois, laisse le même résultat.
+  La clé est la référence donnée par la plateforme.
+  1. Verrouillez l'échéance : `echeance.lock_for_update()`. Un second traitement simultané échoue au lieu de
+     payer en double ; la plateforme renverra son message.
+  2. Cherchez la référence parmi les reçus.
+  3. Trouvée, même échéance, même montant : rendez le **même** reçu et ne créez rien.
+  4. Trouvée ailleurs, ou montant différent, ou échéance déjà payée : refusez avec un motif.
+  5. Sinon, créez le reçu, marquez l'échéance payée, écrivez le journal.
+  Ajoutez `UNIQUE(reference)` sur le reçu : c'est la ceinture, quand le verrou est la bretelle. Vérifiez aussi
+  l'expéditeur ; le chapitre « Webhooks entrants et sécurité des contrôleurs » explique la signature.
+
+  Reste le refus, qui cache le piège le plus instructif de ce sujet. Le développeur écrit une ligne « refus »
+  dans le journal, puis lève une `UserError`. L'erreur **annule toute la transaction**, donc aussi la ligne
+  qu'il vient d'écrire. Le refus n'a laissé aucune trace.
+
+  La méthode doit rendre un résultat : `{"accepte": False, "recu": False, "motif": "Montant différent"}`. La
+  transaction se termine normalement et la trace reste.
+
+  Gardez l'exception pour les vraies pannes, celles où rien ne doit être enregistré. La plateforme voit alors
+  un échec technique et renverra le message.
+  ## Le reçu : contenu et numéro
+  D'après l'article 11 du règlement CIMA de janvier 2024 sur l'assurance numérique, à faire valider par un
+  juriste, chaque transaction donne lieu à un reçu électronique. Il précise notamment la référence de la
+  transaction, la nature du service, l'intermédiaire éventuel, l'heure, le montant et les frais.
+
+  Pour le numéro, Odoo propose deux façons de compter, dans le champ *Mise en œuvre* de la séquence :
+  - **Standard** : rapide, mais un numéro pris par une transaction annulée est perdu ;
+  - **Sans espace** : c'est la traduction de *No gap*, comprenez « sans trou ». Le numéro est rendu si la
+    transaction échoue.
+  Notre essai le montre. Trois demandes, dont la deuxième annulée : la séquence standard donne 00001 puis
+  00003 ; l'autre donne 00001 puis 00002. En échange, elle fait attendre les paiements les uns derrière les
+  autres. Prenez donc le numéro le **plus tard possible**.
+
+  Pour une numérotation qui repart chaque année :
+  1. Cochez *Utiliser des sous-séquences par intervalle de date*.
+  2. Mettez le préfixe `REC/%(range_year)s/` et une taille de 5.
+  3. Appelez `next_by_code("prime.recu", sequence_date=date_paiement)`, avec une vraie date.
+  Le paiement du 31 décembre traité le 2 janvier garde ainsi sa série de décembre. Un reçu émis ne se modifie
+  plus : redéfinissez `write` pour refuser, et utilisez `@api.ondelete(at_uninstall=False)` pour empêcher la
+  suppression. Une erreur se corrige par une **annulation**, qui est un second document.
+  ## La piste d'audit : pourquoi le suivi standard ne suffit pas
+  Le fil de discussion d'Odoo note les changements des champs suivis. C'est utile au quotidien. Mais un
+  administrateur peut supprimer un message ordinaire, notre essai l'a confirmé.
+
+  Pour les écritures, la Comptabilité propose dans ses paramètres une *Piste d'audit restrictive*, qui empêche
+  de retirer les messages liés aux pièces comptabilisées. Elle ne couvre pas vos contrats d'assurance.
+
+  Il faut donc un modèle de journal, avec trois barrières :
+  - les droits : lecture seule pour tous les groupes ;
+  - le code : `write` et la suppression sont refusés, même à l'administrateur ;
+  - les liens : `ondelete="restrict"` vers le contrat. Avec `cascade`, la base efface les lignes sans jamais
+    appeler votre code.
+  Chaque ligne doit aussi porter le bon auteur. La personne du guichet n'a pas le droit de créer dans le
+  journal. La méthode l'écrit donc avec `sudo()`. Bonne nouvelle : `sudo()` élève les droits mais **garde
+  l'identité**. `self.env.uid` reste celui de la personne.
+
+  Le défaut fréquent est `with_user(SUPERUSER_ID)` : toutes les lignes sont alors signées du système, et le
+  journal ne répond plus à la question « qui ? ».
+
+  Notez aussi l'ancienne et la nouvelle valeur, seulement si elles diffèrent. Un formulaire enregistré sans
+  changement ne doit rien écrire.
+  ## Aller plus loin : une chaîne d'empreintes
+  Le code d'Odoo n'arrête pas quelqu'un qui écrit directement dans la base de données. On peut rendre cette
+  fraude **visible** : chaque ligne contient une empreinte calculée sur son contenu et sur l'empreinte de la
+  ligne précédente.
+
+  Changer une ancienne ligne casse la suite, et un contrôle de nuit le signale. Notre essai détecte bien une
+  ligne modifiée. Il ne détecte **pas** la suppression de la toute dernière ligne, car rien ne la suit. Remède
+  : envoyer chaque soir la dernière empreinte hors du serveur, par exemple au contrôleur interne.
+  ## Exemple chiffré : ce que coûte l'absence de clé
+  Avec 6 000 paiements par mois et 1,5 % de notifications répétées, 90 messages arrivent deux fois. À 12 500
+  FCFA la prime, l'outil naïf enregistre 90 × 12 500 = **1 125 000 FCFA** de paiements imaginaires chaque
+  mois.
+
+  S'il faut vingt minutes pour comprendre et corriger chaque cas, cela fait 30 heures de travail mensuel. La
+  clé d'idempotence et la contrainte d'unicité tiennent en dix lignes.
+
+  Le rapprochement quotidien avec le relevé de la plateforme reste indispensable : il trouve l'erreur inverse,
+  le paiement débité dont la notification n'est jamais arrivée.
+  ## À vous de jouer
+  Une échéance de 12 500 FCFA est due. Quatre messages arrivent : référence A, 12 500 ; référence A, 12 500 ;
+  référence B, 12 500 ; référence C, 10 000, pour l'échéance du mois suivant. Combien de reçus, combien de
+  refus, et que dit le journal ?
+
+  La correction : un seul reçu, pour A. Le deuxième message rend ce même reçu, sans nouvelle ligne
+  d'encaissement. B est refusé, l'échéance est déjà payée. C est refusé, le montant diffère. Le journal
+  contient un encaissement et deux refus. Le paiement B a peut-être été débité au client : le refus doit donc
+  arriver sur le bureau de quelqu'un, pas seulement dans un tableau.
+  ## Bonne pratique : fixer la durée de conservation dès le départ
+  D'après l'article 5 du même règlement, la traçabilité couvre la durée du contrat et dix ans après sa fin ;
+  faites valider ce point par un juriste. Prévoyez l'export et la relecture avant d'avoir des millions de
+  lignes. La raison : une trace illisible ne prouve rien.
+  ## Erreur à éviter : relancer un traitement sans l'avoir rendu répétable
+  Après une panne, un collègue relance l'action. Symptôme : deux échéances en mars pour une partie des
+  clients, puis des relances d'impayés injustes. Correctif : supprimez les doubles non payés, ajoutez la
+  contrainte, puis écrivez le test qui lance deux fois le traitement.
+  ## Au client : comment lui expliquer
+  « Chaque paiement porte une référence unique. Même si le message arrive dix fois, vous n'aurez qu'un reçu.
+  Et chaque action laisse une ligne que personne, pas même nous, ne peut réécrire dans l'application. »
+  ## À retenir
+  - On complète les échéances manquantes et la base refuse les doubles.
+  - La référence de transaction rend l'encaissement répétable sans risque.
+  - Lever une erreur annule aussi la trace du refus : rendez une réponse.
+  - Le numéro sans trou se prend tard et suit la date du paiement.
+  - Le journal se protège par les droits, le code et les liens.
+questions:
+  - id: q1
+    enonce: "La méthode écrit un refus dans le journal, puis lève une erreur. Le journal reste vide. Pourquoi ?"
+    choix:
+      - "Le journal est en lecture seule"
+      - "L'erreur annule toute la transaction, y compris la ligne de journal"
+      - "L'utilisateur n'est pas administrateur"
+      - "La séquence est épuisée"
+    reponse: 1
+    explication: "Une transaction réussit ou échoue en entier. Pour garder la trace, la méthode doit rendre une réponse."
+  - id: q2
+    enonce: "Un contrat mensuel démarre le 31 janvier. Après février, toutes ses échéances tombent le 28. Quelle est la cause ?"
+    choix:
+      - "Le calendrier de travail"
+      - "La langue de l'utilisateur"
+      - "Un jour férié"
+      - "Chaque date est calculée à partir de la précédente"
+    reponse: 3
+    explication: "Il faut compter depuis la première date. Le mois court ne laisse alors aucune trace sur les suivants."
+  - id: q3
+    enonce: "La plateforme envoie deux fois la même notification, pour la même échéance et le même montant. Que répond votre méthode ?"
+    choix:
+      - "Le même reçu que la première fois"
+      - "Une erreur"
+      - "Un second reçu"
+      - "Un refus avec motif"
+    reponse: 0
+    explication: "Le premier traitement a réussi. Répondre par une erreur ferait renvoyer le message sans fin."
+  - id: q4
+    enonce: "Une séquence standard numérote les reçus. Il manque le 00002. Quelle explication est la plus probable ?"
+    choix:
+      - "Un administrateur l'a caché"
+      - "Le préfixe est faux"
+      - "Un paiement a pris le numéro, puis sa transaction a été annulée"
+      - "L'année a changé"
+    reponse: 2
+    explication: "La séquence standard ne rend pas un numéro perdu. L'autre mise en œuvre le rend, au prix d'une attente."
+  - id: q5
+    enonce: "Le journal est protégé contre l'écriture et la suppression. On supprime un contrat, et ses lignes disparaissent. Où est la faille ?"
+    choix:
+      - "Dans les droits de lecture"
+      - "Dans le lien vers le contrat, défini avec « cascade »"
+      - "Dans la date du serveur"
+      - "Dans la séquence"
+    reponse: 1
+    explication: "Avec cascade, c'est la base qui efface les lignes, sans passer par le code d'Odoo. Le lien doit être restrictif."

@@ -1,0 +1,29 @@
+id: ventes-avances-deb-1
+module: ventes-avances
+niveau: debutant
+cible: Stg
+titre: Au guichet, enregistrer et retrouver les avances des clients
+xp: 300
+odoo_modules: [l10n_ci, sale_management, accountant]
+versions: [19]
+
+ticket:
+  client: Groupelec Abobo
+  commune: Abobo
+  interlocuteur: Mme Clémence Aké, responsable du guichet
+  priorite: P3
+  sla_minutes: 40
+  message: |
+    Bonjour,
+    Notre caissier est absent et j'ai besoin d'aide au guichet. Quatre dossiers attendent (application Comptabilité) :
+    - M. Kouamé Brou vient de verser 350 000 FCFA en espèces pour un groupe électrogène. Il n'a pas encore choisi le modèle, donc rien n'est commandé. Son reçu papier porte le numéro 214 : notez-le dans le Mémo.
+    - Le versement de 200 000 FCFA (reçu 209) est sur la mauvaise fiche. Nous avons deux clients nommés Traoré Moussa, et c'est celui d'Anyama qui a payé, pas celui d'Abobo.
+    - Le versement de 150 000 FCFA de Mme Awa Fofana (reçu 211) a été saisi deux fois. Elle n'a payé qu'une seule fois. Neutralisez le doublon sans le supprimer : nous devons garder la trace.
+    - Mme Solange Aka demande combien il lui reste d'avance. Calculez-le, puis écrivez le montant dans une note sur sa fiche (« Avance disponible : … FCFA »), pour que mes collègues puissent lui répondre.
+    Merci, il y a déjà la queue.
+
+objectifs:
+  - Enregistrer l'avance de M. Kouamé Brou, avec le numéro du reçu dans le Mémo
+  - Remettre le versement du reçu 209 sur la bonne fiche Traoré Moussa
+  - Annuler le doublon du reçu 211 sans le supprimer
+  - Calculer l'avance disponible de Mme Solange Aka et l'écrire dans une note sur sa fiche

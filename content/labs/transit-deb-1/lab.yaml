@@ -1,0 +1,33 @@
+id: transit-deb-1
+module: transit
+niveau: debutant
+cible: Stg
+titre: "« Où est mon conteneur ? » : trois importateurs attendent une réponse"
+xp: 300
+profil: transit
+versions: [19]
+
+ticket:
+  client: Lagune Transit SARL
+  commune: Vridi
+  interlocuteur: Mme Clarisse Ahoua, responsable du service clients
+  priorite: P3
+  sla_minutes: 45
+  message: |
+    Bonjour,
+    Trois clients ont appelé ce matin. Cherchez leur dossier dans le menu Transit et préparez la réponse. Vous consultez seulement : ne modifiez ni dossier, ni conteneur, ni document. Raisonnez comme si nous étions le 15 décembre 2026.
+    - M. Wilfried Tanoh, de Papeterie du Banian : « Mon conteneur LGNU5203161 est-il arrivé à Abidjan ? Sinon, quel jour l'attendez-vous ? »
+    - Mme Aïcha Doumbia, de Froid et Cuisines Kpalezo : « Mes réfrigérateurs sont au port. J'ai réservé un camion pour demain. Puis-je les enlever ? Sinon, quel document pose problème ? »
+    - M. Romaric Lobé, de Meubles Calebasse : « J'ai encore chez moi le conteneur LGNU7028469. Puis-je le garder jusqu'au 17 décembre sans payer ? Quel est le dernier jour gratuit ? »
+    Nos règles : un conteneur ne quitte le port qu'avec le bon à enlever. Pour la franchise de cet exercice, le jour 1 est le lendemain du déchargement, tous les jours comptent, et le vide doit être rendu au plus tard le dernier jour de franchise.
+    Écrivez chaque réponse dans une note sur le dossier concerné, en trois lignes, sur ce modèle :
+    Réponse : OUI ou NON
+    Motif : la raison en quelques mots
+    À retenir : la date ou le document que le client demande
+
+objectifs:
+  - Retrouver le bon dossier à partir d'un conteneur, d'un client ou d'une marchandise
+  - Dire où en est la marchandise en lisant l'état, les dates et les documents
+  - Trouver le document qui bloque un enlèvement, et pourquoi
+  - Calculer le dernier jour de franchise d'un conteneur
+  - Écrire les trois réponses en note, sans rien modifier d'autre

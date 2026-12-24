@@ -1,0 +1,32 @@
+id: assurance-int-3
+module: assurance
+niveau: intermediaire
+cible: Conf
+titre: "Impayés : relancer, suspendre ou résilier selon la procédure"
+xp: 550
+profil: assurance
+versions: [19]
+
+ticket:
+  client: Assurances de la Lagune
+  commune: Plateau
+  interlocuteur: Mme Estelle Gnamba, responsable du recouvrement
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Huit polices ont une facture de prime ouverte. Merci de les traiter selon notre procédure interne, avec une situation arrêtée au 30 novembre 2026. Le retard se compte en jours, de l'échéance de la facture au 30 novembre. La référence de la facture donne le numéro de police.
+    1. Avant tout, vérifiez qu'aucun paiement reçu n'attend d'être rapproché. S'il y en a un, rattachez-le à la police qu'il désigne, sans enregistrer de nouveau paiement.
+    2. De 1 à 30 jours de retard : planifiez sur la facture une activité « Appeler » pour le 4 décembre 2026. La police reste en vigueur.
+    3. Plus de 30 jours : la police passe à « Suspendue ».
+    4. Plus de 60 jours, et seulement si une mise en demeure a été envoyée depuis au moins 30 jours : la police passe à « Résiliée » au 30 novembre 2026, avec le motif « Impayé ». Résiliez aussi son abonnement, pour que plus aucune prime ne soit facturée. Sans mise en demeure notée dans la discussion de la police, on s'arrête à la suspension.
+    5. Un accord d'échelonnement noté dans la discussion et encore valable bloque la procédure : on ne touche pas à la police.
+    6. L'assurance vie suit une autre procédure : ne changez rien à ces contrats, le service Vie s'en charge.
+    N'émettez aucun avoir et n'annulez aucune facture : la comptabilité fera les régularisations la semaine prochaine.
+
+objectifs:
+  - Rattacher le paiement en attente à la bonne police
+  - Planifier l'appel de relance du seul retard récent
+  - Suspendre les polices concernées, et elles seules
+  - Résilier la police qui remplit toutes les conditions, avec sa date et son motif
+  - Arrêter la facturation de la police résiliée sans toucher aux autres abonnements

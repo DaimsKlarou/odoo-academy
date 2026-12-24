@@ -1,0 +1,163 @@
+id: contacts-05
+module: contacts
+niveau: debutant
+cible: Stg
+ordre: 5
+titre: "Dépanner : « je ne retrouve plus mon client »"
+duree_minutes: 20
+xp: 30
+lab: contacts-deb-1
+contenu: |
+  ## Le besoin : un client « disparu » avant une livraison
+  Blanchisserie Tiama, à Marcory, lave le linge de plusieurs hôtels. Ce matin, Mireille appelle le support : «
+  L'hôtel Baie des Palmes a disparu ! Je dois faire son bon de livraison dans une heure. »
+
+  Vous avez une heure, un client inquiet et une base que vous connaissez mal. Le pire réflexe serait de
+  recréer la fiche tout de suite.
+
+  Dans presque tous les cas, le client n'a pas disparu. Il est caché. Odoo ne supprime pas une fiche tout
+  seul, et une fiche déjà utilisée sur une commande ne peut pas être supprimée.
+
+  Votre travail tient en trois mots : chercher la cause, montrer la fiche, ne rien recréer. Ce chapitre vous
+  donne une méthode en six vérifications, toujours dans le même ordre.
+
+  ## Le mécanisme : cinq raisons d'être invisible
+  - **Un filtre actif** : une condition est restée dans la barre de recherche.
+  - **Le nom** : la fiche existe, mais sous une autre orthographe ou sous le nom de la société mère.
+  - **L'archivage** : la fiche est rangée au grenier, avec tout son historique.
+  - **Une autre société** : dans une base à plusieurs sociétés, la fiche appartient à une société que vous
+    n'affichez pas.
+  - **Un doublon fusionné** : la fiche a été réunie avec une autre, qui porte un autre nom.
+  Les deux premières causes sont les plus simples à vérifier. Commencez toujours par elles.
+
+  ## Étape 1 : vider la barre de recherche
+  1. Ouvrez *Contacts › Contacts*.
+  2. Regardez la barre de recherche. Chaque étiquette est une condition active.
+  3. Retirez-les **toutes** avec leur croix.
+  4. Regardez le nombre de fiches en haut à droite.
+  Exemple chez Blanchisserie Tiama : la liste affichait 205 fiches. Barre vide, elle en affiche 312. Donc 312
+  - 205 = 107 fiches étaient cachées par le filtre **Factures clients**. L'hôtel est un nouveau client, jamais
+  facturé : ce filtre l'écartait normalement.
+
+  ## Étape 2 : chercher autrement
+  Si la barre est vide et que la fiche manque encore :
+  1. Cherchez **un seul mot**, le plus rare : « palmes » plutôt que « hôtel ».
+  2. Essayez un morceau de mot : « palm ». Vous évitez les fautes et les accents.
+  3. Cherchez par un autre renseignement : l'e-mail, le téléphone, la référence interne.
+  4. Cherchez le nom de la **personne** que le client connaît.
+  Le dernier point surprend souvent. La personne s'affiche derrière sa société : « Groupe Azurine, Mme Bamba
+  ». Si l'hôtel est enregistré sous le nom de la société qui l'exploite, il faut chercher « Azurine ». Ouvrez
+  la fiche, puis l'onglet **Contacts** : l'hôtel y figure peut-être comme adresse de livraison.
+
+  ## Étape 3 : regarder dans les archives
+  1. Barre vide, ouvrez le panneau et cliquez sur le filtre **Archivé**.
+  2. La liste ne montre plus que les fiches archivées.
+  3. Cherchez de nouveau le mot rare.
+  Un indice trahit ce cas : la société ne sort pas, mais **ses contacts** sortent encore. L'archivage d'une
+  société ne range pas ses personnes. Vous voyez « Hôtel Baie des Palmes, Mme Bamba », mais pas l'hôtel.
+
+  Avant de désarchiver, ouvrez la fiche et lisez les messages. Quelqu'un l'a peut-être archivée volontairement
+  : client parti, impayé, fusion. Pensez aussi aux adresses : une adresse de livraison archivée disparaît de
+  la même façon, alors que la société reste visible. Si la raison est claire et que le client revient,
+  *Actions › Désarchiver* la remet en service. Sinon, demandez à votre responsable.
+
+  ## Étape 4 : vérifier la société
+  Dans une base à plusieurs sociétés, le nom de la société active s'affiche en haut à droite de l'écran.
+  1. Cliquez sur ce nom.
+  2. Regardez si d'autres sociétés sont proposées.
+  3. Cochez celle où le client travaille d'habitude, puis cherchez de nouveau.
+  Une fiche réservée à une autre société ne donne **aucun message** dans une liste : elle est simplement
+  absente. En revanche, si vous ouvrez son lien direct, Odoo affiche un refus d'accès et parle d'un problème
+  entre plusieurs entreprises. Si la société n'est pas proposée dans votre liste, vous n'y avez pas droit :
+  transmettez à l'administrateur, avec le nom du client et celui de la société.
+
+  ## Étape 5 : penser au doublon
+  Vous trouvez deux fiches presque identiques ? N'en créez pas une troisième. Comparez :
+  - laquelle porte des commandes ou des factures (boutons en haut de la fiche) ;
+  - laquelle a le bon téléphone et la bonne adresse.
+  Servez-vous de la plus complète, et signalez l'autre à la personne chargée du fichier, avec les deux noms
+  exacts et ce qui les distingue. La fusion est expliquée dans « Doublons, étiquettes et archivage ». Elle est
+  définitive : ne la lancez pas dans l'urgence d'un dépannage.
+
+  Si aucune fiche ne ressemble, cherchez une facture ou une commande ancienne de ce client dans l'application
+  Ventes. Le nom qui y figure est le nom actuel de la fiche.
+
+  ## À vous de jouer
+  Un vendeur vous écrit : « Le client Garage Bélier est supprimé. Je vois encore M. Kouamé, mais plus le
+  garage. » Quelle cause, quel geste ?
+
+  La correction : le contact est visible, la société non. C'est la signature d'une société **archivée**. Videz
+  la barre, activez le filtre **Archivé**, cherchez « bélier ». Ouvrez la fiche et lisez les messages. Aucun
+  motif particulier, le client a rappelé ce matin : *Actions › Désarchiver*. Répondez au vendeur en deux
+  phrases : la cause, et ce que vous avez fait.
+
+  ## Bonne pratique : garder la même liste de contrôle
+  Barre vide, mot rare, autre renseignement, archives, société, doublon. Six vérifications, moins de deux
+  minutes. Imprimez cette liste et gardez-la près du téléphone. Notez toujours la cause trouvée dans votre
+  ticket, même si elle semble banale. Si « filtre par défaut » revient trois fois dans la semaine, il faut
+  corriger le favori, pas les fiches.
+
+  ## Erreur à éviter : recréer la fiche pour aller plus vite
+  Symptôme : le client est là, mais son historique est vide. Ses factures impayées, ses adresses de livraison
+  et ses conditions de paiement sont restées sur l'ancienne fiche. Le bon part à la mauvaise adresse, et la
+  relance part au mauvais montant. Deux minutes gagnées, une heure de fusion ensuite. Et les documents créés
+  entre-temps, eux, devront être relus un par un.
+
+  ## Au client : comment lui expliquer
+  « Votre client n'a pas été effacé : il était rangé ailleurs. Odoo cache une fiche pour de bonnes raisons :
+  un filtre, un archivage, une autre société. Avant de recréer, videz la barre de recherche et cherchez un
+  seul mot. Si rien ne sort, appelez-nous : nous retrouverons la fiche avec tout son historique. »
+
+  ## À retenir
+  - Une fiche introuvable est presque toujours cachée, pas supprimée.
+  - Ordre fixe : barre vide, mot rare, autre renseignement, archives, société, doublon.
+  - Société absente mais contacts visibles : la société est archivée.
+  - Une fiche d'une autre société disparaît de la liste sans message.
+  - On lit les messages avant de désarchiver.
+  - On ne recrée jamais une fiche pour gagner du temps.
+questions:
+  - id: q1
+    enonce: "Un collègue ne trouve plus un client. Quelle est votre première vérification ?"
+    choix:
+      - "Vider la barre de recherche de toutes ses conditions"
+      - "Restaurer la sauvegarde de la veille"
+      - "Recréer la fiche avec le même nom"
+      - "Demander les droits d'administrateur"
+    reponse: 0
+    explication: "Le filtre oublié est la cause la plus simple à vérifier. On commence toujours par lui."
+  - id: q2
+    enonce: "Vous voyez « Garage Bélier, M. Kouamé » mais pas « Garage Bélier ». Que s'est-il passé ?"
+    choix:
+      - "M. Kouamé a supprimé sa société"
+      - "La base est corrompue"
+      - "Le garage est devenu un fournisseur"
+      - "La société est archivée, ses contacts ne le sont pas"
+    reponse: 3
+    explication: "Archiver une société ne range pas les personnes rattachées. Le filtre Archivé fera réapparaître le garage."
+  - id: q3
+    enonce: "Dans une base à deux sociétés, une fiche réservée à l'autre société…"
+    choix:
+      - "apparaît en gris dans la liste"
+      - "est absente de la liste, sans aucun message"
+      - "apparaît avec un cadenas"
+      - "est automatiquement dupliquée dans votre société"
+    reponse: 1
+    explication: "La liste ne montre que les fiches permises. Le refus d'accès ne s'affiche que si l'on ouvre directement la fiche."
+  - id: q4
+    enonce: "La fiche est archivée. Avant de cliquer sur Désarchiver, que faites-vous ?"
+    choix:
+      - "Vous changez son nom pour éviter un doublon"
+      - "Vous supprimez ses anciennes factures"
+      - "Vous lisez les messages de la fiche pour connaître la raison"
+      - "Rien, il faut toujours désarchiver"
+    reponse: 2
+    explication: "L'archivage est parfois volontaire : client parti, doublon fusionné. Les messages de la fiche aident à le savoir."
+  - id: q5
+    enonce: "Avec un filtre, la liste affiche 205 fiches. Barre vide, elle en affiche 312. Que concluez-vous ?"
+    choix:
+      - "107 fiches viennent d'être créées"
+      - "Le filtre cachait 107 fiches"
+      - "107 fiches sont archivées"
+      - "107 fiches sont des doublons"
+    reponse: 1
+    explication: "312 - 205 = 107 fiches actives ne remplissaient pas la condition du filtre. Les fiches archivées ne sont comptées dans aucun des deux nombres."

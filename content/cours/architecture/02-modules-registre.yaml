@@ -1,6 +1,7 @@
 id: architecture-02
 module: architecture
 niveau: debutant
+cible: Dev
 ordre: 2
 titre: "Le serveur, les modules et le registre"
 duree_minutes: 15

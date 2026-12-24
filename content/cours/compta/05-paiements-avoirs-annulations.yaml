@@ -1,6 +1,7 @@
 id: compta-05
 module: compta
 niveau: debutant
+cible: Jr
 ordre: 5
 titre: Paiements, avoirs et annulations
 duree_minutes: 25

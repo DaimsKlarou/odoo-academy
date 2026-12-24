@@ -1,6 +1,7 @@
 id: contacts-01
 module: contacts
 niveau: debutant
+cible: Stg
 ordre: 1
 titre: Sociétés, personnes et adresses
 duree_minutes: 12

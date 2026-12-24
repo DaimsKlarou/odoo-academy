@@ -1,0 +1,172 @@
+id: compta-16
+module: compta
+niveau: intermediaire
+cible: Conf
+ordre: 16
+titre: "Déclaration de TVA et états réglementaires"
+duree_minutes: 30
+xp: 45
+lab: compta-deb-1
+contenu: |
+  ## Le besoin : un chiffre que l'on peut défendre
+  Traiteur Saveurs de Gbêkê dépose sa TVA chaque mois. La comptable additionne des factures dans un tableur,
+  le soir, la veille de l'échéance. Le mois dernier, le total ne correspondait pas à la comptabilité. Elle a
+  déclaré quand même.
+
+  Avec Odoo, la déclaration sort des écritures. Encore faut-il que chaque facture porte la bonne taxe, que le
+  mois soit complet, et qu'on ne puisse plus le modifier après le dépôt.
+
+  **Avertissement.** Ce chapitre explique le fonctionnement d'Odoo. Les taux, les exonérations, les échéances
+  et les règles de déduction relèvent de la loi. Tout ce qui les touche est **à valider par l'expert-comptable
+  du client**, avant la première déclaration et à chaque changement de règle.
+  ## Le mécanisme : la taxe de la ligne alimente une case
+  Chaque taxe d'Odoo porte des **étiquettes** invisibles pour l'utilisateur. Quand vous choisissez « 18 % »
+  sur une ligne, vous envoyez aussi sa base et sa TVA vers des cases du rapport.
+
+  Le rapport **Déclaration TVA** de la Côte d'Ivoire est livré avec la localisation, en version Enterprise. Il
+  présente, dans l'ordre :
+  - les **opérations réalisées** : exportations, opérations exonérées, taxables au taux normal ou réduit ;
+  - la **TVA brute** ;
+  - les **déductions**, avec le crédit reporté du mois précédent ;
+  - la **TVA nette à payer** ou le **crédit à reporter**.
+
+  Le rapport ne corrige rien. Une mauvaise taxe sur une facture donne une mauvaise case, proprement présentée.
+  ## Exemple chiffré : la déclaration de novembre
+  Le traiteur a facturé en novembre 10 000 000 FCFA hors taxes à 18 %, un avoir de 500 000 à 18 %, et 2 000
+  000 à 9 %. Il a reçu 6 000 000 d'achats à 18 %, supposés déductibles.
+  - TVA à 18 % : (10 000 000 - 500 000) x 18 % = 1 710 000.
+  - TVA à 9 % : 2 000 000 x 9 % = 180 000.
+  - TVA brute : 1 890 000.
+  - TVA déductible : 6 000 000 x 18 % = 1 080 000.
+  - TVA nette : 1 890 000 - 1 080 000 = 810 000 FCFA.
+
+  Refaites ce calcul avec le client sur un vrai mois, facture par facture. C'est le meilleur test de recette :
+  s'il retrouve son chiffre, il fera confiance au rapport.
+  ## Le piège : la ligne sans taxe disparaît
+  Le traiteur ajoute une prestation exonérée de 1 000 000 FCFA et laisse le champ **Taxes** vide. Résultat :
+  le million **n'apparaît nulle part** dans la déclaration. Le chiffre d'affaires déclaré ne correspond plus à
+  la comptabilité.
+
+  « Pas de taxe » et « taxe à 0 % » sont deux choses différentes. Le plan ivoirien livre plusieurs taxes à 0
+  %, pour les exportations, les exonérations légales et les exonérations conventionnelles. Elles ne coûtent
+  rien au client, mais elles remplissent la bonne case.
+
+  La règle à installer : **aucune ligne de vente sans taxe**. Le choix entre les différentes taxes à 0 % se
+  fait avec l'expert-comptable. Il est ensuite automatisé avec les articles et les positions fiscales.
+  ## Préparer les déclarations pas à pas
+  1. *Comptabilité › Configuration › Paramètres* : renseignez la **périodicité de la déclaration fiscale** et
+     le délai, selon la réponse de l'expert-comptable. Les valeurs proposées par Odoo ne sont pas un avis
+     fiscal.
+  2. Vérifiez la date d'ouverture de la comptabilité. Sans elle, Odoo ne prépare pas les déclarations à faire.
+  3. Contrôlez les comptes : TVA due en `444100`, crédit de TVA en `444500`.
+  4. Ouvrez *Comptabilité › Clôture › Déclarations fiscales*. Chaque période apparaît avec son échéance.
+
+  Le résultat attendu : une liste de déclarations, une par période, que l'équipe traite **dans l'ordre**. Odoo
+  refuse de verrouiller novembre tant qu'octobre attend.
+  ## Faire une déclaration pas à pas
+  1. **Terminez la saisie** du mois : achats, ventes, avoirs, notes de frais.
+  2. Ouvrez la déclaration de la période et lisez les **contrôles** : données de la société, rapprochement
+     bancaire, brouillons, pièces jointes manquantes.
+  3. Ouvrez le rapport et comparez le chiffre d'affaires avec le compte de résultat du mois.
+  4. Traitez chaque anomalie. Odoo permet de forcer : ne le faites pas sans une explication écrite.
+  5. **Validez.** Odoo solde les comptes de TVA par une écriture dans le journal des déclarations fiscales,
+     joint le PDF et pose le **verrou de déclaration de TVA**.
+  6. Déposez la déclaration auprès de l'administration, par le canal habituel. **Odoo ne la transmet pas** :
+     nous n'avons trouvé aucune télétransmission ivoirienne dans la version étudiée.
+  7. Marquez l'étape **Soumettre**, puis **Paiement** quand la banque a payé.
+  ## Le crédit de TVA d'un mois sur l'autre
+  En octobre, le traiteur a acheté un four. Il a collecté 180 000 et peut déduire 540 000. La différence est
+  un **crédit** de 360 000 FCFA, porté au compte `444500`.
+
+  En novembre, il collecte 1 890 000 et peut déduire 1 080 000. Odoo reprend le crédit : 1 890 000 - 1 080 000
+  - 360 000 = 450 000 FCFA à payer, au compte `444100`.
+
+  C'est pour cela que l'ordre compte. Si octobre n'est pas validé, son crédit n'est pas repris et le client
+  paie trop en novembre.
+  ## Quand une facture arrive après le dépôt
+  Le 5 décembre, une facture fournisseur datée du 20 novembre arrive. Novembre est verrouillé. Odoo garde la
+  **date de facture** du 20 novembre, mais déplace la **date comptable** vers la première période ouverte. La
+  TVA sera donc dans la déclaration suivante.
+
+  Ne rouvrez pas un mois déposé pour une facture oubliée. Si l'erreur est importante, l'expert-comptable
+  décide d'une déclaration rectificative.
+  ## Les autres états réglementaires
+  Le menu *Comptabilité › Analyse* contient une partie **Syscohada**, avec un bilan et un compte de résultat à
+  la présentation attendue dans l'espace OHADA. Ils servent de base de travail à l'expert-comptable.
+
+  Ne promettez pas une liasse fiscale complète et prête à déposer. Demandez d'abord à l'expert-comptable la
+  liste des états attendus, puis notez pour chacun : livré par Odoo, à compléter, ou fait dans son propre
+  outil. Cette liste d'une page évite un conflit au mois d'avril.
+  ## À vous de jouer
+  Le compte de résultat de mars affiche 8 500 000 FCFA de ventes. La déclaration en montre 7 900 000. Où sont
+  passés les 600 000 ? Comment les retrouvez-vous ?
+
+  La correction : cherchez d'abord les lignes de vente **sans taxe**. Ouvrez les écritures du mois sur les
+  comptes de produits et repérez celles qui n'ont pas de taxe. Corrigez les factures avec la bonne taxe à 0 %,
+  tant que le mois est ouvert. Si tout est taxé, comparez les dates : une facture peut être en mars d'un côté
+  et ailleurs de l'autre.
+  ## Bonne pratique : un contrôle croisé d'une ligne
+  Avant chaque validation, écrivez dans la discussion : « ventes du compte de résultat = total des opérations
+  déclarées », avec les deux montants. La raison : cette égalité attrape la ligne sans taxe, la mauvaise date
+  et l'écriture manuelle, en une seule fois.
+  ## Erreur à éviter : corriger la TVA par une écriture manuelle
+  Le chiffre ne tombe pas juste, alors quelqu'un passe une écriture directe au compte `443100`. Symptôme : la
+  balance est satisfaisante, mais la déclaration ne change pas, car l'écriture ne porte pas les étiquettes de
+  taxe. Correctif : corrigez la facture d'origine, ou faites un avoir.
+  ## Au client : comment lui expliquer
+  « Odoo additionne vos factures et prépare votre déclaration. Votre expert-comptable valide les règles une
+  fois, puis relit chaque mois. Vous déposez la déclaration vous-même, comme aujourd'hui. Ensuite le mois est
+  fermé : le chiffre déclaré et votre comptabilité resteront identiques. »
+  ## À retenir
+  - La taxe choisie sur la ligne décide de la case de la déclaration.
+  - Une ligne sans taxe n'apparaît pas : utilisez une taxe à 0 %.
+  - Les déclarations se valident dans l'ordre, pour reprendre le crédit du mois précédent.
+  - La validation solde la TVA, joint le PDF et verrouille la période.
+  - Odoo prépare la déclaration, il ne la dépose pas.
+  - Taux, exonérations, déductions et échéances : à valider par l'expert-comptable.
+questions:
+  - id: q1
+    enonce: "Une prestation exonérée est facturée avec le champ Taxes vide. Quelle est la conséquence ?"
+    choix:
+      - "Elle est déclarée à 18 %"
+      - "Elle est déclarée comme exportation"
+      - "La facture ne peut pas être comptabilisée"
+      - "Elle n'apparaît pas dans la déclaration de TVA"
+    reponse: 3
+    explication: "Seules les lignes portant une taxe alimentent les cases. Une taxe à 0 % règle le problème."
+  - id: q2
+    enonce: "TVA collectée 1 800 000, déductible 1 089 000, crédit du mois précédent 360 000. Quel est le montant à payer ?"
+    choix:
+      - "711 000 FCFA"
+      - "351 000 FCFA"
+      - "1 071 000 FCFA"
+      - "1 440 000 FCFA"
+    reponse: 1
+    explication: "1 800 000 - 1 089 000 - 360 000 = 351 000."
+  - id: q3
+    enonce: "Le mois est déposé et verrouillé. Une facture fournisseur de ce mois arrive. Que fait Odoo ?"
+    choix:
+      - "Il garde la date de facture et place la date comptable dans la première période ouverte"
+      - "Il refuse la facture"
+      - "Il rouvre le mois"
+      - "Il supprime la TVA de la facture"
+    reponse: 0
+    explication: "La période déposée ne bouge pas. La facture entre dans la déclaration suivante."
+  - id: q4
+    enonce: "Le client demande si Odoo envoie la déclaration à l'administration. Que répondez-vous ?"
+    choix:
+      - "Oui, dès la validation"
+      - "Oui, après le paiement"
+      - "Non, Odoo la prépare et la fige ; le dépôt se fait par le canal habituel"
+      - "Non, Odoo ne calcule pas la TVA"
+    reponse: 2
+    explication: "Aucune télétransmission ivoirienne n'a été trouvée dans la version étudiée. Il faut le dire avant le projet."
+  - id: q5
+    enonce: "Qui décide qu'une prestation est exonérée et avec quelle taxe à 0 % ?"
+    choix:
+      - "Le consultant Odoo"
+      - "Le vendeur"
+      - "Le client final"
+      - "L'expert-comptable du client"
+    reponse: 3
+    explication: "C'est une question de droit fiscal. Le consultant applique la réponse dans le paramétrage."

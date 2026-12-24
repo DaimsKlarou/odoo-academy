@@ -1,0 +1,176 @@
+id: usine-04
+module: usine
+niveau: intermediaire
+cible: Conf
+ordre: 4
+titre: "Temps réel à l'atelier et coût de main-d'œuvre par employé"
+duree_minutes: 30
+xp: 45
+lab: usine-int-1
+contenu: |
+  ## Le besoin : un coût de revient sans les personnes
+  Aluminium d'Akouédo fabrique des fenêtres. Le contrôleur de gestion compare le coût d'Odoo avec le sien : il
+  manque presque un quart. L'explication tient en une phrase : Odoo compte le bois, le verre et les machines,
+  mais pas les ouvriers.
+
+  Le chef d'atelier ajoute une question gênante : « Si Odoo compte les ouvriers, est-ce que tout le monde
+  verra les salaires ? »
+
+  Vous devez répondre aux deux. Ce chapitre montre comment le temps réel devient un coût, et comment éviter
+  qu'il devienne une fuite. Le pointage par employé dans les ordres de travail est une fonction
+  **Enterprise**.
+  ## Le mécanisme : deux compteurs dans une même heure
+  Une heure de travail sur un poste produit deux coûts différents :
+  - le **coût du poste** : amortissement, énergie, entretien. C'est le **Coût horaire** « par poste de travail
+    » ;
+  - le **coût des employés** : chaque personne pointée, à son propre taux.
+  Le poste est compté **une seule fois**, même si trois personnes y travaillent ensemble : Odoo fusionne les
+  périodes qui se recouvrent. Les employés, eux, s'additionnent. C'est la différence à retenir de ce chapitre.
+
+  Chaque période s'enregistre comme une ligne de temps (`mrp.workcenter.productivity`), avec l'employé, le
+  début, la fin et le taux.
+  ## D'où vient le taux d'un employé ?
+  Odoo cherche dans cet ordre :
+  - le **Coût horaire** de la fiche employé, onglet **Paramètres**, s'il n'est pas nul ;
+  - sinon, le **Coût horaire** « par employé » du poste de travail ;
+  - si les deux sont vides, le temps est compté, mais il ne coûte rien.
+  Le taux est recopié sur la ligne de temps. Tant que l'ordre de travail n'est pas terminé, une correction du
+  taux se répercute. Ensuite, il est figé : une augmentation en janvier ne change pas le coût des fenêtres de
+  décembre.
+
+  Ce taux n'est pas le salaire net. C'est un coût complet, charges comprises, à fixer avec le comptable ou un
+  spécialiste de la paie.
+  ## Configuration pas à pas
+  1. *Fabrication › Configuration › Paramètres* : vérifiez **Ordres de travail**, puis activez l'application
+     **Atelier**.
+  2. *Fabrication › Configuration › Postes de travail* : saisissez les deux coûts horaires, « par poste de
+     travail » et « par employé ».
+  3. Sur le même poste, remplissez **Employés autorisés**. Laissé vide, le champ autorise tout le monde.
+  4. Sur chaque opération, choisissez **Coût basé sur** : *Temps réel* ou *Temps théorique*.
+  5. Si une opération exige plusieurs personnes, renseignez **Capacité d'employés**. Ce champ n'apparaît qu'en
+     mode développeur.
+  6. Faites un essai avec deux employés sur un petit ordre et contrôlez le calcul à la main.
+  ## Temps réel ou temps théorique ?
+  - **Temps réel** : le coût vient des périodes pointées. C'est fidèle, à condition que l'atelier pointe
+    vraiment.
+  - **Temps théorique** : le coût vient de la durée prévue. C'est stable, mais aveugle aux dérives.
+  Mon conseil d'arbitrage : le temps réel sur les postes chers ou irréguliers, le théorique sur les opérations
+  courtes et répétitives. Demander à un ouvrier de pointer une tâche de 40 secondes produit surtout de
+  mauvaises données.
+
+  Le choix est recopié sur l'ordre de travail à sa création. Changer l'opération ne modifie pas les ordres
+  déjà ouverts.
+  ## Exemple chiffré : une matinée de découpe
+  La scie coûte 6 000 FCFA l'heure. Adama travaille de 8 h à 12 h, à 2 000 FCFA l'heure. Bintou l'aide de 8 h
+  à 11 h, à 2 400 FCFA.
+  - Scie : de 8 h à 12 h, soit 4 heures, et non 7. Coût : 24 000 FCFA ;
+  - Adama : 4 × 2 000 = 8 000 FCFA ;
+  - Bintou : 3 × 2 400 = 7 200 FCFA ;
+  - total : **39 200 FCFA**.
+  Sans la main-d'œuvre, l'ordre afficherait 24 000 FCFA : il manquerait 39 % du coût de l'opération. Si vous
+  trouvez 57 200 FCFA dans votre tableur, vous avez compté la scie deux fois.
+  ## Le processus à l'atelier
+  1. L'ouvrier ouvre l'application **Atelier** sur la tablette et choisit son nom.
+  2. Il lance l'ordre de travail : le minuteur démarre.
+  3. Une collègue le rejoint et s'ajoute à son tour.
+  4. À la pause, chacun arrête son temps.
+  5. À la fin, l'ordre de travail est marqué comme terminé.
+  Le chef d'atelier relit les temps chaque soir, pas chaque mois. Un minuteur oublié toute la nuit ajoute
+  quatorze heures à une fenêtre. Le lendemain, tout le monde s'en souvient ; trois semaines plus tard,
+  personne.
+
+  Si l'on termine un ordre de travail depuis l'Atelier sans aucun pointage, Odoo inscrit d'office la durée
+  prévue. Des temps réels toujours égaux aux temps prévus ne sont donc pas un exploit : ce sont des temps non
+  pointés.
+
+  Avant de publier un coût, comparez dix ordres terminés. Un écart de 10 % est une information. Un écart de
+  300 % est un minuteur oublié.
+  ## Bonne pratique : décider qui voit les taux avant l'ouverture
+  Sur la fiche employé, l'onglet Paramètres est réservé aux gestionnaires des employés. Mais la **vue
+  d'ensemble** d'un ordre de fabrication terminé affiche, pour chaque employé pointé, son **nom, ses heures et
+  son coût unitaire**. Un utilisateur de Fabrication qui ouvre cet écran lit donc le taux de son voisin.
+
+  Trois réponses possibles :
+  - laisser le coût **vide sur les fiches** et saisir un taux moyen « par employé » sur le poste. Tout le
+    monde a le même taux ;
+  - utiliser un taux par catégorie, par exemple « opérateur » et « régleur », validé par la direction ;
+  - garder les taux individuels, en connaissance de cause et par écrit.
+  Je recommande la première dans la plupart des ateliers. L'écart de précision est faible, et le climat social
+  y gagne.
+  ## Cas particuliers
+  - **Deux ordres à la fois** : un ouvrier surveille deux machines. Ses heures sont comptées sur chacune, donc
+    deux fois. Décidez d'une règle, par exemple pointer sur la machine principale.
+  - **Temps saisi par le chef** : une durée tapée dans l'ordre sans employé est comptée au taux « par employé
+    » du poste, pour une seule personne.
+  - **Dépassement** : au-delà de la durée prévue, Odoo peut classer le temps en vitesse réduite. Il coûte
+    autant et pèse sur le taux de rendement.
+  - **Données personnelles** : suivre des personnes minute par minute s'encadre. Le cadre d'information des
+    salariés est à valider avec le juriste du client.
+  ## À vous de jouer
+  Une presse coûte 10 000 FCFA l'heure. Trois ouvriers y travaillent ensemble de 14 h à 16 h. Le taux « par
+  employé » du poste est de 1 800 FCFA. Un seul ouvrier a un coût sur sa fiche : 2 100 FCFA. Quel est le coût
+  de l'opération ?
+
+  La correction : la presse, 2 × 10 000 = 20 000 FCFA. Le premier ouvrier, 2 × 2 100 = 4 200. Les deux autres,
+  2 × 2 × 1 800 = 7 200. Total : **31 400 FCFA**. La faute classique est de compter la presse trois fois et
+  d'annoncer 71 400.
+  ## Erreur à éviter : mettre la main-d'œuvre dans les deux taux
+  Le comptable donne 8 000 FCFA l'heure pour la scie, « ouvrier compris ». Vous ajoutez ensuite 2 000 FCFA par
+  employé. Symptôme : le coût des fenêtres monte d'un coup et le commercial perd des affaires. Correctif :
+  demandez ce que contient chaque taux et retirez la main-d'œuvre du coût du poste.
+  ## Au client : comment lui expliquer
+  « Une heure d'atelier, c'est la machine plus les personnes. Odoo compte maintenant les deux : la machine une
+  fois, chaque ouvrier pour son temps. Nous avons mis un taux moyen par poste, pour que personne ne lise le
+  coût de son voisin. Si l'atelier pointe sérieusement, vos prix de vente reposeront sur du solide. »
+  ## À retenir
+  - Le poste compte une fois ; les employés s'additionnent.
+  - Le taux vient de la fiche employé, sinon du poste de travail.
+  - *Temps réel* exige un pointage sérieux ; *Temps théorique* reprend la durée prévue.
+  - La vue d'ensemble d'un ordre montre les noms et les taux : décidez avant d'ouvrir.
+  - Des temps réels égaux aux temps prévus signalent une absence de pointage.
+questions:
+  - id: q1
+    enonce: "Deux ouvriers travaillent ensemble de 8 h à 11 h sur une machine à 6 000 FCFA l'heure. Combien coûte la machine ?"
+    choix:
+      - "36 000 FCFA"
+      - "9 000 FCFA"
+      - "18 000 FCFA"
+      - "6 000 FCFA"
+    reponse: 2
+    explication: "Les périodes qui se recouvrent sont fusionnées : la machine a tourné 3 heures, pas 6."
+  - id: q2
+    enonce: "Le coût horaire est vide sur la fiche d'un employé. Quel taux Odoo utilise-t-il pour son temps ?"
+    choix:
+      - "Le taux « par employé » du poste de travail"
+      - "Le salaire de son contrat"
+      - "Zéro, toujours"
+      - "Le coût horaire de la machine"
+    reponse: 0
+    explication: "Le poste donne un taux de repli. S'il est vide lui aussi, le temps ne coûte rien."
+  - id: q3
+    enonce: "La direction refuse que les ouvriers voient le taux de leurs collègues. Quelle est la solution la plus simple ?"
+    choix:
+      - "Supprimer la vue d'ensemble des ordres"
+      - "Renoncer à compter la main-d'œuvre"
+      - "Demander aux ouvriers de ne pas regarder"
+      - "Laisser les fiches sans coût et saisir un taux moyen sur le poste"
+    reponse: 3
+    explication: "La vue d'ensemble affiche le nom et le coût unitaire. Avec un taux commun, elle ne révèle rien d'individuel."
+  - id: q4
+    enonce: "Sur cent ordres de travail, le temps réel est exactement égal au temps prévu. Qu'en concluez-vous ?"
+    choix:
+      - "L'atelier est parfaitement réglé"
+      - "Les ordres sont terminés sans pointage, et Odoo inscrit la durée prévue"
+      - "Le coût est en temps théorique"
+      - "Les employés sont trop nombreux"
+    reponse: 1
+    explication: "Sans ligne de temps, l'Atelier crée une période égale à la durée prévue."
+  - id: q5
+    enonce: "Vous augmentez le taux d'un employé en janvier. Que devient le coût des ordres de travail terminés en décembre ?"
+    choix:
+      - "Il augmente"
+      - "Il passe au taux du poste"
+      - "Il ne change pas"
+      - "Il est remis à zéro"
+    reponse: 2
+    explication: "Le taux est recopié sur la ligne de temps et reste figé une fois l'ordre de travail terminé."

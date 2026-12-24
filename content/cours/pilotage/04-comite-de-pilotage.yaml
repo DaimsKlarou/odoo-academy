@@ -1,0 +1,168 @@
+id: pilotage-04
+module: pilotage
+niveau: avance
+cible: RSI
+ordre: 4
+titre: "Animer un comité de pilotage et suivre les décisions"
+duree_minutes: 35
+xp: 50
+lab: pilotage-ava-2
+contenu: |
+  ## Le besoin : deux heures de réunion, zéro décision
+  Transit Baie Ouverte réunit son comité de projet chaque mois. Huit personnes, deux heures, un tour de table.
+  Chacun raconte son mois. À la fin, le directeur dit : « On avance. » Le mois suivant, les mêmes sujets
+  reviennent.
+
+  Faites le calcul : 8 personnes × 2 heures × 12 mois = 192 heures par an. À 6 000 FCFA l'heure en moyenne,
+  cela fait 1 152 000 FCFA, sans une décision écrite.
+
+  Un comité de pilotage n'est pas une réunion d'information. L'information s'envoie avant. Le comité existe
+  pour **décider** ce que le chef de projet ne peut pas décider seul : une date, un budget, un arbitrage entre
+  deux services.
+  ## Le mécanisme : avant, pendant, après
+  La réunion n'est que le milieu du travail.
+  - **Avant** : les chiffres sont prêts, les décisions à prendre sont écrites, les participants ont lu une
+    page.
+  - **Pendant** : on vérifie les décisions passées, on lit les écarts, on tranche.
+  - **Après** : le compte rendu part le jour même, et chaque décision devient une tâche datée.
+  Si l'avant est bâclé, le pendant sert à découvrir les chiffres. Si l'après manque, le comité suivant
+  recommence.
+  ## Qui inviter, et pour quoi faire
+  Un comité efficace compte quatre à six personnes :
+  - celle qui **tranche** : direction, ou personne qui signe le budget ;
+  - celles qui **répondent** d'un résultat : ventes, stock, finance ;
+  - celle qui **prépare et anime** : souvent vous ;
+  - le prestataire, pour les points qui le concernent.
+  Si la personne qui tranche est absente, reportez ou limitez l'ordre du jour. Un comité sans décideur produit
+  des avis, pas des décisions.
+  ## L'ordre du jour qui fait décider
+  Voici celui de Transit Baie Ouverte, pour 60 minutes :
+  - 10 minutes : décisions du mois dernier, faites ou non ;
+  - 15 minutes : les cinq indicateurs, seulement ceux hors seuil ;
+  - 25 minutes : deux décisions à prendre ;
+  - 5 minutes : risques nouveaux ;
+  - 5 minutes : relecture à voix haute des décisions.
+  Le total fait bien 60 minutes. Écrivez chaque décision attendue comme une question fermée : « Décale-t-on la
+  mise en production du 2 au 16 novembre ? » La formule « point sur le planning » n'appelle aucune réponse.
+  ## Préparer la page de décision
+  Pour chaque question, une demi-page envoyée deux jours avant. Extrait :
+
+  « Question : prolonger de deux semaines la double saisie des dossiers ? Faits : 14 écarts sur 220 dossiers
+  en octobre, soit 6,4 %, pour un seuil fixé à 2 %. Option A : arrêter le 31 octobre ; risque de dossiers
+  facturés faux. Option B : prolonger jusqu'au 14 novembre ; coût de 60 heures, soit 360 000 FCFA. Je
+  recommande B, car les écarts viennent de deux agents formés cette semaine. »
+
+  Un fait, deux options avec leur coût, une recommandation assumée. Le directeur peut répondre en deux
+  minutes. Vérifiez les chiffres : 14 ÷ 220 = 6,4 %, et 60 × 6 000 = 360 000.
+  ## Tenir la réunion, puis écrire une page
+  Quelques phrases utiles pour l'animateur :
+  - pour couper un récit : « Quelle décision attendez-vous de nous ? » ;
+  - pour un débat sans chiffres : « Qui peut apporter la donnée, et pour quand ? » ;
+  - pour un désaccord entre deux chefs : « Voici les deux options et leur coût. Monsieur le directeur,
+    laquelle ? » ;
+  - pour finir : « Je relis ce que nous venons de décider. »
+  La relecture finale paraît scolaire. Elle évite pourtant la moitié des malentendus : c'est là que quelqu'un
+  dit « ah non, j'avais compris le 30 ».
+
+  Un compte rendu n'est pas un procès-verbal des paroles. Il contient quatre blocs : présents, décisions,
+  points ouverts, prochaine date. Extrait :
+
+  « Décision 7 : la double saisie est prolongée jusqu'au 14 novembre 2026. Responsable : Mme Yapi. Indicateur
+  : dossiers avec écart, de 6,4 % à moins de 2 %. »
+
+  Notez aussi les **refus** et leur raison : « Le comité n'embauche pas de troisième déclarant avant la mesure
+  de décembre. » Sans cette phrase, la demande revient chaque mois.
+
+  Le compte rendu part le jour même. Au-delà de deux jours, chacun a sa version.
+  ## Les décisions dans Odoo
+  1. Créez la **réunion** dans l'application *Calendrier*, avec les participants et l'ordre du jour en
+     description. Réglez la récurrence si le comité est mensuel.
+  2. Dans *Projet*, ouvrez le **Tableau de bord** du projet : il réunit ses mises à jour. Créez-en une par
+     comité : titre, statut, date et résumé.
+  3. Choisissez le **statut** honnêtement : *En bonne voie*, *En danger*, *En retard*, *En attente* ou
+     *Terminer*.
+  4. Créez une **tâche** par décision, avec une étiquette « Décision », un assigné et une date limite.
+  5. Au comité suivant, ouvrez la liste filtrée sur cette étiquette. C'est votre premier point.
+  Le statut parle au lecteur pressé. Fixez la règle à l'avance, par exemple : *En danger* dès qu'un indicateur
+  est hors seuil. Sinon, tout sera vert jusqu'à la veille de l'échec.
+  ## Exemple chiffré : mesurer le comité lui-même
+  En six mois, Transit Baie Ouverte a pris 25 décisions. 18 ont été appliquées à la date, 4 en retard, 3
+  jamais.
+  - Décisions tenues à la date : 18 ÷ 25 = 72 %.
+  - Décisions appliquées en tout : 22 ÷ 25 = 88 %.
+  Les 3 décisions abandonnées ont un point commun : aucune n'avait de responsable présent dans la salle. La
+  règle ajoutée tient en une phrase : on ne confie rien à un absent sans l'appeler avant la fin de la réunion.
+  ## À vous de jouer
+  Transformez ces trois notes en décisions : « Voir pour les badges. Relancer le fournisseur. Le planning, à
+  suivre. »
+
+  Une correction possible. « Décision 1 : commander 20 badges, M. Sery, avant le 12 novembre. » « Décision 2 :
+  obtenir du fournisseur une date de livraison écrite, Mme Yapi, le 6 novembre. » Pour la troisième, il n'y a
+  pas de décision : elle va dans les points ouverts, avec la donnée attendue et la personne qui l'apporte.
+
+  Relisez-vous avec cette grille : un verbe, un nom, une date, un chiffre qui dira si cela a marché.
+  ## Bonne pratique : commencer par les décisions passées
+  Dix minutes, en premier, sans exception. La raison : quand chacun sait que sa promesse sera relue devant
+  tous, elle est tenue. C'est le réglage le moins cher et le plus efficace d'un comité.
+  ## Erreur à éviter : cacher la mauvaise nouvelle
+  Le chef de projet garde le statut *En bonne voie* en espérant rattraper trois semaines. Symptôme : la
+  direction apprend le retard la semaine du démarrage, et n'a plus aucune option. Correctif : annoncez l'écart
+  dès qu'il dépasse le seuil, avec deux options. Une mauvaise nouvelle tôt est un problème. Tard, c'est une
+  faute.
+  ## Au client : comment lui expliquer
+  « Le comité dure une heure. Vous recevez une page deux jours avant, avec les questions à trancher. Vous
+  repartez avec la liste de vos décisions, un nom et une date sur chacune. Le mois suivant, on commence par
+  vérifier cette liste. »
+  ## À retenir
+  - Un comité sert à décider ; l'information s'envoie avant.
+  - Chaque point est une question fermée, avec des options chiffrées.
+  - Sans décideur dans la salle, il n'y a pas de comité.
+  - Une décision a un responsable, une date et un indicateur.
+  - Le compte rendu part le jour même et note aussi les refus.
+  - On ouvre chaque séance par les décisions précédentes.
+questions:
+  - id: q1
+    enonce: "Quel point d'ordre du jour appelle une décision ?"
+    choix:
+      - "« Point sur le planning »"
+      - "« Tour de table »"
+      - "« Actualités du prestataire »"
+      - "« Décale-t-on la mise en production du 2 au 16 novembre ? »"
+    reponse: 3
+    explication: "Une question fermée oblige à répondre. Les autres points se traitent par écrit, avant la réunion."
+  - id: q2
+    enonce: "Le directeur, seul à pouvoir trancher le budget, est absent. L'ordre du jour porte sur le budget. Que faites-vous ?"
+    choix:
+      - "Vous décidez à sa place, il validera"
+      - "Vous reportez ce point, ou la réunion"
+      - "Vous faites voter les présents"
+      - "Vous retirez le budget du projet"
+    reponse: 1
+    explication: "Sans la personne qui tranche, le comité ne produit que des avis, et le débat recommencera."
+  - id: q3
+    enonce: "Un projet a un indicateur hors seuil et trois semaines de retard possibles. Quel statut choisissez-vous dans la mise à jour ?"
+    choix:
+      - "En bonne voie, pour ne pas inquiéter"
+      - "Aucun, vous attendez le mois prochain"
+      - "En danger ou En retard, avec deux options pour réagir"
+      - "Terminer, pour passer au projet suivant"
+    reponse: 2
+    explication: "Le statut doit permettre d'agir à temps. Une mauvaise nouvelle annoncée tôt laisse encore des choix."
+  - id: q4
+    enonce: "Sur 25 décisions, 18 sont tenues à la date et 4 en retard. Quel est le taux de décisions tenues à la date ?"
+    choix:
+      - "72 %"
+      - "88 %"
+      - "82 %"
+      - "18 %"
+    reponse: 0
+    explication: "18 ÷ 25 = 72 %. Le taux de 88 % ajoute les décisions appliquées en retard : c'est un autre indicateur."
+  - id: q5
+    enonce: "Le comité refuse une embauche. Que faites-vous dans le compte rendu ?"
+    choix:
+      - "Rien, on n'écrit que les décisions positives"
+      - "Vous écrivez que le sujet sera revu, sans date"
+      - "Vous notez le refus et sa raison"
+      - "Vous retirez le nom du demandeur et le sujet"
+    reponse: 2
+    explication: "Un refus est une décision. Sans trace, la même demande revient à chaque séance."

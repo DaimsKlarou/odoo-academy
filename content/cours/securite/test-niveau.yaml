@@ -1,5 +1,6 @@
 module: securite
 niveau: debutant
+cible: Dev
 questions:
 - id: t01
   enonce: Quel fichier déclare les droits CRUD d'un groupe sur un modèle ?
@@ -110,6 +111,7 @@ questions:
   reponse: 0
   explication: Le dépôt est copié partout.
 - id: t13
+  cible: DevOps
   enonce: Un secret a été commité par erreur. Il faut…
   choix:
   - attendre
@@ -119,6 +121,7 @@ questions:
   reponse: 1
   explication: L'historique git conserve tout.
 - id: t14
+  cible: DevOps
   enonce: Quelle option masque la liste des bases de données ?
   choix:
   - '`workers = 4`'
@@ -137,6 +140,7 @@ questions:
   reponse: 3
   explication: Code temporaire par application.
 - id: t16
+  cible: DevOps
   enonce: Quels ports exposer sur un serveur Odoo derrière un proxy ?
   choix:
   - 80 et 443

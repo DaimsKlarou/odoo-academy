@@ -1,0 +1,184 @@
+id: usine-12
+module: usine
+niveau: intermediaire
+cible: Dev
+ordre: 12
+titre: "Développer un plan de charge : ordres, postes, employés et contrats"
+duree_minutes: 35
+xp: 50
+lab: usine-int-4
+contenu: |
+  ## Le besoin : voir la semaine avant qu'elle déborde
+  Tuyaux du Littoral fabrique des tubes en plastique. Chaque lundi, la responsable recopie les ordres de
+  fabrication dans un tableur, additionne les heures, puis appelle les ressources humaines pour savoir qui
+  travaille. Le tableau est prêt le mardi soir. La semaine est déjà commencée.
+
+  Elle demande un écran unique : pour chaque poste et chaque semaine, les heures nécessaires, les heures
+  machine ouvertes, les heures des opérateurs et une alerte.
+
+  Odoo ne livre pas cet écran. Il en a pourtant toutes les données. Votre travail consiste à les **lire
+  correctement**, pas à les ressaisir.
+
+  ## Ce qui existe déjà, et sa limite
+  La vue d'ensemble des postes de travail montre un petit graphique de charge par semaine. Avant de le copier,
+  lisez son code, `_get_workcenter_load_per_week`. Son filtre retient les états `pending`, `waiting`, `ready`
+  et `progress`.
+
+  Or, dans Odoo 19, une opération qui attend la précédente est à l'état `blocked`. Elle n'est donc pas
+  comptée. Dans notre essai, le graphique de la découpe n'affichait que les 12,5 heures d'un ordre en
+  **brouillon**, et aucune des opérations en attente.
+
+  La leçon vaut pour tout développement : on réutilise une méthode native après l'avoir **testée sur un cas
+  connu**, jamais sur la foi de son nom.
+
+  ## Le mécanisme : quatre sources, une seule clé
+  - **Le besoin** : `mrp.workorder`, avec `workcenter_id`, `state`, `production_date` et `duration_expected`,
+    en **minutes**.
+  - **La machine** : `mrp.workcenter`, son horaire `resource_calendar_id` et sa ressource `resource_id`.
+  - **Les arrêts** : `resource.calendar.leaves`. Le type `leave` est un arrêt, le type `other` est la
+    réservation d'une opération planifiée.
+  - **Les personnes** : `hr.employee` et ses versions `hr.version`, qui portent le contrat et l'horaire dans
+    le temps.
+  La clé commune est le couple poste et semaine. Tout le module tient dans deux dictionnaires indexés par
+  cette clé, puis une comparaison.
+
+  ## Les heures nécessaires en une requête
+  Pour une semaine, de `debut` compris à `fin` non compris :
+  1. `domaine = [("workcenter_id", "in", postes.ids), ("state", "not in", ("done", "cancel")),
+     ("production_date", ">=", debut), ("production_date", "<", fin)]`
+  2. `groupes = self.env["mrp.workorder"]._read_group(domaine, ["workcenter_id"], ["duration_expected:sum"])`
+  3. `return {poste.id: minutes / 60 for poste, minutes in groupes}`
+  Trois détails comptent. On **exclut** les états finis au lieu de lister les autres : un nouvel état ne sera
+  pas oublié. La borne de fin est stricte, sinon le lundi suivant à minuit compte deux fois. Enfin,
+  `duration_expected` tient déjà compte de l'efficacité du poste : ne la divisez pas une seconde fois.
+
+  Les ordres en brouillon ont eux aussi des opérations. Demandez au client s'il veut les voir, puis filtrez
+  sur `production_id.state`.
+
+  ## Les heures machine, arrêts déduits
+  Une ligne suffit : `durees = postes._get_work_days_data_batch(debut, fin)`. Pour chaque poste,
+  `durees[poste.id]["hours"]` donne les heures ouvertes.
+
+  La méthode lit l'horaire **et** la ressource. Elle retire donc les fermetures de tout l'atelier et les
+  arrêts propres à une machine. L'appel plus connu `calendrier.get_work_hours_count(debut, fin)` ignore les
+  arrêts d'une machine : dans notre essai, il annonce 40 heures au lieu de 32.
+
+  Par défaut, seules les absences de type `leave` sont retirées. C'est ce qu'on veut : si l'on retirait aussi
+  les réservations, une opération planifiée réduirait la capacité qui doit l'accueillir.
+
+  ## Les heures des personnes, contrat compris
+  Le réflexe est d'appeler la même méthode sur les employés. Elle lit l'horaire au **premier jour** de la
+  période et accepte un employé sans contrat. Pour un plan de charge, c'est faux. La bonne source est
+  `_get_calendar_periods` :
+  1. `debut, fin = pytz.utc.localize(debut), pytz.utc.localize(fin)`
+  2. `for employe, periodes in employes._get_calendar_periods(debut, fin).items():`
+  3. `for du, au, calendrier in periodes:` une période par version de contrat
+  4. `plages = calendrier._work_intervals_batch(du, au,
+     resources=employe.resource_id)[employe.resource_id.id]`
+  5. `heures[employe] += sum((b - a).total_seconds() for a, b, _x in plages) / 3600`
+  Un changement d'horaire le jeudi est alors respecté, un congé est retiré, une personne sans contrat ne
+  compte pas. En Enterprise, `employee_ids` sur le poste donne les personnes autorisées ; si la liste est
+  vide, tout le monde l'est.
+
+  ## Exemple chiffré : la semaine de l'extrudeuse
+  Trois opérations restent à faire : 1 500, 900 et 480 minutes, soit 2 880 minutes ou **48 heures**. Le poste
+  ouvre 80 heures en deux équipes. Un jour de maintenance en retire 16 : il reste **64 heures**. La charge est
+  de 48 / 64 = 75 %. Avec un plafond de 85 %, soit 54,4 heures, la machine passe.
+
+  Il faut deux opérateurs : 48 × 2 = 96 heures de travail. Quatre noms figurent sur le poste :
+  - un temps plein, 40 heures ;
+  - un temps partiel, 24 heures ;
+  - un contrat qui finit mercredi soir, 24 heures ;
+  - une personne dont le contrat n'est pas saisi, 0 heure.
+  Total : 88 heures. Il en manque 8. Le calcul naïf donnait 40 + 24 + 40 + 40 = 144 heures et une fausse
+  tranquillité. La machine suffit, l'équipe non : ce sont deux alertes différentes, donc deux colonnes.
+
+  ## Plafonds et cas particuliers
+  - **Plafonds** : le taux maximal est un champ `Float` sur `mrp.workcenter`, 85 par défaut. Les heures
+    supplémentaires admises sont un paramètre de la société. L'utilisateur doit pouvoir les changer sans vous.
+  - **Droit du travail** : durées maximales, majorations et repos sont **à valider avec un juriste ou un
+    spécialiste de la paie**. Le module les affiche comme des paramètres datés, il ne les affirme pas.
+  - **Regroupement par semaine** : `production_date:week` commence le lundi ou le dimanche selon la **langue**
+    de l'utilisateur. Deux personnes liraient deux plans différents. Calculez vos bornes vous-même.
+  - **Poste fermé toute la semaine** : zéro heure ouverte. Évitez la division par zéro, mais gardez l'alerte
+    s'il reste du travail.
+  - **Droits** : les dates de contrat sont réservées aux ressources humaines. `_get_calendar_periods` lit avec
+    des droits élevés : affichez des heures, jamais le contrat ni le salaire.
+  - **Opération longue** : elle peut finir la semaine suivante. Compter tout à la date de début est une
+    simplification ; écrivez-la dans la notice.
+
+  ## À vous de jouer
+  Votre plan annonce 40 heures ouvertes pour une presse, alors que la maintenance l'arrête mercredi. L'arrêt
+  est bien saisi, avec la presse comme ressource. Où est l'erreur, et quel test écrivez-vous ?
+
+  La correction : le code interroge le calendrier seul, avec `get_work_hours_count`. Il ne connaît pas la
+  presse. Il faut passer par le poste ou donner la ressource. Le test crée un poste, un arrêt d'une journée de
+  8 heures sur sa ressource, puis attend 32. Ajoutez un second poste sans arrêt, qui doit rester à 40.
+
+  ## Bonne pratique : tester avec l'utilisateur de l'atelier
+  Écrivez vos tests avec `with_user` et un compte Fabrication / Utilisateur. La raison : l'administrateur voit
+  tout. Un calcul qui lit un champ de contrat passe chez vous et s'arrête sur une erreur d'accès le premier
+  jour chez le client.
+
+  ## Erreur à éviter : corriger les données depuis le plan
+  Un développeur déplace les ordres quand un poste dépasse son plafond. Symptôme : la planification change
+  chaque fois que quelqu'un ouvre l'écran, et personne ne sait pourquoi. Correctif : le plan **lit et
+  alerte**. Le déplacement reste une décision, prise par une personne, avec un bouton distinct.
+
+  ## Au client : comment lui expliquer
+  « Vous aurez une ligne par machine et par semaine : ce qu'il faut, ce qui est ouvert, qui est là. Le rouge
+  ne dit pas quoi faire. Il vous dit où regarder le vendredi, quand il est encore temps de déplacer une
+  commande ou d'ajouter une équipe. »
+
+  ## À retenir
+  - Les durées des opérations sont en minutes et contiennent déjà l'efficacité du poste.
+  - On exclut les états terminés et annulés ; `blocked` reste à faire.
+  - Les heures machine passent par la ressource, sinon ses arrêts sont ignorés.
+  - Les heures des personnes suivent les périodes de contrat, pas l'horaire du premier jour.
+  - Machine et main-d'œuvre sont deux alertes séparées, avec des plafonds réglables.
+questions:
+  - id: q1
+    enonce: "Une opération attend la fin de la précédente. Que doit en faire le plan de charge ?"
+    choix:
+      - "L'ignorer, elle n'a pas commencé"
+      - "La compter : son état `blocked` signifie qu'elle reste à faire"
+      - "La compter à moitié"
+      - "La compter seulement quand elle passe en cours"
+    reponse: 1
+    explication: "Dans Odoo 19, `blocked` désigne une opération en attente de la précédente. Ses heures seront bien consommées."
+  - id: q2
+    enonce: "La somme de `duration_expected` pour un poste vaut 2 880. Que signifie ce nombre ?"
+    choix:
+      - "2 880 heures"
+      - "2 880 pièces"
+      - "28,8 heures"
+      - "2 880 minutes, soit 48 heures"
+    reponse: 3
+    explication: "Odoo garde les durées des opérations en minutes. On divise par 60 : 2 880 / 60 = 48."
+  - id: q3
+    enonce: "Un poste a une efficacité de 80 %. Comment en tenir compte dans les heures nécessaires ?"
+    choix:
+      - "Ne rien faire : la durée prévue de l'opération la contient déjà"
+      - "Diviser la somme par 0,8"
+      - "Multiplier la somme par 0,8"
+      - "Réduire les heures ouvertes de 20 %"
+    reponse: 0
+    explication: "Odoo applique l'efficacité au calcul de la durée prévue. L'appliquer encore la compterait deux fois."
+  - id: q4
+    enonce: "Un employé a un contrat qui finit mercredi soir. `_get_work_days_data_batch` annonce 40 heures pour sa semaine. Que faites-vous ?"
+    choix:
+      - "Je garde 40 heures, Odoo connaît le contrat"
+      - "Je supprime l'employé du poste"
+      - "Je passe par `_get_calendar_periods`, qui découpe la semaine selon les contrats"
+      - "Je divise par deux pour être prudent"
+    reponse: 2
+    explication: "La première méthode lit l'horaire au début de la période. La seconde suit les versions du contrat dans le temps."
+  - id: q5
+    enonce: "Deux utilisateurs ouvrent le même plan et voient des totaux de semaine différents. Quelle cause cherchez-vous d'abord ?"
+    choix:
+      - "Un index manquant"
+      - "Un cache du navigateur"
+      - "Une devise différente"
+      - "Un regroupement `:week`, dont le premier jour dépend de la langue"
+    reponse: 3
+    explication: "Selon la langue, la semaine commence le lundi ou le dimanche. Des bornes calculées par le code donnent le même résultat à tous."

@@ -1,6 +1,7 @@
 id: achats-04
 module: achats
 niveau: debutant
+cible: Jr
 ordre: 4
 titre: Réceptions, reliquats et contrôle de facturation
 duree_minutes: 25

@@ -1,0 +1,189 @@
+id: abonnements-08
+module: abonnements
+niveau: avance
+cible: Exp
+ordre: 8
+titre: "Reprendre un portefeuille d'abonnements"
+duree_minutes: 35
+xp: 50
+lab: abonnements-deb-1
+contenu: |
+  ## Le besoin : changer de système sans que le client le sente
+  Télésoins Akwaba vend de l'assistance médicale à domicile. Deux cent quarante contrats vivent dans un vieux
+  logiciel et trois tableurs. La direction veut tout passer sous Odoo le 1er janvier 2027.
+
+  Le risque n'est pas technique, il est visible. Si la reprise est mauvaise, deux cent quarante familles
+  reçoivent le même matin une facture en double, une facture de 2024, ou un message de résiliation. Aucune
+  formation ne rattrape une telle journée.
+
+  Cette leçon donne l'architecture de la reprise : ce que l'on reprend, dans quel ordre, et les contrôles qui
+  autorisent le démarrage. Abonnements est une application **Enterprise** : vérifiez la licence avant le
+  reste.
+  ## Le mécanisme : deux dates font tout
+  Un contrat repris porte deux dates distinctes :
+  - la **Date de début** : l'origine du contrat, parfois plusieurs années en arrière ;
+  - la **Prochaine facture** : le premier jour qu'Odoo doit facturer **lui-même**.
+  Odoo facture à partir de la seconde. Tout ce qui la précède appartient à l'ancien système.
+
+  Si vous importez la date de début seule, Odoo prend la même valeur pour la prochaine facture. Un contrat né
+  le 5 mars 2024 est alors considéré comme jamais facturé, et la tâche quotidienne rattrape une période à
+  chaque passage. Au 20 décembre 2026, cela fait **34 factures** de trop : du 5 mars 2024 au 5 décembre 2026.
+  ## Ce que l'on reprend, ce que l'on laisse
+  À reprendre :
+  - les clients, avec leur adresse de facturation ;
+  - les plans, les produits et les tarifs en vigueur ;
+  - les contrats **actifs**, avec le prix réellement payé par chaque client ;
+  - les factures ouvertes, comme soldes de départ en comptabilité.
+  À laisser dans l'ancien système :
+  - l'historique des factures payées, gardé en archive consultable ;
+  - les contrats résiliés, sauf besoin légal ou commercial écrit ;
+  - les prix catalogue abandonnés, que personne n'utilise plus.
+  Un point demande une décision comptable : les contrats annuels déjà facturés. Une part du revenu concerne
+  2027. Son traitement en **produits constatés d'avance** dans les soldes de départ est à valider avec
+  l'expert-comptable.
+  ## Préparer les tâches automatiques
+  Quatre tâches planifiées vivent avec l'application. Deux sont dangereuses pendant une reprise :
+  - la **génération des factures**, quotidienne ;
+  - l'**expiration des abonnements**, hebdomadaire. Elle ferme tout contrat dont la prochaine facture est
+    dépassée de plus de 15 jours, ou du délai fixé sur le plan.
+  La deuxième est la plus traître. Un contrat importé le 20 décembre avec une prochaine facture au 5 novembre
+  a été fermé dans notre essai, motif « Échec du renouvellement automatique ».
+
+  Désactivez ces tâches dans *Paramètres › Technique › Automatisation › Actions planifiées*, en mode
+  développeur, **avant** le premier import. Désactivez aussi celle des rappels. Écrivez qui les réactive, et
+  quand.
+  ## Pas à pas : importer les contrats
+  1. Créez les plans, les produits et les tarifs récurrents. Contrôlez-les avec le client.
+  2. Préparez un fichier : une ligne par produit, les colonnes du contrat remplies sur la première ligne
+     seulement.
+  3. Colonnes utiles : `id`, `partner_id`, `plan_id`, `start_date`, `next_invoice_date`, `client_order_ref`,
+     puis `order_line/product_id`, `order_line/product_uom_qty` et `order_line/price_unit`.
+  4. Mettez dans `id` un identifiant stable, comme `reprise.contrat_0117`. Un second import met alors à jour
+     au lieu de créer un double.
+  5. Mettez l'ancien numéro dans `client_order_ref` : c'est la clé de tous vos rapprochements.
+  6. Ouvrez *Abonnements › Abonnements › Devis*, puis **Importer des enregistrements**. Testez d'abord avec
+     cinq contrats.
+  7. Contrôlez les devis, puis confirmez-les. Un contrat confirmé passe **En cours** et garde la date
+     importée.
+  Importez toujours le prix de chaque client. Sans lui, Odoo applique le tarif du jour, et vos anciens clients
+  découvrent une hausse.
+  ## Exemple chiffré : contrôler le total
+  Le fichier de Télésoins Akwaba contient :
+  - 180 contrats mensuels à 25 000 : MRR de 4 500 000 ;
+  - 48 trimestriels à 69 000 : 23 000 par mois x 48 = 1 104 000 ;
+  - 12 annuels à 264 000 : 22 000 par mois x 12 = 264 000.
+  MRR attendu : 4 500 000 + 1 104 000 + 264 000 = **5 868 000 FCFA**, pour **240** contrats.
+
+  Comparez avec *Analyse › Abonnements*, regroupé par plan. Un écart de 46 000 sur la ligne trimestrielle
+  désigne deux contrats manquants à 23 000. Un total seul ne le montrerait pas ; un total par plan vous mène
+  au coupable.
+
+  Contrôlez ensuite la **première journée** : la somme des contrats dont la prochaine facture tombe au 1er
+  janvier. Le client doit reconnaître ce montant.
+  ## La bascule, heure par heure
+  1. **J-15** : répétition complète sur une copie. Avancez la tâche de facturation et comparez les factures
+     obtenues à celles du mois précédent dans l'ancien système.
+  2. **J-2** : dernière facturation dans l'ancien système. Gel des modifications.
+  3. **J-1** : import final, contrôles, signature du client.
+  4. **Jour J** : activation de la génération des factures. Un passage traite les contrats par lots de 30 ;
+     Odoo relance la suite tout seul.
+  5. **Jour J, midi** : contrôle de vingt factures tirées au sort, puis annonce aux équipes.
+  6. **J+7** : réactivation des rappels et de l'expiration, après revue des contrats qui seraient fermés.
+  Pour éviter un premier envoi massif de courriels, videz le modèle d'e-mail des plans pendant la répétition.
+  ## Cas particuliers
+  - **Contrats en pause** : importez-les, confirmez, puis mettez-les en pause. Sinon, ils facturent.
+  - **Contrat importé par erreur** : Odoo refuse de le résilier, car il n'a jamais été facturé. Utilisez
+    **Annuler**.
+  - **Vente incitative dès janvier** : elle fonctionne si la date de début est antérieure à la période en
+    cours. Dans notre essai, un contrat repris du 5 mars 2024, prochaine facture au 5 janvier, a bien calculé
+    son prorata le 20 décembre.
+  - **Débits automatiques** : les jetons appartiennent au fournisseur de paiement. Leur transfert se demande à
+    lui, par écrit. Prévoyez que chaque client devra peut-être enregistrer de nouveau son moyen de paiement.
+  - **Fins de mois** : un contrat facturé le 31 dérivera vers le 28 après février. Fixez une date avec le
+    client avant l'import.
+  ## Ce que les rapports perdent
+  Odoo inscrit chaque contrat repris comme **Nouveau**, au jour de la confirmation. Le rapport affichera donc
+  240 nouveaux clients et 5 868 000 FCFA de croissance en décembre. C'est faux, et c'est prévisible.
+
+  Trois choix possibles : filtrer ce jour-là dans tous les rapports, commencer les analyses au mois suivant,
+  ou garder l'ancien suivi en parallèle pendant un an. Choisissez avant le démarrage, avec la direction.
+  N'écrivez pas à la main dans le journal du MRR pour refaire l'histoire.
+  ## À vous de jouer
+  À J-1, un contrôle montre trois contrats mensuels. A : début 10/01/2025, prochaine facture 10/01/2027. B :
+  début 01/06/2023, prochaine facture 01/06/2023. C : début 15/04/2025, prochaine facture 15/11/2026, et
+  l'ancien système n'a rien facturé depuis octobre.
+
+  Lequel bloque la bascule, et que faites-vous ?
+
+  La correction. **A** est juste. **B** est la faute classique : la prochaine facture n'a pas été importée.
+  Une fois la tâche activée, le client recevrait une facture par passage, à partir de juin 2023. Corrigez la
+  date, puis cherchez combien d'autres contrats ont deux dates égales : une erreur d'import est rarement
+  seule. **C** est une question, pas une erreur de fichier. Deux périodes sont dues, celles du 15 novembre et
+  du 15 décembre. Soit l'ancien système les facture, soit Odoo le fait. Et si la tâche d'expiration est
+  active, le contrat sera fermé avant toute discussion. **B** bloque la bascule ; **C** demande une décision
+  du client.
+  ## Bonne pratique : répéter la première facturation
+  Sur une copie, lancez la vraie tâche et montrez au client les factures obtenues. La raison : un tableau de
+  contrats rassure tout le monde, mais seule une facture montre à la fois la date, la période, le prix et la
+  taxe.
+  ## Erreur à éviter : corriger en masse après la bascule
+  Symptôme : le jour J, trente factures sont fausses, et l'équipe modifie directement les dates de prochaine
+  facture en production. Le lendemain, les mêmes contrats sont facturés deux fois. Correctif : arrêtez la
+  tâche, faites la liste des factures fausses, annulez-les par des avoirs, corrigez les dates, puis vérifiez
+  la période du prochain passage avant de relancer.
+  ## Au client : comment lui expliquer
+  « Nous reprenons vos contrats, pas votre passé. L'ancien logiciel facture jusqu'au 31 décembre, Odoo
+  commence le 1er janvier. Avant de démarrer, vous verrez vos vraies factures sur une copie, et vous signerez
+  deux chiffres : le nombre de contrats et le revenu mensuel. »
+  ## À retenir
+  - La prochaine facture importée fixe la frontière entre l'ancien système et Odoo.
+  - Tâches planifiées arrêtées avant l'import, réactivées une par une.
+  - Un identifiant stable et l'ancien numéro sur chaque contrat.
+  - Contrôle du nombre et du MRR **par plan**, puis de la première facturation.
+  - Le jour de la reprise apparaît comme une fausse croissance : prévenez la direction.
+questions:
+  - id: q1
+    enonce: "Vous importez des contrats mensuels nés en 2024, sans colonne de prochaine facture. Que fera la tâche quotidienne, une fois active ?"
+    choix:
+      - "Elle ignorera ces contrats"
+      - "Elle facturera un seul mois"
+      - "Elle prendra la date de l'import"
+      - "Elle rattrapera les périodes depuis 2024, une par passage"
+    reponse: 3
+    explication: "Sans valeur importée, la prochaine facture reprend la date de début. Pour Odoo, rien n'a encore été facturé."
+  - id: q2
+    enonce: "Un contrat repris a une prochaine facture dépassée de 40 jours, et la tâche d'expiration est active. Que risque-t-on ?"
+    choix:
+      - "La fermeture du contrat pour échec de renouvellement"
+      - "Une double facture"
+      - "Un avoir automatique"
+      - "La perte du client dans les contacts"
+    reponse: 0
+    explication: "La tâche ferme les contrats trop en retard. On l'arrête avant l'import, et on la réactive après revue."
+  - id: q3
+    enonce: "Le MRR repris est inférieur de 69 000 FCFA au total attendu. Quelle est votre démarche ?"
+    choix:
+      - "Ajouter un contrat de 69 000 FCFA"
+      - "Accepter l'écart, il est faible"
+      - "Comparer le nombre et le MRR par plan, puis chercher les contrats manquants"
+      - "Relancer l'import complet sans identifiant"
+    reponse: 2
+    explication: "Le total par plan montre où se trouve l'écart. Un import sans identifiant stable créerait des doublons."
+  - id: q4
+    enonce: "Pourquoi importer le prix unitaire de chaque contrat ?"
+    choix:
+      - "Parce que le champ est obligatoire"
+      - "Parce qu'Odoo appliquerait sinon le tarif du jour aux anciens clients"
+      - "Pour calculer la TVA"
+      - "Pour éviter les remises"
+    reponse: 1
+    explication: "Les anciens clients ont souvent un prix négocié. Le perdre revient à annoncer une hausse sans le vouloir."
+  - id: q5
+    enonce: "Un contrat confirmé lors de la reprise n'aurait pas dû être importé. Il n'a jamais été facturé dans Odoo. Que faites-vous ?"
+    choix:
+      - "Vous le résiliez avec le motif « Autre »"
+      - "Vous le mettez en pause"
+      - "Vous créez un avoir"
+      - "Vous l'annulez"
+    reponse: 3
+    explication: "Odoo refuse de résilier un contrat jamais facturé. L'annulation évite aussi une fausse attrition."

@@ -1,0 +1,160 @@
+id: kpi-06
+module: kpi
+niveau: avance
+cible: RSI
+ordre: 6
+titre: "Prévoir : tendance, scénarios, marge d'erreur"
+duree_minutes: 35
+xp: 50
+lab: kpi-ava-1
+contenu: |
+  ## Le besoin : combien commander pour l'année prochaine ?
+  Glaces Banquise d'Anoumabo doit réserver un camion frigorifique et négocier son sucre pour 2027. Le
+  directeur pose la question que tous les dirigeants posent : « Combien allons-nous vendre ? »
+
+  Vous ne connaissez pas l'avenir. Vous pouvez en revanche faire trois choses honnêtes : prolonger le passé
+  avec une méthode écrite, dire de combien cette méthode se trompe d'habitude, et préparer plusieurs
+  scénarios.
+
+  Une prévision n'est pas une promesse. C'est un chiffre qui permet de décider **aujourd'hui**, avec une marge
+  connue.
+  ## Le mécanisme : prévision, objectif, budget
+  Trois mots que l'on confond souvent :
+  - la **prévision** : ce qui arrivera probablement si rien ne change ;
+  - l'**objectif** : ce que l'on veut obtenir ;
+  - le **budget** : l'argent que l'on accepte d'engager.
+  Si le directeur dit « la prévision est de 250 millions, parce que c'est ce qu'il nous faut », c'est un
+  objectif. L'écart entre les deux est précieux : il mesure l'effort à fournir. Gardez deux lignes séparées,
+  avec deux responsables différents.
+  ## Une méthode simple que l'on peut défendre
+  Commencez toujours par la méthode la plus simple. Elle sert de repère à toutes les autres.
+  1. Prenez les ventes de la **même période** de l'année précédente. La saison est déjà dedans.
+  2. Appliquez une **croissance** justifiée par le passé ou par un fait connu.
+  3. Ajoutez à la main les **événements** : un client perdu, une boutique ouverte, un jour de fête déplacé.
+  4. Écrivez chaque hypothèse sur une ligne, avec son auteur.
+  Une méthode compliquée que personne ne sait expliquer ne survit pas à la première erreur. Celle-ci se défend
+  en deux phrases devant un banquier.
+  ## Exemple chiffré : tester la méthode sur le passé
+  Avant de prévoir 2027, vérifiez ce que la méthode aurait donné pour 2026. Ventes de 2025, par trimestre, en
+  millions de FCFA : 40, 52, 30, 58. À l'époque, le directeur attendait +8 %.
+  - Prévision de 2026 : 43,2 ; 56,2 ; 32,4 ; 62,6. Total : 194,4.
+  - Réalisé en 2026 : 44, 57, 34, 65. Total : 200.
+  L'erreur de chaque trimestre, en pourcentage du réalisé, est de 1,8 %, 1,5 %, 4,7 % et 3,6 %. L'**erreur
+  moyenne** est donc de 2,9 %. Sur l'année, la prévision était trop basse de 5,6 millions.
+
+  Deux enseignements : la méthode se trompe d'environ 3 % par trimestre, et toujours **dans le même sens**.
+  Elle est trop prudente. C'est la croissance supposée qu'il faut revoir, pas la saison.
+  ## La marge d'erreur se dit à voix haute
+  Un chiffre nu, « 220 millions », sera répété comme une certitude. Donnez toujours une fourchette, et dites
+  d'où elle vient :
+
+  « Nous prévoyons 220 millions FCFA pour 2027. L'an dernier, la même méthode s'est trompée de 1,5 à 4,7 %
+  selon le trimestre. Cette mesure repose sur une seule année : prenez-la comme un minimum. »
+
+  L'erreur grandit avec la distance. Le mois prochain se prévoit mieux que le même mois dans un an. Elle
+  grandit aussi avec le détail : le total des glaces se prévoit mieux que le parfum tamarin en petit pot.
+  ## Trois scénarios, trois décisions
+  Un scénario est un ensemble d'hypothèses cohérentes, pas un pourcentage ajouté au hasard. Pour 2027, à
+  partir de 200 millions :
+  - **Prudent**, +4 % : un gros client réduit ses commandes. Total : 208 millions.
+  - **Central**, +10 % : la croissance de 2026, 11 %, ralentit légèrement. Total : 220 millions.
+  - **Haut**, +14 % : une deuxième chambre froide ouvre au premier trimestre. Total : 228 millions.
+  Au troisième trimestre, le plus faible, le scénario central donne 34 × 1,10 = 37,4 millions. Au quatrième,
+  65 × 1,10 = 71,5 millions. C'est ce pic qui dimensionne le camion, pas la moyenne de l'année.
+
+  Un scénario sans décision est un exercice de style. Écrivez ce que l'on fait dans chaque cas, et le
+  **signal** qui dira lequel se réalise :
+  - Dans les trois cas : réserver un camion. C'est une décision **sans regret**.
+  - Si le premier trimestre dépasse 49 millions : confirmer la deuxième chambre froide.
+  - S'il reste sous 46 millions : renégocier le volume de sucre et reporter l'embauche.
+  Le scénario central attend 48,4 millions au premier trimestre, le prudent 45,8 et le haut 50,2. Les seuils
+  se placent entre ces valeurs. En avril, on ne débat plus : on lit le chiffre et on applique.
+  ## Ce qu'Odoo fait, et ce qu'il ne fait pas
+  - Le **stock prévisionnel** d'Odoo n'est pas une prévision de ventes. Il ajoute au stock les réceptions
+    attendues et retire les livraisons déjà enregistrées. Une vente future inconnue n'y figure pas.
+  - Le revenu attendu du CRM additionne des opportunités pondérées par leur probabilité. Il dépend de la
+    qualité de saisie des commerciaux.
+  - Une **feuille de calcul Odoo** (Enterprise) offre la fonction `FORECAST`, qui prolonge une droite, et une
+    ligne de tendance dans les graphiques. Une droite ignore la saison : appliquez-la à des chiffres corrigés
+    de la saison.
+  - Le passé se lit dans l'analyse des ventes, groupée par trimestre et par année.
+  Les hypothèses et les scénarios, eux, viennent de vous. Gardez-les dans des cellules visibles.
+  ## Suivre la prévision, mois après mois
+  Une prévision se compare au réalisé, sinon elle n'apprend rien. Chaque mois, notez trois valeurs : prévu,
+  réalisé, écart. Puis regardez le **signe** des écarts.
+
+  Des écarts tantôt positifs, tantôt négatifs sont du bruit. Six écarts du même côté signalent une hypothèse
+  fausse. On révise alors l'hypothèse, à une date prévue, et l'on garde l'ancienne prévision dans le tableau.
+  L'effacer supprimerait la seule preuve de vos progrès.
+  ## À vous de jouer
+  Un commercial annonce : « J'ai vendu 6 millions en janvier et 9 en février. À ce rythme, je ferai 24
+  millions en juillet. » Que répondez-vous ?
+
+  La correction : il prolonge une droite de +3 millions par mois avec **deux points**. Rien ne sépare la
+  tendance du hasard ou de la saison. Demandez les ventes des mêmes mois de l'an dernier. Si février est
+  toujours plus fort que janvier, il n'y a pas d'accélération. Proposez une prévision fondée sur juillet
+  dernier, avec une croissance justifiée et une fourchette.
+  ## Bonne pratique : figer la prévision le jour où on la fait
+  Enregistrez une copie datée, avec ses hypothèses, avant le début de la période. La raison : sans copie,
+  chacun se souvient d'avoir prévu ce qui est arrivé. Avec elle, on mesure l'erreur et la méthode s'améliore.
+  ## Erreur à éviter : présenter un seul chiffre avec des décimales
+  On écrit « 219 847 316 FCFA pour 2027 ». Symptôme : la direction croit à une précision qui n'existe pas et
+  engage la dépense au franc près. Correctif : arrondissez au million, donnez la fourchette et rappelez
+  l'erreur habituelle. La précision affichée ne doit pas dépasser la précision réelle.
+  ## Au client : comment lui expliquer
+  « Personne ne connaît vos ventes de 2027. Nous prolongeons 2026, saison comprise, avec trois hypothèses de
+  croissance. L'an dernier, cette méthode s'est trompée de 3 % en moyenne par trimestre. Le camion est utile
+  dans les trois cas : réservez-le. Pour la chambre froide, attendons le chiffre de mars. »
+  ## À retenir
+  - Prévision, objectif et budget sont trois choses différentes.
+  - La même période de l'an dernier est le meilleur point de départ.
+  - On teste la méthode sur le passé avant de l'utiliser.
+  - Une prévision se donne avec sa marge d'erreur.
+  - Chaque scénario porte des hypothèses, une décision et un signal.
+  - Des écarts toujours du même côté révèlent une hypothèse fausse.
+questions:
+  - id: q1
+    enonce: "Le directeur dit : « La prévision est de 250 millions, c'est ce qu'il nous faut. » De quoi parle-t-il ?"
+    choix:
+      - "D'une prévision"
+      - "D'un budget"
+      - "D'un objectif"
+      - "D'une marge d'erreur"
+    reponse: 2
+    explication: "Ce que l'on veut est un objectif. La prévision décrit ce qui arrivera probablement si rien ne change."
+  - id: q2
+    enonce: "Vous aviez prévu 57 millions et le réalisé est de 60. Quelle est l'erreur, en pourcentage du réalisé ?"
+    choix:
+      - "5 %"
+      - "3 %"
+      - "95 %"
+      - "1,05 %"
+    reponse: 0
+    explication: "L'écart est de 3 millions, et 3 ÷ 60 = 5 %. Trois millions ne sont pas trois pour cent."
+  - id: q3
+    enonce: "Les six derniers écarts entre réalisé et prévu sont tous positifs. Que faites-vous ?"
+    choix:
+      - "Rien : la méthode est prudente"
+      - "Vous révisez l'hypothèse de croissance, en gardant l'ancienne prévision"
+      - "Vous effacez la prévision pour éviter la discussion"
+      - "Vous supprimez la saisonnalité"
+    reponse: 1
+    explication: "Des écarts toujours du même côté ne sont pas du bruit. L'ancienne version permet de mesurer le progrès."
+  - id: q4
+    enonce: "Que contient le stock prévisionnel d'Odoo ?"
+    choix:
+      - "Une estimation des ventes futures d'après la météo"
+      - "La moyenne des ventes des trois dernières années"
+      - "L'objectif du commercial"
+      - "Le stock présent, plus les réceptions attendues, moins les livraisons déjà enregistrées"
+    reponse: 3
+    explication: "Il s'appuie sur des documents existants. Une vente que personne n'a saisie n'y apparaît pas."
+  - id: q5
+    enonce: "Trois scénarios donnent 208, 220 et 228 millions. Une dépense est utile dans les trois cas. Que conseillez-vous ?"
+    choix:
+      - "D'attendre la fin de l'année"
+      - "De choisir le scénario haut"
+      - "De l'engager : c'est une décision sans regret"
+      - "De calculer un quatrième scénario"
+    reponse: 2
+    explication: "Quand la décision est la même partout, l'incertitude ne justifie pas d'attendre."

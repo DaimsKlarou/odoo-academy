@@ -1,6 +1,7 @@
 id: achats-02
 module: achats
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Produits achetables et tarifs fournisseurs
 duree_minutes: 25

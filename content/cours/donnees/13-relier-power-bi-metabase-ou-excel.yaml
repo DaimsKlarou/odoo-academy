@@ -1,0 +1,171 @@
+id: donnees-13
+module: donnees
+niveau: avance
+cible: Exp
+ordre: 13
+titre: "Relier Power BI, Metabase ou Excel : API ou copie en lecture"
+duree_minutes: 35
+xp: 50
+lab: donnees-ava-1
+contenu: |
+  ## Le besoin : deux outils, un seul chiffre
+  Le Groupe Hôtelier des Lagunes utilise Odoo pour ses achats et sa comptabilité. Les réservations vivent dans
+  un autre logiciel. La direction veut un tableau unique dans Power BI, et demande : « Branchez-le sur Odoo. »
+
+  Cette phrase cache trois décisions : **par quel chemin** passent les données, **avec quels droits**, et
+  **qui répond** du chiffre affiché. Votre rôle d'expert est de les poser avant d'ouvrir l'outil.
+
+  Commencez par la question qui fâche : faut-il un outil extérieur ? Si toutes les données sont dans Odoo, une
+  feuille de calcul reliée (Enterprise) ou un rapport suffit souvent. L'outil extérieur se justifie quand il
+  faut croiser plusieurs sources, garder un long historique, ou servir des lecteurs qui n'ont pas de compte
+  Odoo.
+  ## Le mécanisme : trois chemins
+  - **Un fichier déposé.** Un programme lit l'API, prépare un fichier et le dépose à heure fixe. L'outil lit
+    le fichier. Simple, robuste, jamais en temps réel.
+  - **L'API en direct.** L'outil, ou un petit service, appelle JSON-2. Les droits de l'utilisateur
+    s'appliquent. Lent sur de gros volumes.
+  - **Une copie de la base en lecture.** L'outil lance du SQL sur une copie PostgreSQL. Rapide, mais les
+    droits d'Odoo n'existent plus et il faut connaître les tables.
+  Un quatrième chemin est proposé partout et reste à refuser : brancher l'outil sur la base de **production**.
+  Une requête mal écrite y ralentit les caisses et les ventes, et un compte trop large peut tout lire, parfois
+  tout écrire.
+  ## Ce que l'hébergement autorise
+  Vérifiez ce point avant toute promesse.
+  - **Odoo en ligne** : la documentation propose de télécharger une sauvegarde. Elle ne décrit aucun accès
+    SQL. Reste l'API, réservée à certaines formules selon cette même documentation.
+  - **Odoo.sh** : le terminal de la plateforme ouvre `psql` sur la base du projet. La documentation publique
+    ne décrit pas de connexion directe pour un outil extérieur, ni de copie en lecture. Posez la question au
+    support, par écrit. Sans réponse claire, prévoyez l'API ou une restauration régulière de sauvegarde sur
+    votre propre serveur.
+  - **Serveur géré par vous** ou par un partenaire : tout est possible, donc tout est à votre charge : copie,
+    réseau, comptes, surveillance.
+  Le même projet peut donc coûter deux jours chez un client et trois semaines chez un autre.
+  ## Power BI et Excel
+  Les deux partagent Power Query. Le connecteur PostgreSQL de Microsoft fonctionne avec les deux. Dans Power
+  BI, il propose deux modes :
+  - **Import** : les données sont copiées dans le rapport, puis rafraîchies. C'est le choix habituel.
+  - **DirectQuery** : chaque clic lance une requête sur la base. À réserver à une copie, jamais à la
+    production.
+  Pour l'API, un détail bloque beaucoup de projets. JSON-2 attend une requête `POST` avec la clé dans un
+  en-tête. Dans Power Query, la fonction `Web.Contents` sait envoyer un `POST`, mais seulement en mode
+  **anonyme**, selon la documentation de Microsoft. La clé serait donc écrite en clair dans la requête, et
+  partirait avec chaque copie du classeur.
+
+  La parade : un petit programme garde la clé, appelle Odoo et dépose un fichier ou remplit une table. Power
+  BI lit ce résultat.
+  ## Metabase
+  Metabase se connecte à des **bases de données** : PostgreSQL, MySQL, SQL Server et d'autres. Sa liste
+  officielle ne contient pas d'API web. Avec Odoo, il faut donc une copie PostgreSQL ou un entrepôt rempli par
+  vous.
+
+  Sa documentation conseille un utilisateur dédié, en lecture seule, limité aux schémas utiles. Réglez aussi
+  les horaires de synchronisation : l'outil relit la structure des tables et parfois un échantillon des
+  colonnes.
+  ## Ce que l'outil ne trouvera pas dans la base
+  Un analyste habitué au SQL se trompe vite sur une base Odoo :
+  - Beaucoup de rapports n'existent pas comme tables. L'analyse des ventes et celle des factures sont des
+    requêtes insérées à la volée.
+  - Les champs calculés non stockés sont absents. C'est le cas de la **valeur totale** d'un article en stock.
+  - Le coût d'un article dépend de la société : la colonne contient un petit objet JSON, une valeur par
+    société.
+  - Les noms traduits sont aussi en JSON, une valeur par langue.
+  - Rien n'indique qu'une facture est en brouillon ou qu'un avoir se soustrait. C'est à la requête de le
+    savoir.
+  La bonne réponse est une **couche de vues** : un schéma `pilotage`, avec quelques vues propres, nommées en
+  français, où la règle est écrite une fois. L'outil ne voit que ce schéma.
+  ## Exemple chiffré : l'API suffit-elle ?
+  Le groupe a 400 000 lignes d'écritures. Vous lisez 2 000 lignes par appel, et un appel dure 1,5 seconde.
+
+  Premier chargement : 400 000 / 2 000 = 200 appels, soit 200 × 1,5 = **300 secondes**, cinq minutes. Une
+  seule fois, la nuit : acceptable.
+
+  Chaque nuit ensuite, 3 000 lignes changent : 2 appels, **3 secondes**. L'API suffit largement.
+
+  Autre cas : la direction veut rafraîchir toutes les 15 minutes, en relisant tout. Cela fait 96 passages par
+  jour × 5 minutes = 480 minutes, soit **8 heures** de lecture quotidienne sur le serveur de production. Là,
+  il faut lire seulement les changements, ou passer par une copie.
+
+  Mesurez ces durées chez le client. Les vôtres seront différentes.
+  ## La grille de décision
+  Posez cinq questions, et écrivez les réponses :
+  1. Quelle fraîcheur ? La veille au soir suffit dans la plupart des comités.
+  2. Quel volume, et combien de lignes changent par jour ?
+  3. Quel hébergement, et que permet-il par écrit ?
+  4. Qui lit le résultat, et que n'a-t-il pas le droit de voir ?
+  5. Qui répare un dimanche ?
+  Si la veille suffit et que le volume est modeste, prenez le fichier déposé. Si les droits de chacun doivent
+  être respectés à la ligne près, restez dans Odoo. La copie en lecture vient quand le volume, ou le nombre
+  d'analystes, l'exige.
+  ## À vous de jouer
+  Un distributeur est sur Odoo en ligne. Il veut Metabase, avec des données du matin. Son prestataire propose
+  « un accès direct à la base ». Que répondez-vous ?
+
+  La correction : la documentation d'Odoo en ligne ne décrit pas d'accès SQL, et Metabase ne lit pas une API.
+  Il faut donc un intermédiaire. Un programme lit JSON-2 chaque nuit, si la formule du client le permet, et
+  remplit une petite base PostgreSQL chez le client. Metabase lit cette base. Trois points à chiffrer : le
+  serveur, la surveillance, et la personne qui maintient le programme.
+  ## Bonne pratique : un chiffre de contrôle affiché
+  Dans chaque tableau, affichez la date de la dernière lecture et un total témoin, comparé à Odoo : par
+  exemple le chiffre d'affaires comptabilisé du mois. La raison : une liaison coupée ne vide pas le tableau,
+  elle le **fige**. Sans date visible, on décide pendant des semaines sur de vieux chiffres.
+  ## Erreur à éviter : refaire les règles dans chaque outil
+  Le contrôle de gestion définit la marge dans Power BI, le commerce la définit dans Excel. Symptôme : deux
+  marges en réunion, et une heure perdue. Correctif : la règle vit une seule fois, dans Odoo ou dans la couche
+  de vues. Les outils affichent, ils ne redéfinissent pas.
+  ## Au client : comment lui expliquer
+  « Votre outil ne se branche pas sur la base qui fait tourner l'entreprise. Il lit une copie ou un fichier
+  préparé chaque nuit. Vous y gagnez la vitesse, et vos ventes ne ralentissent jamais. En échange, vous
+  regardez les chiffres d'hier soir, et l'heure est écrite en haut. »
+  ## À retenir
+  - Trois chemins : fichier déposé, API, copie en lecture. Jamais la production.
+  - L'hébergement décide souvent à votre place ; faites-le écrire.
+  - Metabase lit des bases, pas une API.
+  - Dans Power Query, une clé d'API placée dans l'en-tête voyage avec le fichier.
+  - Une couche de vues porte les règles, une seule fois.
+  - Date de lecture et total témoin, toujours visibles.
+questions:
+  - id: q1
+    enonce: "Un client sur Odoo en ligne veut un accès SQL pour Power BI. Quelle réponse est exacte ?"
+    choix:
+      - "Il suffit de créer un utilisateur PostgreSQL"
+      - "Il faut activer un module Enterprise"
+      - "Aucun accès SQL n'est documenté : on passe par l'API, si sa formule la permet, ou par une sauvegarde"
+      - "L'accès est ouvert la nuit"
+    reponse: 2
+    explication: "La documentation d'Odoo en ligne décrit le téléchargement d'une sauvegarde, pas d'accès à la base. L'API reste soumise à la formule."
+  - id: q2
+    enonce: "Un classeur Excel appelle JSON-2 avec Power Query. Quel est le danger principal ?"
+    choix:
+      - "La clé d'API est écrite dans la requête et part avec chaque copie du classeur"
+      - "Excel modifie les factures"
+      - "Les montants sont arrondis"
+      - "L'API refuse les fichiers Excel"
+    reponse: 0
+    explication: "Un `POST` y passe seulement en mode anonyme, donc la clé doit être mise dans l'en-tête, en clair. Un programme intermédiaire la garde hors du fichier."
+  - id: q3
+    enonce: "Un analyste cherche dans PostgreSQL la valeur du stock par article et ne trouve pas la colonne. Pourquoi ?"
+    choix:
+      - "La colonne est chiffrée"
+      - "Le stock est dans une autre base"
+      - "Il faut être administrateur"
+      - "La valeur totale est un champ calculé non stocké"
+    reponse: 3
+    explication: "Odoo calcule cette valeur à la lecture. Il faut la photographier à une date, ou la demander à Odoo."
+  - id: q4
+    enonce: "Un premier chargement prend 5 minutes. La direction veut un rafraîchissement complet toutes les 15 minutes. Que proposez-vous ?"
+    choix:
+      - "D'accepter : 5 est inférieur à 15"
+      - "De lire seulement les lignes modifiées, ou d'utiliser une copie en lecture"
+      - "D'augmenter le délai d'attente"
+      - "De supprimer les anciennes écritures"
+    reponse: 1
+    explication: "Tout relire occuperait la production 8 heures par jour. Lire les changements prend quelques secondes."
+  - id: q5
+    enonce: "Le tableau de bord extérieur n'a pas bougé depuis neuf jours, et personne ne l'a remarqué. Quelle mesure l'aurait évité ?"
+    choix:
+      - "Des couleurs plus vives"
+      - "Un second outil"
+      - "La date de dernière lecture et un total témoin affichés en haut"
+      - "Un export papier"
+    reponse: 2
+    explication: "Une liaison coupée fige les chiffres sans les effacer. La date et le témoin rendent la panne visible."

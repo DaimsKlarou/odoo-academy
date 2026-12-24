@@ -1,6 +1,7 @@
 id: orm-01
 module: orm
 niveau: debutant
+cible: Dev
 ordre: 1
 titre: "Modèles, champs, relations et contraintes"
 duree_minutes: 16

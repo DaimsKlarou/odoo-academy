@@ -1,0 +1,30 @@
+id: assurance-int-1
+module: assurance
+niveau: intermediaire
+cible: Conf
+titre: Calculer les droits sur trois sinistres santé et habitation
+xp: 550
+profil: assurance
+versions: [19]
+
+ticket:
+  client: Assurances de la Lagune
+  commune: Plateau
+  interlocuteur: Mme Clarisse Aka, responsable des indemnisations
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Notre gestionnaire est absente et trois dossiers attendent dans l'application Assurance : SIN-2026-0311, SIN-2026-0318 et SIN-2026-0325. Les garanties étaient en vigueur et les pièces sont vérifiées. Il reste à calculer ce que nous devons.
+    Pour chaque dossier, choisissez la bonne garantie, inscrivez l'indemnité et passez le sinistre à « Accepté ». N'inscrivez aucun règlement : je signe d'abord.
+    Nos conditions fixent l'ordre du calcul, et il change le résultat :
+    - Santé : on part de la facture, on retire la part du régime de base, puis la franchise, on applique ensuite le taux, et le plafond en dernier. Le plafond vaut par assuré, par garantie et par année d'assurance (du 1er janvier au 31 décembre, selon la date du sinistre).
+    - Habitation : on applique d'abord la règle proportionnelle si le bien était sous-assuré, puis on retire la franchise, puis on applique le plafond.
+    Enfin, laissez dans la discussion de chaque sinistre une note avec votre calcul, l'indemnité et le reste à charge de l'assuré, en FCFA. Le reste à charge, c'est la facture ou le dommage, moins la part du régime de base, moins notre indemnité. Mes collègues doivent pouvoir expliquer le montant au téléphone.
+
+objectifs:
+  - Rattacher chaque sinistre à la garantie qui joue
+  - Calculer une indemnité santé après le régime de base
+  - Tenir compte du plafond annuel déjà consommé
+  - Appliquer la règle proportionnelle à un bien sous-assuré
+  - Laisser un calcul lisible, avec le reste à charge

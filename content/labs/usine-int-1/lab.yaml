@@ -1,0 +1,39 @@
+id: usine-int-1
+module: usine
+niveau: intermediaire
+cible: Conf
+titre: La semaine ne passe pas
+xp: 550
+odoo_modules: [l10n_ci, mrp, mrp_workorder]
+versions: [19]
+
+ticket:
+  client: Plasturgie de Gonzagueville
+  commune: Port-Bouët
+  interlocuteur: M. Firmin Attoungbré, responsable de production
+  priorite: P2
+  sla_minutes: 90
+  message: |
+    Bonjour,
+    La semaine du lundi 11 au dimanche 17 janvier 2027 ne passe pas, et chacun donne un chiffre différent. Trouvez le poste qui bloque, corrigez ce qui est faux dans Odoo, puis dites-moi quoi faire.
+    Les commandes de la semaine : CMD-101, 1 200 seaux ; CMD-102, 600 bassines ; CMD-103, 800 seaux ; CMD-104, 500 bassines ; CMD-105, 600 seaux. Rien d'autre.
+    Les temps mesurés à l'injection : 100 minutes pour 100 seaux, 160 minutes pour 100 bassines. L'efficacité de 90 %, les 30 minutes de réglage par ordre et les temps des autres postes sont justes dans Odoo.
+    Les horaires : l'injection tourne en deux équipes, 80 h par semaine ; les autres postes travaillent en journée. Les deux calendriers existent et sont exacts, ainsi que les horaires des employés.
+    Mes règles de calcul :
+    - Comptez 10 % d'arrêts à l'injection : besoin machine = durée prévue par Odoo ÷ 0,9.
+    - Il faut 2 opérateurs pendant tout le besoin machine de l'injection. Seuls les employés autorisés sur ce poste savent le faire, au plus pendant leurs heures de contrat.
+    - Heures supplémentaires : au plus 3 h par personne pour la semaine, et seulement pour les temps pleins. Pas de travail en plus le week-end, pas d'intérim.
+    - Seul le client de CMD-104 accepte d'être livré une semaine plus tard. S'il faut reporter, placez les pièces dans la semaine du 18 au 24 janvier 2027.
+    Appliquez votre plan sur les ordres de fabrication. Ne les programmez pas : le chef d'atelier le fera.
+    Enfin, laissez une note dans la discussion du poste de travail qui bloque, avec ces trois lignes :
+    Besoin machine avant le plan : … h
+    Besoin machine après le plan : … h
+    Heures supplémentaires : … h
+    « Avant le plan » veut dire une fois les données corrigées. Donnez les heures supplémentaires de toute l'équipe.
+
+objectifs:
+  - Trouver et corriger les erreurs de calendrier, de temps et de commandes
+  - Mettre à jour les ordres déjà confirmés
+  - Ramener la semaine sous les heures ouvertes de la machine et sous les heures de l'équipe
+  - Écrire le plan chiffré sur le poste qui bloque
+  - Ne modifier ni les règles, ni les horaires, ni les commandes fermes

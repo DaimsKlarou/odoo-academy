@@ -1,0 +1,29 @@
+id: ventes-avances-int-1
+module: ventes-avances
+niveau: intermediaire
+cible: Conf
+titre: Assainir les avances clients et préparer la clôture
+xp: 550
+odoo_modules: [l10n_ci, sale_management, accountant]
+versions: [19]
+
+ticket:
+  client: Froid Industriel de Vridi
+  commune: Port-Bouët
+  interlocuteur: M. Hervé Konan, directeur financier
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Notre expert-comptable prépare le bilan au 31 décembre 2026 et refuse nos comptes clients. Il me demande trois choses :
+    - La Poissonnerie du Port a un solde nul, mais nous l'avons relancée hier pour une facture impayée. Le client est furieux. Trouvez la cause et corrigez-la.
+    - La Clinique du Lac a deux factures ouvertes et une avance. Utilisez l'avance sur la facture qu'elle concerne vraiment : l'autre est contestée, il ne faut pas y toucher.
+    - Une fois ces corrections faites, les avances qui restent doivent apparaître au passif, au compte 419100, client par client, par une seule écriture datée du 31 décembre 2026. Programmez aussi son extourne au 1er janvier 2027.
+    Attention, l'avoir de la Supérette Oasis n'est pas une avance. Et en janvier, nos caissiers devront encore pouvoir utiliser les avances sur les factures : ne les lettrez pas avec l'écriture de clôture.
+
+objectifs:
+  - Expliquer et corriger la relance injustifiée de la Poissonnerie du Port
+  - Imputer l'avance de la Clinique du Lac sur la facture qu'elle désigne
+  - Reclasser les avances restantes en 419100 au 31 décembre 2026, client par client
+  - Programmer l'extourne au 1er janvier 2027
+  - Garder les avances d'origine ouvertes pour l'année suivante

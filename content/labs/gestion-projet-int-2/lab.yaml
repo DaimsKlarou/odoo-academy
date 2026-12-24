@@ -1,6 +1,7 @@
 id: gestion-projet-int-2
 module: gestion-projet
 niveau: intermediaire
+cible: RSI
 titre: "Étude de cas : crédit, remises, doublons et clients dormants"
 xp: 600
 odoo_modules: [l10n_ci, sale_management, base_automation, web_studio]

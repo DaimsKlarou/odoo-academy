@@ -1,6 +1,7 @@
 id: devops-02
 module: devops
 niveau: intermediaire
+cible: DevOps
 ordre: 2
 titre: 'Production : workers, proxy inverse, HTTPS et sauvegardes'
 duree_minutes: 18

@@ -1,6 +1,7 @@
 id: employes-01
 module: employes
 niveau: debutant
+cible: Jr
 ordre: 1
 titre: Départements, postes et fiches employés
 duree_minutes: 14

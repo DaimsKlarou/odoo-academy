@@ -1,0 +1,161 @@
+id: usine-08
+module: usine
+niveau: intermediaire
+cible: Conf
+ordre: 8
+titre: "Qualité et maintenance dans l'ordre de fabrication"
+duree_minutes: 30
+xp: 45
+lab: usine-int-3
+contenu: |
+  ## Le besoin : un défaut trouvé après la livraison coûte bien plus cher
+  Briqueterie du Canal fabrique des blocs de béton creux. En juin, un client renvoie 600 blocs qui
+  s'effritent. Le chef d'atelier savait que la presse vibrait mal depuis trois jours. Il l'avait dit, mais
+  rien n'était écrit. Personne n'a su dire quels autres clients avaient reçu les mêmes blocs.
+
+  Votre mission de consultant confirmé tient en trois points : placer le contrôle au bon moment, relier la
+  panne à la production, et savoir réagir quand le défaut est découvert trop tard. Les modules *Qualité* et
+  *Atelier* sont des fonctions **Enterprise** ; *Maintenance* existe en Community, son lien avec les postes de
+  travail est Enterprise.
+  ## Le mécanisme : quatre documents, quatre questions
+  - Le **point de contrôle** (`quality.point`) est la règle : quel produit, quelle opération, quel test, à
+    quelle fréquence.
+  - Le **contrôle qualité** (`quality.check`) est l'exécution : Odoo le crée quand l'ordre est confirmé.
+  - L'**alerte qualité** (`quality.alert`) est le dossier du problème : cause, mesures correctives, mesures
+    préventives, lots concernés.
+  - La **demande de maintenance** (`maintenance.request`) concerne la machine, pas le produit.
+  Un contrôle en échec n'ouvre pas de demande de maintenance tout seul. C'est une décision humaine : la
+  machine est peut-être saine et la matière mauvaise.
+  ## Placer un contrôle : sur l'ordre ou sur l'opération
+  1. Ouvrez *Qualité › Contrôle qualité › Points de contrôle* et créez une ligne.
+  2. Indiquez le produit et le type d'opération *Fabrication*.
+  3. Laissez **Opération d'ordre de travail** vide : le contrôle porte sur l'ordre, et se fait avant de le
+     clôturer.
+  4. Ou choisissez une opération, par exemple « Pressage » : le contrôle devient une étape de cette opération,
+     faite dans l'application *Atelier*.
+  5. Choisissez le **Type** : *Réussite - Échec* pour un aspect, *Mesure* pour une valeur, avec sa **Norme**
+     et sa **Tolérance**.
+  6. Réglez la **Fréquence des contrôles** : *Tous*, *Aléatoirement*, *Périodiquement* ou *Sur demande*.
+  Règle de choix : contrôlez avant l'opération qui coûte cher. Un bloc trop humide se jette sans perte avant
+  la cuisson ou la palettisation, pas après.
+  ## Ce qui bloque, et ce qui ne bloque pas
+  Trois comportements surprennent les clients. Nous les avons vérifiés sur Odoo 19.
+  - Un contrôle **non fait** bloque la clôture : « Vous devez toujours effectuer les contrôles qualité ! ».
+  - Un contrôle **en échec** ne bloque pas. L'ordre se clôture et les blocs entrent en stock, disponibles à la
+    vente.
+  - Pour qu'un échec éloigne les produits, remplissez **Emplacements de défaillance** sur le point de
+    contrôle. Au moment de l'échec, l'opérateur choisit l'emplacement, et la production y entre directement.
+  Posez donc toujours la question au client : « Si le contrôle échoue, où vont les pièces ? » Sans réponse, le
+  contrôle est un formulaire de plus.
+  ## Relier la panne à la production
+  Depuis l'ordre de fabrication ou depuis l'*Atelier*, créez une demande de maintenance : elle garde le lien
+  avec l'ordre. Dans le champ **Pour**, choisissez *Poste de travail* si la machine entière est arrêtée.
+  Cochez alors **Bloquer le poste de travail** et donnez une date de début et de fin : la planification évite
+  ce créneau.
+
+  Ne confondez pas avec le bouton de statut du poste dans *Fabrication › Vue d'ensemble*. Celui-ci bloque le
+  poste **maintenant** et enregistre un temps perdu, avec un motif. La demande de maintenance réserve un
+  créneau et organise le travail du technicien. Pour une vraie panne, on fait les deux.
+
+  La remise en marche d'une machine relève du responsable de l'atelier et de ses règles de sécurité. Odoo
+  garde la trace ; il ne donne pas l'autorisation.
+  ## Le défaut est découvert après : remonter la chaîne
+  1. Partez du lot de matière : *Inventaire › Produits › Lots / Numéros de série*.
+  2. Ouvrez **Traçabilité** : Odoo montre les ordres qui ont consommé ce lot et les lots produits.
+  3. Recommencez pour chaque lot produit. Un demi-produit a pu entrer dans un autre article.
+  4. Sur la fiche du lot de matière, le bouton **Transferts** affiche les livraisons clients, même quand la
+     matière est passée par plusieurs fabrications.
+  5. Notez trois listes : ce qui est livré, ce qui reste en stock, ce qui est réservé.
+  N'oubliez pas les **mélanges** : un lot fini fait avec une part de bonne matière et une part de mauvaise est
+  un lot touché.
+  ## Isoler sans bloquer ce qui est sain
+  1. Dans *Inventaire › Configuration › Emplacements*, créez l'emplacement « Quarantaine », de type interne.
+  2. Son **Emplacement parent** doit être l'entrepôt (`WH`), et **pas** `WH/Stock`.
+  3. Dans *Inventaire › Analyse › Emplacements*, cochez les lignes des lots touchés, puis **Relocaliser**. Il
+     faut les droits d'administrateur de l'inventaire.
+  4. Choisissez « Quarantaine » et écrivez le motif.
+  5. Vérifiez les livraisons en attente : la réservation du lot isolé est retirée, et Odoo réserve un autre
+     lot s'il en trouve.
+  Le point 2 décide de tout. Une livraison cherche dans `WH/Stock` et dans **tous ses sous-emplacements**. Une
+  quarantaine placée dessous reste donc réservable. Autre nuance : la quantité isolée compte encore dans le
+  stock total de l'entrepôt. Prévenez les vendeurs.
+  ## Exemple chiffré : combien de blocs rappeler ?
+  Le lot de ciment C-88 (10 tonnes) est mauvais. Trois ordres en ont consommé :
+  - lot B-501 : 2 000 blocs, dont 1 400 livrés et 600 en stock ;
+  - lot B-502 : 2 000 blocs, dont 500 livrés et 1 500 en stock ;
+  - lot B-503 : 1 000 blocs, moitié C-88, moitié ciment sain, tous en stock.
+  À isoler : 600 + 1 500 + 1 000 = 3 100 blocs. À rappeler chez les clients : 1 400 + 500 = 1 900 blocs. Total
+  : 5 000 blocs, soit bien la somme des trois ordres (2 000 + 2 000 + 1 000). Ce contrôle prouve que rien
+  n'est oublié.
+  ## À vous de jouer
+  Le contrôle d'aspect de l'ordre 214 est en échec. L'opérateur clôture l'ordre, et 800 blocs entrent dans
+  `WH/Stock`. Une livraison de 300 blocs part demain. Que faites-vous, dans quel ordre ?
+
+  La correction : d'abord **isoler** les 800 blocs hors de `WH/Stock`, car la livraison de demain peut les
+  réserver. Ensuite, regarder ce que la livraison a réservé à la place. Puis ouvrir l'alerte qualité avec le
+  lot. Enfin, corriger la cause : remplir **Emplacements de défaillance** sur le point de contrôle, pour que
+  l'échec suivant ne remplisse plus le stock vendable.
+  ## Bonne pratique : faire un exercice de rappel par an
+  Choisissez un lot au hasard et chronométrez : combien de temps pour donner la liste des clients et des
+  quantités ? La raison : le jour du vrai rappel, on ne découvre pas l'écran. L'exercice révèle aussi les
+  ordres clôturés sans lot.
+  ## Erreur à éviter : jeter tout de suite
+  Sous la pression, le magasinier met au rebut les lots suspects. Symptôme : le stock est propre, mais il n'y
+  a plus rien à analyser, ni preuve pour le fournisseur. Correctif : isolez d'abord, analysez, décidez
+  ensuite. Le rebut vient en dernier, avec l'accord du responsable qualité.
+  ## Au client : comment lui expliquer
+  « Un contrôle sert à décider, pas à remplir une case. S'il échoue, les pièces partent dans une zone que les
+  livraisons ne voient pas. Et si un défaut se découvre plus tard, on part du lot de matière et l'on sait en
+  quelques minutes quels clients appeler. »
+  ## À retenir
+  - Un contrôle non fait bloque la clôture ; un contrôle en échec ne la bloque pas.
+  - Les **Emplacements de défaillance** éloignent les produits refusés du stock vendable.
+  - Une quarantaine se place hors de `WH/Stock`, sinon elle reste réservable.
+  - On suit le lot sur tous les niveaux, mélanges compris.
+  - On isole d'abord, on jette en dernier.
+questions:
+  - id: q1
+    enonce: "Un contrôle qualité est en échec sur un ordre. Aucun emplacement de défaillance n'est réglé. Que se passe-t-il à la clôture ?"
+    choix:
+      - "La clôture est refusée"
+      - "Les pièces partent au rebut"
+      - "L'ordre se clôture et les pièces entrent dans le stock disponible"
+      - "Une demande de maintenance est créée"
+    reponse: 2
+    explication: "Seul un contrôle non fait bloque la clôture. Un échec sans emplacement de défaillance laisse entrer les pièces en stock."
+  - id: q2
+    enonce: "Un client a créé sa zone Quarantaine sous WH/Stock. Un lot suspect y est rangé. Quel est le risque ?"
+    choix:
+      - "Une livraison peut encore le réserver"
+      - "Le lot disparaît du stock"
+      - "Le lot ne peut plus être analysé"
+      - "L'inventaire devient impossible"
+    reponse: 0
+    explication: "Les livraisons cherchent dans WH/Stock et tous ses sous-emplacements. La zone doit dépendre de l'entrepôt, pas du stock."
+  - id: q3
+    enonce: "Le lot fini F-12 contient 90 % de matière saine et 10 % de matière rejetée. Comment le traiter ?"
+    choix:
+      - "Comme un lot sain, la part est faible"
+      - "En livrer 90 %"
+      - "Le vendre avec une remise"
+      - "Comme un lot touché, à isoler en entier"
+    reponse: 3
+    explication: "On ne sait pas séparer les pièces : le mélange suit le sort de la matière rejetée."
+  - id: q4
+    enonce: "La presse tombe en panne à 10 h, un ordre est en cours. Quelle suite est complète ?"
+    choix:
+      - "Annuler l'ordre et attendre"
+      - "Bloquer le poste avec son motif, puis créer une demande de maintenance liée à l'ordre"
+      - "Créer seulement une alerte qualité"
+      - "Modifier la durée prévue de l'opération"
+    reponse: 1
+    explication: "Le blocage enregistre le temps perdu tout de suite ; la demande organise la réparation et réserve le créneau."
+  - id: q5
+    enonce: "5 000 blocs ont été produits avec un ciment défectueux ; 1 900 sont livrés. Votre liste d'isolement contient 2 500 blocs. Que concluez-vous ?"
+    choix:
+      - "Le compte est bon"
+      - "Il faut rappeler 2 500 blocs"
+      - "Il manque 600 blocs : un lot a été oublié"
+      - "Il faut faire un ajustement d'inventaire"
+    reponse: 2
+    explication: "5 000 - 1 900 = 3 100 blocs à isoler. Avec 2 500, il en manque 600, souvent un lot mélangé ou réservé."

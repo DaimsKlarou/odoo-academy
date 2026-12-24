@@ -1,0 +1,169 @@
+id: logistique-04
+module: logistique
+niveau: debutant
+cible: Jr
+ordre: 4
+titre: "Transporteurs, frais de port et suivi des envois"
+duree_minutes: 25
+xp: 40
+lab: logistique-deb-2
+contenu: |
+  ## Le besoin : le transport mange la marge
+  Semences du Banco vend des sacs d'engrais et de semences dans tout le pays. Pour chaque envoi, le vendeur
+  téléphone au transporteur, note un prix sur un papier, et l'oublie une fois sur trois. À la fin du mois, le
+  transport a coûté 640 000 FCFA, et les clients en ont payé 410 000. La différence, 230 000 FCFA, sort de la
+  marge.
+
+  L'entreprise veut trois choses : un prix de port proposé tout seul sur le devis, le bon transporteur sur le
+  bon de livraison, et un numéro de suivi à donner au client.
+  ## Le mécanisme : un mode de livraison relie la vente et le dépôt
+  Dans Odoo, un **mode de livraison** porte un nom, un tarif et un **produit de livraison**. Ce produit est un
+  service, par exemple « Frais de port ». C'est lui qui apparaît sur le devis et sur la facture, avec son
+  compte et sa taxe.
+
+  Le chemin est toujours le même :
+  1. Le vendeur ajoute le port au devis : une ligne de service se crée, avec le prix calculé.
+  2. À la confirmation, le bon de livraison reçoit le **Transporteur**.
+  3. Le magasinier complète la **Référence de suivi**.
+  4. La facture reprend la ligne de port.
+  Le prix du devis est une **estimation**, calculée avec les poids des fiches articles. Un article sans poids
+  compte pour zéro.
+
+  Il y a deux façons de fixer ce prix :
+  - **Prix fixe** : un montant unique, par exemple 2 500 FCFA pour une course en ville. On peut offrir le port
+    à partir d'un certain montant de commande. Odoo compare ce seuil au total **taxes comprises**, hors port :
+    dites-le au client.
+  - **Fondé sur des règles** : le prix dépend du poids, du volume, du montant ou de la quantité.
+  Odoo propose aussi des connecteurs vers de grands transporteurs internationaux. Ils font partie d'Odoo
+  Enterprise et demandent un contrat avec le transporteur. Pour un car ou un transporteur local, les deux
+  premières façons suffisent.
+  ## Créer un mode de livraison
+  1. *Inventaire › Configuration › Paramètres*, bloc **Expédition** : cochez **Modes de livraison**, puis
+     enregistrez.
+  2. *Inventaire › Configuration › Livraison › Modes de livraison* : cliquez sur **Nouveau**. Le même écran
+     existe dans la configuration des Ventes.
+  3. Donnez un nom que le client comprendra : « Car, intérieur du pays ».
+  4. Choisissez le **Fournisseur** : *Prix fixe* ou *Fondé sur des règles*. Ici, ce mot désigne la façon de
+     calculer, pas une entreprise.
+  5. Choisissez le **Produit de livraison**. Un produit par mode permet de suivre les recettes de chacun.
+     Faites valider son compte et sa taxe par le comptable.
+  6. Dans l'onglet **Disponibilité**, limitez si besoin le pays, le poids maximum ou le volume maximum. Un
+     mode qui ne convient pas n'est plus proposé au vendeur.
+  ## Écrire des règles qui se lisent
+  Le tarif du car est le suivant : 3 000 FCFA jusqu'à 20 kg ; au-delà, et jusqu'à 100 kg, 1 000 FCFA plus 150
+  FCFA par kilo.
+
+  Dans l'onglet **Tarif**, créez deux règles :
+  - si le poids est inférieur ou égal à 20 : prix de base 3 000, prix par kilo 0 ;
+  - si le poids est inférieur ou égal à 100 : prix de base 1 000, prix 150 multiplié par le poids.
+  Odoo lit les règles **de haut en bas** et s'arrête à la première qui convient. L'ordre compte donc autant
+  que les prix. Si la seconde règle passe en tête, un colis de 10 kg coûte 1 000 + 10 × 150 = 2 500 FCFA au
+  lieu de 3 000.
+
+  Au-delà de 100 kg, aucune règle ne convient : Odoo répond que le mode n'est pas disponible pour la commande.
+  C'est utile, si c'est voulu.
+  ## Exemple chiffré : trois commandes
+  Un sac de semences pèse 5 kg.
+  - 4 sacs : 4 × 5 = 20 kg. La première règle s'applique : **3 000 FCFA**.
+  - 5 sacs : 25 kg. Seconde règle : 1 000 + 25 × 150 = **4 750 FCFA**.
+  - 20 sacs : 100 kg. Seconde règle : 1 000 + 100 × 150 = **16 000 FCFA**.
+  Remarquez le saut entre 4 et 5 sacs : 1 750 FCFA pour 5 kg de plus. Montrez toujours ces passages au client
+  avant de mettre en service. C'est là que les réclamations commencent.
+  ## Le port sur le devis
+  1. Sur le devis, cliquez sur **Ajouter l'expédition**.
+  2. Choisissez le mode. Le poids total s'affiche, avec le coût calculé.
+  3. Corrigez le poids si vous savez qu'il est faux, puis cliquez sur **Mettre à jour**.
+  4. Cliquez sur **Ajouter**. La ligne de port rejoint le devis.
+  Si le vendeur ajoute ensuite des articles, la ligne de port **ne bouge pas toute seule**. Odoo affiche que
+  les frais doivent être recalculés, avec le bouton **Mettre à jour les frais d'expédition**. Prenez
+  l'habitude de cliquer dessus juste avant d'envoyer le devis.
+  ## Le suivi, sans connecteur
+  Sur le bon de livraison, les informations d'expédition contiennent le **Transporteur** et la **Référence de
+  suivi**. Le magasinier y recopie le numéro du bordereau.
+
+  Si le transporteur a une page de suivi, collez son adresse dans le **Lien de suivi** du mode de livraison,
+  en remplaçant le numéro par `<shipmenttrackingnumber>`. Odoo remplace ce mot par la référence de chaque
+  envoi, et un bouton **Suivi** apparaît sur le bon de livraison.
+
+  Pour un car, il n'y a pas de page. Le numéro du bordereau et le nom de la gare suffisent, dans une note.
+  ## Les cas particuliers
+  - **Livraison en deux fois** : le reliquat garde le transporteur, mais il aura sa propre référence de suivi.
+    Le port n'est facturé qu'une fois ; si le second envoi se paie, ajoutez-le avec le vendeur.
+  - **Transporteur choisi au dépôt** : si le magasinier l'ajoute sur le bon de livraison, la commande ne
+    change pas. Aucun frais de port n'est facturé au client.
+  - **Port offert** : l'option existe pour le prix fixe. Pour un mode fondé sur des règles, on écrit une
+    première règle sur le prix de la commande, avec un tarif à zéro.
+  - **Retour** : le bon de retour ne reprend pas le transporteur.
+  ## À vous de jouer
+  Un client paie 3 000 FCFA de port pour 10 kg, et 16 000 pour 100 kg. Il commande aujourd'hui 12 sacs de 5
+  kg. Le vendeur a d'abord ajouté le port pour 4 sacs, puis changé la quantité. Quel montant voit-il, et quel
+  est le bon ?
+
+  La correction : il voit toujours 3 000 FCFA, calculés pour 4 sacs. Le bon montant est de 1 000 + 60 × 150 =
+  10 000 FCFA. Il doit mettre à jour les frais avant d'envoyer le devis. Sans ce geste, l'entreprise perd 7
+  000 FCFA.
+  ## Bonne pratique : tester les limites, pas le milieu
+  Testez chaque tranche à ses bords : 20 kg, puis 21 kg, puis 100 kg, puis 101 kg. Une erreur d'ordre ou un
+  signe « inférieur » mis pour « inférieur ou égal » ne se voit que là. Gardez ces quatre devis de test dans
+  le dossier du projet.
+  ## Erreur à éviter : oublier le poids des articles
+  Le mode est parfait, mais les fiches n'ont pas de poids. Symptôme : tous les envois coûtent 3 000 FCFA, même
+  une demi-tonne. Odoo calcule 0 kg, et la première règle convient toujours. Correctif : filtrez les articles
+  sans poids, complétez-les, puis refaites les tests. Ce contrôle passe avant la création des règles.
+  ## Au client : comment lui expliquer
+  « Le prix du port se calcule d'après le poids de vos articles et votre grille de transport. Le vendeur ne
+  téléphone plus pour chaque devis. Deux efforts restent à votre équipe : tenir les poids à jour, et noter le
+  numéro de bordereau quand le colis part. »
+  ## À retenir
+  - Un mode de livraison porte un tarif et un produit de service, repris sur le devis puis sur la facture.
+  - Deux calculs suffisent souvent : prix fixe, ou règles par poids.
+  - Les règles se lisent de haut en bas ; la première qui convient l'emporte.
+  - La ligne de port ne se recalcule pas seule quand la commande change.
+  - Un transporteur ajouté au dépôt ne facture rien au client.
+  - Sans poids sur les articles, toutes les règles par poids sont fausses.
+questions:
+  - id: q1
+    enonce: "Les règles d'un mode sont : jusqu'à 10 kg, 2 000 FCFA ; jusqu'à 50 kg, 500 FCFA plus 200 par kilo. Quel est le port d'un envoi de 30 kg ?"
+    choix:
+      - "2 000 FCFA"
+      - "6 000 FCFA"
+      - "6 500 FCFA"
+      - "8 000 FCFA"
+    reponse: 2
+    explication: "30 kg dépasse la première tranche. La seconde donne 500 + 30 × 200 = 6 500 FCFA."
+  - id: q2
+    enonce: "Un vendeur ajoute le port, puis double les quantités du devis. Que devient la ligne de port ?"
+    choix:
+      - "Elle garde l'ancien prix tant qu'on ne met pas à jour les frais d'expédition"
+      - "Elle double aussitôt"
+      - "Elle disparaît"
+      - "Elle passe à zéro"
+    reponse: 0
+    explication: "Odoo signale que les frais doivent être recalculés, mais attend une action du vendeur."
+  - id: q3
+    enonce: "Tous les envois coûtent le prix de la première tranche, même les plus lourds. Que vérifiez-vous en premier ?"
+    choix:
+      - "La devise de la société"
+      - "Le poids sur les fiches des articles"
+      - "Le nom du transporteur"
+      - "Le stock disponible"
+    reponse: 1
+    explication: "Un article sans poids compte pour zéro. La commande tombe alors toujours dans la tranche la plus légère."
+  - id: q4
+    enonce: "Le magasinier choisit lui-même le transporteur sur le bon de livraison d'une commande qui n'avait pas de port. Que facture-t-on au client ?"
+    choix:
+      - "Le prix calculé par les règles"
+      - "Le double du port"
+      - "Le port, à la prochaine commande"
+      - "Rien de plus : la commande n'a pas de ligne de port"
+    reponse: 3
+    explication: "Le port facturé vient de la commande. Le choix fait au dépôt ne modifie pas le devis."
+  - id: q5
+    enonce: "Un mode fondé sur des règles doit devenir gratuit à partir de 300 000 FCFA. Comment faites-vous ?"
+    choix:
+      - "Vous supprimez toutes les règles"
+      - "Vous mettez le produit de livraison à zéro"
+      - "Vous placez en première position une règle sur le prix de la commande, avec un tarif nul"
+      - "Vous demandez au vendeur d'effacer la ligne chaque fois"
+    reponse: 2
+    explication: "L'option « gratuit à partir de » n'existe que pour le prix fixe. Pour les règles, l'ordre de lecture fait le travail."

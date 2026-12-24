@@ -11,21 +11,24 @@ from typing import Literal
 
 import yaml
 
+from app.domain.cibles import parse_cible
 from app.labs.workspace import Workspace, parse_workspace
 
 # Le module peut contenir des tirets (ex. « api-rest-deb-1 ») : niveau et numéro viennent en dernier.
 LAB_ID_PATTERN = re.compile(r"^[a-z]+(-[a-z]+)*-(deb|int|ava)-[0-9]+$")
 # Modules fonctionnels : chacun doit avoir son lab débutant, relié à toutes ses leçons (test_labs.py).
 MODULES = (
-    "contacts", "crm", "ventes", "achats", "inventaire", "fabrication", "compta",
-    "employes", "conges", "presence", "recrutement", "paie", "siteweb", "pos",
+    "contacts", "crm", "ventes", "ventes-avances", "abonnements", "achats", "inventaire", "fabrication", "usine",
+    "qualite", "maintenance", "planification", "plm", "compta",
+    "employes", "conges", "presence", "recrutement", "paie", "siteweb", "pos", "donnees", "assurance",
+    "logistique", "transit",
 )  # fmt: skip
 # Cours techniques (Fondations, développement, DevOps et sécurité, projet SI) : un lab est facultatif, ajouté
 # cours par cours. Les cours sans lab (contrôleurs, OWL, DevOps…) attendent un espace de code et un bac à sable.
 MODULES_TECHNIQUES = (
     "architecture", "python", "orm", "postgresql", "api-rest",
     "modules-sur-mesure", "controleurs", "owl", "debogage",
-    "devops", "securite", "gestion-projet",
+    "devops", "securite", "gestion-projet", "kpi", "analyse", "pilotage",
 )  # fmt: skip
 NIVEAUX = {"deb": "debutant", "int": "intermediaire", "ava": "avance"}
 ODOO_VERSIONS = ("17", "18", "19")
@@ -71,6 +74,7 @@ class LabDefinition:
     # Défis du mode Aventure : le scénario (anomalies à trouver) est injecté par l'API au démarrage, sur une
     # base saine partagée par jeu de modules. `kind == "lab"` pour les labs de formation.
     kind: str = "lab"
+    cible: int = 1  # niveau du grade préparé (domain/cibles.py) ; sans effet pour l'aventure et l'instance libre
     # "shell" : base modèle propre au lab ; "rpc" : base saine partagée + seed par API ; "aucun" : modules seuls
     seed_mode: str = "shell"
     demo: bool = False  # données de démonstration d'Odoo dans la base modèle (instance libre)
@@ -153,6 +157,7 @@ def _load(path: Path) -> LabDefinition:
         directory=path.parent,
         api_key_users=tuple(raw.get("api_key_users", [])),
         versions=versions,
+        cible=parse_cible(raw, path),
         # Lab de formation en mode « profil » : base saine partagée + scénario injecté par API (comme l'aventure).
         seed_mode="rpc" if profile_dir is not None else "shell",
         base_script=profile_dir / "base.py" if profile_dir is not None else None,

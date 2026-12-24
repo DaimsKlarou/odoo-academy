@@ -1,5 +1,6 @@
 module: siteweb
 niveau: debutant
+cible: Jr
 questions:
 - id: t01
   enonce: Comment ajouter une page au site ?

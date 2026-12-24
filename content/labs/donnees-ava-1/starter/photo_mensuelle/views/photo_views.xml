@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="photo_mesure_view_list" model="ir.ui.view">
+        <field name="name">photo.mesure.list</field>
+        <field name="model">photo.mesure</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-danger="ecart != 0">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="devise_groupe_id" column_invisible="1"/>
+                <field name="date_photo" readonly="id"/>
+                <field name="company_id" readonly="id"/>
+                <field name="mesure" readonly="id"/>
+                <field name="montant" readonly="1"/>
+                <field name="solde_comptable" readonly="1"/>
+                <field name="ecart"/>
+                <field name="montant_groupe" readonly="1" sum="Total"/>
+                <field name="figee"/>
+                <field name="calcule_le"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="photo_mesure_view_search" model="ir.ui.view">
+        <field name="name">photo.mesure.search</field>
+        <field name="model">photo.mesure</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter name="ecarts" string="Avec un écart" domain="[('ecart', '!=', 0)]"/>
+                <filter name="creances" string="Créances clients" domain="[('mesure', '=', 'creances')]"/>
+                <filter name="stock" string="Stock" domain="[('mesure', '=', 'stock')]"/>
+                <group>
+                    <filter name="par_date" string="Date" context="{'group_by': 'date_photo:month'}"/>
+                    <filter name="par_societe" string="Société" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="photo_mesure_action" model="ir.actions.act_window">
+        <field name="name">Photos mensuelles</field>
+        <field name="res_model">photo.mesure</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="photo_mesure_menu" name="Photos mensuelles" parent="account.menu_finance_reports"
+              action="photo_mesure_action" sequence="95"/>
+
+    <!-- Pour essayer : ouvrez la liste, cochez une photo, menu Actions, « Reprendre les photos de cette date ». -->
+    <record id="photo_mesure_action_reprendre" model="ir.actions.server">
+        <field name="name">Reprendre les photos de cette date</field>
+        <field name="model_id" ref="model_photo_mesure"/>
+        <field name="binding_model_id" ref="model_photo_mesure"/>
+        <field name="state">code</field>
+        <field name="code">for jour in set(records.mapped("date_photo")):
+    model.prendre_photos(jour)</field>
+    </record>
+</odoo>

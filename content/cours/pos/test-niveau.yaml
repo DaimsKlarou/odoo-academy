@@ -1,5 +1,6 @@
 module: pos
 niveau: debutant
+cible: Jr
 questions:
   - id: t01
     enonce: Une boutique ouvre un deuxième point de vente. Peut-il partager le mode de paiement Espèces de la première caisse ?
@@ -16,6 +17,7 @@ questions:
     reponse: 1
     explication: Un article n'apparaît à la caisse que s'il est disponible dans le point de vente.
   - id: t03
+    cible: Conf
     enonce: Quel droit Odoo donner à un caissier qui encaisse et ferme sa session ?
     choix:
       - Point de vente / Administrateur
@@ -106,6 +108,7 @@ questions:
     reponse: 0
     explication: Les programmes de fidélité et de promotion valent pour les ventes, pour la caisse ou les deux.
   - id: t13
+    cible: Conf
     enonce: Le gérant veut savoir quelle caissière a encaissé chaque ticket sans créer un compte Odoo par caissière. Quelle option activer ?
     choix:
       - Se connecter avec Employés
@@ -115,6 +118,7 @@ questions:
     reponse: 0
     explication: Chaque caissière devient un employé avec un code PIN ou un badge.
   - id: t14
+    cible: Conf
     enonce: Avec Se connecter avec Employés, quel niveau empêche une caissière de rembourser ?
     choix: [Accès minimal, Accès de base, Accès de manager, Administrateur]
     reponse: 0

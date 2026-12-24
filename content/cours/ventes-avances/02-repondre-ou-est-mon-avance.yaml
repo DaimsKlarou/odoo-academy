@@ -1,0 +1,166 @@
+id: ventes-avances-02
+module: ventes-avances
+niveau: debutant
+cible: Stg
+ordre: 2
+titre: "« Où est mon avance ? » : répondre au client avec des chiffres sûrs"
+duree_minutes: 20
+xp: 30
+lab: ventes-avances-deb-1
+contenu: |
+  ## Le besoin : une réponse juste, en deux minutes
+  Le téléphone sonne chez Climat & Froid Koumassi. « J'ai versé 900 000 FCFA en octobre. J'ai pris un
+  ventilateur et un petit climatiseur. Il me reste combien ? » Le client est calme, mais il ne le restera pas
+  si on lui répond « je vous rappelle » pour la troisième fois.
+
+  Votre travail est de donner un chiffre **exact** et de l'expliquer. Vous n'avez rien à modifier : tout se
+  lit dans Odoo. Il faut seulement savoir où regarder et dans quel ordre, car un même versement peut être
+  utilisé en plusieurs fois.
+
+  ## Le mécanisme : versé, utilisé, disponible
+  Trois montants racontent toute l'histoire d'une avance.
+  - **Versé** : la somme des paiements du client.
+  - **Utilisé** : la part déjà employée pour payer des factures. En comptabilité, on dit qu'elle est
+    **lettrée**.
+  - **Disponible** : ce qui reste, c'est-à-dire versé moins utilisé.
+
+  Odoo tient ce compte tout seul. Une avance de 900 000 FCFA utilisée pour 640 000 garde un **montant
+  résiduel** de 260 000. Elle n'est pas « à moitié payée » : elle est à moitié consommée.
+
+  ## Attention au solde : il mélange tout
+  Le solde du client n'est pas toujours l'avance disponible. Il additionne tout ce qu'il doit et tout ce qu'il
+  a versé.
+
+  Exemple : un client a 260 000 FCFA d'avance disponible et une facture impayée de 200 000. Son solde affiche
+  -60 000. Si vous lui annoncez 60 000 sans explication, il croira que l'on a perdu 200 000 FCFA.
+
+  Regardez donc toujours les deux côtés : les paiements qui ont un reste, puis les factures non payées.
+  Annoncez les deux chiffres, puis la différence.
+
+  ## Pas à pas : préparer la réponse
+  1. *Comptabilité › Clients › Paiements* : cherchez le client. Notez chaque versement, sa date et son Mémo.
+  2. *Comptabilité › Clients › Factures* : cherchez le même client. Notez les factures, leur total et leur
+     **Montant dû**.
+  3. *Comptabilité › Analyse › Rapports partenaires › Grand livre partenaires* : dépliez la ligne du client.
+     Vérifiez que vous retrouvez les mêmes montants.
+  4. Calculez : versements moins factures payées avec ces versements égale l'avance disponible.
+  5. Écrivez le résultat dans une phrase simple avant de rappeler le client.
+  6. Sur la fiche du client, bouton **Note** : enregistrez la réponse donnée. Votre collègue ne refera pas le
+     travail.
+
+  ## Lire l'avance depuis une facture
+  Il existe un raccourci. Ouvrez une facture comptabilisée et non payée du client. Sous le total, Odoo affiche
+  les **Crédits en circulation** : la liste des versements encore disponibles, avec leur montant restant.
+
+  Vous pouvez lire cette liste sans danger. En revanche, le lien **Ajouter** utilise l'avance pour payer la
+  facture. Ne cliquez pas pour « voir » : c'est une vraie opération comptable. Si le geste est demandé, il
+  revient au consultant ou au comptable.
+
+  ## Exemple chiffré : le dossier de M. Coulibaly
+  M. Coulibaly a versé 900 000 FCFA le 5 octobre. Il a deux factures.
+  - Facture 1, ventilateur : 85 000 FCFA, payée avec l'avance.
+  - Facture 2, climatiseur : 555 000 FCFA, payée avec l'avance.
+  - Utilisé : 85 000 + 555 000 = 640 000 FCFA.
+  - Disponible : 900 000 - 640 000 = 260 000 FCFA.
+
+  Une troisième facture de 200 000 FCFA, pour la pose, n'est pas encore payée. La bonne réponse est donc : «
+  Il vous reste 260 000 FCFA d'avance. Vous avez une facture de pose de 200 000. Si nous la réglons avec votre
+  avance, il vous restera 60 000 FCFA. »
+
+  ## Cas particuliers
+  - **L'avance n'apparaît nulle part** : cherchez le montant exact dans la liste des paiements, sans filtrer
+    sur le nom. Elle est peut-être sur la fiche d'un homonyme.
+  - **Un paiement en brouillon** : il ne compte pas encore. Demandez au caissier s'il a bien reçu l'argent,
+    puis faites-le confirmer.
+  - **Deux fiches pour le même client** : additionnez les deux pour répondre, puis signalez le doublon pour
+    qu'il soit fusionné.
+  - **Le client annonce un autre montant** : demandez son reçu. Comparez la date et le numéro, jamais de
+    mémoire.
+  - **Un reste minuscule**, 5 ou 10 FCFA : il vient d'un arrondi. Signalez-le, ne le corrigez pas.
+
+  ## À vous de jouer
+  Une cliente, Mme Aka, a versé 400 000 FCFA le 2 mars et 250 000 le 15 mars. Elle a trois factures : 180 000
+  FCFA (payée avec l'avance), 310 000 (payée avec l'avance) et 95 000 (non payée). Calculez trois nombres
+  avant de lire la suite : versé, utilisé, disponible.
+
+  La correction :
+  - Versé : 400 000 + 250 000 = 650 000 FCFA.
+  - Utilisé : 180 000 + 310 000 = 490 000 FCFA.
+  - Disponible : 650 000 - 490 000 = 160 000 FCFA.
+  - Solde affiché sur la fiche : -160 000 + 95 000 = -65 000 FCFA.
+
+  La phrase à lui dire : « Il vous reste 160 000 FCFA d'avance. Une facture de 95 000 n'est pas encore réglée.
+  Si nous utilisons votre avance, il vous restera 65 000 FCFA. » Remarquez que le solde affiché, -65 000, est
+  la **fin** de l'histoire. Annoncé seul, il ferait croire que 95 000 FCFA ont disparu.
+
+  Entraînez-vous à dire cette phrase à voix haute. Au téléphone, l'ordre compte : d'abord ce qui est à la
+  cliente, ensuite ce qu'elle doit, enfin ce que l'on propose. Elle garde ainsi la main sur la décision, et
+  l'assistant ne prend aucun engagement à sa place. S'il manque une information, dites-le et donnez une heure
+  de rappel précise.
+
+  ## Bonne pratique : annoncer le calcul, pas seulement le résultat
+  Dites « 900 000 versés, 640 000 utilisés sur deux factures, il reste 260 000 ». La raison : le client peut
+  vérifier chaque chiffre avec ses propres papiers. Un résultat seul se discute, un calcul se contrôle.
+
+  ## Erreur à éviter : répondre avec le seul solde de la fiche
+  L'assistant lit -60 000 et annonce « il vous reste 60 000 FCFA ». Symptôme : le client, qui attendait 260
+  000, se fâche et demande le directeur. Correctif : annoncez l'avance disponible et les factures impayées
+  séparément, puis la différence.
+
+  ## Au client : la phrase prête à dire
+  « Vous avez versé 900 000 FCFA le 5 octobre. Nous en avons utilisé 640 000 pour vos deux factures : le
+  ventilateur et le climatiseur. Il vous reste 260 000 FCFA chez nous. Je peux vous envoyer le détail par
+  écrit. »
+
+  ## À retenir
+  - Versé, utilisé, disponible : trois montants à donner ensemble.
+  - Le solde de la fiche mélange avances et factures impayées.
+  - Les Crédits en circulation d'une facture montrent les avances encore disponibles.
+  - Le lien Ajouter n'est pas un bouton de lecture : il utilise l'avance.
+  - On note sur la fiche la réponse donnée au client.
+questions:
+  - id: q1
+    enonce: "Un client a versé 900 000 FCFA. Deux factures de 85 000 et 555 000 FCFA ont été payées avec cette avance. Combien reste-t-il ?"
+    choix:
+      - "340 000 FCFA"
+      - "260 000 FCFA"
+      - "640 000 FCFA"
+      - "900 000 FCFA"
+    reponse: 1
+    explication: "85 000 + 555 000 = 640 000 utilisés. 900 000 - 640 000 = 260 000 FCFA disponibles."
+  - id: q2
+    enonce: "Le solde affiche -60 000 FCFA, mais le client pense avoir 260 000 FCFA d'avance. Quelle est l'explication la plus probable ?"
+    choix:
+      - "Odoo a perdu un versement"
+      - "Le client se trompe toujours"
+      - "La TVA a été déduite de son avance"
+      - "Une facture impayée de 200 000 FCFA se soustrait dans le solde"
+    reponse: 3
+    explication: "Le solde additionne les avances et les factures dues : -260 000 + 200 000 = -60 000."
+  - id: q3
+    enonce: "Vous voulez seulement lire les avances disponibles d'un client, sur une facture. Que faut-il éviter ?"
+    choix:
+      - "Cliquer sur Ajouter à côté d'un crédit en circulation"
+      - "Ouvrir la facture"
+      - "Lire le Montant dû"
+      - "Déplier le grand livre partenaires"
+    reponse: 0
+    explication: "Ajouter impute l'avance sur la facture : c'est une opération, pas une consultation."
+  - id: q4
+    enonce: "L'avance d'un client est introuvable sur sa fiche, mais il montre son reçu. Que faites-vous d'abord ?"
+    choix:
+      - "Enregistrer un nouveau paiement du même montant"
+      - "Lui dire que le reçu est faux"
+      - "Chercher le montant et la date dans tous les paiements, car il est peut-être sur la fiche d'un homonyme"
+      - "Créer un avoir"
+    reponse: 2
+    explication: "Un nouveau paiement compterait l'argent deux fois. On cherche d'abord le versement réel."
+  - id: q5
+    enonce: "Pourquoi noter sur la fiche du client la réponse que vous lui avez donnée ?"
+    choix:
+      - "Pour modifier son solde"
+      - "Pour lui envoyer automatiquement une facture"
+      - "Parce qu'Odoo l'exige pour confirmer le paiement"
+      - "Pour que le prochain collègue donne la même réponse sans refaire l'enquête"
+    reponse: 3
+    explication: "La note reste dans l'historique de la fiche. Elle ne change aucun montant."

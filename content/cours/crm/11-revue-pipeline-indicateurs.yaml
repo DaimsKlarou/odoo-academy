@@ -1,0 +1,179 @@
+id: crm-11
+module: crm
+niveau: avance
+cible: RSI
+ordre: 11
+titre: "Revue de pipeline et indicateurs commerciaux"
+duree_minutes: 35
+xp: 50
+lab: crm-deb-1
+contenu: |
+  ## Le besoin : une réunion qui décide
+  Équipements Hôteliers Loka, à Abidjan, équipe des cuisines d'hôtels. Chaque lundi, la réunion commerciale
+  dure deux heures. Chaque vendeur raconte ses affaires, dans l'ordre où elles lui viennent. À la fin, la
+  directrice générale demande : « Atteindrons-nous l'objectif du trimestre ? » Silence.
+
+  Votre rôle, comme responsable du système d'information, n'est pas de vendre. Il est de fournir des chiffres
+  **compris par tous**, et un rituel qui les transforme en décisions.
+
+  Peu d'indicateurs suffisent. Mais chacun doit avoir une définition écrite, sinon la réunion discute du
+  chiffre au lieu de l'affaire.
+
+  ## Le mécanisme : quatre familles de questions
+  - **Volume** : avons-nous assez d'affaires ouvertes ?
+  - **Vitesse** : combien de temps entre le premier contact et la signature ?
+  - **Réussite** : quelle part gagnons-nous ?
+  - **Discipline** : les données sont-elles à jour ?
+  La dernière famille passe avant les autres. Un taux de réussite calculé sur des pertes non enregistrées est
+  faux, même avec un beau graphique.
+
+  ## Où lire les chiffres dans Odoo
+  - *CRM › Analyse › Pipeline* : graphique, tableau croisé et liste des affaires.
+  - *CRM › Analyse › Prévision* : les affaires par mois de clôture prévue.
+  - *CRM › Analyse › Activités* : les actions **terminées**, par type et par mois.
+  - *CRM › Analyse › Pistes*, si vous utilisez les pistes.
+  Dans le tableau croisé, choisissez vos mesures : nombre, **Revenu attendu**, **Revenu au prorata**, **Jours
+  pour clôturer**. Regroupez par vendeur, équipe, étape, source ou motif de perte.
+
+  Un piège classique : une affaire perdue est **archivée**. Elle n'entre pas dans une analyse ordinaire.
+  Activez ensemble les filtres **Gagné** et **Perdu** : les deux appartiennent à la même famille et
+  s'additionnent. Sans cela, votre taux de réussite sera flatteur.
+
+  L'édition Enterprise ajoute d'autres vues, comme l'analyse de cohorte. Les indicateurs de ce chapitre n'en
+  ont pas besoin.
+
+  ## Calculer un taux de réussite honnête
+  Au trimestre, Loka a clos 60 affaires : 18 gagnées pour 36 000 000 FCFA, et 42 perdues pour 126 000 000
+  FCFA.
+  - En **nombre** : 18 ÷ 60 = 30 %.
+  - En **valeur** : 36 ÷ (36 + 126) = 36 ÷ 162 = 22,2 %.
+  L'écart raconte quelque chose. Une affaire gagnée vaut en moyenne 36 000 000 ÷ 18 = 2 000 000. Une affaire
+  perdue vaut 126 000 000 ÷ 42 = 3 000 000. Loka gagne les petites et perd les grandes.
+
+  La bonne question n'est donc pas « comment gagner plus ? », mais « que manque-t-il à nos grandes offres ? »
+  Le regroupement par motif de perte donne la suite.
+
+  Écrivez la définition : période, date retenue, affaires closes seulement. Une affaire encore ouverte n'entre
+  pas dans ce taux.
+
+  ## Savoir si l'objectif est atteignable
+  L'objectif du trimestre suivant est de 60 000 000 FCFA. À mi-parcours, 36 000 000 sont signés.
+  - Reste à signer : 60 - 36 = 24 000 000.
+  - Pipeline au prorata, à clore avant la fin : 15 000 000.
+  - Écart : 24 - 15 = **9 000 000 FCFA**.
+  Autre lecture : avec un taux de réussite de 22,2 % en valeur, il faut 24 000 000 ÷ 0,222, soit environ 108
+  000 000 FCFA d'affaires ouvertes pour espérer 24 000 000. Si le pipeline n'en contient que 70, l'objectif
+  n'est pas en danger à cause des vendeurs. Il est en danger faute d'affaires.
+
+  Ces calculs ne prédisent rien avec certitude. Ils disent où agir.
+
+  ## Conduire la revue en quarante-cinq minutes
+  1. **Cinq minutes, discipline** : affaires sans date, dates dépassées, affaires signalées inactives,
+     affaires sans vendeur.
+  2. **Dix minutes, chiffres** : signé, reste à signer, écart. La même page chaque semaine.
+  3. **Vingt-cinq minutes, décisions** : cinq affaires, pas plus. Pour chacune : le dernier fait, le blocage,
+     l'aide demandée. Choisissez-les pour leur taille ou leur risque, jamais au tour de rôle.
+  4. **Cinq minutes, engagements** : chaque décision devient une activité, avec un nom et une date.
+  Les vendeurs mettent leurs fiches à jour **avant** la réunion. Pendant la réunion, on regarde l'écran
+  d'Odoo, pas un tableur recopié la veille.
+
+  ## Choisir peu, et surveiller les effets
+  Un indicateur change les comportements. Récompensez le nombre d'appels, vous aurez des appels. Récompensez
+  le montant du pipeline, vous aurez des affaires gonflées.
+
+  Associez toujours deux indicateurs qui se corrigent : volume **et** réussite, vitesse **et** marge. Évitez
+  de classer les vendeurs en public sur un seul chiffre. Les données d'activité par personne concernent des
+  salariés : leur usage et leur information préalable sont **à valider avec le juriste**.
+
+  Commencez avec cinq indicateurs :
+  - montant signé ;
+  - pipeline au prorata du trimestre ;
+  - taux de réussite en nombre et en valeur ;
+  - délai moyen de clôture ;
+  - part des affaires avec une prochaine action.
+
+  ## Les limites à écrire noir sur blanc
+  - Le **revenu attendu** est une estimation du vendeur. Le chiffre d'affaires vient de la comptabilité.
+  - Une commande confirmée **ne ferme pas** l'affaire : sans clic sur **Gagné**, elle reste ouverte.
+  - Chacun voit selon ses **droits**. Un vendeur limité à ses affaires n'aura pas les mêmes totaux que la
+    directrice. Présentez toujours les chiffres depuis le même compte.
+  - Sous une trentaine d'affaires closes, un taux bouge beaucoup par hasard. Donnez le nombre à côté du
+    pourcentage.
+
+  ## À vous de jouer
+  La directrice voit un taux de réussite de 100 % dans son graphique. Elle est ravie. Que vérifiez-vous et que
+  proposez-vous ?
+
+  La correction : l'analyse ne montre que les affaires actives, donc les gagnées sans les perdues, qui sont
+  archivées. Activez les filtres **Gagné** et **Perdu** ensemble, puis refaites le calcul sur la même période.
+  Si les pertes sont vraiment à zéro, les vendeurs ne les enregistrent pas : cherchez les affaires inactives
+  depuis des mois. Écrivez la définition du taux, puis enregistrez un favori partagé, pour que tout le monde
+  lise la même page.
+
+  ## Bonne pratique : une page, une définition, un responsable
+  Rédigez une fiche par indicateur : la question, le calcul, la source dans Odoo, la fréquence, la personne
+  qui en répond. Relisez les fiches deux fois par an, et supprimez l'indicateur qui n'a déclenché aucune
+  décision.
+
+  ## Erreur à éviter : corriger les chiffres hors d'Odoo
+  Symptôme : un tableur circule avec les « vrais » montants, et Odoo n'est plus à jour. En un mois, la base
+  perd toute valeur. Si un montant est faux, on le corrige sur la fiche, pendant la réunion, devant tous.
+
+  ## Au client : comment lui expliquer
+  « Cinq chiffres suffisent, à condition que tout le monde les calcule de la même façon. Le premier travail
+  est la discipline : des dates vraies et des pertes enregistrées. Ensuite, la réunion regarde cinq affaires
+  et prend des décisions datées. Le CRM aide à agir ; la comptabilité dit le résultat. »
+
+  ## À retenir
+  - La qualité des données passe avant les indicateurs.
+  - Les affaires perdues sont archivées : pensez au filtre Perdu.
+  - On calcule la réussite en nombre et en valeur.
+  - Reste à signer moins pipeline au prorata donne l'écart à combler.
+  - Une décision de réunion devient une activité datée.
+  - Toute définition est écrite et partagée.
+questions:
+  - id: q1
+    enonce: "Loka gagne 18 affaires et en perd 42. Quel est son taux de réussite en nombre ?"
+    choix:
+      - "42,9 %"
+      - "18 %"
+      - "30 %"
+      - "70 %"
+    reponse: 2
+    explication: "18 ÷ (18 + 42) = 18 ÷ 60 = 30 %. On ne divise pas les gagnées par les perdues."
+  - id: q2
+    enonce: "Le taux est de 30 % en nombre et de 22,2 % en valeur. Que faut-il en comprendre ?"
+    choix:
+      - "Les affaires perdues sont en moyenne plus grosses que les gagnées"
+      - "Le calcul est forcément faux"
+      - "Les vendeurs font trop de remises"
+      - "Le trimestre n'est pas terminé"
+    reponse: 0
+    explication: "Un taux en valeur plus bas signale des pertes de grande taille : ici 3 000 000 en moyenne, contre 2 000 000 pour les gains."
+  - id: q3
+    enonce: "Un graphique affiche 100 % de réussite. Quelle est la première explication à vérifier ?"
+    choix:
+      - "L'équipe est parfaite"
+      - "La devise est mauvaise"
+      - "Le navigateur garde une ancienne page"
+      - "Les affaires perdues, archivées, ne sont pas dans l'analyse"
+    reponse: 3
+    explication: "Une analyse ordinaire ne montre que les fiches actives. Il faut ajouter les affaires perdues avec leur filtre."
+  - id: q4
+    enonce: "Il reste 24 000 000 à signer, et le pipeline au prorata du trimestre vaut 15 000 000. Que présentez-vous à la direction ?"
+    choix:
+      - "L'objectif est atteint"
+      - "Un écart de 9 000 000 à combler, avec des actions"
+      - "Un écart de 39 000 000"
+      - "Rien, le prorata est inutile"
+    reponse: 1
+    explication: "24 - 15 = 9 000 000. Ce chiffre ouvre la discussion : créer des affaires, en avancer d'autres, ou revoir l'objectif."
+  - id: q5
+    enonce: "À la fin de la revue, une aide est décidée sur une grande affaire. Que devient cette décision ?"
+    choix:
+      - "Une ligne dans un tableur"
+      - "Un message oral au vendeur"
+      - "Une activité sur l'affaire, avec un responsable et une date"
+      - "Une nouvelle étape du pipeline"
+    reponse: 2
+    explication: "Une décision sans nom ni date s'oublie. L'activité la rend visible dans le travail quotidien."

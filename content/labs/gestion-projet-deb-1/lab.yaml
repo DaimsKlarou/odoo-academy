@@ -1,6 +1,7 @@
 id: gestion-projet-deb-1
 module: gestion-projet
 niveau: debutant
+cible: Conf
 titre: "Cadrer un déploiement Odoo : fit-gap, priorités et recette"
 xp: 450
 odoo_modules: [project]

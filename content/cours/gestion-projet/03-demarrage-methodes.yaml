@@ -1,6 +1,7 @@
 id: gestion-projet-03
 module: gestion-projet
 niveau: intermediaire
+cible: Conf
 ordre: 3
 titre: Formation, mise en production, support et méthodes
 duree_minutes: 16

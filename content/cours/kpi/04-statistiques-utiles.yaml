@@ -1,0 +1,171 @@
+id: kpi-04
+module: kpi
+niveau: avance
+cible: RSI
+ordre: 4
+titre: "Statistiques utiles : moyenne et médiane, dispersion, tendance, saisonnalité"
+duree_minutes: 35
+xp: 50
+lab: kpi-ava-1
+contenu: |
+  ## Le besoin : une moyenne juste qui raconte une histoire fausse
+  Meubles et Literie du Bandama annonce à ses clients un délai de livraison moyen de six jours. Le service
+  client reçoit pourtant des compliments : la plupart des gens sont livrés en trois ou quatre jours. Un seul
+  client, furieux, a attendu un mois.
+
+  La moyenne est exacte. Elle ne décrit personne : ni les clients satisfaits, ni celui qui attend.
+
+  Vous n'avez pas besoin d'être statisticien pour éviter ce piège. Quatre notions suffisent à un responsable
+  du système d'information : **le centre, la dispersion, la tendance et la saison**.
+  ## Le mécanisme : quatre questions à poser à une série
+  Avant de commenter des chiffres, posez toujours ces questions dans l'ordre :
+  1. **Où est le centre ?** Moyenne ou médiane.
+  2. **Est-ce régulier ?** La dispersion autour du centre.
+  3. **Où cela va-t-il ?** La tendance, une fois le bruit retiré.
+  4. **Est-ce la saison ?** La comparaison avec la même période d'une autre année.
+  Un chiffre unique répond au mieux à la première question. Les trois autres évitent la plupart des fausses
+  alertes et des fausses victoires.
+  ## Moyenne ou médiane ?
+  La **moyenne** additionne tout et divise par le nombre. La **médiane** est la valeur du milieu, une fois la
+  liste triée : la moitié est en dessous, la moitié au-dessus.
+
+  Voici onze délais de livraison, en jours, déjà triés : 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 31.
+  - Moyenne : 66 ÷ 11 = **6 jours**.
+  - Médiane : la sixième valeur, **4 jours**.
+  - Moyenne sans la livraison de 31 jours : 35 ÷ 10 = 3,5 jours.
+  Une seule livraison déplace la moyenne de 3,5 à 6. La médiane, elle, ne bouge presque pas. Pour des délais,
+  des salaires ou des paniers d'achat, donnez la médiane, et citez à part les cas extrêmes. Pour une
+  trésorerie ou un budget, gardez le total et la moyenne : chaque franc compte.
+  ## La dispersion : deux fournisseurs, la même moyenne
+  Deux fournisseurs de mousse livrent en moyenne en 10 jours. Leurs cinq dernières livraisons :
+  - Fournisseur A : 9, 10, 10, 11, 10 jours.
+  - Fournisseur B : 3, 5, 10, 14, 18 jours.
+  L'**étendue**, qui va du plus petit au plus grand, est de 2 jours pour A et de 15 jours pour B. L'**écart
+  type**, qui mesure l'éloignement habituel par rapport à la moyenne, est d'environ 0,6 jour pour A et 5,5
+  jours pour B.
+
+  Avec A, une réserve de deux jours suffit. Avec B, il faut prévoir plus d'une semaine de stock
+  supplémentaire. La moyenne seule vous aurait fait traiter les deux de la même façon. À prix égal, la
+  régularité a une valeur en FCFA.
+  ## La tendance et la saison : comparer ce qui est comparable
+  D'un mois à l'autre, les ventes montent et descendent. Une hausse isolée n'est pas une tendance. Deux outils
+  simples :
+  - la **moyenne mobile** : remplacez chaque mois par la moyenne des trois derniers. La courbe se calme et
+    montre la direction ;
+  - le **cumul sur douze mois** : il contient toujours une année entière, donc toutes les saisons.
+  Une règle de prudence : ne parlez pas de tendance avant six points allant dans le même sens, ou une année
+  complète. Et montrez toujours le nombre de points. « En hausse depuis deux mois » n'est pas une conclusion,
+  c'est une observation.
+
+  Ventes trimestrielles de Meubles et Literie du Bandama, en millions de FCFA :
+  - 2025 : 40, 52, 30, 58, soit 180.
+  - 2026 : 44, 57, 34, 65, soit 200.
+  Du troisième au quatrième trimestre 2026, les ventes passent de 34 à 65 : plus 91 %. L'équipe veut fêter
+  cela. Mais en 2025, le même saut existait déjà. La bonne comparaison est avec le quatrième trimestre 2025 :
+  65 contre 58, soit **plus 12,1 %**. C'est bien, et c'est vrai.
+
+  Sur l'année, la croissance est de 200 ÷ 180 − 1 = 11,1 %. Le quatrième trimestre est donc à peine au-dessus
+  du reste.
+  ## Exemple chiffré : le coefficient saisonnier
+  Le coefficient compare un trimestre à la moyenne de son année.
+  1. Moyenne de 2025 : 180 ÷ 4 = 45. Moyenne de 2026 : 200 ÷ 4 = 50.
+  2. Coefficients du troisième trimestre : 30 ÷ 45 = 0,67 et 34 ÷ 50 = 0,68. On retient 0,67.
+  3. De même : 0,88 au premier trimestre, 1,15 au deuxième, 1,29 au quatrième.
+  4. Contrôle : 0,88 + 1,15 + 0,67 + 1,29 = 3,99, très proche de 4.
+  Divisez chaque trimestre par son coefficient : 44 ÷ 0,88 = 50, et 34 ÷ 0,67 = 50,7. Une fois la saison
+  retirée, 2026 est presque plate. L'entreprise a franchi une marche entre les deux années, elle n'accélère
+  plus pendant l'année. Voilà une vraie question pour la direction.
+
+  Deux années donnent une première idée. Trois ou quatre la rendent solide.
+  ## Que faire dans Odoo, que faire ailleurs ?
+  - Les tableaux croisés d'Odoo donnent des **sommes** et, pour certains champs comme un délai, des
+    **moyennes**. Ils ne proposent pas la médiane.
+  - Dans une **feuille de calcul Odoo** (Enterprise), les fonctions habituelles existent : `MEDIAN`, `STDEV`,
+    `QUARTILE`. Un graphique peut aussi afficher une ligne de tendance.
+  - En Community, exportez la liste, puis calculez dans un tableur.
+  - Pour comparer deux années, filtrez les deux périodes, groupez la date par trimestre et lisez côte à côte
+    les trimestres de même rang.
+  Partez des lignes, pas des totaux : la médiane d'une série de moyennes n'est pas la médiane des livraisons.
+  ## Écrire une phrase honnête
+  Comparez ces deux commentaires :
+
+  « Les ventes explosent : +91 % ce trimestre ! »
+
+  « Quatrième trimestre 2026 : 65 millions FCFA, soit +12 % par rapport au quatrième trimestre 2025. La hausse
+  entre le troisième et le quatrième trimestre est habituelle. Deux années observées. »
+
+  La seconde donne la valeur, la base de comparaison, l'effet de saison et la limite. Elle est moins
+  excitante, et personne ne viendra la démentir en mars.
+  ## À vous de jouer
+  Votre directrice lit : « Panier moyen de novembre : 85 000 FCFA, contre 60 000 en octobre. » Elle veut
+  féliciter l'équipe. Sur 200 ventes, une commande d'hôtel fait 5 200 000 FCFA. Que lui dites-vous ?
+
+  La correction : le total de novembre est 200 × 85 000 = 17 000 000. Sans l'hôtel, il reste 11 800 000 pour
+  199 ventes, soit environ 59 300 FCFA. Le panier habituel n'a pas bougé. La bonne nouvelle est ailleurs :
+  l'entreprise a gagné un hôtel. Félicitez pour cela, et suivez la médiane du panier à partir de décembre.
+  ## Bonne pratique : trois chiffres au lieu d'un
+  Pour tout délai, affichez la médiane, la part des cas hors promesse et le pire cas. Exemple : « médiane 4
+  jours, 9 % au-delà de 7 jours, maximum 31 ». La raison : le premier chiffre rassure, le deuxième pilote, le
+  troisième oblige à traiter un client oublié. Ici, une livraison sur onze dépasse sept jours, soit 9 %.
+  ## Erreur à éviter : supprimer les valeurs qui gênent
+  Quelqu'un retire la livraison de 31 jours, « exceptionnelle ». Symptôme : l'indicateur est superbe, et le
+  client perdu n'apparaît nulle part. Correctif : ouvrez d'abord le document. Si la date est fausse, on la
+  corrige dans Odoo. Si elle est vraie, la valeur reste, et on l'explique. Une valeur extrême est une
+  question, pas une saleté.
+  ## Au client : comment lui expliquer
+  « Six jours en moyenne, c'est exact, mais presque personne n'attend six jours. La plupart de vos clients
+  attendent quatre jours, et un seul a attendu un mois. Je vous propose de suivre la valeur du milieu, et de
+  vous signaler chaque client qui attend trop. Pour les ventes, nous comparerons toujours avec le même
+  trimestre de l'an dernier. »
+  ## À retenir
+  - La médiane résiste aux cas extrêmes, la moyenne non.
+  - Deux moyennes égales peuvent cacher deux risques très différents.
+  - Une tendance demande plusieurs points et un bruit réduit.
+  - On compare un trimestre au même trimestre de l'année précédente.
+  - Une valeur extrême s'explique ou se corrige à la source, elle ne s'efface pas.
+questions:
+  - id: q1
+    enonce: "Voici cinq délais : 2, 3, 3, 4, 28 jours. Quelle affirmation est juste ?"
+    choix:
+      - "La médiane est 8 jours"
+      - "La moyenne est 8 jours et la médiane 3 jours"
+      - "La moyenne et la médiane sont égales"
+      - "La moyenne est 3 jours"
+    reponse: 1
+    explication: "40 ÷ 5 = 8. La valeur du milieu est 3. Un seul cas explique l'écart."
+  - id: q2
+    enonce: "Deux fournisseurs livrent en 10 jours en moyenne. L'un varie de 9 à 11, l'autre de 3 à 18. Que décidez-vous pour le second ?"
+    choix:
+      - "Rien : la moyenne est la même"
+      - "Le supprimer immédiatement"
+      - "Prévoir plus de stock de sécurité, ou exiger plus de régularité"
+      - "Commander plus tard, car il livre parfois en 3 jours"
+    reponse: 2
+    explication: "La dispersion mesure le risque. Il faut se protéger contre les livraisons à 18 jours."
+  - id: q3
+    enonce: "Les ventes passent de 34 à 65 millions entre le troisième et le quatrième trimestre. L'an dernier : de 30 à 58. Quel commentaire est honnête ?"
+    choix:
+      - "Les ventes ont doublé grâce à la nouvelle équipe"
+      - "La croissance est de 91 % par an"
+      - "Le troisième trimestre est une catastrophe"
+      - "+12 % par rapport au même trimestre de l'an dernier ; la hausse de fin d'année est habituelle"
+    reponse: 3
+    explication: "65 ÷ 58 = 1,121. Le saut entre les deux trimestres est un effet de saison."
+  - id: q4
+    enonce: "Une livraison affiche 310 jours. Que faites-vous en premier ?"
+    choix:
+      - "Vous ouvrez le document pour vérifier la date"
+      - "Vous supprimez la ligne de l'analyse"
+      - "Vous remplacez 310 par 31"
+      - "Vous l'intégrez sans rien dire"
+    reponse: 0
+    explication: "Une valeur extrême est soit une erreur à corriger dans Odoo, soit un vrai cas à expliquer. Seul le document tranche."
+  - id: q5
+    enonce: "Vous voulez la médiane des délais de livraison dans Odoo Enterprise. Quelle solution convient ?"
+    choix:
+      - "La mesure Médiane du tableau croisé"
+      - "Une feuille de calcul Odoo reliée à la liste, avec la fonction MEDIAN"
+      - "La moyenne des moyennes par mois"
+      - "Le graphique circulaire"
+    reponse: 1
+    explication: "Le tableau croisé additionne ou fait des moyennes. La médiane se calcule sur les lignes."

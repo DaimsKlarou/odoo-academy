@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.academie import Courses, Question
 from app.db import get_db
 from app.deps import get_current_user, get_now
+from app.domain.cibles import cible_max
 from app.domain.grades import grade_for_level
 from app.models import AdventureProgress, Certificate, LabSession, LessonProgress, User
 from app.routers.labs import user_version
@@ -43,8 +44,8 @@ def fiches(request: Request, user: User = Depends(get_current_user)) -> list[dic
     return [{**f, "ouverte": f["grade"] <= user.grade_level + 1} for f in request.app.state.fiches]
 
 
-def _training_bank(courses: Courses) -> dict[str, tuple[str, Question]]:
-    """Toutes les questions des leçons et des tests de niveau, avec un identifiant unique et leur module."""
+def _training_bank(courses: Courses, cible: int) -> dict[str, tuple[str, Question]]:
+    """Questions des leçons et des tests de niveau à la portée de la cible, avec identifiant unique et module."""
     bank: dict[str, tuple[str, Question]] = {}
     for lesson in courses.lessons.values():
         for q in lesson.questions:
@@ -52,15 +53,15 @@ def _training_bank(courses: Courses) -> dict[str, tuple[str, Question]]:
     for module, questions in courses.test_banks.items():
         for q in questions:
             bank[f"test-{module}:{q.id}"] = (module, q)
-    return bank
+    return {key: (module, q) for key, (module, q) in bank.items() if q.cible <= cible}
 
 
 @router.get("/entrainement")
 def training(
-    module: str | None = None, _user: User = Depends(get_current_user), courses: Courses = Depends(_courses)
+    module: str | None = None, user: User = Depends(get_current_user), courses: Courses = Depends(_courses)
 ) -> dict:
     """Série de 10 questions au hasard, sans XP : s'entraîner sans enjeu (les réponses restent sur le serveur)."""
-    bank = _training_bank(courses)
+    bank = _training_bank(courses, cible_max(user))
     modules = sorted({m for m, _q in bank.values()})
     keys = [k for k, (m, _q) in bank.items() if module is None or m == module]
     drawn = _random.sample(keys, min(TRAINING_SIZE, len(keys)))
@@ -76,9 +77,9 @@ class TrainingIn(BaseModel):
 
 @router.post("/entrainement/corriger")
 def correct_training(
-    body: TrainingIn, _user: User = Depends(get_current_user), courses: Courses = Depends(_courses)
+    body: TrainingIn, user: User = Depends(get_current_user), courses: Courses = Depends(_courses)
 ) -> dict:
-    bank = _training_bank(courses)
+    bank = _training_bank(courses, cible_max(user))
     results = []
     for key, answer in body.answers.items():
         if key in bank:
@@ -126,7 +127,7 @@ def showcase_of(db: Session, user: User, catalog: dict, courses: Courses) -> dic
     modules_done = sorted(
         m
         for m in {les.module for les in courses.lessons.values()}
-        if all(les.id in validated for les in courses.module_lessons(m))
+        if (lessons := courses.module_lessons(m, cible_max(user))) and all(les.id in validated for les in lessons)
     )
     trophies = [
         ("premier-lab", "Premier ticket résolu", bool(medals)),

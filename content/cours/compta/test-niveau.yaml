@@ -1,5 +1,6 @@
 module: compta
 niveau: debutant
+cible: Jr
 questions:
 - id: t01
   enonce: Quel compte SYSCOHADA est le compte clients par défaut dans Odoo ?
@@ -111,6 +112,7 @@ questions:
   explication: Le rapport de rapprochement explique l'écart éventuel par les paiements en suspens et les
     transactions sans relevé.
 - id: t13
+  cible: Conf
   enonce: Quel rapport Enterprise sert à préparer la déclaration de TVA ?
   choix:
   - La Déclaration fiscale (TVA), dans Analyse › Taxes & fiscalité
@@ -121,6 +123,7 @@ questions:
   explication: 'Le rapport de TVA lit les étiquettes fiscales des écritures comptabilisées : TVA collectée
     moins TVA récupérable.'
 - id: t14
+  cible: Conf
   enonce: Que garantissent les dates de verrouillage ?
   choix:
   - Le calcul de la TVA
@@ -130,6 +133,7 @@ questions:
   reponse: 2
   explication: Elles protègent les périodes clôturées.
 - id: t15
+  cible: Conf
   enonce: Quel niveau de droit comptable est exigé pour ouvrir les menus Paramètres et Configuration ?
   choix:
   - Lecture seule
@@ -186,6 +190,7 @@ questions:
   reponse: 2
   explication: La dette TTC se crédite sur 401100 ; la charge et la TVA récupérable sont débitées.
 - id: t21
+  cible: Conf
   enonce: Un loyer de 900 000 FCFA couvre trois mois et est payé le 1er décembre. Que constate-t-on d'avance
     au 31 décembre ?
   choix:
@@ -197,6 +202,7 @@ questions:
   explication: Décembre consomme 300 000 ; les deux mois suivants, soit 600 000, sont une charge constatée
     d'avance.
 - id: t22
+  cible: Conf
   enonce: Une facture datée du 28 novembre est saisie en décembre alors que les achats sont verrouillés
     au 30 novembre. Que fait Odoo ?
   choix:
@@ -207,6 +213,7 @@ questions:
   reponse: 1
   explication: Une écriture antérieure au verrou est reportée à la prochaine date ouverte, avec un message.
 - id: t23
+  cible: Conf
   enonce: Le directeur demande le rôle Administrateur pour toute l'équipe « pour que tout marche ». Que
     répondez-vous ?
   choix:
@@ -218,6 +225,7 @@ questions:
   explication: On donne à chacun le niveau nécessaire et on rejoue son parcours avec un vrai profil, pas
     avec l'administrateur.
 - id: t24
+  cible: Conf
   enonce: Un client veut changer de plan comptable alors que ses factures sont déjà comptabilisées. Que
     répondez-vous ?
   choix:
@@ -238,6 +246,7 @@ questions:
   reponse: 3
   explication: L'avoir réduit les ventes et la TVA collectée en gardant la numérotation et la piste d'audit.
 - id: t26
+  cible: Conf
   enonce: Un copieur prêté à un client a reçu 1 260 000 FCFA de recettes hors taxes et 400 000 FCFA de coûts
     sur son compte analytique. Quelle marge affiche le bouton Marge brute de ce compte ?
   choix:
@@ -249,6 +258,7 @@ questions:
   explication: 'Les écritures analytiques sont hors taxes : recettes positives, coûts négatifs, le solde du
     compte est la marge.'
 - id: t27
+  cible: Conf
   enonce: Les factures fournisseurs de maintenance arrivent sans compte analytique et faussent la marge par
     équipement. Quel réglage empêche de les confirmer ainsi ?
   choix:
@@ -259,3 +269,93 @@ questions:
   reponse: 1
   explication: Une dimension obligatoire bloque la confirmation tant que la ligne n'est pas répartie à 100 %
     sur cette dimension.
+- id: v10
+  cible: Stg
+  enonce: "Un client demande combien il lui reste à payer sur une facture déjà réglée en partie. Quelle information lisez-vous ?"
+  choix:
+    - "Le total de la facture"
+    - "Le montant hors taxes"
+    - "Le montant dû"
+    - "Le numéro de la facture"
+  reponse: 2
+  explication: "Le montant dû tient compte des paiements et des avoirs déjà rattachés ; le total, non."
+- id: v11
+  cible: Jr
+  enonce: "Un client est relancé alors qu'il a payé il y a dix jours. Quelle est la cause la plus probable ?"
+  choix:
+    - "Le modèle d'e-mail est mal traduit"
+    - "Le client n'a pas d'adresse"
+    - "Le niveau de relance est trop élevé"
+    - "Son paiement n'est pas encore enregistré ou rattaché à la facture"
+  reponse: 3
+  explication: "La relance lit les factures non soldées. Tant que le paiement n'est pas rattaché, la facture paraît due."
+- id: v12
+  cible: Jr
+  enonce: "Un employé demande pourquoi il n'est pas remboursé. Sa dépense est à l'état « Soumis ». Que lui répondez-vous ?"
+  choix:
+    - "Elle attend l'accord de son approbateur"
+    - "Elle a été refusée"
+    - "Le virement est parti"
+    - "Il doit créer un rapport de dépenses"
+  reponse: 0
+  explication: "Soumis précède Approuvé. En Odoo 19, il n'y a plus de rapport à constituer."
+- id: v13
+  cible: Conf
+  enonce: "Une facture de matériel est bien au compte 24, mais aucune dotation n'apparaît en fin d'année. Que manque-t-il ?"
+  choix:
+    - "Le paiement de la facture"
+    - "La fiche d'immobilisation, à créer et confirmer"
+    - "Un avoir du fournisseur"
+    - "Le rapprochement bancaire"
+  reponse: 1
+  explication: "Le compte 24 place le bien au bilan. Les dotations viennent de la fiche d'immobilisation."
+- id: v14
+  cible: Conf
+  enonce: "Une commande de 4 000 000 FCFA est confirmée, pas encore facturée. Que montre la ligne de budget ?"
+  choix:
+    - "Engagé 4 000 000, réalisé 0"
+    - "Engagé 0, réalisé 4 000 000"
+    - "Engagé 8 000 000"
+    - "Rien avant le paiement"
+  reponse: 0
+  explication: "La commande confirmée engage le budget. Le réalisé attend la facture comptabilisée."
+- id: v15
+  cible: Conf
+  enonce: "Vous réglez une facture en dollars. Quel cours devez-vous utiliser ?"
+  choix:
+    - "Celui de la date de commande"
+    - "Celui de la facture"
+    - "La moyenne de l'année"
+    - "Celui appliqué par la banque à la date du paiement"
+  reponse: 3
+  explication: "C'est ce cours qui donne le montant du relevé et l'écart de change exact."
+- id: v16
+  cible: Conf
+  enonce: "Pourquoi valider la déclaration d'octobre avant celle de novembre ?"
+  choix:
+    - "Pour changer le taux de TVA"
+    - "Pour que le crédit éventuel d'octobre soit repris en novembre"
+    - "Pour envoyer les factures"
+    - "Pour créer les clients"
+  reponse: 1
+  explication: "Le crédit se reporte d'une période à la suivante. Odoo impose donc l'ordre."
+- id: v17
+  cible: Exp
+  enonce: "Un client veut des « comptes consolidés automatiques » avec Odoo 19. Quelle réponse est honnête ?"
+  choix:
+    - "C'est inclus : il suffit de cocher les sociétés"
+    - "C'est impossible, même avec un tableur"
+    - "Odoo automatise les pièces réciproques et le cumul ; les éliminations restent à organiser"
+    - "Il faut une seule société pour tout le groupe"
+  reponse: 2
+  explication: "Les rapports additionnent les sociétés. Les éliminations se font par écritures, tableur ou outil spécialisé."
+- id: v18
+  cible: RSI
+  enonce: "Une entreprise est bénéficiaire, mais ne peut pas payer les salaires du mois. Quelle est l'explication la plus courante ?"
+  choix:
+    - "Le bénéfice est mal calculé"
+    - "Les ventes sont facturées, mais pas encore encaissées"
+    - "Les salaires ne sont pas des charges"
+    - "Le plan comptable est incomplet"
+  reponse: 1
+  explication: "Le résultat compte les factures. La trésorerie compte l'argent reçu et versé."

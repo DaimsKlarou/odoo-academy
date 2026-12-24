@@ -1,0 +1,183 @@
+id: assurance-12
+module: assurance
+niveau: intermediaire
+cible: Conf
+ordre: 12
+titre: "Prime au prorata : rembourser après une résiliation"
+duree_minutes: 30
+xp: 45
+lab: assurance-deb-2
+contenu: |
+  ## Le besoin : rendre la part de prime qui ne couvre plus rien
+  Chez Lagon Bleu Assurances, un client a payé sa prime auto pour toute l'année 2026. Fin août, il change de
+  situation, et son contrat est résilié au 1er septembre. Il demande : « Combien me rendez-vous, et quand ? »
+
+  La caissière propose un tiers de la prime, le commercial parle de rien du tout, et la comptable attend un
+  document. Chacun a une idée, personne n'a la règle.
+
+  Votre travail de consultant confirmé est de transformer cette question en un calcul écrit, vérifiable, puis
+  en deux gestes dans Odoo : un avoir et un remboursement. La différence entre ces deux gestes est vue dans «
+  Avoir et remboursement : deux gestes différents ». Ici, la difficulté est ailleurs : **quel montant**, et
+  **a-t-on le droit de le garder** ?
+  ## Le mécanisme : prime courue, prime non courue
+  Une prime annuelle paie une durée. À la date d'effet de la résiliation, elle se coupe en deux.
+  - La **portion courue** couvre les jours déjà garantis. L'assureur la garde.
+  - La **portion non courue** couvre des jours qui n'existeront plus. C'est elle qu'on restitue, quand la
+    restitution est due.
+  Le calcul tient en une ligne : prime nette × jours restants ÷ jours de la période. Trois réglages changent
+  pourtant le résultat, et doivent être écrits dans le contrat ou la procédure :
+  - compte-t-on en **jours** ou en mois ?
+  - le **jour de la résiliation** est-il encore garanti ?
+  - les **accessoires** (coût de police) et les taxes sont-ils rendus ?
+  ## Avant le calcul : la restitution est-elle due ?
+  Le motif de résiliation décide. Voici ce que dit le code CIMA, dans une transcription non officielle ;
+  faites valider chaque cas par un juriste.
+  - **Changement de situation** en lien avec le risque (domicile, profession, situation matrimoniale) :
+    d'après l'article 25, l'assureur rembourse la portion où le risque n'a pas couru, comptée depuis la date
+    d'effet de la résiliation. Aucune indemnité ne peut être prévue au profit de l'assureur.
+  - **Résiliation après sinistre**, si la police la prévoit : l'article 23 parle aussi de restitution.
+  - **Prime impayée**, chèque revenu impayé : d'après les articles 13 et 13-1, la portion courue reste acquise
+    à l'assureur.
+  - **Fausse déclaration intentionnelle** : d'après l'article 18, les primes payées restent acquises à
+    l'assureur. Personne ne décide cela seul au guichet.
+  Ces articles 13, 18 et 25 ne s'appliquent pas de la même façon aux assurances sur la vie, qui suivent leurs
+  propres règles.
+  ## Exemple chiffré : 365 000 FCFA, effet au 1er septembre
+  La prime nette est de 365 000 FCFA, du 1er janvier au 31 décembre 2026. La résiliation prend effet le 1er
+  septembre à zéro heure.
+  - Jours garantis, de janvier à août : 243.
+  - Jours restants : 30 + 31 + 30 + 31 = 122. Contrôle : 243 + 122 = 365.
+  - Prime par jour : 365 000 ÷ 365 = 1 000 FCFA.
+  - À restituer : 122 × 1 000 = **122 000 FCFA**. Portion courue : 243 000 FCFA.
+  En mois, on trouverait 365 000 × 4 ÷ 12 = 121 667 FCFA. L'écart est de 333 FCFA. Il est faible ici, mais il
+  existe sur chaque dossier : deux agents qui n'utilisent pas la même base donneront deux réponses au même
+  client.
+  ## Le piège de la date : demande, notification, effet
+  Trois dates circulent dans un dossier de résiliation. Une seule sert au calcul.
+  - La **demande** : le jour où le client écrit.
+  - La **notification** : le jour où l'autre partie reçoit la lettre.
+  - L'**effet** : le jour où la garantie cesse. C'est **elle** qui sépare le couru du non couru.
+  D'après l'article 25, la résiliation pour changement de situation prend effet un mois après la notification.
+  Un client dont la lettre est reçue le 1er août reste donc garanti jusqu'au 31 août. Pendant ce mois, il
+  reste couvert, et la prime est due.
+
+  Notez les trois dates dans la discussion de la police. En cas de réclamation, ce sont elles que l'on vous
+  demandera.
+  ## Ce qu'Odoo fait, et ne fait pas
+  Odoo n'a pas d'application d'assurance. Dans notre application sur mesure, la police porte une **Date de
+  résiliation** et un **Motif de résiliation**. Ces champs informent : ils ne calculent rien et ne créent
+  aucune pièce.
+
+  Du côté des abonnements (Enterprise), le bouton **Résilier** arrête les factures suivantes. Il ferme
+  l'abonnement à la date du jour et ne crée **aucun avoir** pour la période déjà facturée. La date d'effet du
+  contrat reste donc celle de la police, pas celle de l'abonnement.
+
+  La chaîne complète a donc quatre maillons : la police, l'abonnement, l'avoir, le remboursement. Votre
+  procédure doit nommer un responsable pour chacun.
+  ## Pas à pas : l'avoir puis le remboursement
+  1. Sur la police, passez l'état à **Résiliée**, puis saisissez la date d'effet et le motif.
+  2. Ouvrez l'abonnement et cliquez sur **Résilier**, avec le motif adapté. Plus aucune prime ne sera
+     facturée.
+  3. Ouvrez la facture de la prime et cliquez sur **Avoir**. Saisissez un motif lisible : « Résiliation police
+     AU-310, effet 01/09/2026, 122 jours sur 365 ».
+  4. Cliquez sur **Extourner**. Odoo prépare un avoir en brouillon qui reprend toute la facture.
+  5. Ramenez la ligne à **122 000**, puis supprimez les lignes qui ne sont pas restituées, comme le coût de
+     police.
+  6. Relisez, puis confirmez l'avoir.
+  7. Si la prime était payée, ouvrez l'avoir, cliquez sur **Payer** et choisissez le journal qui verse
+     l'argent.
+  L'étape 5 est la plus importante : par défaut, l'avoir rend **toute** la prime.
+  ## Cas particuliers
+  - **Prime pas encore payée** : l'avoir créé depuis la facture réduit d'abord la dette. 365 000 impayés moins
+    122 000 : il reste 243 000 FCFA à encaisser, exactement la portion courue. Rien à verser au client, donc
+    pas de **Payer** sur l'avoir.
+  - **Prime fractionnée** : le prorata se calcule sur la fraction en cours, pas sur l'année entière.
+  - **Sinistre déjà réglé** sur la période : certaines polices limitent la restitution. Lisez les conditions
+    du produit et faites valider la clause.
+  - **Taxe sur la prime** : la reprise de la taxe suit des règles propres à l'assurance. À valider avec
+    l'expert-comptable avant de paramétrer l'avoir.
+  - **Contrat apporté par un courtier** : l'avoir réduit aussi la base de sa commission. Prévenez la personne
+    qui prépare le bordereau.
+  - **Exercice clôturé** : l'avoir porte la date du jour où il est établi. Il ne rouvre pas l'année
+    précédente.
+  ## À vous de jouer
+  Une prime nette de 219 000 FCFA couvre du 1er mars 2026 au 28 février 2027, soit 365 jours. Le client n'a
+  payé que la moitié, 109 500 FCFA. Son contrat est résilié avec effet au 10 octobre 2026, ce jour n'étant
+  plus garanti. La procédure compte en jours. Quel avoir, et qui doit de l'argent à qui ?
+
+  La correction :
+  - Prime par jour : 219 000 ÷ 365 = 600 FCFA.
+  - Jours garantis, du 1er mars au 9 octobre : 31 + 30 + 31 + 30 + 31 + 31 + 30 + 9 = 223.
+  - Jours restants : 365 - 223 = 142. Avoir : 142 × 600 = 85 200 FCFA.
+  - Portion courue : 223 × 600 = 133 800 FCFA. Le client a payé 109 500 : il **doit** encore 24 300 FCFA.
+  Dans Odoo, la facture affichait 109 500 FCFA ouverts. Après l'avoir : 109 500 - 85 200 = 24 300. Les deux
+  chemins donnent le même chiffre, et c'est votre contrôle.
+  ## Bonne pratique : écrire le calcul dans l'avoir
+  Le motif de l'avoir contient toujours le numéro de police, la date d'effet, les jours restants et la base.
+  La raison : six mois plus tard, un auditeur ou le client refait le calcul sans vous appeler. Un montant sans
+  formule est un montant que l'on discute.
+
+  Ajoutez un second regard au-dessus d'un seuil fixé par la direction. Une sortie d'argent calculée à la main
+  mérite une relecture.
+  ## Erreur à éviter : calculer depuis la date de la demande
+  Un agent calcule depuis le 1er août, jour de la lettre, au lieu du 1er septembre. Symptôme : il restitue 153
+  000 FCFA au lieu de 122 000, soit 31 jours de trop. Le client a pourtant été garanti tout le mois d'août.
+  Correctif : ne lancez le calcul qu'après avoir rempli la date d'effet sur la police, et prenez-la comme
+  seule source.
+  ## Au client : comment lui expliquer
+  « Votre prime payait 365 jours. Vous avez été couvert 243 jours : cette part reste à l'assureur. Les 122
+  jours restants vous reviennent, soit 122 000 FCFA. Voici l'avoir qui montre le calcul, et le reçu du
+  remboursement. »
+  ## À retenir
+  - Le motif de résiliation dit si la restitution est due ; le juriste valide la règle.
+  - La date d'effet sépare la portion courue de la portion non courue.
+  - Jours ou mois, accessoires, taxes : la base se fixe par écrit, une fois pour toutes.
+  - Résilier l'abonnement arrête les prochaines factures, mais ne crée aucun avoir.
+  - L'avoir reprend d'abord toute la facture : ramenez-le au montant calculé.
+  - Sur une prime non soldée, l'avoir réduit la dette avant de donner lieu à un versement.
+questions:
+  - id: q1
+    enonce: "Une prime de 365 000 FCFA couvre l'année 2026. La résiliation prend effet le 1er septembre, avec un calcul en jours. Quel montant n'est pas couru ?"
+    choix:
+      - "243 000 FCFA"
+      - "121 667 FCFA"
+      - "122 000 FCFA"
+      - "153 000 FCFA"
+    reponse: 2
+    explication: "Il reste 122 jours, à 1 000 FCFA par jour. 121 667 serait le résultat en mois."
+  - id: q2
+    enonce: "Un client écrit le 1er août, et la résiliation prend effet le 1er septembre. Il demande un remboursement depuis le 1er août. Que répondez-vous ?"
+    choix:
+      - "Il est resté garanti en août : le calcul part de la date d'effet"
+      - "Il a raison, sa volonté était claire dès le 1er août"
+      - "On coupe la poire en deux, au 15 août"
+      - "Le remboursement part du 1er janvier"
+    reponse: 0
+    explication: "La garantie a couru jusqu'à la date d'effet. La portion courue comprend donc le mois d'août."
+  - id: q3
+    enonce: "Vous avez cliqué sur Résilier dans l'abonnement d'un client qui avait payé son année. Que se passe-t-il pour la période non courue ?"
+    choix:
+      - "Odoo crée un avoir au prorata"
+      - "Odoo rembourse automatiquement par la banque"
+      - "La facture d'origine est annulée"
+      - "Rien : l'avoir et le remboursement restent à faire"
+    reponse: 3
+    explication: "La résiliation arrête seulement les factures suivantes. L'argent déjà facturé demande un avoir."
+  - id: q4
+    enonce: "L'avoir vient d'être préparé par le bouton Extourner. Quelle vérification est indispensable ?"
+    choix:
+      - "Que l'avoir est à la date de la facture d'origine"
+      - "Que la ligne a été ramenée au montant du prorata"
+      - "Que l'abonnement est encore actif"
+      - "Que le client a un compte bancaire"
+    reponse: 1
+    explication: "L'avoir reprend toute la facture par défaut. Sans correction, on rend aussi la portion courue."
+  - id: q5
+    enonce: "Prime de 219 000 FCFA, payée à moitié. L'avoir au prorata est de 85 200 FCFA. Quelle est la situation du client ?"
+    choix:
+      - "On lui doit 85 200 FCFA"
+      - "On lui doit 24 300 FCFA"
+      - "Il doit encore 24 300 FCFA"
+      - "Il ne doit rien et on ne lui doit rien"
+    reponse: 2
+    explication: "Il restait 109 500 FCFA ouverts. L'avoir en couvre 85 200, il reste 24 300 à payer."

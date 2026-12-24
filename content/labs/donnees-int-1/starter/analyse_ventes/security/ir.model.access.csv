@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_analyse_vente,analyse.vente,model_analyse_vente,account.group_account_invoice,1,0,0,0
+access_analyse_export,analyse.export,model_analyse_export,account.group_account_invoice,1,1,1,1

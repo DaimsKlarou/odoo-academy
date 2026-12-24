@@ -1,6 +1,7 @@
 id: modules-sur-mesure-04
 module: modules-sur-mesure
 niveau: avance
+cible: Conf
 ordre: 4
 titre: "Étendre une règle métier sans casser le standard : bloquer une confirmation"
 duree_minutes: 20

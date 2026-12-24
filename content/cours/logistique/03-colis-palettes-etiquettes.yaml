@@ -1,0 +1,167 @@
+id: logistique-03
+module: logistique
+niveau: debutant
+cible: Jr
+ordre: 3
+titre: "Colis, palettes et étiquettes : savoir ce que contient chaque carton"
+duree_minutes: 25
+xp: 40
+lab: logistique-deb-2
+contenu: |
+  ## Le besoin : « il manque un carton »
+  Les Verreries de Niangon livrent des hôtels. Un matin, un client signe pour une palette, puis rappelle : «
+  Il manque un carton de verres. » L'équipe se souvient d'avoir chargé trois cartons, le chauffeur aussi. Le
+  client en a compté deux.
+
+  Sans numéro sur les cartons, la discussion n'a pas de fin. Avec un numéro, elle dure une minute : la palette
+  PAL0000004 contenait les cartons CTN0000011 et CTN0000012, et le troisième est resté sur la table
+  d'emballage.
+
+  La leçon « Préparer, emballer et expédier une commande » montre le geste de mise en colis. Ici, vous
+  préparez ce geste pour les autres : les types de colis, les poids, les palettes et les étiquettes.
+  ## Le mécanisme : trois mots à ne pas confondre
+  - Un **conditionnement** est une quantité vendue ou achetée : « Carton de 12 verres ». C'est une unité, sans
+    numéro.
+  - Un **type de colis** est un modèle d'emballage : « Carton standard », avec ses dimensions, son poids à
+    vide et son poids maximum.
+  - Un **colis** est un objet réel, avec un numéro unique : le carton CTN0000011, qui contient 24 verres et 12
+    assiettes.
+  Dans Odoo 19, un colis peut être placé dans un autre colis. Celui qui contient s'appelle le **conteneur**.
+  Une palette est donc un colis comme les autres, dont le contenu est fait de cartons. Le mot n'a rien à voir
+  avec le conteneur maritime.
+
+  Le nom complet d'un carton raconte son trajet : `PAL0000004 > CTN0000011`.
+  ## Activer et créer les types
+  1. *Inventaire › Configuration › Paramètres*, bloc **Opérations** : cochez **Colis**, puis enregistrez.
+  2. *Inventaire › Configuration › Livraison › Types de colis* : créez « Carton standard ».
+  3. Donnez-lui un **Préfixe de la Séquence**, par exemple CTN. Odoo numérote alors CTN0000001, CTN0000002, et
+     ainsi de suite.
+  4. Dans l'onglet **Dimensions**, saisissez la **Taille**, le **Poids** de l'emballage vide et le **Poids
+     max**.
+  5. Créez « Palette bois » de la même manière, avec le préfixe PAL.
+  Sans préfixe, les colis portent la série commune : PACK0000001. Cela fonctionne, mais personne ne distingue
+  une palette d'un carton en lisant une liste.
+  ## Faire choisir le type au moment d'emballer
+  Au départ, le bouton **Mettre en colis** crée un colis sans rien demander. Pour que l'équipe choisisse le
+  type, ouvrez *Inventaire › Configuration › Gestion de l'entrepôt › Types d'opérations*, puis **Bons de
+  livraison**, et cochez **Définir le type de colis**.
+
+  Une fenêtre s'ouvre désormais à chaque mise en colis. On y choisit le type, ou un colis déjà commencé pour y
+  ajouter des articles.
+
+  Vous pouvez aussi relier un conditionnement à un type de colis, dans **Unités et conditionnements**. Si la
+  question reste désactivée, une ligne commandée en « Carton de 12 » reçoit alors ce type toute seule. Si elle
+  est activée, c'est le préparateur qui choisit.
+  ## Préparer une palette pas à pas
+  La commande contient 24 verres, 12 assiettes et 6 carafes. Il faut deux cartons sur une palette.
+  1. Marquez comme prélevées les lignes des verres et des assiettes. Cliquez sur **Mettre en colis**, type «
+     Carton standard » : le premier carton est créé.
+  2. Marquez ensuite les carafes, et cliquez de nouveau : le second carton est créé.
+  3. Toutes les lignes sont maintenant dans un carton. Cliquez une troisième fois sur **Mettre en colis**,
+     type « Palette bois » : les deux cartons entrent dans la palette.
+  4. Ouvrez le bouton **Colis**, en haut du transfert, et contrôlez : deux cartons, un même conteneur de
+     destination.
+  5. Collez les étiquettes, puis cliquez sur **Valider**.
+  La règle derrière ces trois clics : Odoo emballe d'abord les lignes qui n'ont pas de colis. Quand il n'en
+  reste plus, il regroupe les colis eux-mêmes.
+  ## Exemple chiffré : le poids d'une palette
+  Un verre pèse 0,3 kg, une assiette 0,5 kg, une carafe 1,2 kg. Un carton vide pèse 0,6 kg, la palette vide 15
+  kg.
+  - Premier carton : 24 × 0,3 + 12 × 0,5 = 7,2 + 6 = 13,2 kg, plus 0,6 = 13,8 kg.
+  - Second carton : 6 × 1,2 = 7,2 kg, plus 0,6 = 7,8 kg.
+  - Palette : 13,8 + 7,8 + 15 = 36,6 kg.
+  Le poids des produits seuls est de 20,4 kg. Le transporteur, lui, charge 36,6 kg. C'est pourquoi le poids à
+  vide se renseigne une fois, avec soin, sur le type de colis. Sur le colis lui-même, le champ **Poids
+  d'expédition** reçoit le poids réellement pesé.
+  ## Les étiquettes : trois modèles, trois usages
+  Depuis un colis, le menu d'impression propose :
+  - **Code-barre du colis avec contenu** : une page avec le numéro, le code-barres et la liste des articles.
+    C'est le document à glisser sur une palette.
+  - **Code-barre du colis (PDF)** : une petite étiquette, avec le numéro seul. Elle suffit pour un carton.
+  - **Code-barre du colis (ZPL)** : le même contenu, dans le langage des imprimantes d'étiquettes thermiques.
+    Sur une imprimante de bureau, ce fichier est illisible.
+  Pour ne plus y penser, ouvrez le type d'opération, onglet **Matériel** : l'étiquette peut s'imprimer à
+  chaque mise en colis. Sans matériel relié, Odoo ouvre un aperçu PDF, à imprimer d'un clic.
+  ## Après la livraison : retrouver, déplacer, défaire
+  *Inventaire › Produits › Colis* liste les colis, avec leur type et leur emplacement. Ouvrez-en un pour lire
+  son contenu. Un colis présent dans le dépôt se déplace en entier : on change son emplacement, et tout son
+  contenu suit.
+
+  Le bouton **Défaire le colis** sort les articles de l'emballage. Ils restent au même endroit, sans numéro de
+  colis. C'est le bon geste quand une palette reçue est ouverte et rangée pièce par pièce.
+  ## À vous de jouer
+  Un client commande 60 savons, 20 crèmes et 10 huiles. Le carton accepte 20 kg au maximum. Un savon pèse 0,2
+  kg, une crème 0,4 kg et une huile 1 kg. Un carton vide pèse 0,5 kg. Un seul carton suffit-il ? Quel poids
+  annoncez-vous ?
+
+  La correction : 60 × 0,2 = 12 kg, 20 × 0,4 = 8 kg, 10 × 1 = 10 kg, soit 30 kg de produits. Un seul carton
+  dépasse la limite. Mettez les savons dans le premier : 12 + 0,5 = 12,5 kg. Mettez les crèmes et les huiles
+  dans le second : 18 + 0,5 = 18,5 kg. Le poids annoncé est de 31 kg. Dans Odoo, deux mises en colis
+  successives, en marquant d'abord la ligne des savons.
+  ## Bonne pratique : peu de types, bien mesurés
+  Trois ou quatre types suffisent : petit carton, grand carton, palette, bac. Pesez-les vides, mesurez-les, et
+  donnez à chacun un préfixe court. La raison : avec quinze types, le préparateur prend le premier de la
+  liste, et les poids deviennent faux.
+  ## Erreur à éviter : cliquer avant d'avoir marqué les lignes
+  Le préparateur ferme son premier carton et clique sur **Mettre en colis** sans avoir marqué ce qu'il
+  contient. Symptôme : toute la commande se retrouve dans un seul colis, alors qu'il reste deux cartons à
+  remplir. Correctif, avant la validation : ouvrez **Colis**, sélectionnez la ligne, cliquez sur
+  **Supprimer**, puis recommencez en marquant les lignes. Après la validation, il est trop tard pour refaire
+  l'histoire du transfert.
+  ## Au client : comment lui expliquer
+  « Chaque carton reçoit un numéro, et chaque palette sait quels cartons elle porte. Quand votre client
+  appelle, vous lisez le contenu sur l'écran au lieu d'interroger trois personnes. En échange, l'équipe doit
+  emballer dans Odoo au moment où elle emballe pour de vrai. »
+  ## À retenir
+  - Un conditionnement est une quantité, un type de colis est un modèle, un colis est un objet numéroté.
+  - Dans Odoo 19, une palette est un colis qui contient d'autres colis ; on l'appelle son conteneur.
+  - Le préfixe du type de colis donne une numérotation lisible.
+  - **Définir le type de colis**, sur le type d'opération, fait apparaître la question à l'emballage.
+  - Le poids à vide se règle sur le type, le poids réel se saisit sur le colis.
+  - On marque les lignes, puis on met en colis : un carton à la fois, la palette en dernier.
+questions:
+  - id: q1
+    enonce: "Quelle différence y a-t-il entre « Carton de 12 » dans les unités et le colis CTN0000011 ?"
+    choix:
+      - "Aucune, ce sont deux noms du même objet"
+      - "Le premier est une quantité, le second est un carton réel avec son numéro et son contenu"
+      - "Le premier sert aux achats, le second aux ventes"
+      - "Le second est un type d'emballage"
+    reponse: 1
+    explication: "Le conditionnement compte, le colis identifie. Un même colis peut contenir plusieurs articles différents."
+  - id: q2
+    enonce: "Toutes les lignes d'une livraison sont déjà réparties dans trois cartons. Vous cliquez encore sur **Mettre en colis**. Que fait Odoo ?"
+    choix:
+      - "Il affiche une erreur"
+      - "Il vide les trois cartons"
+      - "Il place les trois cartons dans un nouveau colis, qui peut être la palette"
+      - "Il valide la livraison"
+    reponse: 2
+    explication: "Quand aucune ligne n'attend un colis, Odoo regroupe les colis existants dans un conteneur."
+  - id: q3
+    enonce: "Les colis s'appellent tous PACK000…, et personne ne distingue les palettes des cartons. Que réglez-vous ?"
+    choix:
+      - "La nomenclature des codes-barres"
+      - "Le nom de l'entrepôt"
+      - "Le format du bon de livraison"
+      - "Un préfixe de séquence sur chaque type de colis"
+    reponse: 3
+    explication: "Chaque type reçoit alors sa propre numérotation, par exemple CTN et PAL."
+  - id: q4
+    enonce: "Deux cartons contiennent 9 kg et 14 kg d'articles. Le carton vide pèse 0,5 kg, la palette vide 15 kg. Quel poids total le transporteur charge-t-il ?"
+    choix:
+      - "39 kg"
+      - "23 kg"
+      - "24 kg"
+      - "38,5 kg"
+    reponse: 0
+    explication: "9 + 14 = 23 kg d'articles, plus 2 × 0,5 = 1 kg de cartons, plus 15 kg de palette : 39 kg."
+  - id: q5
+    enonce: "L'équipe met en colis, mais n'est jamais interrogée sur le type d'emballage. Où corrigez-vous ce comportement ?"
+    choix:
+      - "Sur la fiche de chaque article"
+      - "Dans les paramètres du module Ventes"
+      - "Sur le type d'opération Bons de livraison, avec « Définir le type de colis »"
+      - "Sur chaque colis, après la validation"
+    reponse: 2
+    explication: "Ce réglage ouvre la fenêtre de choix à chaque mise en colis. Il se décide flux par flux."

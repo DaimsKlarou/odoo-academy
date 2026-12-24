@@ -1,6 +1,7 @@
 id: modules-sur-mesure-02
 module: modules-sur-mesure
 niveau: intermediaire
+cible: Dev
 ordre: 2
 titre: Vues héritées, droits et règles d'enregistrement
 duree_minutes: 18

@@ -1,6 +1,7 @@
 id: debogage-02
 module: debogage
 niveau: intermediaire
+cible: Conf
 ordre: 2
 titre: Journaux, niveaux de log, pdb et profiler
 duree_minutes: 16

@@ -1,6 +1,7 @@
 id: compta-03
 module: compta
 niveau: debutant
+cible: Jr
 ordre: 3
 titre: Taxes, TVA 18 % et positions fiscales
 duree_minutes: 25

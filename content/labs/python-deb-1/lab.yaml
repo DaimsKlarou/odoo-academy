@@ -1,6 +1,7 @@
 id: python-deb-1
 module: python
 niveau: debutant
+cible: Dev
 titre: Écrire en Python le calcul des frais de livraison
 xp: 400
 odoo_modules: [base]

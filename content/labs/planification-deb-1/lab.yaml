@@ -1,0 +1,33 @@
+id: planification-deb-1
+module: planification
+niveau: debutant
+cible: Jr
+titre: Planifier une semaine d'agents de sécurité
+xp: 450
+odoo_modules: [l10n_ci, planning, hr_holidays]
+versions: [19]
+
+ticket:
+  client: Vigie Ébrié Sécurité SARL
+  commune: Treichville
+  interlocuteur: Mme Fatou Coulibaly, responsable d'exploitation
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Le planning de la semaine du lundi 7 au dimanche 13 juin 2027 doit partir aux agents. Il n'est pas prêt :
+    - Nos agents travaillent par vacations, de jour comme de nuit. Dans Odoo, ils ont encore un horaire de bureau. Créez un horaire de travail flexible de 12 h par jour et 36 h par semaine, et donnez-le aux sept agents. Notre conseil en droit du travail a validé ces valeurs.
+    - Préparez deux modèles de postes, pour ne plus saisir les heures : Portier de 7 h à 19 h, et Rondier de 19 h à 7 h le lendemain.
+    - Les cinq rondes de nuit de l'entrepôt Vridi, du lundi au vendredi, n'ont personne. Confiez-les à nos rondiers. Chez nous, un agent ne fait jamais deux nuits de suite.
+    - Attention aux congés accordés, vous les trouverez dans Odoo : l'agent ne doit travailler à aucune heure de ces journées, pas même au petit matin.
+    - Mardi 8 juin, Mme Clarisse N'Dri est prévue sur deux sites aux mêmes heures. Il faut une personne par site.
+    - Nouveau métier chez nous : « Opérateur vidéo ». Mme Estelle Gnagne est la seule à l'exercer. Prévoyez-la le samedi 12 juin, de 7 h à 19 h.
+    Quand la semaine est prête, publiez-la. Ne publiez pas la semaine du 14 juin : elle n'est pas terminée.
+
+objectifs:
+  - Donner aux agents un horaire flexible de 12 h par jour et 36 h par semaine
+  - Créer les modèles de postes de jour et de nuit
+  - Couvrir les cinq rondes de nuit, sans congé touché ni nuits consécutives
+  - Résoudre la double affectation du mardi 8 juin
+  - Créer le rôle « Opérateur vidéo » et le poste du samedi
+  - Publier la semaine du 7 juin, et elle seule

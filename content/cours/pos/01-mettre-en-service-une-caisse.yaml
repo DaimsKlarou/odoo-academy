@@ -1,6 +1,7 @@
 id: pos-01
 module: pos
 niveau: debutant
+cible: Jr
 ordre: 1
 titre: "Mettre en service une caisse : point de vente, sessions et écran de caisse"
 duree_minutes: 25

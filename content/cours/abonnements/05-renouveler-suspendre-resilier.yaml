@@ -1,0 +1,164 @@
+id: abonnements-05
+module: abonnements
+niveau: debutant
+cible: Jr
+ordre: 5
+titre: "Renouveler, suspendre et résilier un abonnement"
+duree_minutes: 25
+xp: 40
+lab: abonnements-deb-1
+contenu: |
+  ## Le besoin : trois demandes qui se ressemblent
+  Alarmes du Zanzan surveille des villas et des boutiques. Le même matin, trois clients appellent. Le premier
+  veut continuer un an de plus, avec un nouveau prix. Le deuxième part deux mois à l'étranger et ne veut pas
+  payer. Le troisième déménage et arrête tout.
+
+  Un débutant traite les trois de la même façon : il change une date, ou il annule la commande. Trois semaines
+  plus tard, l'un reçoit une facture qu'il ne doit pas, l'autre n'en reçoit plus du tout.
+
+  Odoo a trois gestes distincts : **renouveler**, **mettre en pause**, **résilier**. Chacun laisse une trace
+  différente. Rappel : application **Enterprise**.
+  ## Le mécanisme : ce que chaque geste change
+  - **Renouveler** crée un **nouveau contrat** qui prend la suite. L'ancien passe **Renouvelé** et ne facture
+    plus.
+  - **Mettre en pause** garde le même contrat, au statut **Mis en attente**. Plus aucune facture ne part. La
+    date de prochaine facture ne bouge pas.
+  - **Résilier** termine le contrat. Il passe en **Perte**, avec une date de fin et un motif. Les factures
+    déjà validées restent telles quelles.
+  Un contrat sans date de fin n'a pas besoin d'être renouvelé : il continue seul. On renouvelle quand il y a
+  un changement, comme un nouvel engagement, un autre rythme ou un prix négocié.
+  ## Renouveler, pas à pas
+  1. Ouvrez le contrat **En cours** et déjà facturé. Le menu *Abonnements › Abonnements › À renouveler* aide à
+     trouver les échéances proches.
+  2. Cliquez sur **Renouveler**. Odoo crée un **Devis de renouvellement** avec les mêmes lignes et les mêmes
+     prix.
+  3. Sa date de début est la prochaine facture de l'ancien contrat : il n'y a ni trou ni double période.
+  4. Modifiez le prix, ou changez le **Plan récurrent**. Un nouveau plan reprend les tarifs récurrents du
+     produit.
+  5. Envoyez le devis au client, puis **Confirmer** quand il accepte.
+  Tant que le devis n'est pas confirmé, l'ancien contrat continue de facturer. Après confirmation, le bouton
+  **Historique de ventes** relie les deux contrats.
+  ## Mettre en pause et reprendre
+  1. Sur le contrat, menu **Actions**, puis **Mettre l'abonnement en pause**. Notez la raison et la date de
+     retour prévue dans un message.
+  2. Pendant la pause, aucune facture ne part.
+  3. Au retour, corrigez d'abord la **Prochaine facture** : mettez la date de reprise du service. Il faut être
+     responsable des ventes ; sinon, demandez-lui.
+  4. Cliquez sur **Reprendre**.
+  L'étape 3 est la plus oubliée. Sans elle, Odoo **rattrape** les mois de pause, un par un, et envoie au
+  client les factures que vous lui aviez promis de ne pas envoyer.
+  ## Résilier, pas à pas
+  1. Vérifiez la date réelle de fin du service avec le client.
+  2. Si le service s'arrête tout de suite, cliquez sur **Résilier**, choisissez le **motif** et validez.
+  3. Si le client part à la fin de la période, ne résiliez pas maintenant. Saisissez la **Date de fin**, à
+     côté du plan. Odoo fermera le contrat à cette date.
+  4. Regardez les factures. Une période facturée en trop demande un avoir. Une facture impayée reste due.
+  Odoo refuse de résilier un contrat jamais facturé : utilisez alors **Annuler**. À l'inverse, un contrat déjà
+  facturé ne s'annule pas, il se résilie.
+  ## Des motifs utiles à la direction
+  Les motifs se trouvent dans *Abonnements › Configuration › Motifs de résiliation*. Odoo en fournit plusieurs
+  : trop cher, je ne l'utilise pas, abonnement impayé… Pour en ajouter un, cliquez sur **Nouveau** et tapez
+  son nom, par exemple « Déménagement ».
+
+  Certains motifs d'origine sont protégés : Odoo s'en sert lui-même, et vous ne pouvez pas les supprimer. «
+  Abonnement impayé » en fait partie. Si un client est coupé parce qu'il ne paie pas, choisissez celui-là, et
+  non « Autre ».
+
+  Gardez une liste courte, de six à huit motifs. Au-delà, chacun choisit au hasard, et le tableau de la
+  direction ne dit plus rien.
+  ## Rouvrir, et corriger une facture en trop
+  **Résilié par erreur ?** Ouvrez le contrat et cliquez sur **Rouvrir**. Il repasse **En cours**, la date de
+  fin et le motif sont effacés, et une activité vous demande de vérifier. Contrôlez la prochaine facture. Ne
+  créez surtout pas un second contrat.
+
+  **Période facturée en trop ?** Une facture validée ne se supprime pas. Ouvrez-la, cliquez sur **Avoir**,
+  écrivez le motif, puis **Extourner**. Vérifiez l'avoir en brouillon et confirmez-le.
+
+  Exemple : service arrêté le 30 novembre, facture du 1er décembre déjà partie, 40 000 hors taxes, 47 200 TTC.
+  L'avoir est de **47 200 FCFA**. La facture de décembre passe à zéro, et rien n'a disparu de la comptabilité.
+  ## Cas particuliers
+  - **Date de fin en milieu de période** : Odoo facture la période entière. Avec une fin au 15 décembre, tout
+    le mois est facturé. Pour rendre 15 jours, faites un avoir partiel.
+  - **Avoir sur un contrat en cours** : la date de prochaine facture ne recule pas. Contrôlez-la vous-même.
+  - **Engagement minimum** : Odoo ne calcule pas de pénalité de rupture. Appliquez le contrat signé ; en cas
+    de doute, à valider avec le juriste.
+  - **Client qui a payé d'avance** : résilier ne rembourse rien. Le remboursement est une décision de
+    l'entreprise.
+  ## À vous de jouer
+  Trois demandes chez Alarmes du Zanzan, le 20 novembre 2026. Tous les contrats sont mensuels, payés jusqu'au
+  30 novembre.
+
+  A. Une villa arrête « à la fin du mois ». B. Une boutique ferme du 1er décembre au 31 janvier et rouvre le
+  1er février. C. Un bureau veut passer à l'année au 1er décembre.
+
+  Quel geste pour chacun, et quelle date surveillez-vous ?
+
+  La correction. **A** : saisir la **Date de fin** au 30 novembre. Résilier aujourd'hui couperait dix jours
+  déjà payés. **B** : mettre en pause, puis, le 1er février, placer la **Prochaine facture** au 1er février
+  avant de cliquer sur **Reprendre**. Sans cela, Odoo facturerait aussi décembre et janvier. **C** :
+  **Renouveler**, choisir le plan Annuel sur le devis de renouvellement et confirmer. Le nouveau contrat
+  démarre au 1er décembre.
+  ## Bonne pratique : demander le motif au client
+  Posez la question au client, puis choisissez le motif, et écrivez sa phrase en note. La raison : après un
+  an, ces motifs sont la seule trace de ce qui fait partir vos abonnés. « Autre » n'aide personne à décider.
+  ## Erreur à éviter : résilier puis recréer pour changer un prix
+  Un vendeur résilie l'ancien contrat et en crée un nouveau, plus cher. Symptôme : la direction voit un client
+  **perdu** et un client **nouveau**. Le taux de départ monte alors que personne n'est parti, et l'historique
+  est coupé en deux. Correctif : rouvrez l'ancien, annulez le nouveau s'il n'est pas facturé, et passez par
+  **Renouveler**.
+  ## Au client : comment lui expliquer
+  « Si vous partez deux mois, nous mettons votre contrat en pause : vous ne payez pas et vous gardez votre
+  numéro. Si vous arrêtez, nous fixons une date de fin : vous êtes protégé jusqu'à ce jour, puis plus aucune
+  facture ne part. Ce que vous devez déjà reste dû. »
+  ## À retenir
+  - Renouveler crée un nouveau contrat relié à l'ancien.
+  - La pause ne déplace pas la prochaine facture : corrigez-la avant de reprendre.
+  - Résilier ferme le contrat sans toucher aux factures existantes.
+  - Une période facturée en trop se corrige par un avoir.
+  - Un contrat fermé par erreur se rouvre ; on n'en crée pas un second.
+questions:
+  - id: q1
+    enonce: "Un client veut arrêter à la fin du mois déjà payé. Quel est le bon geste ?"
+    choix:
+      - "Cliquer sur Résilier tout de suite"
+      - "Saisir la date de fin sur le contrat"
+      - "Annuler la commande"
+      - "Supprimer la prochaine facture"
+    reponse: 1
+    explication: "La date de fin laisse le service jusqu'au bout de la période payée. Odoo ferme ensuite le contrat."
+  - id: q2
+    enonce: "Un contrat mensuel est en pause depuis deux mois. Vous cliquez sur Reprendre sans rien vérifier. Que risque-t-il d'arriver ?"
+    choix:
+      - "Le contrat est supprimé"
+      - "Rien, Odoo a décalé la date"
+      - "Le client est remboursé"
+      - "Odoo facture les mois de pause, l'un après l'autre"
+    reponse: 3
+    explication: "La pause ne déplace pas la date de prochaine facture. Il faut la corriger avant de reprendre."
+  - id: q3
+    enonce: "Un contrat a été résilié par erreur hier. Que faites-vous ?"
+    choix:
+      - "Vous le rouvrez et vous contrôlez la prochaine facture"
+      - "Vous créez un contrat identique"
+      - "Vous faites un avoir sur sa dernière facture"
+      - "Vous attendez la tâche du lendemain"
+    reponse: 0
+    explication: "Rouvrir garde l'historique et le même contrat. Un second contrat créerait un faux départ et un faux nouveau client."
+  - id: q4
+    enonce: "Un client coupé pour impayé doit encore deux factures. Que deviennent-elles quand vous résiliez ?"
+    choix:
+      - "Elles sont annulées"
+      - "Elles deviennent des avoirs"
+      - "Elles restent validées et dues"
+      - "Elles repassent en brouillon"
+    reponse: 2
+    explication: "Résilier arrête les factures futures. Les dettes passées se recouvrent normalement."
+  - id: q5
+    enonce: "Un contrat finit le 15 décembre et se facture le 1er de chaque mois. Que facture Odoo le 1er décembre ?"
+    choix:
+      - "15 jours"
+      - "Le mois de décembre en entier"
+      - "Rien"
+      - "Deux mois"
+    reponse: 1
+    explication: "La date de fin ne déclenche pas de prorata. Si l'entreprise rend les jours, elle passe par un avoir partiel."

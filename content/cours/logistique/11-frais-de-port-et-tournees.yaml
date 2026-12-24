@@ -1,0 +1,175 @@
+id: logistique-11
+module: logistique
+niveau: intermediaire
+cible: Dev
+ordre: 11
+titre: "Développer des frais de port par zone et des tournées sur mesure"
+duree_minutes: 35
+xp: 50
+lab: logistique-int-1
+contenu: |
+  ## Le besoin : des prix par quartier, des camions trop chargés
+  Comptoir du Tisserin livre du ciment et des outils dans tout Abidjan, avec ses propres camions. Le prix
+  dépend du quartier et du poids. Les vendeurs lisent une feuille affichée au mur, qui date de l'an dernier.
+
+  À l'entrepôt, le chef compose les tournées de mémoire. Deux fois ce mois-ci, un camion de trois tonnes est
+  parti avec bien davantage.
+
+  Le directeur demande deux choses : un prix de livraison juste dès le devis, et des tournées ordonnées qui ne
+  dépassent pas la charge du camion.
+  ## Ce que le standard sait déjà faire
+  Avant de développer, regardez les modes de livraison natifs. Un mode a un prix fixe ou des règles selon le
+  poids, le volume, la quantité ou le montant. Il peut être limité à certains pays, États ou codes postaux.
+
+  Les tournées existent aussi : avec la gestion des expéditions, un transfert par lot porte un véhicule, un
+  conducteur, et le pourcentage de charge du camion. Le chapitre sur les tournées de livraison le montre.
+
+  Il manque trois choses ici. Le quartier n'est pas un critère, et les codes postaux ne sont pas renseignés
+  chez ce client. Un tarif n'a pas de date. Et rien n'empêche de confirmer un lot trop lourd. C'est tout ce
+  que nous allons ajouter.
+  ## Le mécanisme : un fournisseur de plus
+  Odoo appelle « fournisseur » la façon de calculer un mode de livraison. C'est le champ `delivery_type` de
+  `delivery.carrier`. On ajoute une valeur :
+  - `delivery_type = fields.Selection(selection_add=[("zone", "Par zone")], ondelete={"zone": "set default"})`
+  Odoo cherche ensuite des méthodes dont le nom commence par cette valeur :
+  1. `zone_rate_shipment(self, order)` donne le prix sur le devis.
+  2. `zone_send_shipping(self, pickings)` donne le coût réel et le numéro de suivi à l'expédition.
+  3. `zone_get_tracking_link(self, picking)` donne un lien de suivi, ou `False`.
+  4. `zone_cancel_shipment(self, pickings)` annule l'envoi.
+  Aucun écran natif n'est modifié : le vendeur garde le même bouton sur le devis.
+  ## Des tarifs datés, un calcul isolé
+  Deux petits modèles : `livraison.zone` (nom et ordre de passage) et `livraison.tarif` (mode, zone, date de
+  début, forfait, poids inclus, prix par tranche). La zone est un champ de la fiche du client.
+
+  Le calcul tient en trois lignes, faciles à tester sans commande :
+  1. `reste = max(0.0, poids - self.poids_inclus)`
+  2. `tranches = float_round(reste / self.tranche, precision_digits=0, rounding_method="UP")`
+  3. `return self.forfait + tranches * self.prix_tranche`
+  Toute tranche commencée est due. Dans notre essai, 200 kg coûtent 5 000 FCFA, et 201 kg en coûtent 6 500.
+  Montrez cette marche au client avant de livrer : c'est elle qui sera contestée.
+  ## Rendre un prix au devis
+  `zone_rate_shipment` rend toujours un dictionnaire avec quatre clés : `success`, `price`, `error_message` et
+  `warning_message`. Un client sans zone ne doit pas donner un prix nul, mais un refus clair : `success` à
+  `False` et le message « Aucun tarif pour la zone de ce client. »
+
+  Trois détails évitent des surprises :
+  - le poids peut venir du vendeur : lisez `self.env.context.get("order_weight")`, puis
+    `order.shipping_weight`, puis `order._get_estimated_weight()` ;
+  - le tarif est en francs, le devis parfois en euros : passez par `self._compute_currency(order, prix,
+    "company_to_pricelist")` ;
+  - la marge et la livraison gratuite sont appliquées ensuite par Odoo. Ne les recalculez pas.
+  Un article sans poids pèse zéro. Le prix sera donc trop bas, sans aucun message. Contrôlez les fiches
+  articles avant la mise en service.
+  ## Exemple chiffré : du devis à la livraison
+  Zone Yopougon : forfait de 5 000 FCFA jusqu'à 200 kg, puis 1 500 par tranche de 100 kg commencée. Commande
+  de 12 sacs de 50 kg, soit 600 kg.
+  - Au devis : 600 - 200 = 400 kg, donc 4 tranches. 5 000 + 4 × 1 500 = **11 000 FCFA**.
+  - Au départ, seuls 10 sacs sont chargés : 500 kg, donc 3 tranches. 5 000 + 3 × 1 500 = **9 500 FCFA**.
+  Qui paie la différence de 1 500 ? C'est la *Politique de facturation* du mode. Avec le coût estimé, la
+  commande garde 11 000. Avec le coût réel, Odoo remplace la ligne par 9 500 après la livraison. Notre essai a
+  confirmé les deux comportements. La décision appartient au client, pas au développeur.
+  ## Pourquoi l'envoi ne se déclenche pas toujours
+  À la validation d'une livraison, Odoo appelle votre méthode seulement si quatre conditions sont réunies : le
+  transfert a un mode de livraison, ce mode obtient le tarif **et** crée l'expédition, aucun numéro de suivi
+  n'existe encore, et le type d'opération a la case *Générer des étiquettes d'expédition*.
+
+  Quand nous avons décoché cette case, la livraison s'est validée sans erreur, avec un coût de 0 et aucun
+  numéro. C'est la première chose à vérifier quand un collègue dit « ton code ne marche pas ».
+
+  La méthode rend une **liste**, avec un dictionnaire par transfert : `{"exact_price": …, "tracking_number":
+  …}`. Pour nos camions, le numéro du transfert sert de numéro de suivi.
+  ## Les tournées : l'ordre, puis la charge
+  À la création d'un lot, Odoo trie les livraisons par code postal avec la méthode `order_on_zip`. Sans code
+  postal, l'ordre n'a aucun sens. On la remplace par un tri sur la zone :
+  1. `arrets = lot.picking_ids.sorted(lambda p: (p.partner_id.zone_livraison_id.sequence, p.partner_id.zip or
+     "", p.id))`
+  2. `for rang, picking in enumerate(arrets):`
+  3. `picking.batch_sequence = rang`
+  Pour la charge, on complète `action_confirm` : si `lot.used_weight_percentage > 100`, une `UserError` donne
+  le pourcentage, sinon on appelle `super()`.
+
+  Notre camion porte 3 000 kg. Un lot de 30 et 20 sacs pèse 2 500 kg : 83 %, accepté. Un lot de 40 et 30 sacs
+  pèse 3 500 kg : 116 %, refusé. Le calcul natif ignore les articles sans poids.
+  ## Le cas qui échappe : ajouter après coup
+  Un lot confirmé peut encore recevoir une livraison. Dans notre essai, l'ajout n'a déclenché ni le tri, ni le
+  contrôle de charge : les deux livraisons portaient le rang 0.
+
+  Il faut donc traiter aussi l'écriture sur `picking_ids`, dans `write`, ou proposer un bouton « Réordonner ».
+  Décidez avec le chef d'entrepôt : certains veulent garder l'ordre qu'ils ont corrigé à la main.
+
+  Ne promettez pas un itinéraire optimal. Un tri par zone n'est ni une carte, ni un calcul de trajet. Il donne
+  un ordre raisonnable, que le conducteur peut discuter.
+  ## À vous de jouer
+  Zone Bingerville : 6 000 FCFA jusqu'à 300 kg, puis 2 000 par tranche de 100 kg commencée. Une commande de
+  750 kg est livrée à hauteur de 520 kg. Le mode facture le coût réel. Donnez le prix du devis et le prix
+  final. Le client dit que rien n'a changé sur sa commande après la livraison : que vérifiez-vous ?
+
+  La correction : au devis, 450 kg au-dessus, donc 5 tranches : 6 000 + 10 000 = **16 000 FCFA**. À la
+  livraison, 220 kg, donc 3 tranches : 6 000 + 6 000 = **12 000 FCFA**. Si rien n'a changé, vérifiez la case
+  d'étiquettes du type d'opération, le niveau d'intégration du mode, puis la présence d'un numéro de suivi
+  déjà rempli.
+  ## Bonne pratique : tester avec le magasinier
+  Le vendeur calcule le prix, le magasinier valide la livraison. Testez les deux comptes. La raison : le
+  magasinier n'a pas de droit sur les commandes de vente, alors que la validation met à jour la commande. Odoo
+  exécute cet envoi en mode système ; votre code ne doit rien exiger de plus. Notre essai avec un simple
+  utilisateur de l'inventaire est passé.
+  ## Erreur à éviter : lever une erreur après un envoi réussi
+  Un transporteur externe a créé l'étiquette, puis votre code échoue. Symptôme : Odoo annule tout, mais le
+  transporteur a gardé le colis. Correctif : contrôler les données **avant** l'appel, garder la référence
+  reçue, et prévoir l'annulation chez le transporteur.
+  ## Au client : comment lui expliquer
+  « Le vendeur voit le prix de livraison sur le devis, selon le quartier et le poids. L'entrepôt voit les
+  arrêts dans l'ordre, et Odoo refuse un camion trop chargé. Quand vos prix changent, vous ajoutez une ligne
+  avec une date, sans nous appeler. »
+  ## À retenir
+  - Un fournisseur se crée avec une valeur de `delivery_type` et des méthodes à son nom.
+  - Pas de tarif : on refuse, on ne rend jamais un prix nul.
+  - L'estimé et le réel diffèrent ; la politique de facturation décide.
+  - La case des étiquettes du type d'opération commande l'envoi.
+  - Tri et charge se contrôlent aussi quand le lot change après confirmation.
+questions:
+  - id: q1
+    enonce: "Forfait 5 000 FCFA jusqu'à 200 kg, puis 1 500 par tranche de 100 kg commencée. Que coûte une livraison de 410 kg ?"
+    choix:
+      - "8 000 FCFA"
+      - "9 500 FCFA"
+      - "8 150 FCFA"
+      - "11 000 FCFA"
+    reponse: 1
+    explication: "210 kg dépassent le forfait, soit 3 tranches commencées : 5 000 + 3 × 1 500 = 9 500 FCFA."
+  - id: q2
+    enonce: "Une livraison se valide sans erreur, mais le coût reste à 0 et aucun numéro de suivi n'apparaît. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Le taux de TVA"
+      - "Le stock de l'article"
+      - "La langue du client"
+      - "La case « Générer des étiquettes d'expédition » du type d'opération"
+    reponse: 3
+    explication: "Sans cette case, Odoo n'appelle pas la méthode d'envoi du mode de livraison."
+  - id: q3
+    enonce: "Un client n'a pas de zone. Que doit rendre la méthode de tarif ?"
+    choix:
+      - "Un échec avec un message qui dit ce qui manque"
+      - "Un succès avec un prix de 0"
+      - "Le tarif de la première zone"
+      - "Une moyenne des zones"
+    reponse: 0
+    explication: "Un prix nul serait facturé tel quel. Un refus clair pousse à compléter la fiche du client."
+  - id: q4
+    enonce: "Le mode de livraison facture le coût réel. Le devis annonce 11 000 et la livraison coûte 9 500. Que montre la commande après la livraison ?"
+    choix:
+      - "11 000"
+      - "Les deux lignes, soit 20 500"
+      - "9 500"
+      - "0"
+    reponse: 2
+    explication: "Avec le coût réel, Odoo met à jour la ligne de livraison avec le coût calculé à l'expédition."
+  - id: q5
+    enonce: "Le chef ajoute une livraison à un lot déjà confirmé. Quel risque votre module doit-il traiter ?"
+    choix:
+      - "La suppression du véhicule"
+      - "La perte du client"
+      - "Le changement de devise"
+      - "Une charge et un ordre qui ne sont plus contrôlés"
+    reponse: 3
+    explication: "Le tri se fait à la création et le contrôle à la confirmation. Un ajout ultérieur leur échappe."

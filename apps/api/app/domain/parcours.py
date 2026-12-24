@@ -12,9 +12,16 @@ MODULES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("contacts", "Contacts", ()),
     ("crm", "CRM", ("contacts",)),
     ("ventes", "Ventes", ("contacts",)),
+    ("ventes-avances", "Ventes 2 : avances et commissions", ("ventes",)),
+    ("abonnements", "Abonnements", ("ventes",)),
     ("achats", "Achats", ("contacts",)),
     ("inventaire", "Inventaire", ("ventes", "achats")),
     ("fabrication", "Fabrication", ("inventaire",)),
+    ("usine", "Fabrication 2 : piloter une usine", ("fabrication",)),
+    ("qualite", "Qualité", ("fabrication",)),
+    ("maintenance", "Maintenance", ("fabrication",)),
+    ("planification", "Planification", ("employes",)),
+    ("plm", "Cycle de vie des produits (PLM)", ("fabrication",)),
     ("compta", "Comptabilité", ("ventes", "achats")),
     ("employes", "Employés", ("contacts",)),
     ("conges", "Congés", ("employes",)),
@@ -23,6 +30,10 @@ MODULES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("paie", "Paie", ("employes", "conges", "presence", "compta")),
     ("siteweb", "Site Web", ("ventes", "inventaire")),
     ("pos", "Point de vente", ("ventes", "inventaire")),
+    ("donnees", "Données et tableaux de bord", ("contacts", "ventes")),
+    ("assurance", "Assurance : contrats et sinistres", ("abonnements", "compta")),
+    ("logistique", "Logistique et distribution", ("inventaire",)),
+    ("transit", "Transport maritime et transit", ("inventaire", "compta")),
 )
 MODULE_CODES = tuple(code for code, _, _ in MODULES)
 _LABELS = {code: label for code, label, _ in MODULES}

@@ -1,6 +1,7 @@
 id: pos-02
 module: pos
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: "Articles, catégories et prix à la caisse"
 duree_minutes: 25

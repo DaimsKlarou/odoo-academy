@@ -1,6 +1,7 @@
 id: modules-sur-mesure-int-1
 module: modules-sur-mesure
 niveau: intermediaire
+cible: Dev
 titre: Journal des visites clients, modèle, droits et vue héritée
 xp: 500
 odoo_modules: [contacts]

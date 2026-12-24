@@ -234,13 +234,13 @@ def list_labs(
 ) -> list[LabOut]:
     """Labs débloqués de la version d'Odoo de l'apprenant (cours terminé ou test de niveau réussi)."""
     version = user_version(db, user)
-    unlocked = deblocage.unlocked_modules(db, user.id, version, courses)
+    validated = deblocage.validated_lessons(db, user.id, version)
     return [
         _lab_out(lab)
         for lab in catalog.values()
         if lab.kind == "lab"
         and version in lab.versions
-        and lab.module in unlocked
+        and deblocage.is_unlocked(lab, courses, validated)
         and (module is None or lab.module == module)
     ]
 

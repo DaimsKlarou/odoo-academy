@@ -1,0 +1,179 @@
+id: donnees-10
+module: donnees
+niveau: intermediaire
+cible: Conf
+ordre: 10
+titre: "Corriger à la source et empêcher le retour de l'erreur"
+duree_minutes: 30
+xp: 45
+lab: donnees-int-2
+contenu: |
+  ## Le besoin : le même nettoyage tous les six mois
+  Fournitures Hôtelières du Littoral livre des hôtels et des restaurants. En janvier, un prestataire a nettoyé
+  ses fiches clients. En juillet, le désordre était revenu : 45 fiches sans téléphone sur 300 créées dans le
+  mois. Le gérant demande un nouveau nettoyage.
+
+  C'est la mauvaise commande. Nettoyer sans changer la façon de saisir revient à éponger sous un robinet
+  ouvert. Votre travail de consultant confirmé tient en deux gestes : corriger l'existant, puis **fermer le
+  robinet** sans bloquer les gens qui travaillent.
+  ## Le mécanisme : trouver la source, choisir la protection
+  Une donnée fausse a un point d'entrée. Demandez **qui** crée la fiche, **quand** et **pourquoi** l'erreur
+  arrive. Aux Fournitures Hôtelières, 38 des 45 fiches venaient du comptoir, où le vendeur croyait le
+  téléphone facultatif. Choisissez ensuite parmi six protections, de la plus douce à la plus stricte :
+  1. **Expliquer** : une règle de saisie écrite et un exemple.
+  2. **Pré-remplir** : une valeur par défaut évite un oubli.
+  3. **Fermer la liste** : un choix remplace un texte libre.
+  4. **Rendre obligatoire** : pas de fiche sans cette information.
+  5. **Contrôler** : une règle refuse une combinaison interdite.
+  6. **Limiter les droits** : seules certaines personnes créent ou modifient.
+
+  Prenez la plus douce qui suffit. Chaque blocage a un coût : une caissière empêchée d'enregistrer un client
+  écrira « 00000000 » dans le téléphone. Vous aurez remplacé un vide visible par un mensonge invisible.
+  ## Valeur par défaut et champ obligatoire
+  Ces réglages se trouvent dans *Paramètres › Technique*, visible en **mode développeur**.
+  - **Valeur par défaut** : *Actions › Valeurs par défaut de l'utilisateur*. On choisit le champ et la valeur,
+    écrite au format JSON : un texte se met entre guillemets, comme `"Abidjan"` pour la ville. Sans
+    utilisateur indiqué, elle vaut pour tous.
+  - **Champ obligatoire** : *Structure de la base de données › Champs*. Sur un champ **créé par vous**, la
+    case **Requis** interdit le vide. Odoo refuse de changer cette case sur ses propres champs, comme le
+    téléphone.
+
+  Un piège très concret : si des fiches existantes sont vides au moment où vous cochez **Requis**, Odoo ne
+  peut pas poser l'interdiction dans la base. La case reste cochée, mais un import passe encore sans la
+  valeur. L'ordre est donc : remplir les vides, **puis** cocher, puis essayer.
+  ## Une règle d'automatisation qui refuse
+  Pour un champ d'Odoo, ou une condition plus fine, utilisez une **règle d'automatisation**.
+  1. Ouvrez *Paramètres › Technique › Automatisation › Règles d'automatisation* et créez une règle sur le
+     modèle **Contact**.
+  2. Dans **Déclencher**, choisissez **À la création et modification**.
+  3. Dans **Lors de la mise à jour**, indiquez les champs à surveiller, ici le téléphone.
+  4. Dans **Appliquer sur**, limitez la règle aux fiches concernées et fautives : nature égale à Client **et**
+     téléphone non défini.
+  5. Ajoutez une action de type **Exécuter le code**, avec une seule ligne : `raise UserError("Téléphone
+     obligatoire pour un client.")`
+
+  Le message doit dire quoi faire, pas seulement « erreur ».
+
+  **L'étape 3 change tout.** Sans champ surveillé, la règle s'exécute à chaque modification, et une ancienne
+  fiche sans téléphone devient impossible à toucher. Avec le téléphone surveillé, Odoo contrôle toute nouvelle
+  fiche, et les anciennes seulement si l'on change ce champ.
+
+  Méfiez-vous du déclencheur **Lors de la modification de l'interface utilisateur** : il réagit pendant la
+  saisie à l'écran, mais pas pendant un import ni pour un autre logiciel.
+  ## Refuser un doublon
+  Odoo refuse de lui-même deux articles avec le même code-barres. Il accepte en revanche deux articles avec la
+  même référence interne, et deux clients avec le même e-mail. Pour l'e-mail, l'action compte les autres
+  fiches :
+  - ligne 1 : `if env['res.partner'].search_count([('email', '=ilike', record.email), ('id', '!=',
+    record.id)]):`
+  - ligne 2, décalée de quatre espaces : `raise UserError("E-mail déjà utilisé : ouvrez la fiche existante.")`
+
+  Dans **Appliquer sur**, ajoutez « e-mail est défini », sinon les clients sans adresse seraient gênés.
+  Limitez aussi la recherche aux clients si un fournisseur peut partager l'adresse.
+
+  Cette recherche ne voit pas les fiches **archivées**. C'est un choix à faire avec le client : recréer une
+  fiche ou ressortir l'ancienne ?
+  ## Les droits : qui a le droit de créer ?
+  Le droit de créer et de modifier un contact s'appelle **Contact : Création**, sur la fiche de l'utilisateur,
+  dans *Paramètres › Utilisateurs & Sociétés › Utilisateurs*. Sans lui, un utilisateur interne lit les
+  contacts sans les changer. Pour les articles, cherchez **Produits : Créer**.
+
+  Deux précautions :
+  - un droit peut venir d'ailleurs. Un vendeur (**Ventes : Utilisateur**) peut créer des contacts même sans
+    **Contact : Création**. Vérifiez avec un vrai compte, pas en lisant l'écran des droits ;
+  - ne retirez pas un droit à celui qui trouve les erreurs. Il n'aura plus aucun moyen de les corriger et ne
+    les signalera plus.
+  ## Exemple chiffré : le gain de la règle
+  Avant : 45 fiches incomplètes par mois sur 300, soit 15 %. Chacune demande 12 minutes de rattrapage : 45 ×
+  12 = 540 minutes, soit **9 heures par mois**.
+
+  Après l'explication, la valeur par défaut et la règle : 6 fiches sur 300, soit 2 %, des clients qui refusent
+  de donner un numéro. Le rattrapage tombe à 6 × 12 = 72 minutes, soit 1 h 12.
+
+  Gain : 7 h 48 par mois, pour une demi-journée de réglage et de tests. Ces six cas restants ne sont pas un
+  échec : la règle prévoit pour eux une étiquette « Refus du client », décidée avec le gérant.
+  ## Tester comme un contrôleur
+  1. Ouvrez une session avec le compte d'un vrai utilisateur, jamais en administrateur.
+  2. Créez une **mauvaise** fiche : elle doit être refusée, avec un message clair.
+  3. Créez une **bonne** fiche : elle doit passer.
+  4. Modifiez l'adresse d'une **ancienne** fiche incomplète : elle doit passer.
+  5. Videz le champ protégé d'une fiche saine : refus.
+  6. Créez un fournisseur : la règle ne doit pas le concerner.
+  7. Refaites l'essai 2 par un petit **import** : refus.
+
+  Supprimez ensuite vos fiches d'essai. Un seul essai négligé suffit : beaucoup de règles refusent aussi les
+  bonnes fiches.
+  ## À vous de jouer
+  Le lendemain de la mise en service, la comptable appelle : « Je ne peux plus changer l'adresse de l'hôtel
+  Bellevue, Odoo réclame un téléphone. » Que s'est-il passé, et que changez-vous ?
+
+  La correction : l'hôtel est une ancienne fiche sans téléphone, et la règle n'a pas de champ surveillé. Elle
+  contrôle donc la moindre modification. Vous ajoutez le téléphone dans **Lors de la mise à jour**, vous
+  refaites l'essai 4 avec le compte de la comptable, puis vous la rappelez. Désactiver la règle aurait réglé
+  son problème et rouvert le robinet.
+  ## Bonne pratique : corriger d'abord, bloquer ensuite
+  Nettoyez l'existant, posez la règle, puis surveillez l'indicateur de qualité chaque mois. La raison : une
+  règle posée sur un fichier sale gêne tout le monde dès le premier jour, et l'entreprise demandera son
+  retrait. Notez aussi dans l'onglet **Notes** de la règle pourquoi elle existe et qui l'a demandée.
+  ## Erreur à éviter : tout rendre obligatoire
+  Le gérant enthousiaste demande dix champs obligatoires. Symptôme : la complétude monte à 100 %, puis on
+  découvre des « xxx », des « 0000 » et la même adresse e-mail inventée partout. Correctif : ne gardez
+  obligatoire que ce qui sert vraiment à l'étape suivante, et contrôlez l'exactitude sur un échantillon.
+  ## Au client : comment lui expliquer
+  « Votre fichier se salit parce qu'Odoo accepte tout. Nous avons corrigé l'existant, puis posé une règle : un
+  nouveau client a un téléphone, sinon la fiche n'est pas enregistrée. Vos anciennes fiches restent
+  modifiables. Vos équipes voient un message qui leur dit quoi faire. Et chaque mois, un chiffre vous dira si
+  cela tient. »
+  ## À retenir
+  - Chercher qui saisit, quand et pourquoi, avant de choisir une protection.
+  - Prendre la protection la plus douce qui suffit.
+  - **Requis** : remplir les vides avant de cocher.
+  - Une règle avec des champs surveillés n'enferme pas les anciennes fiches.
+  - Un contrôle à l'écran n'arrête pas un import.
+  - Tester la mauvaise fiche **et** la bonne, avec un vrai compte.
+questions:
+  - id: q1
+    enonce: "Vous cochez Requis sur un champ créé pour le client, alors que 200 fiches sont vides. Que risquez-vous ?"
+    choix:
+      - "Odoo remplit les 200 fiches avec une valeur au hasard"
+      - "Les 200 fiches sont archivées"
+      - "La case est cochée, mais l'interdiction n'est pas réellement posée et un import peut passer sans valeur"
+      - "Le champ est supprimé"
+    reponse: 2
+    explication: "La base ne peut pas interdire un vide qui existe déjà. On remplit d'abord, on coche ensuite, puis on teste par import."
+  - id: q2
+    enonce: "Une règle refuse les clients sans téléphone. Depuis, personne ne peut corriger l'adresse des anciennes fiches incomplètes. Que faites-vous ?"
+    choix:
+      - "Vous indiquez le téléphone comme champ surveillé dans « Lors de la mise à jour »"
+      - "Vous supprimez la règle"
+      - "Vous donnez les droits d'administrateur à la comptable"
+      - "Vous tapez un faux numéro dans les anciennes fiches"
+    reponse: 0
+    explication: "Sans champ surveillé, la règle s'exécute à chaque modification. En surveillant le téléphone, l'adresse redevient modifiable."
+  - id: q3
+    enonce: "Votre règle utilise le déclencheur « Lors de la modification de l'interface utilisateur ». Le lendemain, un import crée 50 fiches incomplètes. Pourquoi ?"
+    choix:
+      - "L'import a désactivé la règle"
+      - "La règle ne s'applique qu'aux administrateurs"
+      - "Le fichier contenait plus de 40 lignes"
+      - "Ce déclencheur n'agit que pendant la saisie à l'écran"
+    reponse: 3
+    explication: "Un import ne passe pas par le formulaire. Le déclencheur « À la création et modification » contrôle toutes les entrées."
+  - id: q4
+    enonce: "Vous retirez « Contact : Création » à un vendeur, mais il crée encore des contacts. Quelle est la cause la plus probable ?"
+    choix:
+      - "Il faut redémarrer le serveur"
+      - "Son droit de vendeur permet aussi de créer des contacts"
+      - "Les droits ne s'appliquent que le lendemain"
+      - "Le contact est créé dans une autre base"
+    reponse: 1
+    explication: "Le groupe Ventes : Utilisateur donne aussi ce droit. On vérifie donc le résultat avec le compte réel de la personne."
+  - id: q5
+    enonce: "Après avoir rendu dix champs obligatoires, la complétude atteint 100 %. Que contrôlez-vous en premier ?"
+    choix:
+      - "Rien, l'objectif est atteint"
+      - "La taille de la base"
+      - "L'exactitude, sur un échantillon : les champs contiennent peut-être « xxx » ou « 0000 »"
+      - "Le nombre d'utilisateurs connectés"
+    reponse: 2
+    explication: "Un blocage trop fort pousse à inventer. Le vide a disparu, mais la valeur fausse est plus dangereuse car elle ne se voit pas."

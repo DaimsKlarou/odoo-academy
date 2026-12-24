@@ -1,6 +1,7 @@
 id: controleurs-01
 module: controleurs
 niveau: intermediaire
+cible: Conf
 ordre: 1
 titre: 'Routes HTTP : http.route, auth et type'
 duree_minutes: 15

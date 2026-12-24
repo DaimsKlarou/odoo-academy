@@ -1,5 +1,6 @@
 module: ventes
 niveau: debutant
+cible: Jr
 questions:
   - id: t01
     enonce: Quel modèle porte à la fois les devis et les commandes clients ?
@@ -134,6 +135,7 @@ questions:
     reponse: 2
     explication: L'option Remises affiche la colonne de remise sur les lignes.
   - id: t17
+    cible: Conf
     enonce: Où le directeur commercial analyse-t-il le chiffre d'affaires par vendeur ?
     choix:
       - Dans Ventes, Analyse
@@ -143,6 +145,7 @@ questions:
     reponse: 0
     explication: Le rapport d'analyse des ventes se regroupe par vendeur, client, produit.
   - id: t18
+    cible: Conf
     enonce: Un vendeur doit voir les devis de toute son équipe. Quel droit ?
     choix:
       - Ventes / Utilisateur : mes documents seulement
@@ -215,6 +218,7 @@ questions:
     reponse: 2
     explication: "La quantité à facturer est la commandée moins la facturée ; en ramenant la commande à 180, plus rien n'est à facturer."
   - id: t26
+    cible: Conf
     enonce: "Un devis en dollars a été établi avec un taux de 600 FCFA. La facture est faite quand le dollar vaut 590. Quel taux la facture applique-t-elle ?"
     choix:
       - "600, le taux du devis"
@@ -233,6 +237,7 @@ questions:
     reponse: 3
     explication: "Dans les Ventes, les récompenses s'ajoutent par le bouton Récompense ; la confirmation ne les ajoute pas, elle signale seulement les récompenses disponibles."
   - id: t28
+    cible: Conf
     enonce: "Un client dépasse sa limite de crédit. Que se passe-t-il quand le vendeur confirme son devis dans Odoo 19 ?"
     choix:
       - "La commande est confirmée ; Odoo avait seulement affiché un avertissement sur le devis"
@@ -242,6 +247,7 @@ questions:
     reponse: 0
     explication: "La limite de crédit avertit sans bloquer ; un blocage automatique demande une règle de validation ou un développement."
   - id: t29
+    cible: Conf
     enonce: "Dans l'analyse des ventes d'Odoo 19, comment comparer 2025 et 2026 côte à côte ?"
     choix:
       - "Avec le menu Comparaison, Année précédente"
@@ -250,3 +256,43 @@ questions:
       - "Ce n'est pas possible sans développement"
     reponse: 1
     explication: "Odoo 19 a retiré la section Comparaison des filtres ; plusieurs périodes cochées se combinent et le regroupement par année les juxtapose."
+  - id: v13
+    cible: Jr
+    enonce: "La gérante veut que rien ne parte en production sans acompte encaissé, mais seulement pour les nouveaux clients. Quelle solution ?"
+    choix:
+      - "Désactiver les devis en ligne"
+      - "Créer une seconde société"
+      - "Cocher le paiement en ligne sur les devis de ces clients, avec le pourcentage voulu"
+      - "Mettre un prix plus élevé"
+    reponse: 2
+    explication: "Le réglage général donne la valeur par défaut ; chaque devis peut avoir sa propre exigence."
+  - id: v14
+    cible: Conf
+    enonce: "Une promesse annonce « 3 % de ristourne au-delà de 20 millions ». Quelle question manque pour calculer le montant sans dispute ?"
+    choix:
+      - "La couleur du catalogue"
+      - "Le nom du vendeur"
+      - "Le jour de la semaine"
+      - "Le taux s'applique-t-il au total des achats, ou seulement à la part au-delà du seuil ?"
+    reponse: 3
+    explication: "Selon la réponse, le montant peut varier du simple au double ou plus ; il faut l'écrire avant la période."
+  - id: v15
+    cible: Conf
+    enonce: "Un commercial utilise une commande de vente pour déposer 100 articles chez un client qui paiera plus tard ce qu'il vendra. Quel est le risque principal ?"
+    choix:
+      - "Le client ne recevra pas les articles"
+      - "Le prix changera chaque mois"
+      - "Les 100 articles sortent du stock et deviennent à facturer, alors que rien n'est vendu"
+      - "Odoo bloquera la livraison"
+    reponse: 2
+    explication: "La mise en dépôt est un changement de lieu : elle se fait par un transfert, pas par une vente."
+  - id: v16
+    cible: Conf
+    enonce: "Un acheteur étranger demande un document chiffré pour ouvrir un dossier auprès de sa banque, avant toute livraison. Que lui envoyez-vous ?"
+    choix:
+      - "Une facture comptabilisée"
+      - "Une facture pro forma"
+      - "Un bon de livraison"
+      - "Un avoir"
+    reponse: 1
+    explication: "La pro forma décrit l'offre sans créer d'écriture comptable ; la facture vient avec la vente réelle."

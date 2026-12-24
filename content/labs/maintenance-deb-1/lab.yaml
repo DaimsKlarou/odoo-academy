@@ -1,0 +1,34 @@
+id: maintenance-deb-1
+module: maintenance
+niveau: debutant
+cible: Jr
+titre: Organiser la maintenance d'une boulangerie industrielle
+xp: 450
+odoo_modules: [l10n_ci, mrp_maintenance]
+versions: [19]
+
+ticket:
+  client: Fournil Industriel d'Attécoubé
+  commune: Attécoubé
+  interlocuteur: M. Lassina Koné, directeur de production
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nous produisons 30 000 baguettes par nuit. Un arrêt nous coûte cher, et nos pannes sont suivies sur un cahier. Merci de mettre Odoo en ordre :
+    - Créez l'équipe « Froid et cuisson », avec notre technicien M. Désiré Kacou.
+    - Notre nouveau pétrin n'est pas dans Odoo : « Pétrin spiral 2 », catégorie Pétrins, numéro de série PS-2217, mis en service le 15 mars 2026. Il est installé au poste de travail Pétrissage. L'équipe Mécanique en a la charge, avec Mme Odile Tapé comme technicienne.
+    - Ce pétrin doit être graissé tous les mois, sans date de fin. Première intervention : lundi 7 juin 2027, de 8 h à 10 h. Je veux que la suivante se prépare toute seule.
+    - Panne en cours : le « Four rotatif 1 » ne chauffe plus. La demande existe, mais personne ne s'en occupe. Confiez-la à l'équipe « Froid et cuisson » et à M. Kacou, en priorité haute, et montrez que le travail a commencé. Le four n'est pas encore réparé.
+    - Cette même panne a été déclarée deux fois. Annulez la demande en trop, celle qui dit seulement « Four froid !!! ». Gardez-en la trace.
+    - La panne de la chambre de pousse est réparée. Sa demande est restée ouverte : terminez-la.
+    - Le mardi 8 juin 2027, de 8 h à 14 h, un prestataire change la voûte du four. C'est tout le poste Cuisson qui sera arrêté : aucun ordre de travail ne doit pouvoir être planifié dessus à ce moment-là.
+
+objectifs:
+  - Créer l'équipe « Froid et cuisson » avec son technicien
+  - Enregistrer le Pétrin spiral 2, complet et rattaché à son poste
+  - Programmer le graissage mensuel du pétrin
+  - Prendre en charge la panne du four, sans la déclarer réparée
+  - Annuler la demande en double sans la supprimer
+  - Terminer la demande de la chambre de pousse
+  - Bloquer le poste Cuisson le 8 juin 2027 de 8 h à 14 h

@@ -1,0 +1,171 @@
+id: ventes-avances-03
+module: ventes-avances
+niveau: debutant
+cible: Stg
+ordre: 3
+titre: "Avoir et remboursement : deux gestes différents"
+duree_minutes: 20
+xp: 30
+lab: ventes-avances-deb-1
+contenu: |
+  ## Le besoin : ne plus confondre deux mots
+  « Faites-moi un avoir, je veux récupérer mon argent. » Cette phrase revient chaque semaine chez Climat &
+  Froid Koumassi. Elle mélange deux gestes. Si l'on suit les mots du client sans réfléchir, on crée un
+  document inutile, ou l'on rend de l'argent sans en garder la trace.
+
+  Un stagiaire n'a pas à faire ces opérations seul. Il doit par contre **reconnaître** la situation et
+  l'expliquer. C'est ce qui permet de transmettre une demande claire, traitée une seule fois.
+
+  ## Le mécanisme : un avoir annule, un remboursement paie
+  - Un **avoir** est un document. Il annule une facture, en tout ou en partie. Aucun billet ne bouge.
+  - Un **remboursement** est un paiement qui sort de l'entreprise. L'argent quitte la caisse ou la banque.
+
+  On peut faire l'un sans l'autre. Un client rend un appareil et prend autre chose : il y a un avoir, sans
+  remboursement. Un client reprend son avance alors que rien n'a été facturé : il y a un remboursement, sans
+  avoir.
+
+  ## La question qui décide : y a-t-il une facture ?
+  Avant tout, demandez : « A-t-on établi une **facture** à ce client pour cet argent ? »
+  - **Non, aucune facture** : il n'y a rien à annuler. L'argent est une avance. S'il faut le rendre, on
+    enregistre un paiement sortant.
+  - **Oui, une facture non payée** : on l'annule avec un avoir. Il n'y a rien à rendre, puisque rien n'a été
+    versé.
+  - **Oui, une facture payée** : on fait un avoir, puis on rembourse ou l'on garde la somme pour un prochain
+    achat.
+
+  Une **facture d'acompte** est une vraie facture. Si le client l'a payée puis renonce, il faut donc un avoir
+  **et** un remboursement.
+
+  ## Trois clients, trois réponses
+  - Mme Bamba a versé 500 000 FCFA sans commander. Elle renonce. Pas de facture, donc pas d'avoir : un
+    **remboursement** de 500 000.
+  - M. Yao a reçu une facture de 220 000 FCFA par erreur. Il n'a rien payé. Un **avoir** de 220 000, et c'est
+    terminé.
+  - L'hôtel Baie des Lagunes a payé une facture d'acompte de 1 180 000 FCFA, puis annule sa commande. Il faut
+    un **avoir**, puis un **remboursement** de 1 180 000.
+
+  Dans les trois cas, le client a prononcé la même phrase : « je veux un avoir ».
+
+  ## Pas à pas : reconnaître le cas dans Odoo
+  1. *Comptabilité › Clients › Factures* : cherchez le client. Y a-t-il une facture pour cette somme ?
+  2. Si oui, lisez son statut de paiement : **Non payé**, **Partiellement réglé**, **En cours de paiement** ou
+     **Payé**.
+  3. Ouvrez la facture. Le bouton **Avoir** existe seulement sur une facture comptabilisée : il confirme que
+     l'annulation passe par là.
+  4. Si aucune facture n'existe, ouvrez *Comptabilité › Clients › Paiements* et retrouvez le versement.
+  5. Résumez en une ligne : « client, montant, facture oui ou non, payée oui ou non, ce qu'il souhaite ».
+  6. Transmettez cette ligne au comptable ou au consultant.
+
+  ## Après un avoir, où va l'argent ?
+  Un avoir sur une facture déjà payée crée un crédit en faveur du client. Trois choix sont possibles.
+  - **Le garder** : la somme reste sur son compte, comme une avance. Elle servira pour la prochaine facture.
+  - **Le rembourser** : on enregistre un paiement de type **Envoyer**.
+  - **Partager** : une partie est rendue, l'autre est gardée.
+
+  C'est au client de choisir, et au responsable d'autoriser la sortie d'argent. L'assistant ne décide pas
+  seul.
+
+  ## Exemple chiffré : un retour partiel
+  L'hôtel a payé une facture de 1 180 000 FCFA : 1 000 000 hors taxes plus 180 000 de TVA à 18 %. Il rend un
+  appareil facturé 300 000 FCFA hors taxes.
+  - Avoir : 300 000 + 54 000 de TVA = 354 000 FCFA.
+  - Reste acquis à l'entreprise : 1 180 000 - 354 000 = 826 000 FCFA.
+
+  L'hôtel demande 200 000 FCFA en espèces et garde le reste pour plus tard : 354 000 - 200 000 = 154 000 FCFA
+  d'avance disponible. Remarquez que l'avoir comprend la TVA. Oublier ces 54 000 FCFA est une erreur
+  fréquente.
+
+  ## Cas particuliers
+  - **Facture en brouillon** : elle n'existe pas encore pour la comptabilité. On la corrige ou on l'annule,
+    sans avoir.
+  - **Le client a perdu son reçu** : le versement est dans Odoo. On rembourse la personne enregistrée, avec
+    une pièce d'identité.
+  - **Paiement par Mobile Money** : on rembourse de préférence sur le même numéro. La trace est ainsi
+    complète.
+  - **Un avoir plus grand que la facture** : c'est presque toujours une erreur. Arrêtez-vous et signalez-le.
+
+  ## À vous de jouer
+  Pour chaque situation, écrivez « avoir », « remboursement », « les deux » ou « rien ».
+  - Un restaurant a versé 300 000 FCFA sans commander et préfère attendre l'an prochain.
+  - Une école a reçu deux fois la même facture de 440 000 FCFA. Elle en a payé une seule.
+  - Un salon de coiffure a payé 120 000 FCFA pour un appareil, le rend et veut ses billets.
+  - Un client a versé 90 000 FCFA d'avance et change d'avis le lendemain.
+
+  La correction, dans l'ordre : **rien**, l'avance reste à son nom ; **avoir** sur la facture en double, qui
+  n'a jamais été payée ; **les deux**, car la facture était payée ; **remboursement** seul, puisqu'il n'y a
+  aucune facture.
+
+  Si vous avez hésité, reprenez la question qui décide : y a-t-il une facture pour cet argent ? Puis la
+  seconde : cette facture a-t-elle été payée ? Ces deux questions suffisent dans tous les cas simples.
+  Écrivez-les sur un papier près du téléphone pendant vos premières semaines.
+
+  Pour les cas plus compliqués, comme un retour partiel ou une remise accordée après coup, transmettez le
+  dossier. Un bon résumé vaut mieux qu'une tentative : client, numéro de facture, montant, ce qui a été payé
+  et ce que le client souhaite.
+
+  ## Bonne pratique : ne jamais rendre d'argent sans document
+  Chaque sortie de caisse a son paiement dans Odoo, le jour même. La raison : le soir, les espèces comptées
+  doivent correspondre au journal. Un remboursement oublié devient un écart de caisse, et c'est la caissière
+  que l'on soupçonne.
+
+  ## Erreur à éviter : faire un avoir sur une simple avance
+  L'assistant crée un avoir de 500 000 FCFA pour Mme Bamba, qui n'a jamais eu de facture. Symptôme : son
+  avance est toujours là, l'avoir s'y ajoute et son solde passe à -1 000 000. L'entreprise croit lui devoir le
+  double. Correctif : annulez cet avoir, puis enregistrez un seul remboursement.
+
+  ## Au client : comment lui expliquer la différence
+  « Un avoir annule une facture. Comme nous ne vous avons rien facturé, vous n'en avez pas besoin. Nous vous
+  rendons simplement votre avance, et vous signez le reçu de remboursement. »
+
+  ## À retenir
+  - L'avoir annule une facture ; le remboursement fait sortir de l'argent.
+  - Pas de facture, pas d'avoir.
+  - Une facture d'acompte payée puis abandonnée demande les deux.
+  - L'avoir reprend aussi la TVA.
+  - Le client choisit entre garder et reprendre ; le responsable autorise.
+questions:
+  - id: q1
+    enonce: "Une cliente a versé 500 000 FCFA d'avance. Rien n'a été facturé. Elle renonce à son achat. Que faut-il ?"
+    choix:
+      - "Un avoir de 500 000 FCFA"
+      - "Un avoir, puis un remboursement"
+      - "Une facture, puis un avoir"
+      - "Un remboursement de 500 000 FCFA, sans avoir"
+    reponse: 3
+    explication: "Sans facture, il n'y a rien à annuler. On rend l'argent par un paiement sortant."
+  - id: q2
+    enonce: "Un client a reçu une facture par erreur et n'a rien payé. Que faut-il ?"
+    choix:
+      - "Un avoir, sans remboursement"
+      - "Un remboursement seulement"
+      - "Un avoir et un remboursement"
+      - "Rien, la facture disparaîtra d'elle-même"
+    reponse: 0
+    explication: "L'avoir annule la facture. Aucun argent n'est entré, donc aucun ne sort."
+  - id: q3
+    enonce: "Un hôtel a payé une facture d'acompte de 1 180 000 FCFA, puis annule sa commande et veut son argent. Que faut-il ?"
+    choix:
+      - "Seulement un remboursement"
+      - "Seulement un avoir"
+      - "Un avoir sur la facture d'acompte, puis un remboursement"
+      - "Une nouvelle commande négative"
+    reponse: 2
+    explication: "La facture d'acompte est une vraie facture : on l'annule par un avoir. Comme elle est payée, on rembourse ensuite."
+  - id: q4
+    enonce: "Un appareil facturé 300 000 FCFA hors taxes est rendu. La TVA est de 18 %. Quel est le total de l'avoir ?"
+    choix:
+      - "300 000 FCFA"
+      - "354 000 FCFA"
+      - "246 000 FCFA"
+      - "318 000 FCFA"
+    reponse: 1
+    explication: "300 000 × 18 % = 54 000. L'avoir reprend le hors taxes et la taxe : 354 000 FCFA."
+  - id: q5
+    enonce: "Un collègue a créé un avoir pour une cliente qui n'avait qu'une avance. Quel symptôme voyez-vous sur sa fiche ?"
+    choix:
+      - "Son solde revient à zéro"
+      - "Sa fiche est archivée"
+      - "Une livraison apparaît"
+      - "Son crédit a doublé : l'avance et l'avoir s'additionnent"
+    reponse: 3
+    explication: "L'avoir n'a rien annulé. Il a créé un second crédit à côté de l'avance."

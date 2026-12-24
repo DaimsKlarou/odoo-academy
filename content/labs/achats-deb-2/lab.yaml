@@ -1,0 +1,32 @@
+id: achats-deb-2
+module: achats
+niveau: debutant
+cible: Jr
+titre: Accord-cadre, acompte et avoir chez un négociant de cacao
+xp: 450
+odoo_modules: [l10n_ci, purchase_requisition, accountant]
+versions: [19]
+
+ticket:
+  client: Négoce Cacao Lagunaire
+  commune: Port-Bouët
+  interlocuteur: Mme Clarisse Aka, responsable des achats
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Pour la campagne, nous avons négocié nos sacs de jute avec la Sacherie du Comoé. Rien n'est encore dans Odoo :
+    - Le prix convenu est de 850 FCFA hors taxes le sac, pour 20 000 sacs, du 1er octobre 2026 au 31 mars 2027. Hors de cet accord, le prix reste celui de la fiche, 950 FCFA. Nous voulons suivre ce qui a déjà été commandé sur les 20 000 sacs.
+    - Premier appel : 4 000 sacs, à commander tout de suite au prix convenu.
+    - Le 2 décembre 2026, nous leur avons viré 1 000 000 FCFA d'acompte sur cette commande. Ils ne nous ont pas envoyé de facture d'acompte.
+    - Leur facture des 4 000 sacs est arrivée : numéro SC-2026-118, datée du 10 décembre 2026. L'acompte doit venir en déduction.
+    - 200 sacs étaient déchirés. Ils nous ont envoyé un avoir pour ces 200 sacs : numéro AV-2026-031, daté du 14 décembre 2026. Il doit aussi diminuer cette facture.
+    Attention : leur facture SC-2026-090 est en litige. N'y touchez pas, et ne payez rien d'autre pour l'instant. Je veux seulement voir le reste exact à payer sur la facture SC-2026-118.
+
+objectifs:
+  - Enregistrer l'accord négocié avec la Sacherie du Comoé et le rendre utilisable
+  - Commander les 4 000 premiers sacs dans le cadre de cet accord
+  - Enregistrer l'acompte de 1 000 000 FCFA versé par la banque
+  - Comptabiliser la facture SC-2026-118 depuis la commande
+  - Enregistrer l'avoir AV-2026-031 des 200 sacs déchirés
+  - Obtenir le reste exact à payer sur la facture, sans toucher à celle qui est en litige

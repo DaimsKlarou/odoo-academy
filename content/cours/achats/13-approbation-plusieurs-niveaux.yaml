@@ -1,0 +1,174 @@
+id: achats-13
+module: achats
+niveau: intermediaire
+cible: Conf
+ordre: 13
+titre: "Approbation des achats à plusieurs niveaux"
+duree_minutes: 30
+xp: 45
+lab: achats-deb-1
+contenu: |
+  ## Le besoin : la bonne signature, au bon montant
+  Le groupe scolaire du Baobab Bleu a une règle écrite : jusqu'à 2 millions, l'acheteur décide ; de 2 à 10
+  millions, il faut le responsable des achats ; au-delà, il faut aussi le directeur financier. Aujourd'hui, un
+  parapheur circule. Il se perd, et des commandes partent avant la signature.
+
+  Le client demande « la même chose dans Odoo ». Avant de choisir un outil, clarifiez deux points. Que
+  valide-t-on : le **besoin**, avant de chercher un fournisseur, ou la **commande**, une fois le prix connu ?
+  Et que veut-on empêcher : une erreur, ou une fraude ? Les réponses changent la solution.
+
+  ## Trois outils, trois portées
+  - **La validation native des achats** (Community) : un seul seuil, un seul niveau.
+  - **L'application Validations** (Enterprise) : une demande interne, avec plusieurs approbateurs, qui peut
+    créer une demande de prix.
+  - **Les règles de validation de Studio** (Enterprise) : plusieurs étapes posées sur le bouton **Confirmer la
+    commande**, avec des conditions.
+  Une quatrième voie, le développement, se justifie rarement. Montrez d'abord ce que ces trois outils
+  couvrent.
+
+  ## Le seuil natif et ses limites
+  Dans **Achats › Configuration › Paramètres**, cochez **Validation du bon de commande** et fixez le montant
+  minimum. Au-dessus, la commande confirmée par un utilisateur simple passe au statut « À approuver ». Un
+  administrateur des achats clique alors sur **Approuver la commande**.
+
+  Trois précisions, vérifiées sur Odoo 19.
+  - Le montant comparé est **toutes taxes comprises**. Avec un seuil de 1 000 000, une commande de 900 000
+    hors taxes, soit 1 062 000 TTC, est bloquée. Une commande de 847 000 hors taxes, soit 999 460 TTC, passe.
+  - Un administrateur des achats n'est jamais bloqué, même pour ses propres commandes.
+  - Après confirmation, un acheteur peut encore modifier la commande. Dans notre essai, une commande passée de
+    1 à 5,3 millions est restée confirmée, sans nouvelle demande d'accord. Cochez donc **Verrouiller les
+    commandes confirmées**.
+  Cet outil suffit à une petite entreprise. Il ne sait pas gérer deux niveaux.
+
+  ## L'application Validations : approuver le besoin
+  Dans **Validations › Configuration › Catégories de validation**, ouvrez la catégorie prévue pour les achats,
+  ou créez-en une. Le champ **Type de validation** doit être **Créer des demandes de prix**.
+  1. Ajoutez les approbateurs. Cochez **Requis** pour ceux dont l'accord est indispensable.
+  2. Fixez la **Validation minimale**, c'est-à-dire le nombre d'accords nécessaires.
+  3. Activez la séquence d'approbation si l'ordre compte. Le second ne peut alors pas répondre avant le
+     premier : Odoo le refuse.
+  4. Décidez si le manager de l'employé fait partie des approbateurs.
+  Le demandeur saisit les produits et les quantités, puis soumet. Une fois la demande approuvée, un bouton
+  crée la demande de prix, en brouillon, avec le numéro de la demande en source. Dans notre essai, la personne
+  qui clique doit avoir un accès aux achats : un chef de service sans ce droit reçoit une erreur d'accès.
+  Prévoyez que l'acheteur fasse ce geste.
+
+  La limite est importante : rien n'empêche un acheteur de créer une commande **sans** demande. L'application
+  organise le besoin, elle ne verrouille pas la commande. Et une catégorie ne change pas d'approbateurs selon
+  le montant : il faut une catégorie par tranche.
+
+  ## Studio : plusieurs étapes sur la commande
+  Avec Studio ouvert sur le formulaire de commande, sélectionnez le bouton de confirmation et ajoutez des
+  étapes de validation. Pour chaque étape, choisissez les approbateurs, la condition (un filtre, par exemple
+  un montant hors taxes supérieur ou égal à 2 000 000) et l'ordre.
+
+  Notre essai a donné ceci, avec une étape « responsable » à partir de 2 millions et une étape « directeur
+  financier » à partir de 10 millions.
+  - 1 500 000 hors taxes : aucune validation demandée.
+  - 5 000 000 : une activité **Approuver** pour le responsable.
+  - 12 000 000 : une activité pour le responsable, puis, après son accord, une autre pour le directeur
+    financier.
+  L'ordre des étapes organise les **notifications**. Il n'interdit pas au directeur financier de valider le
+  premier. L'option **Validation exclusive** empêche une même personne de valider deux étapes : activez-la si
+  la séparation des rôles est exigée.
+
+  ## Le montant qui change après l'accord
+  C'est la question que le client oublie de poser. Avec Studio, une commande de 5 millions approuvée, puis
+  portée à 12 millions, réclame bien l'étape du directeur financier. Mais une commande de 12 millions
+  approuvée par les deux, puis portée à 30 millions, reste **approuvée** : aucune nouvelle étape n'est
+  concernée.
+
+  Un accord porte donc sur une tranche, pas sur un montant exact. Dites-le au client. S'il juge ce risque
+  inacceptable, il faut une règle d'organisation, ou un petit développement qui annule les accords quand le
+  montant augmente.
+
+  ## Exemple chiffré : combien de validations par mois ?
+  Avant de régler, comptez. Le groupe scolaire passe 80 commandes par mois : 60 sous 2 millions, 16 entre 2 et
+  10 millions, 4 au-delà.
+
+  Avec la règle proposée : 16 + 4 = 20 validations pour le responsable, 4 pour le directeur financier, soit 24
+  par mois.
+
+  Si le client abaisse le premier seuil à 500 000, et que 35 commandes de plus entrent dans la règle, le
+  responsable passe de 20 à 55 validations. À trois minutes chacune, c'est 2 h 45 au lieu d'une heure.
+  Personne ne lit vraiment 55 demandes par mois : on clique. Un seuil trop bas affaiblit le contrôle.
+
+  ## À vous de jouer
+  Une clinique veut que tout achat de matériel médical soit validé par le médecin-chef, quel que soit le
+  montant, puis par la directrice au-delà de 5 millions. Les fournitures de bureau restent libres. Quel outil
+  proposez-vous ?
+
+  La correction : Studio, si la clinique a la version Enterprise. Une première étape porte sur les commandes
+  de matériel médical, une seconde sur le montant. Il faut un critère fiable pour reconnaître ces commandes :
+  le fournisseur, un type d'opération ou un champ ajouté. L'application Validations convient mieux si le
+  médecin-chef doit valider le **besoin** avant toute consultation. Le seuil natif seul ne répond pas : il
+  ignore la nature de l'achat.
+
+  ## Bonne pratique : tester avec de vrais utilisateurs
+  Un essai fait en administrateur ne prouve rien, car l'administrateur passe partout. Ouvrez une session
+  d'acheteur, une de responsable, une de directeur financier. Testez quatre montants : sous le seuil, juste
+  au-dessus, au niveau supérieur, et une commande modifiée après l'accord. Prévoyez aussi les absences :
+  Studio permet de déléguer une validation jusqu'à une date.
+
+  ## Erreur à éviter : donner les droits d'administrateur pour « débloquer »
+  Un acheteur bloqué le vendredi soir obtient le rôle d'administrateur des achats. Le lundi, personne ne le
+  retire. Il n'est alors plus soumis au seuil natif, et peut approuver ses propres commandes. Désignez plutôt
+  un remplaçant pour chaque approbateur.
+
+  ## Au client : comment lui expliquer
+  « Odoo peut demander la bonne signature selon le montant. Mais un contrôle a un prix : du temps à chaque
+  commande. Plaçons les seuils là où une erreur vous ferait vraiment mal, et laissons passer le reste. »
+
+  ## À retenir
+  - Demandez d'abord ce que l'on valide : le besoin, ou la commande.
+  - Le seuil natif : un seul niveau, sur le montant TTC, et les administrateurs des achats y échappent.
+  - **Validations** organise le besoin, mais n'empêche pas une commande directe.
+  - Studio pose plusieurs étapes sur la confirmation ; l'ordre guide les notifications.
+  - Un accord ne se perd pas quand le montant augmente dans la même tranche.
+  - Comptez les validations par mois avant de fixer les seuils.
+questions:
+  - id: q1
+    enonce: "Le seuil natif est de 2 000 000 FCFA. Un acheteur confirme une commande de 1 800 000 hors taxes, à 18 % de TVA. Que se passe-t-il ?"
+    choix:
+      - "Elle passe, car 1 800 000 est sous le seuil"
+      - "Elle attend une approbation, car le total TTC est de 2 124 000"
+      - "Elle est annulée"
+      - "Elle passe si le fournisseur est connu"
+    reponse: 1
+    explication: "La comparaison se fait sur le montant toutes taxes comprises : 1 800 000 × 1,18 = 2 124 000."
+  - id: q2
+    enonce: "Un client utilise **Validations** et découvre des commandes passées sans demande. Quelle est l'explication ?"
+    choix:
+      - "Les approbateurs ont refusé trop tard"
+      - "La séquence d'approbation est désactivée"
+      - "L'application est mal installée"
+      - "L'application n'interdit pas de créer directement une commande"
+    reponse: 3
+    explication: "Elle organise l'expression du besoin ; bloquer la commande demande un seuil natif ou une règle Studio."
+  - id: q3
+    enonce: "Une commande de 12 millions, approuvée par les deux niveaux dans Studio, est portée à 20 millions avant confirmation. Que montre notre essai ?"
+    choix:
+      - "Elle reste approuvée, car aucune nouvelle étape n'est concernée"
+      - "Les accords sont annulés automatiquement"
+      - "Odoo refuse la modification"
+      - "Une troisième étape est créée"
+    reponse: 0
+    explication: "Un accord vaut pour la tranche ; le client doit connaître cette limite et choisir une règle."
+  - id: q4
+    enonce: "Un acheteur est bloqué pendant l'absence du responsable. Quelle réponse est la plus saine ?"
+    choix:
+      - "Lui donner le rôle d'administrateur des achats"
+      - "Désactiver le seuil pendant l'absence"
+      - "Prévoir un remplaçant ou une délégation limitée dans le temps"
+      - "Découper la commande en plusieurs petites"
+    reponse: 2
+    explication: "Un droit donné en urgence reste souvent en place ; une délégation se termine à une date connue."
+  - id: q5
+    enonce: "Une même personne est approbatrice des deux étapes Studio, mais le client exige deux signatures différentes. Que réglez-vous ?"
+    choix:
+      - "L'ordre des étapes"
+      - "L'option **Validation exclusive**"
+      - "Un seuil natif plus bas"
+      - "Une seconde société"
+    reponse: 1
+    explication: "Cette option empêche l'utilisateur qui a validé une étape d'en valider une autre sur le même document."

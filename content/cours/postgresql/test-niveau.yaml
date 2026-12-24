@@ -1,5 +1,6 @@
 module: postgresql
 niveau: debutant
+cible: Exp
 questions:
   - {id: t01, enonce: "Dans quelle table est stocké le modèle res.partner ?", choix: ["res_partner", "res.partner", "partner", "ir_partner"], reponse: 0, explication: "Les points du nom du modèle deviennent des tirets bas."}
   - {id: t02, enonce: "Quelle colonne est la clé primaire de chaque table Odoo ?", choix: ["name", "id", "create_uid", "ref"], reponse: 1, explication: "id est un entier unique attribué par une séquence."}

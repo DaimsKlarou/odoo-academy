@@ -1,0 +1,51 @@
+id: donnees-int-2
+module: donnees
+niveau: intermediaire
+cible: Conf
+titre: Quarante boutiques, un seul fichier clients fiable
+xp: 550
+odoo_modules: [l10n_ci, contacts, sale_management, accountant, data_cleaning, base_automation]
+versions: [19]
+# Le correcteur crée lui-même de bonnes et de mauvaises fiches, avec les droits réels de ces deux personnes.
+api_key_users: [caisse.b07, logistique]
+
+ticket:
+  client: Comptoirs Solaires Zéphyr
+  commune: Treichville
+  interlocuteur: Mme Rachelle Aké, directrice du réseau
+  priorite: P2
+  sla_minutes: 100
+  message: |
+    Bonjour,
+    Nos 40 boutiques vendent des lampes et des kits solaires. Elles partagent un fichier clients, et je ne sais plus s'il est fiable. Une fiche client se reconnaît au champ Nature = Client. Les boutiques sont aussi des contacts (Nature = Boutique), comme les fournisseurs.
+
+    1. MESURER, avant toute correction. Écrivez une note sur ma fiche contact (Rachelle Aké), avec une ligne par critère, le libellé exact et un pourcentage à une décimale (exemple : « Complétude : 71,3 % »). Les pourcentages portent sur toutes les fiches clients actives, sauf l'exactitude.
+    - Complétude : part des fiches qui ont à la fois un téléphone, une ville et une boutique.
+    - Unicité : nombre d'adresses e-mail différentes divisé par le nombre de fiches. Chaque client a une adresse, et une seule.
+    - Exactitude : en octobre 2026, nous avons rappelé des clients pour comparer la fiche à la réalité. Ils portent l'étiquette « Échantillon octobre 2026 ». Ceux dont la fiche était fausse portent en plus « Écart constaté ». Donnez la part des fiches justes dans cet échantillon.
+    - Cohérence : part des fiches où l'indicatif du téléphone ne contredit pas le pays (+225 pour la Côte d'Ivoire, +226 pour le Burkina Faso). Une fiche sans téléphone ne contredit rien.
+    - Fraîcheur : part des fiches dont la date « Vérifiée le » est au 1er janvier 2026 ou après. Sans date, la fiche n'est pas fraîche.
+    - Ajoutez une ligne « Boutique la moins complète : » avec le code de la boutique où la part de fiches complètes est la plus faible.
+
+    2. CORRIGER.
+    - Une seule fiche par client. Gardez celle qui porte le code client (champ Référence), sans perdre une information qui ne serait que sur l'autre fiche.
+    - Boutique vide : le code client la donne. B12-0007 a été créé à la boutique B12.
+    - Ville vide : mettez celle de la boutique.
+    - Pays : l'indicatif du téléphone fait foi, nos équipes ont appelé ces numéros.
+    - Téléphone introuvable : n'inventez rien. Mettez l'étiquette « À rappeler » sur ces fiches, et sur elles seules.
+
+    3. EMPÊCHER le retour du désordre, quelle que soit la façon de saisir (écran, import, autre logiciel).
+    - Odoo doit refuser une nouvelle fiche client sans téléphone, sans ville ou sans boutique, et refuser qu'on vide ensuite un de ces trois champs.
+    - Odoo doit refuser une adresse e-mail déjà portée par un autre client, à la création comme à la modification. Un client sans e-mail reste accepté : ils n'en ont pas tous.
+    - Nos caissières doivent toujours pouvoir modifier l'adresse d'un ancien client dont le téléphone manque encore.
+    - Fournisseurs, boutiques et autres contacts ne sont pas concernés par ces refus.
+    - L'équipe logistique (utilisateur « Équipe logistique ») consulte les contacts. Elle ne doit plus en créer ni en modifier. La caissière de la boutique B07, elle, garde ses droits.
+
+    Je n'ai pas besoin d'un beau texte : la vérification porte sur les chiffres, les fiches et les refus, jamais sur le style.
+
+objectifs:
+  - Noter le fichier sur cinq critères, avec une définition par critère
+  - Corriger les fiches par lots, sans rien inventer ni rien perdre
+  - Faire refuser par Odoo les fiches incomplètes et les e-mails déjà utilisés
+  - Laisser travailler les caissières et les autres contacts
+  - Retirer à la logistique le droit de créer et de modifier des contacts

@@ -1,0 +1,178 @@
+id: donnees-14
+module: donnees
+niveau: avance
+cible: Exp
+ordre: 14
+titre: "Entrepôt de données : historiser et rapprocher plusieurs sources"
+duree_minutes: 35
+xp: 50
+lab: donnees-ava-1
+contenu: |
+  ## Le besoin : Odoo dit aujourd'hui, le comité demande hier
+  Tanoé Distribution réunit trois sociétés. En comité, le directeur demande : « Quelles étaient nos créances
+  fin octobre ? » La contrôleuse ouvre Odoo le 5 décembre et lit 61 millions. Son rapport d'alors disait 74
+  millions. Personne ne ment : treize millions ont été payés depuis.
+
+  Odoo décrit très bien l'état **présent**. Certaines valeurs du passé se recalculent, d'autres sont perdues :
+  l'ancienne catégorie d'un client, un prix de vente, un stock compté puis corrigé.
+
+  Un entrepôt de données garde ces états. Il peut être une base séparée avec dix sources. Il peut aussi
+  commencer par **une seule table de photos datées** dans Odoo. Commencez petit.
+  ## Le mécanisme : trois idées
+  - **La photo** : une ligne par date, société et mesure. On ne remplace pas octobre par novembre, on ajoute
+    novembre.
+  - **La clé** : ce qui rend une ligne unique. Ici : date, société, mesure. Avec plusieurs logiciels, on
+    ajoute la source.
+  - **Le rapprochement** : chaque photo porte en face le chiffre de la comptabilité, à la même date, et
+    l'écart.
+  Distinguez deux sortes de tables. Les **faits** sont des mesures datées : ventes, stock, créances. Les
+  **axes** décrivent : sociétés, articles, clients, calendrier. Une analyse additionne des faits et les range
+  selon des axes.
+  ## Remonter à une date passée
+  Pour les créances, le champ `amount_residual` donne le reste dû **d'aujourd'hui**. Pour une date passée, on
+  part des lignes du compte clients et des lettrages (`account.partial.reconcile`) :
+  1. lignes de factures et d'avoirs comptabilisées, dont la date ne dépasse pas le jour voulu ;
+  2. moins les lettrages dont `max_date` ne dépasse pas ce jour.
+  Un paiement de décembre ne réduit donc pas la créance d'octobre.
+
+  Pour le stock, Odoo 19 sait répondre : `articles.with_context(to_date=jour)`, puis `total_value`. Les
+  quantités et le coût sont ceux de ce jour, fin de journée comprise. Multiplier l'ancienne quantité par le
+  coût actuel serait faux dès que le coût a changé.
+
+  En revanche, une écriture antidatée modifie le passé recalculé. D'où l'intérêt de **garder** la photo.
+  ## Le piège des trois sociétés
+  Dans Odoo, `total_value` additionne la valeur de **toutes les sociétés autorisées** par le contexte,
+  converties dans la monnaie de la société courante. Or `with_company(societe)` change la société courante,
+  mais laisse les autres autorisées.
+
+  Pour mesurer une société, limitez le contexte : `self.with_context(allowed_company_ids=societe.ids)`. Puis
+  bouclez sur les sociétés.
+
+  Pensez aussi à qui lance le traitement. L'action planifiée tourne avec le compte technique, dont la liste de
+  sociétés n'est pas celle du directeur. Parcourez donc `self.env["res.company"].sudo().search([])`, jamais «
+  la société de l'utilisateur ».
+
+  Enfin, la monnaie. Gardez toujours le montant **dans la monnaie de la société**, puis ajoutez une colonne en
+  monnaie du groupe : `devise._convert(montant, devise_groupe, societe, jour)`. La date est celle de la photo,
+  pas celle du calcul.
+  ## Relancer sans doublon
+  Un traitement de nuit sera relancé : coupure, correction, erreur. Il doit donner le même résultat une ou
+  trois fois.
+  1. Chercher la photo par sa clé.
+  2. Si elle existe, la mettre à jour. Sinon, la créer.
+  3. Poser la contrainte dans la base : `_photo_unique = models.Constraint("UNIQUE(date_photo, company_id,
+     mesure)", "Photo déjà prise.")`
+  Le point 3 n'est pas un luxe. Deux passages lancés en même temps ne se voient pas : chacun cherche, ne
+  trouve rien, et crée. Seule la base arbitre. Si des doublons existent déjà, la contrainte ne s'installe pas
+  et Odoo l'écrit dans son journal : nettoyez d'abord.
+  ## Vivante ou figée
+  Une facture d'octobre saisie en retard, le 12 novembre, change les créances d'octobre. Faut-il corriger la
+  photo ?
+
+  Les deux réponses sont bonnes, à des moments différents. Tant que le mois est ouvert, la photo **vit** : on
+  relance et elle se met à jour. Une fois présentée au conseil, elle est **figée** : on ne la touche plus. Une
+  case à cocher suffit, et le traitement saute ces lignes.
+
+  Si un écart important apparaît après coup, on ne modifie pas la photo figée. On l'explique au comité
+  suivant, avec les deux chiffres. Le verrouillage des périodes en comptabilité limite ces surprises ;
+  accordez les deux calendriers.
+  ## Exemple chiffré : lire un écart
+  Photo du 30 novembre, société d'Abidjan, en FCFA :
+  - reste dû des factures : 48 500 000 ;
+  - solde du compte clients : 46 000 000 ;
+  - écart : 48 500 000 − 46 000 000 = **+2 500 000**.
+  On cherche les lignes du compte clients qui ne sont pas des factures. On trouve une avance de 2 500 000
+  reçue le 20 octobre, pas encore imputée. La comptabilité la déduit, la liste des factures non. L'écart est
+  expliqué en entier : ce n'est pas une erreur, c'est un travail à faire.
+
+  Société de Conakry, stock en francs guinéens : 840 000 000. Au taux de 14 francs guinéens pour un FCFA, cela
+  fait 840 000 000 / 14 = **60 000 000 FCFA**. Le mois suivant, le même stock au taux de 15 ne vaut plus que
+  56 000 000. La baisse de 4 millions vient de la monnaie, pas du magasin. Dites-le avant qu'on accuse le
+  magasinier.
+  ## Rapprocher le stock
+  La valeur du stock vient des mouvements. Le solde du compte de stock vient des écritures. Avec la
+  valorisation périodique, l'écriture se passe à la clôture : entre deux clôtures, un écart est **normal**. À
+  la date de clôture, il doit être nul ou expliqué.
+
+  Attention à un réglage. Dans notre base ivoirienne neuve, aucun compte de valorisation n'était défini sur la
+  société. Le solde comptable du stock ressort alors à zéro, et l'écart égale tout le stock. Vérifiez ce
+  compte avec l'expert-comptable avant de conclure.
+  ## Plusieurs logiciels, une seule langue
+  Le client « 0457 » de la caisse est-il le « C-457 » d'Odoo ? Tenez une **table de correspondance** : source,
+  code d'origine, fiche commune. Tout code inconnu va dans une liste à traiter ; il ne disparaît pas et ne se
+  range pas dans « Divers » sans être compté.
+
+  Pour chaque chargement, notez la source, la date, le nombre de lignes lues, rejetées, et le total. C'est
+  votre preuve.
+  ## À vous de jouer
+  Votre photo de stock de Bouaké affiche 62 millions fin octobre. Le magasin dit 21 millions. Abidjan a 29
+  millions et San-Pédro 12. Que s'est-il passé ?
+
+  La correction : 21 + 29 + 12 = 62. La mesure additionne les trois sociétés. Le code utilise `with_company`,
+  qui laisse les autres sociétés autorisées. Limitez `allowed_company_ids` à Bouaké, relancez : la photo passe
+  à 21 sans créer de ligne.
+  ## Bonne pratique : un écart se commente
+  Ajoutez à chaque photo une note : cause de l'écart, responsable, date de résolution. La raison : un écart
+  expliqué et stable rassure. Un écart de zéro partout, le premier mois, doit au contraire vous inquiéter :
+  quelqu'un a peut-être recopié le solde comptable.
+  ## Erreur à éviter : commencer par l'outil
+  Une entreprise achète un entrepôt complet, charge 300 tables, et attend. Symptôme : un an plus tard,
+  personne n'a confiance dans un seul chiffre. Correctif : trois mesures, une clé, un rapprochement, trois
+  mois de photos justes. On élargit ensuite, mesure par mesure.
+  ## Au client : comment lui expliquer
+  « Odoo vous montre l'entreprise aujourd'hui. Chaque fin de mois, nous prenons une photo, et nous la
+  comparons à votre comptabilité. Si les deux diffèrent, l'écart est affiché avec son explication. Une photo
+  présentée au conseil ne change plus. »
+  ## À retenir
+  - Une photo se définit par sa clé : date, société, mesure.
+  - Un reste dû ou un stock passé se recalcule à la date, avec le coût de cette date.
+  - `with_company` ne suffit pas : limitez les sociétés autorisées.
+  - Mettre à jour plutôt que créer, et une contrainte d'unicité dans la base.
+  - Une photo figée ne bouge plus.
+  - L'écart se montre et s'explique, il ne s'efface pas.
+questions:
+  - id: q1
+    enonce: "Le 5 décembre, vous lisez `amount_residual` pour établir les créances au 31 octobre. Quelle erreur commettez-vous ?"
+    choix:
+      - "Vous déduisez des paiements reçus après le 31 octobre"
+      - "Vous comptez les brouillons"
+      - "Vous ajoutez la TVA deux fois"
+      - "Aucune, le champ garde l'historique"
+    reponse: 0
+    explication: "Ce champ donne le reste dû du jour. Pour une date passée, on retient seulement les lettrages dont la date ne la dépasse pas."
+  - id: q2
+    enonce: "Le stock mesuré pour une filiale égale la somme des trois sociétés. Le code utilise `with_company`. Que corrigez-vous ?"
+    choix:
+      - "La méthode de coût"
+      - "Le taux de change"
+      - "Le contexte : `allowed_company_ids` limité à la filiale"
+      - "La date de la photo"
+    reponse: 2
+    explication: "`with_company` change la société courante mais laisse les autres autorisées, et la valeur totale les additionne toutes."
+  - id: q3
+    enonce: "Deux traitements partent au même instant et créent chacun la photo d'octobre. Votre code cherche pourtant avant de créer. Quelle protection manque ?"
+    choix:
+      - "Une activité pour l'administrateur"
+      - "Un second contrôle en Python"
+      - "Un délai de dix secondes"
+      - "Une contrainte d'unicité dans la base de données"
+    reponse: 3
+    explication: "Chaque traitement ignore ce que l'autre n'a pas encore validé. Seule la base peut refuser la seconde ligne."
+  - id: q4
+    enonce: "Une facture d'octobre est saisie après le conseil. La photo d'octobre est figée. Que faites-vous ?"
+    choix:
+      - "Vous décochez « Figée » et relancez sans le dire"
+      - "Vous laissez la photo et vous expliquez l'écart au comité suivant"
+      - "Vous refusez la facture"
+      - "Vous supprimez la photo"
+    reponse: 1
+    explication: "Un chiffre présenté ne change pas en silence. Les deux valeurs et la cause sont données au comité suivant."
+  - id: q5
+    enonce: "Le reste dû des factures dépasse de 2 500 000 FCFA le solde du compte clients. Quelle piste regardez-vous en premier ?"
+    choix:
+      - "Une erreur de taux de change"
+      - "Un stock négatif"
+      - "Une avance ou un paiement reçu, pas encore imputé sur une facture"
+      - "Une facture en brouillon"
+    reponse: 2
+    explication: "Un paiement non imputé diminue le compte clients sans diminuer le reste dû des factures."

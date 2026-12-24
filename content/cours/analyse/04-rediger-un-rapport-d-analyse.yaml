@@ -1,0 +1,184 @@
+id: analyse-04
+module: analyse
+niveau: avance
+cible: RSI
+ordre: 4
+titre: "Rédiger un rapport d'analyse : constat, cause, conséquence, recommandation"
+duree_minutes: 35
+xp: 50
+lab: analyse-ava-1
+contenu: |
+  ## Le besoin : une bonne analyse que personne n'a suivie
+  L'Imprimerie Encre Vive livre en retard. Votre prédécesseur a trouvé pourquoi, chiffres à l'appui. Il a
+  envoyé onze pages au directeur, qui a répondu « merci ». Six mois plus tard, rien n'a changé.
+
+  Le rapport commençait par la méthode, puis les filtres utilisés, puis les tableaux. La recommandation se
+  trouvait page dix, en une ligne : « Il conviendrait d'optimiser la sous-traitance. » Qui devait faire quoi,
+  pour quand, à quel coût ? Personne ne le savait.
+
+  Un rapport d'analyse a un seul but : **permettre une décision**. Ce chapitre donne la structure, des
+  extraits réels de rédaction et une grille pour vous relire.
+  ## Le mécanisme : quatre étages qui se portent
+  Chaque étage repose sur le précédent.
+  - **Le constat** : un fait mesuré, que personne ne peut contester.
+  - **La cause** : ce qui produit le constat, avec la preuve.
+  - **La conséquence** : ce que cela coûte, ou ce que cela empêche.
+  - **La recommandation** : ce qu'il faut décider, avec un responsable, une date et un coût.
+  Les confondre affaiblit tout. « Les délais sont mauvais parce que l'équipe est désorganisée » mélange un
+  constat vague et une opinion. Le lecteur discute l'opinion, et la réunion s'arrête là.
+
+  Le rapport suit le même ordre, en trois à cinq pages :
+  - **Résumé** : quatre phrases, une par étage. Beaucoup de lecteurs s'arrêtent ici.
+  - **Question** : celle qui a été validée, mot pour mot.
+  - **Données et limites** : source, période, filtres, défauts trouvés, corrections faites.
+  - **Constats** : deux à quatre, du plus lourd au plus léger.
+  - **Causes** : la cause retenue avec sa preuve, puis les pistes écartées.
+  - **Conséquences** : le montant, et ce qui n'est pas chiffrable.
+  - **Recommandations** : trois au plus, classées par effet.
+  Les tableaux détaillés vont en annexe. Le texte garde un chiffre par phrase.
+  ## Écrire le constat et ses limites
+  Un constat contient la mesure, la valeur, la période et la référence. Voici celui de l'Imprimerie Encre Vive
+  :
+
+  « Au 1er semestre 2026, 96 commandes sur 400 ont été livrées après la date promise, soit 24 %. L'objectif de
+  l'entreprise est de 10 %. Trois retards sur quatre, 72 sur 96, concernent des travaux avec vernis, qui ne
+  représentent que 90 commandes. »
+
+  Aucun adjectif. « Énormément de retards » se discute, « 96 sur 400 » se vérifie. Citez toujours la source
+  sous le constat : « Odoo, commandes confirmées, date de livraison réelle comparée à la date promise, arrêté
+  au 30 juin 2026. »
+
+  Une limite annoncée renforce la confiance. Une limite découverte par le lecteur la détruit.
+
+  « Douze commandes n'avaient pas de date promise. Elles sont exclues. Même si toutes étaient en retard, la
+  conclusion resterait la même. »
+
+  La seconde phrase change tout. Elle montre que vous avez testé la solidité du résultat. Signalez aussi les
+  corrections : « Un coût était à zéro sur une commande. Il a été corrigé dans Odoo le 3 juillet, avec
+  l'accord du responsable. »
+  ## Écrire la cause avec sa preuve
+  « Le taux de retard est de 80 % avec vernis (72 sur 90) et de 7,7 % sans vernis (24 sur 310). Le vernis est
+  confié à un sous-traitant qui ne passe qu'une fois par semaine, le jeudi. Les 18 commandes vernies prêtes la
+  veille du passage ont toutes été livrées à l'heure. La cause est donc l'attente avant le passage, et non la
+  durée du vernissage. »
+
+  Le groupe des 18 commandes fait la preuve : même travail, même sous-traitant, mais pas d'attente.
+
+  Ajoutez les pistes écartées, chacune en une ligne : « Panne de presse : écartée. Deux arrêts en six mois,
+  aucun la semaine d'un retard. »
+  ## Exemple chiffré : la conséquence
+  La conséquence traduit la cause en argent, en clients ou en risque. Séparez ce qui est **calculé** de ce qui
+  est **déclaré**.
+  - Pénalités : 72 commandes × 25 000 FCFA = 1 800 000 FCFA sur le semestre. Calculé.
+  - Deux clients partis, environ 6 500 000 FCFA de commandes par an. Déclaré par le service commercial, non
+    vérifié.
+  Comparez ensuite avec le coût du remède. Un second passage du sous-traitant coûte 40 000 FCFA par semaine,
+  donc 40 000 × 26 = 1 040 000 FCFA par semestre. Le gain possible est au plus de 1 800 000 − 1 040 000 = 760
+  000 FCFA, sans compter les clients gardés.
+
+  Le mot « au plus » est important. Rien ne garantit que toutes les pénalités disparaîtront.
+  ## Écrire la recommandation
+  Une recommandation se lit comme une ligne de plan d'action :
+
+  « **Obtenir un second passage hebdomadaire du sous-traitant de vernis.** Responsable : responsable de
+  production. Échéance : 15 septembre 2026. Coût : 1 040 000 FCFA par semestre. Indicateur de réussite : moins
+  de 15 % de retards sur les travaux vernis au 4e trimestre. Décision attendue : accord du directeur sur le
+  budget. »
+
+  Six éléments : l'action, le responsable, l'échéance, le coût, l'indicateur, la décision attendue. S'il en
+  manque un, ce n'est encore qu'un souhait. Nommez une **fonction**, pas une personne : le rapport survivra
+  aux changements de poste.
+  ## Rédiger dans Odoo, pas à pas
+  1. Ouvrez l'application *Connaissances* (Enterprise) et créez un article dans l'*Espace de travail* s'il est
+     destiné aux collègues.
+  2. Donnez un titre daté : « Rapport d'analyse : retards de livraison, 1er semestre 2026 ».
+  3. Écrivez les titres de section d'abord, puis remplissez-les.
+  4. Depuis un tableau croisé, le menu des actions propose *Insérer vue dans article* : l'analyse reste
+     vivante dans le texte.
+  5. Écrivez tout de même en clair les chiffres du rapport. Une vue vivante change avec les données, un
+     rapport garde ses valeurs à la date d'arrêté.
+  6. Utilisez *Partager* pour choisir qui peut lire ou modifier.
+  ## La grille pour vous relire
+  Lisez votre texte avec ces huit questions :
+  - La question de départ est-elle écrite ?
+  - Chaque chiffre a-t-il une source, une période et une unité ?
+  - Les totaux et pourcentages ont-ils été recalculés ?
+  - La cause est-elle prouvée, ou seulement probable ?
+  - Les pistes écartées sont-elles citées ?
+  - La conséquence est-elle chiffrée ?
+  - Chaque recommandation a-t-elle un responsable et une date ?
+  - Un lecteur absent aux réunions comprendrait-il le résumé seul ?
+  ## À vous de jouer
+  Réécrivez cette phrase : « Beaucoup de clients se plaignent car le service après-vente est débordé, il
+  faudrait recruter. » Vous savez que 45 demandes sur 150 ont attendu plus de trois jours en mai, et que 36
+  d'entre elles attendaient une pièce.
+
+  La correction : « En mai 2026, 45 demandes sur 150 ont attendu plus de trois jours, soit 30 %. Dans 36 cas
+  sur 45, soit 80 %, une pièce manquait. Recommandation : créer un stock minimum des pièces les plus
+  demandées. Responsable : responsable du service après-vente. Échéance : 15 juillet. » Le recrutement
+  n'aurait pas réglé l'attente d'une pièce.
+  ## Bonne pratique : écrire le résumé en dernier, le placer en premier
+  Quatre phrases : constat, cause, conséquence, recommandation. Lisez-les à un collègue qui ne connaît pas le
+  dossier. S'il peut dire ce qu'il faut décider, le rapport est prêt. La raison : le résumé est parfois la
+  seule partie lue avant la réunion.
+  ## Erreur à éviter : une recommandation qui ne suit pas la cause
+  La cause est l'attente avant le vernis, et le rapport conseille une nouvelle presse. Symptôme : le lecteur a
+  l'impression que la conclusion était prête d'avance. Correctif : reliez chaque recommandation à une cause
+  numérotée. Celle qui n'a pas de cause sort du rapport.
+  ## Au client : comment lui expliquer
+  « Le résumé tient en quatre phrases : ce que nous avons mesuré, pourquoi cela arrive, ce que cela vous coûte
+  et ce que je vous propose de décider. La suite sert à vérifier. Vous pouvez contester chaque chiffre : la
+  source est écrite à côté. »
+  ## À retenir
+  - Constat, cause, conséquence, recommandation : quatre étages distincts.
+  - Un constat porte une mesure, une période, une référence et une source.
+  - La cause est accompagnée de sa preuve et des pistes écartées.
+  - La conséquence sépare le calculé du déclaré.
+  - Une recommandation a un responsable, une date, un coût et un indicateur.
+  - Les limites et les corrections de données sont écrites, pas cachées.
+questions:
+  - id: q1
+    enonce: "Quelle phrase est un constat ?"
+    choix:
+      - "Le service est désorganisé"
+      - "96 commandes sur 400 ont été livrées après la date promise au 1er semestre 2026"
+      - "Il faut changer de sous-traitant"
+      - "Les retards viennent sûrement du vernis"
+    reponse: 1
+    explication: "Un constat est mesuré, daté et vérifiable. Les autres phrases sont une opinion, une recommandation et une hypothèse."
+  - id: q2
+    enonce: "80 % de retards avec vernis, 7,7 % sans. Qu'est-ce qui prouve que l'attente du passage est la cause ?"
+    choix:
+      - "Le sous-traitant est lointain"
+      - "Le vernis est un travail délicat"
+      - "Le directeur en est convaincu"
+      - "Les commandes vernies prêtes la veille du passage sont toutes à l'heure"
+    reponse: 3
+    explication: "Même travail et même sous-traitant, mais sans attente : le retard disparaît. C'est le groupe témoin."
+  - id: q3
+    enonce: "Que manque-t-il à « Il conviendrait d'optimiser la sous-traitance » ?"
+    choix:
+      - "L'action précise, le responsable, l'échéance, le coût et l'indicateur"
+      - "Un synonyme plus élégant"
+      - "Le nom du logiciel"
+      - "Rien, c'est une recommandation complète"
+    reponse: 0
+    explication: "Sans ces éléments, personne ne peut décider ni vérifier le résultat."
+  - id: q4
+    enonce: "Vous avez corrigé un coût à zéro pendant l'analyse. Que faites-vous dans le rapport ?"
+    choix:
+      - "Vous n'en parlez pas, pour ne pas inquiéter"
+      - "Vous remettez l'ancienne valeur"
+      - "Vous l'écrivez dans « Données et limites », avec la date et l'accord obtenu"
+      - "Vous l'ajoutez aux recommandations"
+    reponse: 2
+    explication: "Un lecteur qui refait le calcul doit retrouver votre chiffre et comprendre pourquoi il a changé."
+  - id: q5
+    enonce: "Le service commercial affirme que deux clients sont partis à cause des retards. Comment l'écrivez-vous ?"
+    choix:
+      - "Comme un fait calculé, ajouté aux pénalités"
+      - "Comme une information déclarée, non vérifiée, séparée du calcul"
+      - "Vous ne l'écrivez pas du tout"
+      - "Comme la cause principale"
+    reponse: 1
+    explication: "Mélanger le calculé et le déclaré fragilise les deux. La séparation laisse le lecteur juger."

@@ -1,0 +1,182 @@
+id: achats-14
+module: achats
+niveau: avance
+cible: Exp
+ordre: 14
+titre: "Échanges électroniques avec un fournisseur"
+duree_minutes: 35
+xp: 50
+lab: achats-deb-1
+contenu: |
+  ## Le besoin : arrêter de ressaisir
+  Pièces Auto Koumassi Nord envoie 60 commandes par semaine à son grossiste. Chaque commande part en PDF. En
+  face, une employée la retape dans son logiciel. Puis le grossiste envoie sa facture en PDF, et c'est la
+  comptable de Koumassi qui la retape. Deux ressaisies, deux occasions de se tromper de référence.
+
+  On demande alors à l'expert « une connexion avec le fournisseur ». Le mot recouvre des choses très
+  différentes : un fichier joint, un import, un échange automatique entre deux serveurs. Le bon choix dépend
+  moins de la technique que du volume, de l'équipement du fournisseur et de sa volonté de changer.
+
+  ## L'échelle des solutions
+  Proposez toujours la marche la plus basse qui règle le problème.
+  1. **Le PDF lisible par une machine** : rien à développer, si les deux côtés savent le lire.
+  2. **Le portail** : le fournisseur consulte la commande en ligne, accuse réception et met ses dates à jour.
+  3. **L'import de fichiers** : un tableur ou un XML, chargé par une personne.
+  4. **L'adresse e-mail du journal d'achats** : les factures reçues deviennent des brouillons.
+  5. **Les opérations intersociétés** (Enterprise) : seulement si les deux entreprises sont dans la même base.
+  6. **L'API** : un programme échange entre les deux systèmes.
+  Chaque marche coûte plus cher à entretenir que la précédente. Un connecteur n'est jamais terminé : il se
+  surveille.
+
+  ## Ce qu'Odoo met déjà dans le PDF
+  Quand on imprime **une** commande d'achat, Odoo joint au PDF un fichier XML au format **UBL**, dans le
+  profil BIS 3 défini par le réseau Peppol. UBL est un langage normalisé pour les documents commerciaux :
+  numéro de commande, parties, lignes, quantités, prix, taxes.
+
+  Si le fournisseur utilise Odoo, il charge ce fichier dans son application Ventes et obtient un devis
+  prérempli. Avec un autre logiciel, son éditeur doit dire s'il lit ce format.
+
+  Le réseau **Peppol** lui-même, qui transporte ces documents, est proposé dans Odoo pour une liste de pays où
+  la Côte d'Ivoire ne figure pas dans la version étudiée. Le format est donc utilisable entre deux partenaires
+  ; le réseau, non. Les obligations locales de facturation électronique sont à valider avec
+  l'expert-comptable.
+
+  ## Le vrai sujet : reconnaître le produit
+  Un échange réussit ou échoue sur une question : comment l'autre sait-il de quel article on parle ? Sur la
+  fiche produit, dans le tarif du fournisseur, renseignez le **Code du produit du fournisseur** et son nom
+  chez lui. Odoo place ce code dans le fichier.
+
+  Nous avons testé les deux cas en important le fichier côté vendeur.
+  - **Code inconnu du vendeur** : le devis est créé, la ligne garde le texte et la quantité, mais sans
+    produit. Une activité signale que des informations n'ont pas pu être importées.
+  - **Code connu** : la ligne est reliée au bon article, sans activité. Le prix affiché était alors celui du
+    **catalogue du vendeur**, pas celui de la commande.
+  Ce second point est une bonne nouvelle et un risque. Le vendeur garde la main sur ses prix ; mais un écart
+  doit être comparé et discuté, sinon il réapparaîtra sur la facture.
+
+  ## La facture dans l'autre sens
+  Le fournisseur envoie sa facture au format UBL. On la charge depuis la liste des factures fournisseurs, ou
+  on la reçoit sur l'adresse e-mail du journal d'achats.
+
+  Dans notre essai, la facture citait le numéro de la commande. Odoo a retrouvé le fournisseur, créé la
+  facture **en brouillon** et relié sa ligne à celle de la commande, qui est passée en quantité facturée. Il
+  restait à une personne à contrôler et à confirmer.
+
+  La condition est là : le fournisseur doit **citer notre numéro de commande**. C'est la première clause à
+  écrire dans l'accord d'échange, avant tout détail technique.
+
+  ## L'API : le contrat avant le code
+  Odoo 19 expose ses modèles par une API en JSON, à une adresse qui commence par `/json/2/`, suivie du nom du
+  modèle et de la méthode, avec une clé d'API dans l'en-tête d'autorisation. Avant d'écrire une ligne de code,
+  faites valider un document de deux pages.
+  - **Le déclencheur** : à la confirmation, toutes les heures, ou à la demande ?
+  - **La clé d'échange** : le numéro de commande, unique et jamais réutilisé.
+  - **Les correspondances** : articles, unités, taxes, adresses.
+  - **Les réponses** : reçu, accepté, refusé, livré en partie.
+  - **Les erreurs** : qui est prévenu, qui relance, combien de fois ?
+  - **L'arrêt** : que fait-on, à la main, si l'échange tombe un lundi matin ?
+  Créez un utilisateur réservé à l'échange, avec les droits strictement nécessaires. Pour un utilisateur
+  ordinaire, une clé d'API a toujours une date d'expiration : inscrivez le renouvellement dans un calendrier,
+  sinon tout s'arrêtera un jour sans prévenir.
+
+  ## Le piège du doublon
+  Un réseau coupe, le programme n'a pas reçu de réponse, il renvoie. La commande est-elle créée deux fois ?
+  Dans notre essai, le même fichier chargé deux fois a créé **deux devis**, avec la même **Référence client**.
+  Odoo ne bloque pas.
+
+  La protection se construit : avant de créer, le programme cherche le numéro d'échange. S'il existe, il
+  renvoie le document trouvé. Cette propriété s'appelle l'**idempotence** : répéter la demande ne change pas
+  le résultat. Testez-la vraiment, en envoyant deux fois le même message, puis deux fois en même temps.
+
+  ## Exemple chiffré : faut-il un connecteur ?
+  60 commandes par semaine, 12 lignes chacune, 40 secondes de saisie par ligne : 60 × 12 × 40 = 28 800
+  secondes, soit 8 heures par semaine chez le grossiste. À 2 000 FCFA l'heure, sur 48 semaines : 768 000 FCFA
+  par an.
+
+  Un connecteur sur mesure est chiffré à 3 000 000 FCFA, plus 600 000 FCFA d'entretien par an. Le gain net
+  serait de 168 000 FCFA par an : près de 18 ans pour l'amortir. Et l'économie est faite chez le grossiste,
+  pas chez celui qui paie.
+
+  Le fichier joint au PDF, avec des codes articles bien tenus, ramène la saisie à un contrôle d'une minute par
+  commande : une heure par semaine au lieu de huit. Le gain est de 7 heures, sans développement. À dix fois
+  plus de volume, la conclusion s'inverserait.
+
+  ## À vous de jouer
+  Un distributeur veut envoyer ses commandes à trois fournisseurs. Le premier utilise Odoo, avec 40 commandes
+  par semaine. Le deuxième travaille sur papier, avec 3 commandes. Le troisième a un logiciel industriel doté
+  d'une API, avec 900 commandes. Que proposez-vous pour chacun ?
+
+  La correction : pour le premier, le fichier UBL et un travail sur les codes articles. Pour le deuxième, rien
+  de plus que le PDF et le portail : trois commandes ne paient aucun projet. Pour le troisième, une étude
+  d'API, avec un contrat d'échange écrit et une phase où les deux circuits tournent en parallèle. Une seule
+  technique imposée aux trois serait une erreur.
+
+  ## Bonne pratique : un pilote et une marche arrière
+  Commencez avec un fournisseur, vingt articles et deux semaines. Comparez chaque jour les commandes envoyées
+  et les documents créés : le nombre, puis les totaux. Gardez le circuit manuel prêt. N'élargissez que lorsque
+  la comparaison est restée exacte plusieurs jours de suite.
+
+  ## Erreur à éviter : automatiser des données sales
+  Si 15 % des codes articles sont faux, un humain les corrige sans même y penser. Un programme, lui, commande
+  le mauvais filtre, soixante fois par semaine. Nettoyez les codes, les unités et les conditionnements
+  **avant** l'échange. C'est souvent la plus grosse part du projet, et elle revient au client.
+
+  ## Au client : comment lui expliquer
+  « Relier deux logiciels, c'est d'abord se mettre d'accord sur les mots : vos codes, leurs codes, vos unités,
+  leurs unités. Une fois cet accord écrit, la technique est la partie simple. Et tant que le volume reste
+  modeste, un bon fichier joint fait déjà l'essentiel. »
+
+  ## À retenir
+  - Choisissez la marche la plus basse qui règle le problème : PDF avec XML, portail, import, puis API.
+  - Le PDF d'une commande contient déjà un fichier UBL ; le réseau Peppol n'est pas proposé pour la Côte
+    d'Ivoire.
+  - Le code du produit chez le fournisseur décide de la réussite de l'échange.
+  - La facture qui cite notre commande peut s'y relier ; elle arrive en brouillon et se contrôle.
+  - Le même fichier importé deux fois crée deux documents : l'idempotence se construit.
+  - Clé d'API qui expire, utilisateur dédié, plan de secours : à prévoir dès le contrat.
+questions:
+  - id: q1
+    enonce: "Le fichier d'une commande est importé chez un vendeur sous Odoo. La ligne arrive sans produit et une activité est créée. Que corrigez-vous en premier ?"
+    choix:
+      - "La clé d'API du vendeur"
+      - "La devise de la commande"
+      - "Le code du produit chez ce fournisseur, dans le tarif de la fiche produit"
+      - "Le format du PDF"
+    reponse: 2
+    explication: "L'article n'a pas été reconnu : le code transmis doit exister chez le vendeur."
+  - id: q2
+    enonce: "Un programme renvoie une commande après une coupure réseau. Comment éviter le doublon ?"
+    choix:
+      - "Attendre une heure avant de renvoyer"
+      - "Chercher le numéro d'échange avant de créer, et renvoyer le document existant"
+      - "Compter sur Odoo, qui refuse deux références identiques"
+      - "Supprimer les doublons chaque soir"
+    reponse: 1
+    explication: "Odoo accepte deux documents portant la même référence ; l'idempotence est à la charge du programme."
+  - id: q3
+    enonce: "Un client ivoirien demande d'activer Peppol pour ses achats locaux. Que répondez-vous ?"
+    choix:
+      - "Le format des fichiers est utilisable, mais le réseau n'est pas proposé pour la Côte d'Ivoire dans la version étudiée"
+      - "C'est automatique dès l'installation de la comptabilité"
+      - "Il suffit de changer la devise en euro"
+      - "Peppol est réservé aux ventes en magasin"
+    reponse: 0
+    explication: "Le format UBL et le réseau de transport sont deux choses différentes."
+  - id: q4
+    enonce: "Un échange coûterait 2 500 000 FCFA, plus 400 000 par an, pour un gain annuel de 500 000 FCFA. Quelle est votre analyse ?"
+    choix:
+      - "Rentable en cinq ans"
+      - "Rentable dès la première année"
+      - "Impossible à évaluer"
+      - "Peu rentable : le gain net est de 100 000 FCFA par an, soit 25 ans"
+    reponse: 3
+    explication: "500 000 − 400 000 = 100 000 par an, et 2 500 000 ÷ 100 000 = 25 ans."
+  - id: q5
+    enonce: "Quelle clause permet le mieux de relier la facture électronique du fournisseur à notre commande ?"
+    choix:
+      - "Envoyer la facture avant midi"
+      - "Utiliser une police lisible"
+      - "Citer notre numéro de commande dans la facture"
+      - "Joindre une photo du bon de livraison"
+    reponse: 2
+    explication: "Dans notre essai, c'est ce numéro qui a permis à Odoo de relier la facture à la commande."

@@ -1,6 +1,7 @@
 id: employes-03
 module: employes
 niveau: debutant
+cible: Jr
 ordre: 3
 titre: Départ d'un employé et suivi de l'effectif
 duree_minutes: 12

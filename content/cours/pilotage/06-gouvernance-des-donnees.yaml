@@ -1,0 +1,177 @@
+id: pilotage-06
+module: pilotage
+niveau: avance
+cible: RSI
+ordre: 6
+titre: "Gouvernance : propriétaires des données, règles de saisie, confidentialité"
+duree_minutes: 35
+xp: 50
+lab: pilotage-ava-1
+contenu: |
+  ## Le besoin : à qui appartient cette fiche ?
+  Le Groupe scolaire Les Jeunes Pousses compte 1 400 élèves sur trois sites. Le téléphone d'un parent change.
+  Le secrétariat le corrige. La comptabilité, qui a sa propre liste, garde l'ancien. Un soir, un enfant est
+  malade, et l'école appelle un numéro qui ne répond plus.
+
+  Le même mois, une feuille avec les noms, les adresses et les impayés de 200 familles circule sur un groupe
+  de messagerie.
+
+  Ces deux incidents ont la même origine : personne n'est chargé des données. La gouvernance répond à quatre
+  questions simples. Qui décide ? Comment saisit-on ? Qui voit quoi ? Combien de temps garde-t-on ?
+  ## Le mécanisme : trois rôles par famille de données
+  Découpez d'abord les données en familles : élèves et parents, factures, salariés, articles, fournisseurs.
+  Pour chacune, nommez :
+  - **un propriétaire** : un responsable métier. Il décide des règles et répond de la qualité ;
+  - **des personnes qui saisissent** : elles appliquent les règles et signalent les cas étranges ;
+  - **un garant technique** : souvent vous. Il règle les droits, les contrôles, les sauvegardes.
+  Le propriétaire n'est presque jamais l'informaticien. Vous savez **comment** bloquer une fiche incomplète.
+  La responsable de scolarité sait **si** l'on peut inscrire un élève sans second numéro.
+  ## Écrire une règle de saisie qui sera suivie
+  Une bonne règle tient en une phrase, avec sa raison. Extraits de la politique de l'école :
+
+  « Téléphone d'un parent : format +225 suivi de dix chiffres. Deux numéros par élève, dont un joignable en
+  journée. Raison : urgence médicale. »
+
+  « Avant de créer un parent, on le cherche par téléphone. Raison : les frères et sœurs partagent la même
+  fiche. »
+
+  Prévoyez l'exception : « Sans second numéro, l'inscription est acceptée, avec une activité à la responsable
+  sous 7 jours. » Une règle sans exception est contournée dès le premier cas réel, souvent avec un faux
+  numéro.
+
+  Ensuite, choisissez le moyen le plus léger qui suffit : une explication, un champ obligatoire, une liste
+  fermée, un contrôle, un droit.
+  ## Exemple chiffré : la qualité suivie par son propriétaire
+  Au 1er septembre 2026, sur 1 400 élèves :
+  - fiches avec deux numéros : 1 022, soit 73 % ;
+  - fiches avec un seul numéro : 322, soit 23 % ;
+  - fiches sans numéro : 56, soit 4 %.
+  Contrôle : 1 022 + 322 + 56 = 1 400. La responsable fixe un objectif : aucun élève sans numéro au 30
+  septembre, et 95 % de fiches à deux numéros au 31 décembre. Cela fait 1 330 fiches, donc 308 à compléter.
+  Sur 14 semaines, 22 appels par semaine suffisent.
+
+  Ce chiffre a une définition, une source, une date et un responsable. C'est donc un indicateur, relu chaque
+  mois.
+  ## Qui voit quoi : partir du besoin
+  Écrivez la liste des rôles, puis ce dont chacun a **besoin** pour travailler. L'enseignant a besoin du nom
+  des élèves et du numéro d'urgence. Il n'a pas besoin des impayés. La comptable a besoin des impayés, pas des
+  informations de santé.
+
+  Trois habitudes à installer :
+  - un compte par personne, jamais de compte partagé ;
+  - un accès retiré le jour du départ ;
+  - une revue des droits deux fois par an, avec les propriétaires.
+  L'export mérite une règle à part. Un fichier exporté sort de tous les contrôles d'Odoo. Précisez qui peut
+  exporter, pour quoi, et quand le fichier est supprimé.
+  ## Protéger un document dans Connaissances
+  Un article de *Connaissances* (Enterprise) placé dans l'espace de travail est souvent ouvert à tous les
+  salariés. Pour une liste sensible :
+  1. Ouvrez l'article et cliquez sur **Partager**.
+  2. **Invitez** d'abord les personnes désignées : *Peut modifier* pour le propriétaire, *Peut lire* pour les
+     autres.
+  3. Réglez **Accès général** sur *Membres uniquement*.
+  4. Vérifiez avec le compte d'une personne non désignée : l'article ne doit plus apparaître.
+  Un article doit garder au moins un membre qui peut le modifier. Sachez aussi qu'un administrateur d'Odoo
+  garde techniquement accès à tout. Dites-le à la direction : limiter le nombre d'administrateurs fait partie
+  de la confidentialité.
+
+  Avant tout, demandez-vous si la liste doit exister. Une donnée qu'on ne copie pas ne fuit pas.
+  ## La loi ivoirienne : ce qu'un responsable doit savoir
+  En Côte d'Ivoire, la loi n° 2013-450 du 19 juin 2013 porte sur la protection des données à caractère
+  personnel. Elle confie le rôle d'autorité de protection à l'**ARTCI**, l'autorité de régulation des
+  télécommunications. Pour un projet Odoo, retenez les questions qu'elle oblige à poser :
+  - **Formalités** : le traitement doit-il être déclaré à l'ARTCI, ou autorisé avant de commencer ? La loi
+    prévoit l'autorisation préalable pour certaines données, dont les données médicales et biométriques et les
+    numéros d'identification.
+  - **Finalité** : pourquoi collecte-t-on cette donnée, et seulement elle ?
+  - **Durée** : quand l'efface-t-on ?
+  - **Information** : la personne sait-elle ce qu'on garde, et comment demander une correction ?
+  - **Sous-traitant** : l'hébergeur et l'intégrateur donnent-ils des garanties écrites ?
+  - **Pays tiers** : où sont les serveurs ? Un transfert hors du pays peut demander une autorisation.
+  Ce chapitre ne remplace pas un conseil. Les textes d'application et les pratiques évoluent. Chaque réponse
+  est **à valider avec un juriste** ou auprès de l'ARTCI, et dans un autre pays, avec la loi de ce pays.
+  ## Répondre à une personne et écrire la politique
+  Un parent demande : « Que savez-vous sur moi ? » Prévoyez la réponse avant la demande : qui la reçoit, qui
+  vérifie l'identité, qui répond.
+
+  Dans Odoo, l'action **Privacy Lookup**, réservée aux administrateurs et disponible depuis une fiche contact,
+  recherche les enregistrements liés à un nom et à une adresse e-mail. Elle aide à ne rien oublier. Elle ne
+  décide pas : une facture, par exemple, peut devoir être conservée. La durée est à valider avec le juriste et
+  l'expert-comptable.
+
+  Rassemblez tout dans un document court : familles et propriétaires, règles de saisie, accès, durées de
+  conservation, conduite en cas de fuite, date de révision. Faites-la signer par la direction, puis
+  présentez-la en vingt minutes à chaque service, avec ses propres exemples.
+  ## À vous de jouer
+  Dans une école, l'infirmière veut noter les allergies dans le champ *Notes* de la fiche élève, visible par
+  tous. Que proposez-vous ?
+
+  La correction : le besoin est réel, car une allergie peut être grave. Mais c'est une donnée de santé. Vous
+  proposez un emplacement à accès limité, l'infirmière comme propriétaire, une consigne d'urgence sans détail
+  médical pour les enseignants, et une question au juriste **avant** la première saisie.
+
+  Relisez votre politique avec cette grille : un propriétaire nommé par famille ? une raison par règle ? une
+  exception prévue ? une durée ? les points juridiques marqués comme à valider ?
+  ## Bonne pratique : collecter moins
+  Pour chaque champ d'un formulaire, demandez : « Quelle décision prend-on avec ? » Si personne ne répond,
+  retirez-le. Moins de champs, c'est une saisie plus rapide, des fiches plus complètes et moins à protéger.
+  ## Erreur à éviter : nommer l'informatique propriétaire de tout
+  Symptôme : chaque doublon devient un ticket pour vous, et les services continuent de mal saisir. Correctif :
+  le responsable métier est propriétaire et son indicateur de qualité est présenté au comité, par lui.
+  ## Au client : comment lui expliquer
+  « Vos données ont besoin d'un responsable, comme votre caisse. Il fixe les règles, et nous les réglons dans
+  Odoo. Chacun ne voit que ce qui sert à son travail. Pour la loi, je vous prépare les questions, et votre
+  juriste y répond. »
+  ## À retenir
+  - Chaque famille de données a un propriétaire métier, nommé.
+  - Une règle de saisie tient en une phrase, avec sa raison et son exception.
+  - On ouvre un accès selon le besoin du travail, et on le retire au départ.
+  - Un export sort des contrôles d'Odoo : il lui faut une règle.
+  - En Côte d'Ivoire : loi n° 2013-450 et ARTCI ; chaque point est à valider avec un juriste.
+  - La donnée la mieux protégée est celle qu'on ne collecte pas.
+questions:
+  - id: q1
+    enonce: "Qui doit être propriétaire des données des élèves ?"
+    choix:
+      - "L'administrateur d'Odoo, qui a tous les droits"
+      - "La stagiaire qui saisit les fiches"
+      - "La responsable de scolarité"
+      - "L'hébergeur"
+    reponse: 2
+    explication: "Le propriétaire décide des règles et répond de la qualité. C'est un responsable métier."
+  - id: q2
+    enonce: "Une règle impose deux numéros de téléphone. Des fiches portent « 00 00 00 00 00 ». Que manque-t-il à la règle ?"
+    choix:
+      - "Une exception prévue, avec un suivi"
+      - "Un message d'erreur plus grand"
+      - "Un troisième numéro"
+      - "Une sanction"
+    reponse: 0
+    explication: "Sans issue pour le cas réel, l'utilisateur invente une valeur. Mieux vaut accepter et suivre l'exception."
+  - id: q3
+    enonce: "Une liste sensible est dans un article de Connaissances ouvert à tous. Que faites-vous ?"
+    choix:
+      - "Vous changez son titre pour qu'on ne la trouve pas"
+      - "Vous verrouillez le contenu"
+      - "Vous demandez aux salariés de ne pas l'ouvrir"
+      - "Vous invitez les personnes désignées, puis passez l'accès général à Membres uniquement"
+    reponse: 3
+    explication: "Verrouiller empêche de modifier, pas de lire. Seule la limitation des accès protège la liste."
+  - id: q4
+    enonce: "Une clinique veut enregistrer des données de santé dans Odoo, en Côte d'Ivoire. Quelle est votre réponse ?"
+    choix:
+      - "« Aucun problème, la base a un mot de passe »"
+      - "« Avant toute saisie, votre juriste vérifie les formalités auprès de l'ARTCI »"
+      - "« C'est interdit dans tous les cas »"
+      - "« On commence, et on régularise l'an prochain »"
+    reponse: 1
+    explication: "La loi prévoit une autorisation préalable pour certaines données, dont les données médicales. Le point se valide avant de commencer."
+  - id: q5
+    enonce: "1 022 fiches sur 1 400 sont complètes. L'objectif est de 95 %. Combien de fiches reste-t-il à compléter ?"
+    choix:
+      - "378"
+      - "70"
+      - "308"
+      - "1 330"
+    reponse: 2
+    explication: "95 % de 1 400 font 1 330 fiches ; 1 330 - 1 022 = 308."

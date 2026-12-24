@@ -1,0 +1,166 @@
+id: transit-06
+module: transit
+niveau: debutant
+cible: Jr
+ordre: 6
+titre: "Commander à l'import : devise, incoterm, délai et cartons"
+duree_minutes: 25
+xp: 40
+lab: transit-deb-2
+contenu: |
+  ## Le besoin : une commande que l'on ne corrigera pas trois fois
+  Faïences du Bandama importe ses carreaux d'Europe. La dernière commande a été saisie comme un achat local :
+  prix en FCFA, livraison dans une semaine, quantité « 1 000 ». Le fournisseur a compris 1 000 cartons au lieu
+  de 1 000 m². Le commercial a promis la marchandise pour la fin du mois.
+
+  Une commande à l'import se prépare. La devise, l'unité, l'incoterm et le délai se règlent **une fois**, sur
+  le fournisseur et sur l'article. Ensuite, chaque commande se remplit presque seule. « Devises, taxes, droits
+  d'accès et synthèse de configuration », dans les Achats, explique comment activer l'euro. Nous partons d'une
+  base où il est actif.
+  ## Le mécanisme : d'où viennent les valeurs
+  Quand vous choisissez le fournisseur puis l'article, Odoo va chercher :
+  - **la devise**, sur la fiche du fournisseur ;
+  - **le prix et l'unité**, dans la liste de prix de ce fournisseur pour l'article ;
+  - **la date d'arrivée**, en ajoutant le **Délai** de cette même ligne à la date de la commande ;
+  - **la taxe**, selon l'article et la situation fiscale du fournisseur.
+  L'incoterm, lui, n'est proposé par personne : vous le saisissez à chaque commande.
+
+  Si la fiche du fournisseur n'a pas de devise, la commande s'ouvre en FCFA. Un tarif de 8 EUR devient alors 5
+  247,66 FCFA. Le montant paraît juste, mais le bon de commande n'est pas celui que le fournisseur attend.
+  ## Pas à pas : préparer le fournisseur
+  1. Sur sa fiche, renseignez le **pays**. Il oriente la situation fiscale.
+  2. Dans l'onglet **Ventes & Achats**, choisissez la **Devise du fournisseur** : EUR.
+  3. Ajoutez les **conditions de paiement** convenues. Un paiement partagé entre commande et embarquement est
+     courant ; il se traite comme dans « Acomptes versés aux fournisseurs et avoirs reçus ».
+  4. Notez dans l'historique l'incoterm habituel et le port de départ. Odoo n'a pas de champ pour cela sur le
+     fournisseur.
+  ## Pas à pas : préparer l'article
+  1. Contrôlez l'**unité de mesure** : ici, le m². C'est l'unité du stock.
+  2. Ajoutez le **conditionnement** *Carton 1,44 m²*, qui contient 1,44 fois l'unité. « Produits achetables et
+     tarifs fournisseurs » montre comment faire.
+  3. Dans l'onglet **Achats**, ajoutez la ligne du fournisseur : prix, devise EUR, unité, quantité minimale et
+     **Délai** en jours.
+  4. Complétez le **poids** et le **volume**, comme dans « Conteneurs, EVP, mètres cubes et kilos ».
+  Le **Délai** compte tout, de la commande à l'arrivée dans **votre dépôt**. Ne recopiez pas le délai de
+  fabrication annoncé par l'usine.
+  ## Le vrai délai d'une importation
+  Additionnez les étapes avec le client. Exemple pour Faïences du Bandama :
+  - Fabrication et préparation : 25 jours.
+  - Traversée : 28 jours.
+  - Port, douane et livraison : 7 jours.
+  **Total : 60 jours.** Une commande du 5 janvier 2027 est attendue le 6 mars.
+
+  Révisez ce chiffre tous les six mois avec les dates réelles. Un délai trop court fait promettre l'impossible
+  aux clients. Un délai trop long fait acheter trop tôt et immobilise la trésorerie.
+  ## Exemple chiffré : du besoin aux palettes entières
+  Le client a besoin de 1 000 m². Un carton contient 1,44 m², une palette 48 cartons. Le prix est de 7,50 EUR
+  le m².
+  1. Cartons nécessaires : 1 000 ÷ 1,44 = 694,4, donc 695.
+  2. Palettes : 695 ÷ 48 = 14,5, donc **15 palettes entières**.
+  3. Quantité à commander : 15 × 48 = **720 cartons**, soit 720 × 1,44 = **1 036,8 m²**.
+  4. Prix d'un carton : 7,50 × 1,44 = 10,80 EUR.
+  5. Montant : 720 × 10,80 = **7 776 EUR**, soit 7 776 × 655,957 = **5 100 722 FCFA**.
+  Sur la ligne de commande, saisissez 720 et l'unité *Carton*. À la réception, le stock augmente bien de 1
+  036,8 m². L'arrondi aux palettes ajoute 36,8 m². Demandez l'accord du client : ce n'est pas à vous de
+  décider.
+  ## Pas à pas : saisir et contrôler la commande
+  1. Créez la demande de prix et choisissez le fournisseur. **La devise doit afficher EUR.**
+  2. Ajoutez les lignes. Relisez l'unité, puis le prix.
+  3. Dans **Référence fournisseur**, écrivez le numéro de son offre ou de sa facture pro forma.
+  4. Onglet **Autres informations** : **Incoterm** et **Lieu Incoterm**.
+  5. Contrôlez l'**Arrivée prévue**.
+  6. Envoyez, faites confirmer par écrit, puis cliquez sur **Confirmer la commande**.
+  Odoo crée la réception. Elle reste en attente jusqu'à l'arrivée au dépôt, même si le navire est déjà parti.
+  ## Après la commande : retards et taux de change
+  Une date d'arrivée n'est pas gravée. À chaque nouvelle, modifiez l'**Arrivée prévue** sur la commande. La
+  **Date limite** de la réception suit.
+
+  Attention, sa **date planifiée** ne bouge pas toute seule. Ouvrez la réception et corrigez-la aussi, sinon
+  le magasin prépare ses équipes pour l'ancien jour.
+
+  Si le fournisseur expédie en deux conteneurs qui n'arrivent pas ensemble, gardez une seule commande. Recevez
+  le premier, et créez un **reliquat** pour le second. « Réceptions, reliquats et contrôle de facturation »
+  détaille ce geste.
+
+  **Et le taux ?** La commande reste en euros. Pour le stock et la comptabilité, Odoo convertit en FCFA. À la
+  réception, il prend le taux du jour ; quand la facture arrive, la valeur du stock s'aligne sur le taux de la
+  facture.
+
+  Avec l'euro, la parité est fixe : rien ne bouge. Avec le dollar, le coût peut changer entre les deux. Un
+  essai le montre : 100 articles à 10 USD, reçus au taux de 620, valent 620 000 FCFA. La facture, datée d'un
+  jour où le taux était de 600, les ramène à 600 000 FCFA. « Multi-devises et écarts de change » traite la
+  suite, avec le paiement.
+  ## À vous de jouer
+  Faïences du Bandama veut 500 m² d'un carreau vendu en cartons de 1,20 m², 40 cartons par palette, à 9 EUR le
+  m². Elle ne prend que des palettes entières. Combien commandez-vous, et pour quel montant ?
+
+  La correction : 500 ÷ 1,20 = 416,7, donc 417 cartons. 417 ÷ 40 = 10,4, donc **11 palettes, 440 cartons, 528
+  m²**. Le carton vaut 9 × 1,20 = 10,80 EUR, le total 440 × 10,80 = **4 752 EUR**. Contrôle : 528 × 9 = 4 752.
+  Les deux calculs concordent.
+  ## Bonne pratique : écrire la quantité dans les deux unités
+  Sur la description de la ligne, ajoutez : « 720 cartons = 15 palettes = 1 036,8 m² ». Le fournisseur, le
+  magasinier et le transitaire lisent chacun leur unité. Une erreur se voit avant le départ, pas à l'ouverture
+  du conteneur.
+  ## Erreur à éviter : recevoir la marchandise quand le navire arrive
+  Le navire accoste, quelqu'un valide la réception « pour avancer ». Le stock augmente, les vendeurs vendent,
+  et le conteneur reste dix jours en douane. **Correctif** : on valide la réception quand la marchandise est
+  **comptée dans le dépôt**. Pour informer les vendeurs plus tôt, la date d'arrivée prévue suffit. La
+  comptabilisation d'une marchandise en route est à voir avec l'expert-comptable.
+  ## Au client : comment lui expliquer
+  « Nous réglons une fois votre fournisseur : sa devise, son délai complet et ses cartons. Ensuite, chaque
+  commande sort dans la bonne monnaie et dans la bonne unité, avec le port de départ écrit noir sur blanc. Vos
+  vendeurs verront une date d'arrivée réaliste. Et le stock n'augmentera que le jour où vous aurez compté la
+  marchandise. »
+  ## À retenir
+  - La devise vient du fournisseur ; le prix, l'unité et le délai viennent de sa ligne de prix.
+  - Le délai va de la commande au dépôt : fabrication, traversée, port et douane.
+  - On arrondit aux cartons, puis aux palettes, avec l'accord du client.
+  - L'incoterm et son lieu se saisissent à chaque commande.
+  - Un retard se reporte sur la commande **et** sur la réception.
+  - On reçoit quand c'est compté dans le dépôt, pas quand le navire arrive.
+questions:
+  - id: q1
+    enonce: "Une demande de prix pour un fournisseur européen s'ouvre en FCFA. Que corrigez-vous pour que cela ne se reproduise plus ?"
+    choix:
+      - "L'unité de mesure de l'article"
+      - "Le journal des achats"
+      - "La devise du fournisseur, sur sa fiche"
+      - "L'incoterm par défaut"
+    reponse: 2
+    explication: "La devise de la commande vient de la fiche du fournisseur. Sans elle, Odoo prend celle de la société."
+  - id: q2
+    enonce: "L'usine annonce 20 jours de fabrication, la traversée dure 25 jours, le port et la livraison 10 jours. Quel délai saisissez-vous ?"
+    choix:
+      - "20 jours"
+      - "45 jours"
+      - "25 jours"
+      - "55 jours"
+    reponse: 3
+    explication: "Le délai sert à calculer l'arrivée au dépôt. On additionne toutes les étapes."
+  - id: q3
+    enonce: "Il faut 300 m², en cartons de 1,44 m² et palettes de 30 cartons entières. Combien de cartons commandez-vous ?"
+    choix:
+      - "209"
+      - "210"
+      - "300"
+      - "240"
+    reponse: 1
+    explication: "300 ÷ 1,44 = 208,3, donc 209 cartons ; 209 ÷ 30 = 6,97, donc 7 palettes, soit 210 cartons."
+  - id: q4
+    enonce: "Le navire a dix jours de retard. Vous avez changé l'arrivée prévue sur la commande. Que faites-vous encore ?"
+    choix:
+      - "Vous corrigez la date planifiée de la réception"
+      - "Vous annulez et refaites la commande"
+      - "Rien, tout suit automatiquement"
+      - "Vous validez la réception avec la nouvelle date"
+    reponse: 0
+    explication: "La date limite de la réception suit, mais pas sa date planifiée, que le magasin utilise pour s'organiser."
+  - id: q5
+    enonce: "Le navire accoste aujourd'hui. Le responsable veut valider la réception tout de suite. Que lui conseillez-vous ?"
+    choix:
+      - "D'accord, la marchandise est à Abidjan"
+      - "D'accord, mais seulement pour la moitié"
+      - "D'attendre que la marchandise soit comptée dans le dépôt"
+      - "De créer un ajustement d'inventaire à la place"
+    reponse: 2
+    explication: "Une réception validée trop tôt met en vente un stock que personne ne peut livrer."

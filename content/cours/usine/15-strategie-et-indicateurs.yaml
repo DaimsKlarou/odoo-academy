@@ -1,0 +1,169 @@
+id: usine-15
+module: usine
+niveau: avance
+cible: RSI
+ordre: 15
+titre: "Choisir sa stratégie de production et ses indicateurs"
+duree_minutes: 35
+xp: 50
+lab: usine-int-2
+contenu: |
+  ## Le besoin : la même question, posée par trois directeurs
+  Meubles Palissandre fabrique des tables, des lits et des agencements d'hôtel. Le directeur commercial veut
+  livrer en une semaine. Le directeur financier trouve qu'il y a trop d'argent dans le stock. Le chef
+  d'atelier demande des séries plus longues. Ils demandent au responsable du système d'information de « régler
+  Odoo ».
+
+  Aucun réglage ne répond à cette question. Il faut d'abord **choisir une stratégie par famille de produits**,
+  puis des indicateurs qui disent si le choix tient. Votre rôle est de poser les données, d'écrire la décision
+  et de la faire signer. Le paramétrage vient après.
+  ## Quatre stratégies, un seul critère de départ
+  - **Sur stock** : on fabrique avant la commande. Le client est livré tout de suite. Le risque est l'invendu.
+  - **Assemblage à la commande** : on stocke des éléments communs, on finit à la commande. Délai court, stock
+    limité.
+  - **À la commande** : rien ne démarre sans client. Peu de stock, délai complet.
+  - **Étude à la commande** : chaque affaire est un petit projet, avec plan et devis.
+  Le critère de départ est une comparaison : **le délai que le client accepte** contre **le délai pour acheter
+  et fabriquer**. Si le client attend 5 jours et qu'il en faut 20, il faut stocker quelque chose. La vraie
+  question devient : à quel niveau ?
+  ## Où placer le stock : le point de découplage
+  Le stock coûte moins cher et se vend plus sûrement quand il est placé avant la variété.
+
+  Une table existe en 4 tailles et 12 finitions : 48 articles à stocker si l'on vend sur stock. Les plateaux
+  bruts, eux, n'existent qu'en 4 tailles. En stockant les plateaux et en appliquant la finition à la commande,
+  on suit 4 articles au lieu de 48. Un plateau brut servira toujours ; une table vert olive, peut-être jamais.
+
+  Demandez à l'atelier : « À partir de quelle opération un produit ne peut-il plus servir qu'à un seul client
+  ? » Le stock se place juste avant.
+  ## Ce que chaque choix devient dans Odoo
+  - Sur stock : des **règles de réapprovisionnement** avec minimum et maximum, qui créent les ordres de
+    fabrication.
+  - À la commande : la route **Réapprovisionner sur commande (MTO)** avec la route *Fabriquer* sur l'article.
+  - Assemblage à la commande : la règle de stock sur le demi-produit, la route sur commande sur le produit
+    fini. Il faut donc une nomenclature à deux niveaux.
+  - Demande prévue plusieurs mois à l'avance : le **Programme directeur de production** (Enterprise).
+  - Étude à la commande : une nomenclature propre à l'affaire et, souvent, un projet.
+  Votre livrable n'est pas ce réglage. C'est la fiche qui dit, pour chaque famille, quelle stratégie, quel
+  délai promis, quel stock visé, et qui l'a décidé.
+  ## Exemple chiffré : ce que vaut une décision
+  Les tables sortent de l'atelier pour 365 000 000 FCFA par an, au coût de revient. Cela fait 1 000 000 FCFA
+  par jour. Le stock moyen couvre 45 jours : 45 000 000 FCFA immobilisés.
+
+  Avec l'assemblage à la commande, l'équipe vise 15 jours de plateaux et de quincaillerie : 15 000 000 FCFA.
+  Trésorerie libérée : **30 000 000 FCFA**, une seule fois.
+
+  Si l'entreprise estime à 20 % par an le coût de garder ce stock (financement, place, casse, invendus),
+  l'économie annuelle est de 30 000 000 × 20 % = **6 000 000 FCFA**. En face, il faut une cabine de finition
+  plus réactive et des délais tenus. Le taux de 20 % est une hypothèse : demandez le sien au directeur
+  financier.
+  ## Choisir ses indicateurs : cinq suffisent
+  Un indicateur sert à décider. Pour chacun, écrivez la définition, la source, le responsable et la décision
+  qu'il déclenche.
+  - **Taux de service** : commandes livrées complètes et à la date promise / commandes dues. Il juge la
+    stratégie.
+  - **Couverture de stock** : valeur du stock / consommation journalière au coût. Elle juge l'argent
+    immobilisé.
+  - **Taux de rendement synthétique** de la machine la plus chargée. Les autres machines comptent moins.
+  - **Taux de rebut** : valeur rejetée / valeur produite.
+  - **Écart de coût de revient** : réel contre prévu, par famille.
+  Au-delà, chaque chiffre de plus affaiblit les autres. Un tableau de vingt indicateurs ne se lit pas, il se
+  subit.
+  ## Attention aux définitions d'Odoo
+  Certains chiffres portent un nom connu, mais une autre définition. Signalez-les avant la première réunion :
+  - le **TRS** d'Odoo divise le temps productif par les temps enregistrés, sans compter les pièces mauvaises
+    ni les arrêts non déclarés ;
+  - le **Taux de rendement (%)** de l'analyse de la production compare le produit au demandé, pas à la matière
+    ;
+  - le coût de la fiche article ne varie pas quand la catégorie est en prix standard.
+  Le taux de service, tel que défini ici, demande souvent un rapport construit : la date promise au client et
+  la date de livraison réelle, commande par commande. Vérifiez que les dates promises sont vraiment saisies.
+  ## Des indicateurs qui se contredisent, et c'est normal
+  Pousser un seul indicateur abîme les autres. De longues séries améliorent le TRS et gonflent le stock. Un
+  stock très bas libère l'argent et fait chuter le service. C'est pourquoi on les suit **ensemble**, avec un
+  ordre de priorité.
+
+  Pour Meubles Palissandre, la direction a écrit : d'abord le service sur les tables, ensuite le stock,
+  ensuite le TRS de la scie à panneaux. Quand deux chiffres s'opposent, l'atelier sait lequel gagne, sans
+  appeler le directeur.
+  ## Rédiger la décision : une page par famille
+  1. La famille, son chiffre d'affaires et le nombre d'articles.
+  2. Le délai accepté par le client et le délai réel de l'atelier, mesurés sur trois mois.
+  3. La stratégie retenue et celle qui a été écartée, avec la raison.
+  4. Le stock visé et son montant en FCFA.
+  5. Les indicateurs, leur cible et leur responsable.
+  6. La date de révision.
+  Faites signer le commercial, la production et la finance. Un accord entre deux sur trois se défait au
+  premier retard.
+  ## À vous de jouer
+  Trois familles : des lits standard, vendus 300 par mois, attendus sous 3 jours, fabriqués en 8 ; des tables
+  en 48 variantes, attendues sous 10 jours, avec 4 jours de finition ; des comptoirs d'hôtel sur plan,
+  attendus sous 60 jours. Proposez une stratégie et le premier indicateur de chaque famille.
+
+  La correction : les lits **sur stock**, avec le taux de service comme juge ; le client n'attend pas 8 jours.
+  Les tables en **assemblage à la commande** : plateaux en stock, finition en 4 jours, promesse à 10 jours ;
+  on suit la couverture en plateaux. Les comptoirs en **étude à la commande** : on suit l'écart de coût par
+  affaire. Une seule entreprise, trois stratégies : c'est le cas courant.
+  ## Bonne pratique : essayer sur une famille pendant trois mois
+  Commencez par une famille, avec les chiffres d'avant bien notés. La raison : si le service baisse, on
+  corrige une règle, pas toute l'usine. Et si cela marche, vous aurez une preuve interne, plus forte que tout
+  argument de consultant.
+  ## Erreur à éviter : tout passer à la commande pour réduire le stock
+  Le directeur financier obtient la suppression du stock de lits. Symptôme : le stock baisse de 40 % le
+  premier trimestre, puis les ventes suivent, car les clients n'attendent pas 8 jours. Correctif : la
+  stratégie se décide avec le délai accepté par le client, jamais avec la seule valeur du stock.
+  ## Au client : comment lui expliquer
+  « Vous n'avez pas à choisir entre stock et commande pour toute l'usine. On choisit famille par famille,
+  selon ce que le client accepte d'attendre. Ensuite, cinq chiffres vous disent chaque mois si le choix tient.
+  »
+  ## À retenir
+  - On compare d'abord le délai accepté au délai de fabrication.
+  - Le stock se place avant l'opération qui crée la variété.
+  - Une stratégie par famille, écrite et signée par trois directions.
+  - Cinq indicateurs, chacun avec une définition, un responsable et une décision.
+  - Les noms d'Odoo cachent parfois d'autres définitions : vérifiez avant de publier.
+questions:
+  - id: q1
+    enonce: "Le client accepte 5 jours d'attente. Acheter et fabriquer en prennent 20. Que faut-il en conclure ?"
+    choix:
+      - "Il faut tout produire à la commande"
+      - "Il faut stocker au moins une partie du produit avant la commande"
+      - "Il faut refuser la vente"
+      - "Il faut supprimer la nomenclature"
+    reponse: 1
+    explication: "Le délai accepté est plus court que le délai complet. Reste à choisir à quel niveau placer le stock."
+  - id: q2
+    enonce: "Un article existe en 5 tailles et 20 couleurs. La couleur est la dernière opération. Où placer le stock ?"
+    choix:
+      - "Sur les 100 articles finis"
+      - "Nulle part"
+      - "Sur les peintures seulement"
+      - "Sur les 5 tailles non peintes"
+    reponse: 3
+    explication: "Le stock se place juste avant l'opération qui crée la variété : 5 articles à suivre au lieu de 100."
+  - id: q3
+    enonce: "La production coûte 730 000 000 FCFA par an. Le stock couvre 30 jours. On vise 20 jours. Quelle trésorerie est libérée ?"
+    choix:
+      - "20 000 000 FCFA"
+      - "10 000 000 FCFA"
+      - "60 000 000 FCFA"
+      - "40 000 000 FCFA"
+    reponse: 0
+    explication: "2 000 000 FCFA par jour × 10 jours de moins = 20 000 000 FCFA, une seule fois."
+  - id: q4
+    enonce: "Le TRS monte grâce à de longues séries, mais le stock augmente et le service baisse. Que faites-vous ?"
+    choix:
+      - "Vous félicitez l'atelier et continuez"
+      - "Vous supprimez l'indicateur de stock"
+      - "Vous revenez à la priorité écrite entre les indicateurs et ajustez la taille des séries"
+      - "Vous ajoutez dix indicateurs"
+    reponse: 2
+    explication: "Les indicateurs s'opposent souvent. L'ordre de priorité décidé à l'avance tranche."
+  - id: q5
+    enonce: "Qui doit signer le choix de stratégie d'une famille de produits ?"
+    choix:
+      - "Le responsable du système d'information seul"
+      - "Le commercial, la production et la finance"
+      - "L'éditeur du logiciel"
+      - "Le magasinier"
+    reponse: 1
+    explication: "Le choix engage le délai promis, la charge de l'atelier et l'argent immobilisé. Sans les trois, il ne tient pas."

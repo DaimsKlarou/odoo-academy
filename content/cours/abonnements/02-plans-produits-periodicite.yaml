@@ -1,0 +1,164 @@
+id: abonnements-02
+module: abonnements
+niveau: debutant
+cible: Jr
+ordre: 2
+titre: "Plans récurrents, produits et périodicité"
+duree_minutes: 25
+xp: 40
+lab: abonnements-deb-1
+contenu: |
+  ## Le besoin : trois formules, trois rythmes
+  Tonus Riviera est une salle de sport. Elle vend un accès au mois, au trimestre ou à l'année. Plus le client
+  s'engage, moins il paie. Jusqu'ici, la gérante tient un cahier : une page par abonné, une croix par
+  paiement. Elle oublie des échéances, et deux adhérents sur dix entrent sans être à jour.
+
+  Vous devez traduire ses formules dans Odoo. L'erreur classique du débutant est de créer neuf produits : «
+  Accès mensuel », « Accès trimestriel », « Accès annuel »… Odoo demande une autre logique : **un produit**
+  pour ce que l'on vend, **un plan** pour le rythme, et **un prix** au croisement des deux.
+
+  Rappel : l'application Abonnements est une fonction **Enterprise**.
+  ## Le mécanisme : produit, plan, prix
+  - Le **plan récurrent** porte le rythme : 1 mois, 3 mois, 1 an. Il porte aussi les règles de vie du contrat,
+    comme la résiliation automatique.
+  - Le **produit d'abonnement** porte le service. Une case le distingue d'un produit ordinaire.
+  - Le **tarif récurrent** relie les deux : « Accès salle, au trimestre, 54 000 FCFA ».
+  Quand le vendeur choisit le plan sur la commande, Odoo cherche le prix du produit pour **ce plan-là**.
+  Changer de plan sur un devis change donc le prix. Le vendeur n'a rien à calculer.
+  ## Créer les plans
+  1. Ouvrez *Abonnements › Configuration › Plans récurrents*. Mensuel et Annuel existent déjà.
+  2. Cliquez sur **Nouveau** et nommez le plan « Trimestriel ».
+  3. **Période de facturation** : 3, puis Mois.
+  4. **Résiliation automatique** : 15 jours par défaut. C'est le délai de tolérance quand le client ne paie
+     pas. Faites-le décider par la gérante.
+  5. **Modèle d'e-mail de facture** : laissez le modèle proposé pour envoyer chaque facture par courriel.
+     Videz le champ si elle ne veut aucun envoi.
+  6. Enregistrez.
+  Le bloc **Self-service** autorise le client à agir seul depuis son espace en ligne : résilier, suspendre,
+  ajouter des produits, renouveler. Laissez tout décoché au départ. On ouvre ces portes une par une, quand
+  l'équipe est prête.
+  ## Créer le produit et ses tarifs
+  1. Ouvrez *Abonnements › Produits › Produits*, puis **Nouveau**.
+  2. Nom : « Accès salle ». Type : **Service**. La case **Abonnements** est déjà cochée quand on part de ce
+     menu.
+  3. Ouvrez l'onglet **Tarifs récurrents**. L'onglet Prix ordinaire disparaît : le prix dépend maintenant du
+     plan.
+  4. Ajoutez une ligne par plan : Mensuel 20 000, Trimestriel 54 000, Annuel 192 000.
+  5. Vérifiez les **taxes** dans l'onglet Informations générales.
+  6. Laissez **Prix calculé au prorata** coché pour un service qui dépend du temps.
+  L'option **Accepter ponctuel** permet de vendre aussi le produit une seule fois, sans plan. Utile pour une
+  entrée à la journée ; inutile ici.
+  ## Le processus : du devis au premier contrat
+  1. *Abonnements › Abonnements › Devis*, puis **Nouveau**.
+  2. Choisissez le client, puis le **Plan récurrent**.
+  3. Ajoutez le produit : le prix du plan s'affiche.
+  4. Dans l'onglet **Autres informations**, vérifiez la **Date de début**.
+  5. Cliquez sur **Confirmer**. Le contrat passe **En cours**, et la prochaine facture est égale à la date de
+     début.
+  6. Cliquez sur **Créer une facture**, gardez **Facture normale**, puis **Créer brouillon**. Contrôlez et
+     confirmez la facture.
+  C'est la **validation** de la facture qui avance la date. Tant qu'elle reste en brouillon, rien ne bouge, et
+  la tâche automatique saute ce contrat.
+  ## Exemple chiffré : comparer les formules
+  Pour douze mois, hors taxes :
+  - Mensuel : 20 000 x 12 = 240 000 FCFA.
+  - Trimestriel : 54 000 x 4 = 216 000 FCFA, soit 10 % de moins.
+  - Annuel : 192 000 FCFA, soit 20 % de moins.
+  Odoo ramène chaque contrat à un revenu mensuel, le **MRR** : 20 000 ; 54 000 ÷ 3 = 18 000 ; 192 000 ÷ 12 =
+  16 000. La gérante voit ainsi ce que lui coûtent ses remises. Un adhérent annuel rapporte 4 000 FCFA de
+  moins par mois, mais il reste, et il paie d'avance.
+  ## Aligner tout le monde sur le premier du mois
+  Certains clients veulent toutes les factures le premier du mois. Cochez **Alignement sur le début de
+  période** sur le plan.
+
+  Avec un plan mensuel aligné à 25 000 FCFA, un contrat démarré le 15 octobre donne une première facture de 17
+  jours, du 15 au 31 octobre : 25 000 x 17 ÷ 31 = **13 710 FCFA**. La prochaine facture tombe le 1er novembre,
+  au prix plein.
+
+  Trois points à connaître. Le prorata s'applique seulement si le produit a **Prix calculé au prorata**.
+  L'option n'existe pas pour les plans à la semaine. Enfin, toutes les factures partent le même jour :
+  prévenez la personne qui répond au téléphone.
+  ## Cas particuliers
+  - **Frais d'inscription** : un produit ordinaire, sans la case Abonnements, ajouté sur la même commande. Il
+    n'est facturé qu'une fois.
+  - **Engagement limité** : un **modèle de devis** peut porter un plan et une durée, par exemple 12 mois. À la
+    confirmation, Odoo calcule la date de fin.
+  - **Fin de mois** : un contrat mensuel démarré le 31 janvier passe au 28 février, puis au 28 mars. Il ne
+    revient pas au 31. Évitez les dates de début après le 28.
+  - **Plusieurs abonnements pour un même client** : dans les paramètres, **Consolider la facturation des
+    abonnements** réunit sur une seule facture ceux qui tombent le même jour.
+  - **Un produit déjà vendu** : on ne peut plus lui retirer la case Abonnements. Créez-en un autre.
+  ## À vous de jouer
+  Un cours de natation coûte 30 000 FCFA par mois, ou 150 000 FCFA pour six mois. Il y a une carte d'accès à 5
+  000 FCFA, payée une fois. Combien de plans, de produits et de tarifs créez-vous ? Quelle est la première
+  facture hors taxes d'un adhérent au semestre ?
+
+  La correction : un **plan** à créer, « Semestriel », 6 mois ; Mensuel existe déjà. Deux **produits** : «
+  Cours de natation », avec la case Abonnements, et « Carte d'accès », sans la case. Deux **tarifs
+  récurrents** sur le cours : 30 000 et 150 000. Première facture : 150 000 + 5 000 = **155 000 FCFA**. La
+  suivante, six mois plus tard : 150 000. Et le MRR de cet adhérent : 150 000 ÷ 6 = 25 000 FCFA.
+  ## Bonne pratique : tester chaque plan avant d'ouvrir
+  Créez un client fictif par plan dans une base de test, confirmez, facturez, et lisez la période écrite sur
+  la facture. La raison : une erreur de rythme, comme 1 mois au lieu de 3, ne provoque aucun message. Elle se
+  découvre quand cent clients appellent.
+  ## Erreur à éviter : un produit par durée
+  Un débutant crée « Accès mensuel » et « Accès annuel ». Symptôme : au premier changement de formule, le
+  client change de produit. Les statistiques par produit ne veulent plus rien dire, et chaque hausse de prix
+  se fait en trois endroits. Correctif : un seul produit, un tarif par plan ; archivez les doublons après
+  avoir basculé les contrats à leur renouvellement.
+  ## Au client : comment lui expliquer
+  « Vous vendez un seul service, l'accès à la salle. Ce qui change, c'est le rythme de paiement. Nous avons
+  donc créé un produit et trois rythmes, avec un prix pour chacun. Vos vendeurs choisissent le rythme, et le
+  bon prix s'affiche tout seul. »
+  ## À retenir
+  - Un produit pour le service, un plan pour le rythme, un tarif au croisement.
+  - Le plan porte aussi le délai de résiliation automatique et l'envoi des factures.
+  - La prochaine facture avance quand la facture est validée, pas quand elle est créée.
+  - L'alignement sur le premier du mois crée une première période au prorata.
+  - Les frais payés une fois sont un produit ordinaire.
+questions:
+  - id: q1
+    enonce: "Une salle vend le même accès au mois, au trimestre et à l'année. Que créez-vous ?"
+    choix:
+      - "Trois produits et un plan"
+      - "Un produit, trois plans et trois tarifs récurrents"
+      - "Trois produits et trois plans"
+      - "Un produit et trois listes de prix"
+    reponse: 1
+    explication: "Le produit dit quoi, le plan dit quand. Le prix se place au croisement des deux."
+  - id: q2
+    enonce: "Un contrat est confirmé et sa première facture est encore en brouillon. Quelle est la date de prochaine facture ?"
+    choix:
+      - "Un mois après la date de début"
+      - "Vide"
+      - "La date du jour"
+      - "Toujours la date de début"
+    reponse: 3
+    explication: "La date n'avance qu'à la validation de la facture. Un brouillon oublié bloque aussi la facturation automatique."
+  - id: q3
+    enonce: "Un plan mensuel est aligné sur le début de période, à 31 000 FCFA. Un contrat démarre le 22 octobre. Quel est le montant hors taxes de la première facture ?"
+    choix:
+      - "10 000 FCFA"
+      - "31 000 FCFA"
+      - "21 000 FCFA"
+      - "9 000 FCFA"
+    reponse: 0
+    explication: "Du 22 au 31 octobre, il y a 10 jours sur 31 : 31 000 x 10 ÷ 31 = 10 000 FCFA."
+  - id: q4
+    enonce: "Le client veut facturer 15 000 FCFA de frais d'inscription, une seule fois. Comment faites-vous ?"
+    choix:
+      - "Vous augmentez le premier mois à la main sur la facture"
+      - "Vous créez un plan « Inscription »"
+      - "Vous ajoutez un produit ordinaire sur la même commande"
+      - "Vous cochez Alignement sur le début de période"
+    reponse: 2
+    explication: "Sans la case Abonnements, le produit n'est facturé qu'à la première facture."
+  - id: q5
+    enonce: "Le vendeur remplace le plan Mensuel par Annuel sur un devis. Que se passe-t-il ?"
+    choix:
+      - "Rien, il doit ressaisir le prix"
+      - "Odoo prend le tarif récurrent du produit pour le plan Annuel"
+      - "Odoo multiplie le prix mensuel par douze"
+      - "Le devis est annulé"
+    reponse: 1
+    explication: "Le prix dépend du plan. Il faut donc que le tarif existe pour chaque plan proposé."

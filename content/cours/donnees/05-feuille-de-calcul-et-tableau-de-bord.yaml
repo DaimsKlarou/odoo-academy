@@ -1,0 +1,157 @@
+id: donnees-05
+module: donnees
+niveau: debutant
+cible: Jr
+ordre: 5
+titre: "Feuille de calcul reliée à Odoo et tableau de bord partagé"
+duree_minutes: 25
+xp: 40
+lab: donnees-deb-2
+contenu: |
+  ## Le besoin : comparer le réalisé à l'objectif
+  Imprimerie Zone 4 fixe un objectif de ventes chaque mois : 12 000 000 FCFA pour novembre. Odoo connaît les
+  ventes, mais pas cet objectif, qui vit dans un fichier Excel. Chaque lundi, quelqu'un exporte les ventes,
+  les colle à côté de l'objectif et envoie le résultat. Le mardi, il est déjà faux.
+
+  Avec **Odoo Enterprise**, on crée une **feuille de calcul reliée** : elle ressemble à Excel, mais ses
+  chiffres viennent d'Odoo et se mettent à jour. On peut ensuite la publier comme tableau de bord. En
+  Community, on consulte seulement les tableaux fournis.
+  ## Le mécanisme : des formules qui interrogent Odoo
+  Une feuille de calcul Odoo mélange trois types de cellules :
+  - des **données d'Odoo** : un tableau croisé (`=PIVOT(1)` ou `=PIVOT.VALUE(...)`) ou une liste
+    (`=ODOO.LIST(...)`) ;
+  - des **valeurs saisies** : un objectif, un taux, un commentaire ;
+  - des **formules** : la différence, le pourcentage atteint.
+  Les données ne sont pas copiées. La feuille relit Odoo à l'ouverture, avec **les droits de la personne qui
+  l'ouvre**. Deux utilisateurs aux droits différents peuvent donc voir deux totaux.
+  ## Partir d'une bonne analyse
+  La qualité de la feuille dépend de l'analyse de départ. Avant toute insertion :
+  1. Ouvrez *Ventes › Analyse › Ventes*, en tableau croisé.
+  2. Posez le statut **Commandes clients** et retirez les filtres inutiles.
+  3. Choisissez une mesure, **Total hors taxes**, et vos groupements.
+  4. Contrôlez le total avec un document que le client connaît.
+  Notez aussi la date de ce contrôle et le nom de la personne qui l'a validé avec vous. Vous reporterez ces
+  informations dans la feuille.
+
+  Une feuille reliée à une mauvaise analyse affiche un chiffre faux, avec une belle présentation. C'est pire
+  qu'un chiffre absent, car personne ne le met en doute.
+  ## Insérer l'analyse pas à pas
+  1. Dans la vue tableau croisé, cliquez sur **Insérer dans feuille de calcul**.
+  2. Donnez un nom clair au tableau croisé : « Ventes confirmées HT par famille ».
+  3. Choisissez **Feuille de calcul vierge**, ou une feuille existante, puis **Insérer**.
+  4. La feuille s'ouvre avec les données. Elle est rangée dans l'application *Documents*.
+  5. Renommez-la, puis ajoutez une seconde feuille nommée « Objectifs » pour les valeurs saisies.
+  Depuis une **liste**, l'insertion passe par le menu des actions de la vue, rubrique **Feuille de calcul**,
+  puis **Insérer liste dans feuille de calcul**. Choisissez le nombre d'enregistrements : une liste insérée
+  n'affiche que ce nombre de lignes, même si de nouvelles arrivent.
+  ## Exemple chiffré : réalisé et objectif
+  La feuille lit 10 500 000 FCFA de ventes confirmées en novembre. Dans la feuille « Objectifs », vous
+  saisissez 12 000 000.
+  - Écart : 10 500 000 − 12 000 000 = −1 500 000 FCFA.
+  - Taux atteint : 10 500 000 ÷ 12 000 000 = 87,5 %.
+  Par famille : cartes et dépliants 6 300 000 pour un objectif de 6 000 000, soit 105 % ; affiches 4 200 000
+  pour 6 000 000, soit 70 %. Le retard vient entièrement des affiches. Voilà une phrase utile pour la réunion.
+  Le gérant sait où agir : il demande au commercial la liste des devis d'affiches encore ouverts.
+
+  Écrivez les objectifs dans des cellules à part, jamais au milieu d'une formule. Le mois prochain, vous
+  changerez une cellule, pas dix calculs.
+  ## Ajouter un filtre commun
+  Un tableau de bord sert à plusieurs périodes. Un **filtre global** agit sur toute la feuille.
+  1. Cliquez sur **Filtres**, en haut de la feuille, et ouvrez l'éditeur de filtres. Sous **Créer un filtre**,
+     choisissez **Date**.
+  2. Donnez-lui un **Libellé** : « Période ».
+  3. Choisissez une **Valeur par défaut**.
+  4. Dans **Correspondance des champs**, indiquez pour chaque source le champ de date à utiliser.
+  5. Enregistrez et testez deux périodes.
+  L'étape 4 est la plus importante. Une source sans correspondance ne réagit pas au filtre : elle continue
+  d'afficher tout, à côté de blocs filtrés.
+  ## Publier un tableau de bord
+  1. À l'insertion, choisissez l'onglet **Tableaux de bord** au lieu d'une feuille de calcul. Certains
+     libellés de cette fenêtre peuvent rester en anglais.
+  2. Donnez un nom et choisissez la section : Ventes, Finance, etc.
+  3. Construisez la page, puis utilisez l'interrupteur **Publié**.
+  4. Ouvrez *Tableaux de bord* et contrôlez le résultat.
+  Cet onglet n'apparaît que si votre profil gère les tableaux de bord. Point de vigilance : un nouveau tableau
+  est, par défaut, publié et **ouvert à tous les utilisateurs internes**. Tant qu'il n'est pas validé,
+  passez-le à **Non publié**. Pour choisir qui le voit, adressez-vous à l'administrateur : les droits ne se
+  règlent pas au niveau junior.
+  ## Cas particuliers
+  - **Un tableau standard à modifier** : Odoo prévient que vos changements seront perdus lors d'une montée de
+    version. Créez plutôt votre propre tableau.
+  - **Des chiffres qui semblent anciens** : utilisez *Données › Actualiser toutes les données*.
+  - **Un partage hors de l'entreprise** : le bouton **Partager** crée une version **figée**, lisible par qui
+    possède le lien. Elle ne se met plus à jour. Demandez l'accord du client avant d'en créer une.
+  - **Un champ supprimé** : un tableau construit sur un champ personnalisé tombe en erreur si ce champ
+    disparaît.
+  ## À vous de jouer
+  Le gérant ouvre son tableau de bord avec le filtre « novembre ». Les ventes changent, mais le bloc des
+  factures affiche toujours 48 000 000 FCFA, quel que soit le mois. D'où vient le problème ?
+
+  La correction : le bloc des factures n'est pas relié au filtre. Ouvrez les propriétés du filtre, puis
+  **Correspondance des champs**, et choisissez la date de facturation pour cette source. Testez ensuite deux
+  mois différents et comparez avec l'analyse des factures.
+  ## Bonne pratique : une feuille « Lisez-moi »
+  Ajoutez une feuille avec, pour chaque indicateur : sa définition, sa source, sa période, son responsable et
+  la date de validation. La raison : un tableau de bord vit plus longtemps que la personne qui l'a créé. Sans
+  définition ni responsable, un chiffre n'est pas un indicateur.
+  ## Erreur à éviter : remplacer une formule par une valeur
+  Une cellule affiche un montant surprenant. Quelqu'un tape le « bon » chiffre par-dessus. Symptôme : la
+  cellule ne bouge plus jamais, et le total devient faux dès le lendemain. Correctif : retrouvez la formule
+  avec **Voir l'historique d'édition**, puis cherchez l'erreur dans Odoo, là où elle se trouve.
+  ## Au client : comment lui expliquer
+  « Votre fichier du lundi devient une page dans Odoo. Les ventes se mettent à jour seules, vous ne saisissez
+  plus que l'objectif. En changeant la période, toute la page suit. Chaque personne voit ce que ses droits
+  l'autorisent à voir. Et si un chiffre vous surprend, un clic vous montre les commandes qui le composent. »
+  ## À retenir
+  - La feuille de calcul reliée est une fonction Enterprise ; ses données restent dans Odoo.
+  - Une bonne feuille part d'une analyse vérifiée.
+  - Objectifs dans des cellules à part, jamais dans une formule.
+  - Un filtre global demande une correspondance pour chaque source.
+  - Un nouveau tableau est ouvert à tous les internes par défaut : ne le publiez qu'une fois validé.
+  - Une version partagée par lien est figée.
+questions:
+  - id: q1
+    enonce: "Un bloc du tableau de bord ne réagit pas au filtre de période. Que vérifiez-vous ?"
+    choix:
+      - "La connexion Internet"
+      - "La correspondance des champs de ce filtre pour cette source"
+      - "Le nom du tableau de bord"
+      - "La couleur du bloc"
+    reponse: 1
+    explication: "Chaque source doit indiquer le champ de date que le filtre utilise. Sans lui, elle affiche tout."
+  - id: q2
+    enonce: "Vous venez de créer un tableau de bord, encore en construction. Quel risque y a-t-il ?"
+    choix:
+      - "Il est supprimé après une journée"
+      - "Il bloque les ventes"
+      - "Il est, par défaut, publié et visible par tous les utilisateurs internes"
+      - "Il modifie les commandes"
+    reponse: 2
+    explication: "Il faut le passer à Non publié tant qu'il n'est pas validé, et faire régler les accès par l'administrateur."
+  - id: q3
+    enonce: "L'objectif est de 12 000 000 FCFA, le réalisé de 10 500 000. Quel est le taux atteint ?"
+    choix:
+      - "87,5 %"
+      - "114 %"
+      - "85 %"
+      - "12,5 %"
+    reponse: 0
+    explication: "10 500 000 divisé par 12 000 000 donne 0,875."
+  - id: q4
+    enonce: "Deux personnes ouvrent la même feuille de calcul et voient deux totaux différents. Quelle est l'explication la plus probable ?"
+    choix:
+      - "La feuille est cassée"
+      - "L'une d'elles a un vieil ordinateur"
+      - "Le total est tiré au hasard"
+      - "Les données sont lues avec les droits de chacune"
+    reponse: 3
+    explication: "La feuille interroge Odoo avec les droits de la personne qui l'ouvre."
+  - id: q5
+    enonce: "Un partenaire extérieur doit recevoir le tableau. Que lui donne le bouton Partager ?"
+    choix:
+      - "Un accès complet à votre Odoo"
+      - "Une version figée, consultable par qui possède le lien"
+      - "Une feuille modifiable en direct"
+      - "Un compte utilisateur"
+    reponse: 1
+    explication: "La version partagée ne se met plus à jour. Il faut l'accord du client, car toute personne ayant le lien peut la lire."

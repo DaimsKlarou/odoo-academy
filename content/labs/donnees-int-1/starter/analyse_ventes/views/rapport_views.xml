@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="analyse_vente_view_pivot" model="ir.ui.view">
+        <field name="name">analyse.vente.pivot</field>
+        <field name="model">analyse.vente</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="date_facture" interval="month" type="row"/>
+                <field name="quantite" type="measure"/>
+                <field name="montant_brut" type="measure"/>
+                <field name="remise" type="measure"/>
+                <field name="montant_net" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="analyse_vente_view_list" model="ir.ui.view">
+        <field name="name">analyse.vente.list</field>
+        <field name="model">analyse.vente</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="facture_id"/>
+                <field name="date_facture"/>
+                <field name="client_id"/>
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="quantite" sum="Total"/>
+                <field name="montant_brut" sum="Total"/>
+                <field name="remise" sum="Total"/>
+                <field name="montant_net" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="analyse_vente_view_search" model="ir.ui.view">
+        <field name="name">analyse.vente.search</field>
+        <field name="model">analyse.vente</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="facture_id"/>
+                <field name="client_id"/>
+                <field name="product_id"/>
+                <filter name="date_facture" string="Date de facture" date="date_facture"/>
+                <group>
+                    <filter name="par_famille" string="Famille" context="{'group_by': 'categ_id'}"/>
+                    <filter name="par_client" string="Client" context="{'group_by': 'client_id'}"/>
+                    <filter name="par_facture" string="Facture" context="{'group_by': 'facture_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="analyse_vente_action" model="ir.actions.act_window">
+        <field name="name">Analyse des ventes (budget)</field>
+        <field name="res_model">analyse.vente</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+
+    <menuitem id="analyse_vente_menu" name="Analyse des ventes (budget)" parent="account.menu_finance_reports"
+              action="analyse_vente_action" sequence="90"/>
+</odoo>

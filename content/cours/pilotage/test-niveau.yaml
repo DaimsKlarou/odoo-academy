@@ -1,0 +1,214 @@
+module: pilotage
+niveau: avance
+cible: RSI
+questions:
+  - id: v01
+    cible: RSI
+    enonce: "Une note de cadrage ajoute un besoin au périmètre, sans toucher au reste. Quel est votre premier réflexe ?"
+    choix:
+      - "La signer, puisque le besoin est utile"
+      - "Demander un nouveau logo de projet"
+      - "Vérifier le budget et le planning, qui auraient dû bouger aussi"
+      - "Supprimer la partie Risques"
+    reponse: 2
+    explication: "Les parties d'une note se tiennent : un besoin de plus coûte de l'argent et du temps."
+  - id: v01b
+    cible: RSI
+    enonce: "Quel risque est correctement rédigé ?"
+    choix:
+      - "« Risque de retard »"
+      - "« La comptable prépare le bilan en mars ; parade : soldes validés avant le 15 janvier, par elle »"
+      - "« Le projet peut échouer »"
+      - "« Attention aux données »"
+    reponse: 1
+    explication: "Un risque utile donne une cause, un effet, une parade, un responsable et une échéance."
+  - id: v01c
+    cible: RSI
+    enonce: "À quoi sert la réserve d'un budget de projet ?"
+    choix:
+      - "À financer les options refusées"
+      - "À payer la prime du prestataire"
+      - "À compenser une erreur entre HT et TTC"
+      - "À couvrir un imprévu, sur décision du comité"
+    reponse: 3
+    explication: "Si la réserve finance des options, il ne reste rien le jour où un vrai imprévu arrive."
+  - id: v02
+    cible: RSI
+    enonce: "Vous n'arrivez pas à écrire le critère d'acceptation d'une exigence. Qu'est-ce que cela révèle ?"
+    choix:
+      - "Que l'exigence est secondaire"
+      - "Que le besoin n'est pas encore compris"
+      - "Que le prestataire est mauvais"
+      - "Que l'exigence se testera en production"
+    reponse: 1
+    explication: "Sans résultat observable, chacun garde son interprétation. Il faut retourner voir l'utilisateur."
+  - id: v02b
+    cible: RSI
+    enonce: "Que vaut la formule « conforme à l'existant » dans un cahier des charges ?"
+    choix:
+      - "C'est la façon la plus sûre de ne rien oublier"
+      - "Elle est obligatoire pour une reprise de données"
+      - "Elle réduit le prix"
+      - "Elle cache des règles que personne n'a écrites, et prépare un litige"
+    reponse: 3
+    explication: "Chacun a sa mémoire de l'ancien logiciel. Une règle à garder se décrit."
+  - id: v02c
+    cible: RSI
+    enonce: "Quelle question aide à savoir si une exigence est indispensable ?"
+    choix:
+      - "« Si elle manque le premier jour, pouvez-vous ouvrir ? »"
+      - "« Est-elle importante pour vous ? »"
+      - "« Combien de personnes la demandent ? »"
+      - "« Existait-elle dans l'ancien logiciel ? »"
+    reponse: 0
+    explication: "Tout paraît important à celui qui demande. L'ouverture du premier jour donne un critère concret."
+  - id: v05
+    cible: RSI
+    enonce: "Quand faut-il fixer le seuil de réussite d'une action ?"
+    choix:
+      - "Avant qu'elle commence"
+      - "Quand les premiers résultats arrivent"
+      - "Au moment du bilan"
+      - "Seulement si la direction le demande"
+    reponse: 0
+    explication: "Un seuil choisi après coup s'adapte toujours au résultat obtenu."
+  - id: v05b
+    cible: RSI
+    enonce: "Le taux de transformation variait entre 37 % et 44 % depuis six mois. Il passe de 40 % à 42 %. Que dites-vous ?"
+    choix:
+      - "L'action a gagné deux points"
+      - "L'action a échoué et a fait perdre des ventes"
+      - "L'écart reste dans les variations habituelles : aucun effet visible"
+      - "Il faut changer la définition du taux"
+    reponse: 2
+    explication: "Un écart plus petit que le mouvement normal de l'indicateur ne prouve rien."
+  - id: v05c
+    cible: RSI
+    enonce: "La remise moyenne baisse nettement après une action. Quel indicateur témoin surveillez-vous en priorité ?"
+    choix:
+      - "Le nombre d'articles au catalogue"
+      - "Le nombre de commandes et le taux de transformation"
+      - "Le nombre d'utilisateurs connectés"
+      - "La taille de la base"
+    reponse: 1
+    explication: "Une remise plus faible peut faire fuir des clients. Le témoin montre si le gain a un coût caché."
+  - id: v06
+    cible: RSI
+    enonce: "En Côte d'Ivoire, quelle institution joue le rôle d'autorité de protection des données personnelles ?"
+    choix:
+      - "L'éditeur du logiciel"
+      - "L'ARTCI"
+      - "La chambre de commerce"
+      - "L'hébergeur de la base"
+    reponse: 1
+    explication: "La loi n° 2013-450 du 19 juin 2013 confie ce rôle à l'ARTCI. Les formalités sont à valider avec un juriste."
+  - id: v06b
+    cible: RSI
+    enonce: "Pourquoi un export Excel de clients demande-t-il une règle particulière ?"
+    choix:
+      - "Parce qu'Excel modifie les données d'Odoo"
+      - "Parce qu'un export est toujours illégal"
+      - "Parce que le fichier est trop lourd"
+      - "Parce que le fichier sort des droits et de l'historique d'Odoo"
+    reponse: 3
+    explication: "Une fois exportée, la liste se copie et se transmet sans contrôle ni trace."
+  - id: v06c
+    cible: RSI
+    enonce: "Un formulaire contient un champ que personne n'utilise pour décider. Que recommandez-vous ?"
+    choix:
+      - "Le retirer"
+      - "Le rendre obligatoire"
+      - "Le garder, au cas où"
+      - "Le cacher aux nouveaux salariés"
+    reponse: 0
+    explication: "Collecter moins rend la saisie plus fiable et réduit ce qu'il faut protéger."
+  - id: v07
+    cible: RSI
+    enonce: "Que manque-t-il à la phrase « ce projet a un retour de 29 % » ?"
+    choix:
+      - "Le nom du prestataire"
+      - "La durée du calcul et les coûts pris en compte"
+      - "Le nombre d'utilisateurs"
+      - "La version du logiciel"
+    reponse: 1
+    explication: "29 % sur trois ans ou sur dix ans ne décrivent pas le même projet."
+  - id: v07b
+    cible: RSI
+    enonce: "Un projet coûte 6 000 000 FCFA au départ. Son gain net annuel est de 3 000 000 FCFA. Quel est le délai de récupération ?"
+    choix:
+      - "6 mois"
+      - "1 an"
+      - "3 ans"
+      - "2 ans"
+    reponse: 3
+    explication: "6 000 000 ÷ 3 000 000 = 2. Le gain net annuel a déjà les coûts annuels déduits."
+  - id: v07c
+    cible: RSI
+    enonce: "Quelle différence y a-t-il entre une note de cadrage et un schéma directeur ?"
+    choix:
+      - "La note porte sur un projet, le schéma sur l'ensemble des projets et leur ordre"
+      - "La note est technique, le schéma est commercial"
+      - "Aucune, ce sont deux noms du même document"
+      - "Le schéma remplace le budget"
+    reponse: 0
+    explication: "Le schéma directeur relie les projets aux objectifs de l'entreprise et montre leurs dépendances."
+  - id: v03
+    cible: RSI
+    enonce: "Corriger 212 fiches sans coût, sans changer la façon de créer les articles : de quel type d'action s'agit-il ?"
+    choix:
+      - "Curative : le dégât est réparé, la cause demeure"
+      - "Corrective : la cause est supprimée"
+      - "Préventive : un problème voisin est évité"
+      - "Aucune, car on ne corrige jamais des données"
+    reponse: 0
+    explication: "Sans règle à la création, de nouvelles fiches sans coût apparaîtront. Il faut ajouter une action corrective."
+  - id: v03b
+    cible: RSI
+    enonce: "Une action coûte 4 500 000 FCFA et économise 90 000 FCFA par mois. En combien de temps est-elle remboursée ?"
+    choix:
+      - "5 mois"
+      - "20 mois"
+      - "36 mois"
+      - "50 mois"
+    reponse: 3
+    explication: "4 500 000 ÷ 90 000 = 50. Ce calcul aide à classer les lignes du plan."
+  - id: v03c
+    cible: RSI
+    enonce: "Un plan contient 34 actions pour quatre responsables. Quel est le meilleur conseil ?"
+    choix:
+      - "Ajouter un second plan pour les urgences"
+      - "Garder une ou deux actions par personne et mettre le reste en réserve"
+      - "Donner toutes les actions au directeur"
+      - "Supprimer les échéances"
+    reponse: 1
+    explication: "Au-delà, le travail quotidien l'emporte et rien n'aboutit. La réserve garde la trace des autres idées."
+  - id: v04
+    cible: RSI
+    enonce: "Par quoi commence un comité de pilotage bien tenu ?"
+    choix:
+      - "Par un tour de table"
+      - "Par la vérification des décisions précédentes"
+      - "Par la démonstration du logiciel"
+      - "Par les questions diverses"
+    reponse: 1
+    explication: "Chacun sait que sa promesse sera relue. C'est ce qui fait tenir les décisions."
+  - id: v04b
+    cible: RSI
+    enonce: "Quelle page de décision aide le mieux la direction ?"
+    choix:
+      - "Dix pages d'historique sans conclusion"
+      - "Une seule solution, sans coût"
+      - "Une liste de questions ouvertes"
+      - "Un fait chiffré, deux options avec leur coût, une recommandation"
+    reponse: 3
+    explication: "Le décideur compare et tranche vite. Sans coût ni alternative, il ne peut qu'approuver ou se méfier."
+  - id: v04c
+    cible: RSI
+    enonce: "Trois décisions n'ont jamais été appliquées : leurs responsables étaient absents. Quelle règle ajoutez-vous ?"
+    choix:
+      - "Ne rien confier à un absent sans l'appeler avant la fin de la séance"
+      - "Ne plus inviter ces personnes"
+      - "Doubler la durée du comité"
+      - "Confier toutes les décisions au directeur"
+    reponse: 0
+    explication: "Une tâche acceptée est tenue. Une tâche apprise par compte rendu est souvent oubliée."

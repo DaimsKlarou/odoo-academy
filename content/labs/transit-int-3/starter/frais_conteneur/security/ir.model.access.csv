@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_grille_user,frais.grille user,model_frais_grille,base.group_user,1,0,0,0
+access_grille_admin,frais.grille admin,model_frais_grille,base.group_system,1,1,1,1
+access_palier_user,frais.palier user,model_frais_palier,base.group_user,1,0,0,0
+access_palier_admin,frais.palier admin,model_frais_palier,base.group_system,1,1,1,1
+access_conteneur_user,frais.conteneur user,model_frais_conteneur,base.group_user,1,1,1,1

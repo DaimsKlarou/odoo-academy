@@ -1,0 +1,31 @@
+id: transit-deb-2
+module: transit
+niveau: debutant
+cible: Jr
+titre: "Importer deux conteneurs : de la commande au vrai coût"
+xp: 450
+odoo_modules: [l10n_ci, purchase, stock_landed_costs, accountant]
+versions: [19]
+
+ticket:
+  client: Matériaux Treichville SARL
+  commune: Treichville
+  interlocuteur: Mme Reine-Marie Ouégnin, responsable des importations
+  priorite: P2
+  sla_minutes: 60
+  message: |
+    Bonjour,
+    Nos deux conteneurs sont arrivés, mais rien n'est encore dans Odoo. Merci de tout enregistrer. Les montants sont ceux de l'exercice.
+    - La commande : fournisseur Cerámica Sol y Barro, en euros. 1 200 m² de « Carrelage grès 60x60 » à 8 EUR le m², et 300 « Lavabo céramique » à 20 EUR pièce. Le contrat dit « FOB, port de Valence, Incoterms 2020 » : cela doit se lire sur la commande.
+    - Les arrivages : le premier conteneur contient tout le carrelage, le second tous les lavabos. Tout est complet et en bon état.
+    - La liste de colisage donne 24 000 kg et 15 m³ pour le carrelage, 6 000 kg et 45 m³ pour les lavabos. La fiche du carrelage est à jour. Celle du lavabo n'a ni poids ni volume.
+    - Les frais, hors taxes : fret maritime 3 600 000 FCFA, à partager selon la place occupée dans les conteneurs ; droits et taxes de douane non récupérables 1 950 000 FCFA, à partager selon la valeur achetée ; manutention 600 000 FCFA, à partager selon le poids.
+    - La TVA payée à la douane, 2 100 000 FCFA, nous est déduite : notre comptable s'en occupe et elle ne doit pas entrer dans le coût.
+    Les trois articles de frais existent, mais Odoo ne les propose pas quand on veut saisir des coûts logistiques. Je veux lire à la fin le vrai coût d'un m² et d'un lavabo. Les robinets reçus le mois dernier ne sont pas concernés.
+
+objectifs:
+  - Commander en euros, avec l'incoterm et son lieu
+  - Compléter le poids et le volume du lavabo à partir de la liste de colisage
+  - Recevoir les deux conteneurs
+  - Préparer les articles de frais, puis répartir chaque frais selon la bonne règle
+  - Obtenir le bon coût unitaire, sans la TVA et sans toucher aux robinets

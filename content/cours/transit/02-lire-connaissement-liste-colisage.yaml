@@ -1,0 +1,175 @@
+id: transit-02
+module: transit
+niveau: debutant
+cible: Stg
+ordre: 2
+titre: "Lire un connaissement et une liste de colisage"
+duree_minutes: 20
+xp: 30
+lab: transit-deb-1
+contenu: |
+  ## Le besoin : deux papiers qui doivent dire la même chose
+  Vous êtes stagiaire chez Transit Passerelle, à Treichville. On vous remet deux documents pour l'importation
+  de Carreaux du Sud Comoé. « Vérifie qu'ils concordent avant midi, sinon le RFCV sera refusé. »
+
+  Le premier est un formulaire serré, plein de cases : le **connaissement**. Le second est un tableau : la
+  **liste de colisage**. Ils décrivent la même marchandise, mais ils n'ont pas été écrits par la même
+  personne.
+
+  Un écart entre les deux arrête un dossier. Le repérer aujourd'hui prend dix minutes. Le découvrir à
+  l'arrivée coûte des jours de port.
+  ## Le connaissement : trois rôles en un seul papier
+  Le connaissement, *bill of lading* ou *B/L* en anglais, est émis par la compagnie maritime ou son agent. Il
+  joue trois rôles.
+  - **Un reçu** : la compagnie reconnaît avoir pris en charge tant de colis, dans tel état apparent.
+  - **Une preuve du contrat de transport** : de tel port à tel port, sur tel navire.
+  - **Un titre** : pour certains connaissements, celui qui présente l'original peut réclamer la marchandise.
+  Ce troisième rôle explique la prudence des anciens : un original se range sous clé. Il existe des formes
+  différentes, au nom d'une personne ou « à ordre », et des documents de transport sans original à présenter.
+  Leurs effets juridiques sont à faire valider par un juriste.
+  ## Lire les cases, de haut en bas
+  - **Chargeur** (*shipper*) : celui qui expédie.
+  - **Destinataire** (*consignee*) : celui qui a droit à la marchandise. Si la case dit « à ordre », prévenez
+    votre responsable.
+  - **À notifier** (*notify party*) : celui que la compagnie avertit de l'arrivée. C'est souvent le
+    transitaire.
+  - **Navire et voyage**, **port de chargement**, **port de déchargement**.
+  - **Numéro du conteneur et du plomb**.
+  - **Nombre et nature des colis**, **poids brut**, **volume**.
+  - **Fret** : *prepaid*, payé au départ, ou *collect*, à payer à destination.
+  - **Nombre d'originaux** et **date d'embarquement**.
+  Deux cases méritent une question immédiate. Un fret *collect* annonce une facture de plus pour votre client.
+  Et le destinataire doit être exactement la bonne société, pas sa société sœur.
+  ## Le numéro du conteneur et le plomb
+  Un numéro de conteneur a toujours onze caractères : quatre lettres, puis sept chiffres. Exemple d'exercice :
+  `LGNU5203161`. Les trois premières lettres désignent le propriétaire, la quatrième est presque toujours un
+  U. Le dernier chiffre sert de contrôle : il se calcule à partir des dix autres, ce qui permet de détecter
+  une faute de frappe.
+
+  Le **plomb** est le scellé posé sur les portes au départ. Son numéro figure sur le connaissement. À
+  l'arrivée, un plomb différent ou cassé se signale tout de suite, avant d'ouvrir.
+
+  Recopiez ces numéros avec un copier-coller, jamais de mémoire. Dans un champ de texte, Odoo accepte un
+  numéro faux sans rien dire.
+  ## La liste de colisage : le contenu, colis par colis
+  Le fournisseur l'établit. Elle répond à trois questions : combien de colis, que contient chacun, combien
+  pèse et mesure l'ensemble.
+  - **Colis** : une palette, un carton ou une caisse, selon la ligne. Lisez l'unité.
+  - **Poids net** : la marchandise seule.
+  - **Poids brut** : la marchandise avec ses cartons et ses palettes.
+  - **Volume** : en mètres cubes.
+  Le poids du conteneur vide, la **tare**, n'est pas dans le poids brut de la marchandise. Une liste de
+  colisage ne donne pas forcément les prix : ils sont sur la facture commerciale.
+  ## Exemple chiffré : contrôler Carreaux du Sud Comoé
+  La liste annonce 20 palettes de 32 cartons. Un carton contient 1,44 m² et pèse 30 kg net. Une palette vide
+  pèse 25 kg. Une palette chargée occupe 0,72 m³.
+  1. Cartons : 20 × 32 = **640**.
+  2. Surface : 640 × 1,44 = **921,6 m²**.
+  3. Poids net : 640 × 30 = **19 200 kg**.
+  4. Poids brut : 19 200 + 20 × 25 = **19 700 kg**.
+  5. Volume : 20 × 0,72 = **14,4 m³**.
+  Le connaissement indique : 20 palettes, **19 200 kg** brut, 14,4 m³. Le nombre et le volume concordent. Le
+  poids, non : il manque 500 kg.
+
+  Vous avez la clé : 500 kg, c'est exactement le poids des 20 palettes vides. Quelqu'un a écrit le poids net
+  dans la case du poids brut. Ne corrigez rien vous-même. Signalez l'écart, avec votre calcul.
+  ## Comparer deux documents, pas à pas
+  1. Posez les deux documents côte à côte.
+  2. Comparez les **noms** : même expéditeur, même destinataire, même orthographe.
+  3. Comparez les **numéros** : conteneur et plomb, caractère par caractère.
+  4. Comparez les **colis**. Attention à l'unité : 20 palettes et 640 cartons peuvent désigner la même chose.
+  5. Comparez le **poids brut** au poids brut, puis le **volume**.
+  6. Refaites le total de la liste : une addition fausse se trouve souvent là.
+  7. Comparez enfin la quantité avec la facture commerciale et avec la commande.
+  Notez chaque écart avec ses deux valeurs : « connaissement 19 200, liste 19 700 ». Une phrase comme « le
+  poids est faux » n'aide personne.
+  ## Où le noter dans le dossier
+  Dans l'application d'exercice, ouvrez le dossier par **Transit › Dossiers**.
+  - L'onglet **Conteneurs** porte le numéro, le plomb, le nombre de colis, le poids brut en kg et le volume en
+    m³.
+  - L'onglet **Documents** porte la référence de chaque papier, sa date de réception, son état et une
+    remarque.
+  - Dans l'historique, le bouton **Note** garde un message interne. Il n'est pas envoyé au client.
+  Pour un écart, passez le document à l'état *À corriger* seulement si votre responsable vous l'a demandé.
+  Sinon, écrivez la note et prévenez-le. Chez un autre client, les champs auront un autre nom, mais le
+  contrôle reste le même.
+  ## À vous de jouer
+  Connaissement : 1 conteneur, **192 colis**, 14 400 kg. Liste de colisage : 90 colis en page 1, 96 colis en
+  page 2, poids brut total 14 400 kg. Les documents concordent-ils ? Que demandez-vous, et à qui ?
+
+  La correction : 90 + 96 = **186 colis**, contre 192 au connaissement. Il en manque 6, alors que le poids est
+  identique. Soit une ligne a été oubliée sur la liste, soit le connaissement est faux. On demande au
+  fournisseur une **liste de colisage corrigée ou une explication écrite**. On ne devine pas, et on n'ajoute
+  pas 6 colis pour que cela tombe juste.
+  ## Bonne pratique : contrôler pendant que le navire navigue
+  Faites ce contrôle le jour où les documents arrivent par courriel, pas le jour où le navire accoste. Le
+  fournisseur est joignable, la compagnie peut encore étudier une correction, et personne ne paie de jours de
+  port.
+
+  Une correction de connaissement peut être facturée et prendre du temps. Raison de plus pour s'y prendre tôt.
+  ## Erreur à éviter : croire que le connaissement garantit le contenu
+  « Le connaissement dit 640 cartons, donc il y a 640 cartons. » Pas forcément. Quand l'expéditeur remplit et
+  ferme lui-même le conteneur, la compagnie n'a rien compté. Le document porte alors souvent la mention *said
+  to contain*, « déclaré contenir ».
+
+  **Correctif** : le vrai comptage se fait à la réception, dans le dépôt. S'il manque des colis, on le
+  constate tout de suite par écrit. Les délais et la manière de réserver ses droits sont à faire valider par
+  un juriste.
+  ## Au client : comment lui expliquer
+  « Nous avons comparé vos deux documents. Le transport annonce 192 colis, la liste de votre fournisseur en
+  compte 186. Ce n'est pas forcément grave, mais la demande risque d'être refusée si nous la déposons ainsi.
+  Pouvez-vous lui demander une liste corrigée aujourd'hui ? Le navire arrive dans huit jours, nous avons le
+  temps. »
+  ## À retenir
+  - Le connaissement est un reçu, une preuve du contrat de transport et parfois un titre.
+  - La liste de colisage donne le contenu, colis par colis, avec poids net et poids brut.
+  - On compare le brut au brut, et des palettes à des palettes.
+  - Un numéro de conteneur a quatre lettres et sept chiffres : copiez-le, ne le retapez pas.
+  - Un écart se note avec ses deux valeurs, sans rien corriger soi-même.
+  - Le connaissement ne prouve pas ce qu'il y a dans un conteneur fermé par l'expéditeur.
+questions:
+  - id: q1
+    enonce: "Le connaissement indique 19 200 kg brut. La liste donne 19 200 kg net et 19 700 kg brut. Quel est le problème ?"
+    choix:
+      - "Le poids net a été écrit dans la case du poids brut du connaissement"
+      - "Aucun, les deux documents affichent 19 200"
+      - "La tare du conteneur a été oubliée"
+      - "Le volume a été confondu avec le poids"
+    reponse: 0
+    explication: "On compare le brut au brut. L'écart de 500 kg correspond aux palettes vides, absentes du poids net."
+  - id: q2
+    enonce: "Sur le connaissement, le fret est marqué « collect ». Que faut-il prévoir pour le client ?"
+    choix:
+      - "Rien, le fret est déjà réglé au départ"
+      - "Un remboursement de la compagnie"
+      - "Le paiement du fret à destination"
+      - "La gratuité des jours de port"
+    reponse: 2
+    explication: "« Collect » veut dire à payer à destination, « prepaid » payé au départ."
+  - id: q3
+    enonce: "Vous trouvez 186 colis sur la liste et 192 sur le connaissement. Quelle est votre première action ?"
+    choix:
+      - "Ajouter 6 colis à la liste pour que le total soit juste"
+      - "Attendre l'arrivée du navire pour compter"
+      - "Changer le nombre de colis dans Odoo"
+      - "Signaler l'écart avec les deux valeurs et faire demander une correction au fournisseur"
+    reponse: 3
+    explication: "Un document appartient à celui qui l'a émis. On signale avec des chiffres, on ne corrige pas à sa place."
+  - id: q4
+    enonce: "À quoi sert le plomb d'un conteneur ?"
+    choix:
+      - "À indiquer le poids maximum autorisé"
+      - "À vérifier que les portes n'ont pas été ouvertes pendant le voyage"
+      - "À prouver que les droits de douane sont payés"
+      - "À désigner le propriétaire du conteneur"
+    reponse: 1
+    explication: "Le numéro du scellé figure sur le connaissement. Un plomb différent ou cassé se signale avant l'ouverture."
+  - id: q5
+    enonce: "La case « Destinataire » porte le nom d'une société sœur de votre client. Que faites-vous ?"
+    choix:
+      - "Rien, elles appartiennent au même groupe"
+      - "Vous remplacez le nom sur votre copie"
+      - "Vous prévenez votre responsable tout de suite"
+      - "Vous attendez la livraison pour en parler"
+    reponse: 2
+    explication: "Le destinataire est celui qui a droit à la marchandise. Une erreur de nom doit être traitée avant l'arrivée."

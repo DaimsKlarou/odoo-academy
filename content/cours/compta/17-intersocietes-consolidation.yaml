@@ -1,0 +1,189 @@
+id: compta-17
+module: compta
+niveau: avance
+cible: Exp
+ordre: 17
+titre: "Opérations entre sociétés et consolidation"
+duree_minutes: 35
+xp: 50
+lab: compta-deb-1
+contenu: |
+  ## Le besoin : un groupe qui se vend à lui-même
+  Groupe Savane Participations possède deux sociétés : une centrale de services et une société de négoce.
+  Chaque mois, la centrale facture sa gestion à l'autre. La comptable saisit la facture de vente d'un côté,
+  puis la même en achat de l'autre. Souvent, un mois manque. En décembre, les deux comptes réciproques
+  affichent 1 800 000 FCFA d'écart.
+
+  Le président, lui, demande une seule chose : « Combien gagne le groupe ? » L'addition des deux sociétés
+  donne une réponse trop flatteuse.
+
+  En tant qu'expert, vous avez deux sujets distincts à concevoir : la **saisie** des opérations réciproques,
+  et leur **élimination** dans les états du groupe. Odoo automatise le premier. Il n'automatise pas le second.
+  ## Le mécanisme : la facture miroir
+  Avec les **Opérations intersociétés** (version Enterprise), une facture validée dans la société A, au nom de
+  la société B, crée la pièce inverse dans B. Vente chez l'une, achat chez l'autre.
+
+  La reconnaissance se fait par le **contact** : la facture doit viser le contact propre à la société B, celui
+  qui est attaché à sa fiche société. Une copie nommée « Négoce SA » dans les contacts ne déclenche rien.
+
+  La pièce miroir est une vraie facture de B : son journal, ses comptes, ses taxes. Seuls le partenaire, les
+  lignes et la référence viennent de A.
+  ## Configurer pas à pas
+  Le réglage se fait **dans chaque société qui reçoit**. Oublier l'une d'elles donne un miroir à sens unique.
+  1. Sélectionnez la société B, seule.
+  2. *Comptabilité › Configuration › Paramètres*, bloc **Opérations intersociétés** : activez la génération
+     des factures et remboursements.
+  3. **Créer en tant que** : l'utilisateur qui signera les pièces. Préférez un compte technique dédié et
+     identifiable.
+  4. **Automatisation** : *Brouillon* pour commencer.
+  5. **Journal d'achat** : un journal séparé, « Achats groupe », facilite tous les contrôles suivants.
+  6. Recommencez dans la société A si B lui facture aussi.
+
+  Résultat attendu : une facture test de A crée, chez B, un brouillon qui porte la référence de A.
+  ## Exemple chiffré : une prestation de 2 000 000
+  La centrale facture 2 000 000 FCFA hors taxes de gestion, à 18 %. La vente vaut 2 360 000 toutes taxes
+  comprises. Chez le négoce apparaît une facture fournisseur de 2 360 000 : 2 000 000 en charge et 360 000 de
+  TVA, selon **ses** réglages.
+
+  Pour que cela tienne, deux conditions vérifiées en essai :
+  - la ligne porte un **article**. Sans article, la ligne miroir arrive **sans taxe**. Une ligne libre de 100
+    000 à 18 % devient 118 000 chez A et 100 000 chez B : l'écart est né ;
+  - l'article a un compte et une taxe d'achat **dans B**. Un article partagé garde des réglages par société.
+
+  Créez donc un petit catalogue d'articles « groupe » : frais de gestion, loyer interne, mise à disposition de
+  personnel.
+  ## Les limites à connaître avant de promettre
+  - **Remise en brouillon** : corriger la facture de A ne modifie pas la pièce déjà créée chez B. Les deux
+    divergent sans alerte.
+  - **Avoir** : l'avoir de A crée bien un avoir chez B, mais sans lien avec la facture d'origine. Il faut le
+    rattacher à la main.
+  - **Date comptable** : la pièce miroir peut recevoir une date comptable différente de la facture.
+    Contrôlez-la en fin de mois.
+  - **Paiement** : chaque société enregistre le sien. Le règlement ne se recopie pas avec ce mécanisme.
+
+  La règle d'architecture qui en découle : une facture intersociété validée **ne se modifie jamais**. On
+  corrige par un avoir, des deux côtés.
+  ## Concevoir le plan de comptes du groupe
+  L'élimination se prépare le premier jour, pas en décembre. Isolez les flux internes dans des comptes dédiés
+  :
+  - ventes au groupe : `701300` pour les marchandises, `706300` pour les services ;
+  - comptes courants du groupe : `466000` ;
+  - comptes de liaison entre établissements : classe `18`.
+
+  Gardez les mêmes codes dans toutes les sociétés. Pour les charges et les dettes, choisissez avec
+  l'expert-comptable des comptes réservés aux achats internes. Le test de qualité : une balance filtrée sur
+  ces comptes doit donner, en miroir, les mêmes montants chez A et chez B.
+  ## Ce que montre Odoo quand on sélectionne deux sociétés
+  Le sélecteur de sociétés permet d'en cocher plusieurs. Les rapports affichent alors la **somme**. C'est un
+  cumul, pas une consolidation : les opérations internes restent comptées des deux côtés.
+
+  Exemple. La centrale réalise 40 000 000 de produits, dont 4 000 000 facturés au négoce. Le négoce réalise 25
+  000 000 de ventes, toutes à l'extérieur.
+  - Cumul Odoo : 40 000 000 + 25 000 000 = 65 000 000.
+  - À éliminer : 4 000 000 de produits et 4 000 000 de charges.
+  - Chiffre d'affaires du groupe : 61 000 000 FCFA.
+
+  Le résultat ne change pas, car on retire autant de charges que de produits. Mais le chiffre d'affaires, les
+  créances et les dettes étaient gonflés.
+
+  **Ce qui change vraiment le résultat : la marge en stock.** La centrale achète une marchandise 6 000 000 et
+  la vend 8 000 000 au négoce. En fin d'année, la moitié est encore au dépôt. Cette moitié a coûté 3 000 000
+  au groupe, mais le négoce l'affiche à 4 000 000. Il faut retirer 1 000 000 de marge du stock et du résultat
+  consolidés. Aucun rapport d'Odoo ne le fait seul.
+  ## Trois architectures possibles
+  1. **Tableur contrôlé** : deux balances exportées, une feuille d'éliminations, une revue par
+     l'expert-comptable. Suffisant pour deux ou trois sociétés et une consolidation annuelle.
+  2. **Société d'élimination** dans Odoo : une société technique ne reçoit que les écritures d'élimination. En
+     la cochant avec les autres, le cumul devient proche d'un consolidé. Demande une discipline stricte et des
+     droits très limités.
+  3. **Outil de consolidation spécialisé**, alimenté par Odoo : à étudier avec des pourcentages de détention
+     variés, plusieurs devises ou une obligation légale de publier.
+
+  Le critère principal n'est pas la taille, c'est le **périmètre** : détention partielle, monnaies et
+  exigences des banques. Le besoin légal de consolider et la méthode sont à valider avec l'expert-comptable.
+  ## Le cas des filiales en devise
+  Une filiale tient ses comptes en euros ou en dollars, le groupe en FCFA. Odoo convertit dans la monnaie de
+  la société active, avec les cours de **cette** société. Si aucun cours n'y est saisi, la conversion se fait
+  à 1 : dans notre essai, 1 000 unités de devise sont devenues 1 000 FCFA, au lieu de 655 957.
+
+  Le total est faux sans aucun message d'erreur. Ajoutez ce contrôle à votre recette : un montant connu,
+  converti à la main, puis comparé au rapport. Les méthodes de conversion du bilan et du résultat se décident
+  avec l'expert-comptable.
+  ## À vous de jouer
+  Une holding compte trois sociétés détenues à 100 %, toutes en FCFA. Elles se facturent des loyers et du
+  personnel, jamais de marchandises. La banque demande un état de groupe annuel. Quelle architecture
+  proposez-vous, et quels sont vos trois premiers réglages ?
+
+  La correction : le tableur contrôlé suffit. Il n'y a ni stock interne, ni devise, ni détention partielle.
+  Premiers réglages : un catalogue d'articles « groupe » avec comptes et taxes par société, les factures
+  miroir en brouillon dans les trois sociétés, et des comptes dédiés aux flux internes. Le rapprochement
+  mensuel complète le tout.
+  ## Bonne pratique : rapprocher chaque mois, et rester en brouillon deux clôtures
+  Avant chaque clôture, comparez le solde A vers B et le solde B vers A. Expliquez chaque écart : pièce
+  manquante, taxe, date, avoir non rattaché. Corrigez avant les verrous. La clôture du groupe commence quand
+  l'écart vaut zéro.
+
+  Gardez l'automatisation sur *Brouillon* jusqu'à deux clôtures sans écart. La raison : une pièce miroir
+  validée avec une mauvaise taxe entre dans une déclaration de TVA. Un brouillon se corrige, une déclaration
+  déposée non.
+  ## Erreur à éviter : présenter le cumul comme un consolidé
+  Le rapport à plusieurs sociétés est propre et rapide. Symptôme : la banque reçoit 65 000 000 de chiffre
+  d'affaires, puis en trouve 61 000 000 dans l'état de l'expert-comptable. Correctif : écrivez « cumul avant
+  éliminations » sur tout document tiré de cette vue, et joignez la liste des éliminations.
+  ## Au client : comment lui expliquer
+  « Quand vous passez un billet de votre poche gauche à votre poche droite, vous n'êtes pas plus riche. Odoo
+  écrit les deux mouvements pour vous. Pour l'état du groupe, il faut ensuite les retirer. Cette étape reste
+  un travail comptable, que nous organisons avec votre expert-comptable. »
+  ## À retenir
+  - La facture miroir se règle dans chaque société qui reçoit, et repose sur le contact de la société.
+  - Sans article sur la ligne, la taxe manque chez l'autre.
+  - Une facture intersociété validée se corrige par avoir, jamais par retour en brouillon.
+  - Plusieurs sociétés cochées donnent un cumul, sans élimination.
+  - Des comptes dédiés aux flux internes rendent l'élimination possible.
+  - Cours manquant dans la société active : conversion à 1, sans alerte.
+questions:
+  - id: q1
+    enonce: "Deux sociétés cochées affichent 65 000 000 de chiffre d'affaires, dont 4 000 000 de ventes internes. Que vaut celui du groupe ?"
+    choix:
+      - "65 000 000 FCFA"
+      - "69 000 000 FCFA"
+      - "61 000 000 FCFA"
+      - "57 000 000 FCFA"
+    reponse: 2
+    explication: "Odoo additionne sans éliminer. On retire une fois la vente interne : 65 000 000 - 4 000 000."
+  - id: q2
+    enonce: "La facture de A vaut 118 000 FCFA, sa pièce miroir chez B 100 000. Quelle est la cause la plus probable ?"
+    choix:
+      - "La ligne n'a pas d'article, et la taxe n'a pas été reprise"
+      - "Le client n'a pas payé"
+      - "Le cours de change a varié"
+      - "Le journal de A est verrouillé"
+    reponse: 0
+    explication: "B applique les taxes d'achat de l'article. Sans article, la ligne arrive sans taxe."
+  - id: q3
+    enonce: "Une facture intersociété validée contient une erreur de prix. Quelle règle imposez-vous ?"
+    choix:
+      - "La remettre en brouillon chez A et corriger"
+      - "Corriger seulement chez B"
+      - "Supprimer les deux pièces"
+      - "Faire un avoir, puis une nouvelle facture, et vérifier les deux côtés"
+    reponse: 3
+    explication: "Le retour en brouillon chez A ne touche pas la pièce de B. Seul l'avoir passe des deux côtés."
+  - id: q4
+    enonce: "Quelle élimination modifie le résultat du groupe ?"
+    choix:
+      - "Les frais de gestion facturés entre sociétés"
+      - "La marge sur les marchandises internes encore en stock"
+      - "La dette et la créance réciproques"
+      - "Le loyer interne"
+    reponse: 1
+    explication: "Pour les autres flux, produits et charges s'annulent. La marge en stock n'a pas encore été gagnée à l'extérieur."
+  - id: q5
+    enonce: "Une filiale en euros apparaît des centaines de fois trop petite dans le rapport du groupe. Que vérifiez-vous ?"
+    choix:
+      - "Le nombre d'utilisateurs"
+      - "Les taxes de la filiale"
+      - "Le journal d'achat"
+      - "Les cours de la devise saisis dans la société active"
+    reponse: 3
+    explication: "Odoo convertit avec les cours de la société active, et prend 1 s'il n'en trouve pas."

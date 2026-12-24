@@ -1,6 +1,7 @@
 id: crm-02
 module: crm
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Activités, équipes et conversion jusqu'au devis
 duree_minutes: 15
@@ -41,8 +42,8 @@ contenu: |
   accepte ; elle confirme le devis et clique sur Gagné.
 
   ## Droits
-  - **Ventes / Utilisateur : uniquement ses documents** : le vendeur voit ses propres opportunités.
-  - **Ventes / Utilisateur : tous les documents** : il voit celles de toute l'équipe.
+  - **Ventes / Utilisateur : uniquement ses documents** : le vendeur voit ses propres opportunités, et celles qui n'ont pas encore de vendeur.
+  - **Ventes / Utilisateur : tous les documents** : il voit toutes les opportunités, de toutes les équipes.
   - **Ventes / Administrateur** : il configure étapes, équipes et paramètres.
 questions:
   - id: q1

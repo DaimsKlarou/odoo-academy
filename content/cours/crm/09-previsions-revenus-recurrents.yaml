@@ -1,0 +1,166 @@
+id: crm-09
+module: crm
+niveau: intermediaire
+cible: Conf
+ordre: 9
+titre: "Prévisions et revenus récurrents dans le pipeline"
+duree_minutes: 30
+xp: 45
+lab: crm-deb-1
+contenu: |
+  ## Le besoin : répondre à « combien le mois prochain ? »
+  Nettoyage Klinéo, au Plateau, entretient des bureaux. La société vend deux choses : des remises en état,
+  payées une fois, et des contrats d'entretien, payés chaque mois. Le gérant prépare ses embauches et doit
+  savoir sur quoi compter. Il pose deux questions : « Combien allons-nous signer en mars ? » et « Combien de
+  revenu régulier cela ajoute-t-il ? »
+
+  Le pipeline mélange tout. Un contrat annuel de 2 400 000 FCFA y pèse comme un chantier unique de 2 400 000
+  FCFA. Pourtant, l'un revient l'an prochain, l'autre non.
+
+  Ce chapitre montre comment séparer les deux, prévoir honnêtement, et dire les limites du chiffre.
+
+  ## Le mécanisme : trois montants, trois questions
+  - Le **revenu attendu** : combien vaut l'affaire si elle est signée ?
+  - Le **revenu au prorata** : revenu attendu multiplié par la probabilité. Il sert à **additionner** des
+    affaires incertaines.
+  - Le **MRR attendu** : le revenu récurrent ramené à un mois.
+  Exemple vérifié dans Odoo : remise en état de 3 000 000 FCFA, contrat de 2 400 000 FCFA par an, probabilité
+  40 %.
+  - Revenu au prorata : 3 000 000 × 40 % = 1 200 000 FCFA.
+  - MRR attendu : 2 400 000 ÷ 12 = 200 000 FCFA par mois.
+  - MRR au prorata : 200 000 × 40 % = 80 000 FCFA par mois.
+  Ne mélangez jamais ces deux familles dans une même somme : l'une est un montant, l'autre un montant **par
+  mois**.
+
+  ## Activer les revenus récurrents
+  1. Ouvrez *CRM › Configuration › Paramètres*, avec un compte administrateur.
+  2. Cochez **Revenus récurrents** et enregistrez.
+  3. Ouvrez *CRM › Configuration › Récurrences* : Mensuel, Annuel, Sur 3 ans et Sur 5 ans existent déjà.
+  4. Ajoutez-en une au besoin, par exemple « Trimestriel », avec 3 mois.
+  5. Sur l'opportunité, saisissez le montant récurrent, puis sa récurrence.
+  Le montant saisi couvre **toute la période** choisie. Un contrat à 90 000 FCFA par mois se saisit « 90 000,
+  Mensuel » ou « 1 080 000, Annuel ». Les deux donnent un MRR de 90 000. Fixez une seule convention pour
+  l'équipe.
+
+  ## Lire les prévisions
+  1. Ouvrez *CRM › Analyse › Prévision*.
+  2. Chaque colonne est un mois, d'après la **Date de clôture prévue**.
+  3. Le filtre **Mon pipeline** est actif au départ. Retirez-le pour voir toute l'équipe, si vos droits le
+     permettent.
+  4. Faites glisser une carte d'un mois à l'autre pour changer sa date.
+  5. Passez au graphique ou au tableau croisé pour comparer les mesures.
+  Cette page vaut ce que valent les dates. Une affaire sans date n'est dans aucun mois. Une date dépassée
+  fausse le mois en cours : le filtre **Opportunités en retard** les retrouve.
+
+  ## Additionner sans se mentir
+  Mars contient trois affaires :
+  - A : 3 000 000 à 40 %, soit 1 200 000 ;
+  - B : 1 500 000 à 60 %, soit 900 000 ;
+  - C : 5 000 000 à 20 %, soit 1 000 000.
+  Le total brut est de 9 500 000 FCFA. Le total au prorata est de 1 200 000 + 900 000 + 1 000 000 = **3 100
+  000 FCFA**.
+
+  Aucun de ces deux nombres n'arrivera exactement. L'affaire C vaudra 5 000 000 ou zéro, jamais 1 000 000. Le
+  prorata devient fiable avec **beaucoup** d'affaires de taille proche. Avec trois affaires, donnez plutôt une
+  fourchette : prudente avec B seule, haute avec A et B, et C citée à part.
+
+  ## Du pipeline au réel
+  Que se passe-t-il quand la commande liée est confirmée ?
+  - Si son montant hors taxes **dépasse** le revenu attendu, Odoo relève ce dernier. Dans notre essai, 3 000
+    000 est passé à 4 000 000.
+  - S'il est inférieur, le revenu attendu **ne baisse pas**.
+  - L'étape ne change pas : le vendeur doit cliquer sur **Gagné**.
+  Votre prévision garde donc des affaires déjà signées si personne ne les ferme. Elles gonflent le total du
+  mois, et le même chantier compte deux fois : dans les ventes et dans la prévision. Vérifiez-le avant chaque
+  réunion.
+
+  Autre limite : le revenu récurrent du CRM est une **information commerciale**. Il ne crée ni contrat ni
+  facture. La gestion des abonnements demande une application dédiée, en édition Enterprise.
+
+  ## Les cas particuliers
+  - **Affaire sans montant** : elle compte zéro. Mettez une estimation, et dites que c'en est une.
+  - **Montant récurrent sans récurrence** : le MRR ne peut pas être calculé. Le formulaire demande la
+    récurrence.
+  - **Affaires en devises** : le CRM travaille dans la devise de la société. La mise à jour depuis la commande
+    ne se fait que si les devises sont les mêmes.
+  - **Renouvellement** : ne le comptez pas comme un nouveau revenu. Utilisez une étiquette pour le distinguer.
+
+  ## À vous de jouer
+  Klinéo prépare trois contrats : A, 2 400 000 par an ; B, 90 000 par mois ; C, 3 600 000 sur trois ans. Quel
+  MRR si tout est signé ?
+
+  La correction : A donne 2 400 000 ÷ 12 = 200 000. B donne 90 000. C donne 3 600 000 ÷ 36 = 100 000. Total :
+  **390 000 FCFA par mois**. Remarquez que C a le plus gros montant et l'avant-dernier MRR. Pour le classement
+  des priorités, le montant total trompe. Précisez aussi l'engagement : C apporte moins par mois, mais il est
+  sûr plus longtemps.
+
+  ## Bonne pratique : une revue des dates chaque semaine
+  Chaque vendeur ouvre la prévision, filtre ses affaires, et répond à une question : « Cette date est-elle
+  confirmée par le client ? » Il corrige avant la réunion. Notez chaque mois la prévision du 1er et le réel du
+  30. L'écart moyen est le meilleur argument pour améliorer la méthode : si vous annoncez 10 000 000 et signez
+  7 000 000 trois mois de suite, votre équipe est trop optimiste de 30 % environ, et vous pouvez en tenir
+  compte.
+
+  ## Erreur à éviter : garder la probabilité par politesse
+  Symptôme : une affaire reste à 80 % depuis quatre mois. Le vendeur n'ose pas la baisser, la direction compte
+  dessus. Demandez le dernier fait daté. Sans fait récent, on change l'étape, la date, ou on marque **Perdu**.
+  Une prévision basse et juste permet d'agir ; une prévision haute et fausse endort.
+
+  ## Au client : comment lui expliquer
+  « Nous séparons ce qui se vend une fois et ce qui revient chaque mois. Le prorata aide à additionner des
+  affaires incertaines, mais il ne prédit pas une affaire précise. Votre prévision sera utile si les dates et
+  les pertes sont à jour. Et elle reste une aide commerciale : la comptabilité dira le réel. »
+
+  ## À retenir
+  - Prorata = revenu attendu × probabilité.
+  - MRR = montant récurrent ÷ nombre de mois.
+  - On n'additionne jamais un montant et un montant par mois.
+  - La prévision suit la date de clôture prévue.
+  - Une commande plus petite ne fait pas baisser le revenu attendu.
+  - Le revenu récurrent du CRM ne facture rien.
+questions:
+  - id: q1
+    enonce: "Un contrat de 3 600 000 FCFA couvre trois ans. Quel est son MRR ?"
+    choix:
+      - "300 000 FCFA"
+      - "100 000 FCFA"
+      - "1 200 000 FCFA"
+      - "360 000 FCFA"
+    reponse: 1
+    explication: "Trois ans font 36 mois : 3 600 000 ÷ 36 = 100 000 FCFA par mois."
+  - id: q2
+    enonce: "Une affaire de 5 000 000 FCFA est à 20 %. Que signifie son revenu au prorata de 1 000 000 ?"
+    choix:
+      - "Le client paiera 1 000 000"
+      - "La remise accordée est de 80 %"
+      - "Un acompte de 1 000 000 est attendu"
+      - "C'est sa part dans une somme de plusieurs affaires, pas un montant attendu"
+    reponse: 3
+    explication: "Prise seule, l'affaire vaudra 5 000 000 ou zéro. Le prorata n'a de sens que dans un total."
+  - id: q3
+    enonce: "La commande liée est confirmée à 2 500 000 FCFA, alors que le revenu attendu est de 3 000 000. Que devient ce dernier ?"
+    choix:
+      - "Il reste à 3 000 000"
+      - "Il passe à 2 500 000"
+      - "Il passe à 5 500 000"
+      - "Il est remis à zéro"
+    reponse: 0
+    explication: "Odoo relève le revenu attendu si la commande est plus grande. Il ne le baisse pas : corrigez-le à la main."
+  - id: q4
+    enonce: "La prévision de mars contient encore des affaires signées en février. Quelle est la cause ?"
+    choix:
+      - "Un problème de fuseau horaire"
+      - "Une taxe mal réglée"
+      - "Personne n'a cliqué sur Gagné, et la date n'a pas été mise à jour"
+      - "Les récurrences sont désactivées"
+    reponse: 2
+    explication: "La confirmation d'une commande ne ferme pas l'affaire. Le vendeur doit la marquer gagnée."
+  - id: q5
+    enonce: "Le gérant pense que saisir un revenu récurrent créera les factures mensuelles. Que répondez-vous ?"
+    choix:
+      - "Oui, à partir du deuxième mois"
+      - "Oui, si la récurrence est annuelle"
+      - "Non : c'est une information commerciale, la facturation demande un autre outil"
+      - "Non, sauf si la probabilité atteint 100 %"
+    reponse: 2
+    explication: "Le CRM suit la valeur des affaires. Les abonnements se gèrent dans une application dédiée, en édition Enterprise."

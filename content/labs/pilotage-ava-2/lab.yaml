@@ -1,0 +1,39 @@
+id: pilotage-ava-2
+module: pilotage
+niveau: avance
+cible: RSI
+titre: "Mesurer l'effet de trois corrections et animer le comité"
+xp: 700
+odoo_modules: [l10n_ci, sale_management, project, knowledge, calendar]
+versions: [19]
+
+ticket:
+  client: Comptoir des Peintures de Biétry
+  commune: Marcory
+  interlocuteur: M. Armand Tanoh, directeur général
+  priorite: P2
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Le 1er juillet 2026, nous avons lancé trois actions : l'accord de la direction pour les remises, la relance des devis et un second chauffeur-livreur. Mes responsables disent que tout a marché et demandent un troisième chauffeur. Avant de signer, je veux des preuves. Comparez le 2e trimestre 2026 (avant) et le 3e trimestre 2026 (après). Les définitions sont dans Connaissances, article « Fiches des indicateurs ». Lisez aussi le « Journal du trimestre ».
+    1. Écrivez dans Connaissances un article dont le titre commence par « Bilan des actions ». Il contient ces lignes, avec les libellés exacts suivis de deux-points et de la valeur (une décimale pour les taux) :
+    - Remise moyenne avant ; Remise moyenne après
+    - Taux de transformation avant ; Taux de transformation après
+    - Taux de retard avant ; Taux de retard après
+    - Taux de retard Abidjan avant ; Taux de retard Abidjan après
+    - Taux de retard Intérieur avant ; Taux de retard Intérieur après
+    - Gain de remise (en FCFA : écart des deux remises moyennes, appliqué au total avant remise du 3e trimestre)
+    - Conclusion action 1 ; Conclusion action 2 ; Conclusion action 3. Écrivez « efficace », « sans effet » ou « effet non démontré », puis votre explication.
+    2. Préparez dans Calendrier la réunion « Comité de pilotage » du 13 octobre 2026 à 10 h, avec Solange Adou, Ismaël Fofana, Nadia Kacou et moi-même. L'ordre du jour est dans la description.
+    3. Dans le projet « Plan d'action - 3e trimestre 2026 », appliquez notre règle aux trois tâches : une action efficace est terminée, une action sans effet est annulée, une action dont l'effet n'est pas démontré continue, avec une nouvelle date limite après le comité et avant le 31 décembre 2026.
+    4. Enregistrez au moins trois décisions du comité : une nouvelle tâche par décision, dans le même projet, avec l'étiquette « Décision », un seul responsable, une date limite entre le 14 octobre et le 31 décembre 2026, et une ligne « Indicateur : » dans la description. L'action annulée doit être remplacée par une autre idée.
+    5. Créez une mise à jour du projet datée du 13 octobre 2026, dont le titre commence par « Comité de pilotage ». Son résumé parle des trois actions. Le statut « En bonne voie » est réservé au cas où toutes les actions ont marché.
+    Ne modifiez pas les devis ni les commandes. La correction vérifie les chiffres (à 0,2 point près, et 3 % près pour le gain), les conclusions et le suivi. Elle ne note pas votre style.
+
+objectifs:
+  - Mesurer trois indicateurs avant et après, selon leur définition écrite
+  - Découper le taux de retard par zone et en tirer la bonne conclusion
+  - Chiffrer le gain réel de l'action qui a marché
+  - Préparer le comité et mettre à jour les trois actions selon la règle du directeur
+  - Enregistrer les décisions avec un responsable, une date limite et un indicateur
+  - Publier une mise à jour du projet au statut honnête

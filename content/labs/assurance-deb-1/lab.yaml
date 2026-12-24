@@ -1,0 +1,33 @@
+id: assurance-deb-1
+module: assurance
+niveau: debutant
+cible: Stg
+titre: "« Suis-je couvert ? » : trois assurés attendent une réponse"
+xp: 300
+profil: assurance
+versions: [19]
+
+ticket:
+  client: Assurances de la Lagune
+  commune: Plateau
+  interlocuteur: Mme Édith Gbané, responsable du service clients
+  priorite: P3
+  sla_minutes: 45
+  message: |
+    Bonjour,
+    Trois assurés ont appelé ce matin. Cherchez leur contrat, contrôlez et préparez la réponse. Vous ne réglez rien et vous ne modifiez rien : ni contrat, ni facture, ni sinistre. Raisonnez comme si nous étions le 15 décembre 2026.
+    - Mme Ghislaine Abo : « Une pierre a cassé mon pare-brise le 12 décembre. Le garage demande 180 000 FCFA. Suis-je couverte ? Combien restera-t-il à ma charge ? »
+    - M. Bertin Lago : « J'ai une consultation prévue aujourd'hui, le 15 décembre. Suis-je couvert ? Sinon, combien dois-je encore vous verser ? »
+    - Mme Solange Ekra, salariée d'une entreprise qui assure son personnel : « Je veux commander des lunettes aujourd'hui, le 15 décembre. Suis-je couverte ? Sinon, à partir de quel jour ? »
+    Nos règles : une prime compte comme payée quand la facture de la période est entièrement réglée. Sans prime payée, pas de garantie, même si la fiche affiche « En vigueur ». Les franchises et les délais de carence se lisent sur le produit, et ses conditions expliquent comment compter.
+    Écrivez chaque réponse dans une note sur la police concernée, en trois lignes, sur ce modèle :
+    Réponse : OUI ou NON
+    Motif : la raison en quelques mots
+    À retenir : le montant ou la date que l'assuré demande
+
+objectifs:
+  - Retrouver la bonne police de chaque personne, même si elle n'en est pas le souscripteur
+  - Vérifier la période, l'état et le paiement de la prime
+  - Lire la garantie, sa franchise et son délai de carence
+  - Écrire les trois réponses en note, chacune sur la bonne police
+  - Ne modifier ni contrat, ni facture, ni sinistre

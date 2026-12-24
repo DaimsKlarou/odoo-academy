@@ -1,6 +1,7 @@
 id: debogage-01
 module: debogage
 niveau: debutant
+cible: Dev
 ordre: 1
 titre: Lire une traceback et utiliser le mode développeur
 duree_minutes: 12

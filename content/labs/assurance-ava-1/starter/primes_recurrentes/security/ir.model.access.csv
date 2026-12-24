@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_prime_contrat,prime.contrat,model_prime_contrat,base.group_user,1,1,1,1
+access_prime_echeance,prime.echeance,model_prime_echeance,base.group_user,1,1,1,1
+access_prime_recu,prime.recu,model_prime_recu,base.group_user,1,1,1,1
+access_prime_journal,prime.journal,model_prime_journal,base.group_user,1,1,1,1

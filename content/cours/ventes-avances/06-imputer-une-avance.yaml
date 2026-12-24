@@ -1,0 +1,173 @@
+id: ventes-avances-06
+module: ventes-avances
+niveau: debutant
+cible: Jr
+ordre: 6
+titre: "Imputer une avance sur une facture, ou la répartir sur plusieurs"
+duree_minutes: 25
+xp: 40
+lab: ventes-avances-deb-2
+contenu: |
+  ## Le besoin : ne pas réclamer une facture déjà payée
+  La Résidence Les Orchidées a versé 1 500 000 FCFA en septembre pour équiper ses appartements. En octobre,
+  Climat & Froid Koumassi lui envoie deux factures. En novembre, elle reçoit une relance. La gérante appelle,
+  furieuse : « J'ai payé d'avance, et vous me réclamez de l'argent ! »
+
+  L'avance était bien enregistrée, mais personne ne l'a reliée aux factures. Pour Odoo, la cliente a un crédit
+  d'un côté et une dette de l'autre. Les relier s'appelle **imputer** l'avance. En comptabilité, on parle de
+  **lettrage**.
+
+  ## Le mécanisme : relier un crédit et une dette
+  Une avance crédite le compte `411100` du client. Une facture débite ce même compte. Imputer, c'est dire à
+  Odoo : « ce crédit paie cette dette ».
+  - Aucune nouvelle écriture n'est créée. On relie deux lignes qui existent déjà.
+  - Le **montant dû** de la facture baisse.
+  - Le **reste** de l'avance baisse d'autant.
+  - Le solde du client ne change pas : il était déjà la différence des deux.
+
+  Une même avance peut payer plusieurs factures, et une même facture peut recevoir plusieurs avances. Odoo
+  garde le détail de chaque liaison.
+
+  ## Condition préalable
+  L'avance doit avoir une **pièce comptable**. Si le mode de paiement n'a pas de compte en suspens, le
+  paiement n'a pas d'écriture et rien ne sera proposé sur la facture. C'est le premier point à contrôler quand
+  un utilisateur dit « je ne vois pas l'avance ».
+
+  Le deuxième point est le **client**. L'avance et la facture doivent porter la même société. Un paiement fait
+  au nom d'un homonyme ne sera jamais proposé.
+
+  ## Pas à pas : depuis la facture
+  1. *Comptabilité › Clients › Factures* : ouvrez la facture. Elle doit être **comptabilisée**, pas en
+     brouillon.
+  2. Descendez sous le total. Le bloc **Crédits en circulation** liste les avances disponibles, avec leur Mémo
+     et leur reste.
+  3. Choisissez la bonne avance. S'il y en a plusieurs, lisez le Mémo : « Avance appartement 12 » n'est pas «
+     Avance appartement 15 ».
+  4. Cliquez sur **Ajouter**.
+  5. Lisez le résultat : le **Montant dû** a baissé, et la ligne de paiement apparaît sous le total.
+  6. Si l'avance couvre tout, la facture passe à **Payé** ou **En cours de paiement**. Sinon, elle est
+     **Partiellement réglée**.
+
+  Répétez sur la facture suivante : le bloc n'y propose plus que le reste de l'avance.
+
+  ## Répartir une avance sur plusieurs factures
+  Odoo impute toujours le plus possible : tout le reste de l'avance, dans la limite du montant dû. Il ne
+  demande pas combien. L'**ordre** des clics décide donc de la répartition.
+
+  La règle habituelle est de commencer par la facture la plus **ancienne**. Elle évite de laisser vieillir une
+  dette et suit ce que la plupart des clients attendent. Deux exceptions :
+  - le client a demandé par écrit une autre répartition ;
+  - le Mémo désigne une facture ou un chantier précis.
+
+  Pour traiter beaucoup de lignes d'un coup, le comptable utilise *Comptabilité › Comptabilité › Clôture ›
+  Lettrer*. Il y sélectionne plusieurs lignes d'un même client.
+
+  ## Exemple chiffré : les deux factures de la résidence
+  Avance : 1 500 000 FCFA. Facture d'octobre : 944 000 FCFA. Facture de novembre : 826 000 FCFA.
+  - On impute d'abord sur octobre : 944 000. Il reste 1 500 000 - 944 000 = 556 000 d'avance.
+  - On impute le reste sur novembre : 826 000 - 556 000 = 270 000 FCFA encore dus.
+  - Contrôle : 944 000 + 826 000 = 1 770 000 facturés, moins 1 500 000 versés, égale 270 000.
+
+  Dans l'ordre inverse, novembre serait soldée et octobre garderait 270 000 FCFA à payer. Le total est le
+  même, mais une facture plus ancienne resterait ouverte, donc une relance de plus.
+
+  ## Défaire une imputation
+  On s'est trompé de facture ? Rien n'est perdu.
+  1. Ouvrez la facture concernée.
+  2. Sous le total, cliquez sur l'icône d'information à côté du paiement.
+  3. Choisissez **Annuler le lettrage**.
+  4. La facture redevient due, et l'avance redevient disponible.
+  5. Imputez sur la bonne facture.
+
+  On n'annule pas le paiement : l'argent a bien été reçu. On défait seulement le lien.
+
+  ## Cas particuliers
+  - **Avance plus grande que la facture** : la facture est soldée, le reste demeure disponible.
+  - **Avance dans une autre devise** : un écart de change peut apparaître. Laissez Odoo le calculer et
+    prévenez le comptable.
+  - **Facture en brouillon** : aucun crédit n'est proposé. Comptabilisez-la d'abord.
+  - **Un avoir disponible** : il apparaît dans la même liste. Lisez bien le libellé pour ne pas le confondre
+    avec une avance.
+  - **Petit reste de 5 FCFA** : ne le forcez pas. Le comptable décide comment solder un arrondi.
+
+  ## À vous de jouer
+  Une cliente a deux avances : 300 000 FCFA avec le Mémo « Chantier Bingerville » et 450 000 FCFA sans Mémo.
+  Elle a deux factures : 400 000 FCFA du 5 octobre, sans précision, et 280 000 FCFA du 20 octobre, pour
+  Bingerville. Comment répartissez-vous ?
+
+  La correction : l'avance Bingerville paie la facture Bingerville, car le Mémo désigne le chantier : 280 000
+  sont utilisés, il reste 20 000. L'avance sans Mémo paie la facture du 5 octobre : 400 000 sont utilisés, il
+  reste 50 000. Les deux factures sont soldées et 70 000 FCFA demeurent disponibles.
+
+  Contrôle : 750 000 versés, moins 680 000 facturés, égale 70 000. Si vous aviez suivi seulement la règle de
+  la plus ancienne, vous auriez consommé l'avance du chantier sur une autre facture. Le total serait juste,
+  mais l'explication au client serait impossible.
+
+  ## Bonne pratique : imputer le jour de la facture
+  Dès qu'une facture est comptabilisée, regardez les Crédits en circulation. La raison : une avance non
+  imputée fabrique une fausse facture en retard, puis une fausse relance. Le client perd confiance pour un
+  travail de dix secondes.
+
+  ## Erreur à éviter : enregistrer un paiement au lieu d'imputer
+  L'utilisateur ouvre la facture, clique sur **Payer** et valide 944 000 FCFA. Symptôme : la facture est
+  payée, mais l'avance est toujours disponible. Odoo compte 944 000 FCFA d'encaissement qui n'ont jamais
+  existé, et la caisse ne tombe pas juste. Correctif : annulez ce paiement en trop, puis utilisez **Ajouter**
+  dans les Crédits en circulation.
+
+  ## Au client : comment lui expliquer
+  « Votre versement de 1 500 000 FCFA a payé entièrement la facture d'octobre, puis une partie de celle de
+  novembre. Il reste 270 000 FCFA à régler. La relance est partie avant que nous fassions ce lien ; elle est
+  annulée. »
+
+  ## À retenir
+  - Imputer relie un crédit et une dette, sans créer d'écriture.
+  - Le bouton est **Ajouter**, dans les Crédits en circulation d'une facture comptabilisée.
+  - Odoo impute le maximum : l'ordre des factures décide de la répartition.
+  - On commence par la plus ancienne, sauf demande écrite du client.
+  - **Annuler le lettrage** défait le lien sans toucher au paiement.
+questions:
+  - id: q1
+    enonce: "Une avance de 1 500 000 FCFA est imputée d'abord sur une facture de 944 000, puis sur une facture de 826 000 FCFA. Que reste-t-il à payer ?"
+    choix:
+      - "0 FCFA"
+      - "556 000 FCFA"
+      - "270 000 FCFA"
+      - "826 000 FCFA"
+    reponse: 2
+    explication: "1 500 000 - 944 000 = 556 000 ; puis 826 000 - 556 000 = 270 000 FCFA encore dus."
+  - id: q2
+    enonce: "L'utilisateur clique sur Payer au lieu d'imputer l'avance. Quelle est la conséquence ?"
+    choix:
+      - "Un encaissement fictif est enregistré, et l'avance reste disponible"
+      - "L'avance est utilisée automatiquement"
+      - "La facture est annulée"
+      - "La TVA est comptée deux fois"
+    reponse: 0
+    explication: "Payer crée un nouveau paiement. L'argent est alors compté deux fois : l'avance et ce paiement."
+  - id: q3
+    enonce: "Une facture comptabilisée ne propose aucune avance, alors que le client a versé. Quelles sont les deux premières vérifications ?"
+    choix:
+      - "La liste de prix et l'équipe commerciale"
+      - "La date d'expiration du devis et la TVA"
+      - "Le stock et le transporteur"
+      - "La pièce comptable du paiement et le client inscrit dessus"
+    reponse: 3
+    explication: "Sans écriture, ou avec un autre client, le paiement ne peut pas être proposé."
+  - id: q4
+    enonce: "Une avance a été imputée sur la mauvaise facture. Que faites-vous ?"
+    choix:
+      - "Annuler le paiement et le ressaisir"
+      - "Annuler le lettrage depuis la facture, puis imputer sur la bonne"
+      - "Faire un avoir sur la facture"
+      - "Supprimer la facture"
+    reponse: 1
+    explication: "Le paiement est réel et ne doit pas bouger. On défait seulement la liaison."
+  - id: q5
+    enonce: "Une avance peut couvrir deux factures en partie seulement. Laquelle traitez-vous en premier, sans consigne du client ?"
+    choix:
+      - "La plus récente"
+      - "La plus petite"
+      - "La plus ancienne"
+      - "Celle du vendeur habituel"
+    reponse: 2
+    explication: "Solder la plus ancienne évite de laisser vieillir une dette et de déclencher des relances."

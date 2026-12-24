@@ -1,0 +1,177 @@
+id: logistique-05
+module: logistique
+niveau: debutant
+cible: Jr
+ordre: 5
+titre: "La flotte : véhicules, conducteurs, contrats et coûts"
+duree_minutes: 25
+xp: 40
+lab: logistique-deb-2
+contenu: |
+  ## Le besoin : l'assurance expirait hier
+  La Messagerie de la Baie livre des colis avec six fourgons. Lundi, un contrôle routier immobilise le fourgon
+  n° 4 : l'assurance a expiré la veille. Le papier était dans un tiroir. Pendant deux jours, trente clients
+  attendent.
+
+  Le gérant pose alors deux autres questions, auxquelles personne ne sait répondre. Qui conduisait ce véhicule
+  en septembre, quand l'aile a été abîmée ? Et combien coûte chaque fourgon, tout compris ?
+
+  L'application **Parc automobile** répond à ces trois besoins : prévenir avant l'échéance, garder
+  l'historique des conducteurs, additionner les coûts. Elle existe dans la version Community.
+  ## Le mécanisme : une fiche, quatre historiques
+  La fiche d'un véhicule repose sur un **modèle**, lui-même rattaché à un **fabricant**. Autour de la fiche
+  s'accumulent quatre historiques :
+  - les **conducteurs**, avec leurs dates ;
+  - les **contrats** : assurance, location, entretien au forfait ;
+  - les **services** : vidange, pneus, réparation, chacun avec sa date et son coût ;
+  - le **kilométrage**, relevé après relevé.
+  Le conducteur est un simple contact. Il n'a pas besoin d'un compte utilisateur dans Odoo.
+
+  Attention à une limite : le type de véhicule n'offre que *Voiture* et *Vélo*. Un fourgon ou un camion se
+  déclare donc en *Voiture*. Pour les distinguer, utilisez la **Catégorie** du modèle : « Fourgon 3,5 t », «
+  Camion 10 t ».
+  ## Mettre la flotte en service
+  1. *Parc automobile › Configuration › Modèles › Catégories* : créez vos catégories.
+  2. *Configuration › Modèles › Fabricants*, puis *Modèles* : créez les modèles réellement utilisés, avec leur
+     catégorie et leur carburant. Un nouveau modèle propose *Électrique* : corrigez-le.
+  3. *Parc automobile › Parc automobile › Parc automobile* : créez chaque véhicule, avec sa **Plaque
+     d'immatriculation**, son **Numéro de châssis** et son conducteur.
+  4. Saisissez le kilométrage du jour : c'est le point de départ.
+  5. Saisissez les contrats en cours, avec leur vraie date de fin.
+  6. *Configuration › Paramètres* : réglez le délai d'alerte avant la fin d'un contrat. Il est de 30 jours au
+     départ.
+  ## Les contrats : être prévenu à temps
+  Un contrat porte un type, un fournisseur, une date de début, une date de fin et un **Responsable**. Son coût
+  peut être unique, à l'activation, et **récurrent** : quotidien, hebdomadaire, mensuel ou annuel.
+
+  Chaque jour, une tâche automatique regarde les dates :
+  - à l'approche de la fin, elle crée une activité *Contrat à renouveler* pour le responsable ;
+  - une fois la date passée, le contrat devient **Expiré**, et la fiche du véhicule le signale.
+  Sans responsable, aucune activité n'est créée. Le champ est vide au départ, et l'oubli est silencieux.
+
+  Au renouvellement, créez un **nouveau** contrat au lieu de changer les dates de l'ancien. Vous gardez ainsi
+  l'évolution des prix.
+  ## Les conducteurs : savoir qui avait le volant
+  Changez le **Conducteur** sur la fiche : Odoo ajoute une ligne à l'historique, que l'on ouvre par le bouton
+  en haut de la fiche. Il note la date de début, mais pas la date de fin de l'ancien conducteur : une activité
+  vous demande de la remplir.
+
+  Pour un changement prévu, remplissez **Futur conducteur** et la date d'attribution. Le jour venu, cliquez
+  sur **Appliquer le nouveau conducteur**. Si cette personne conduisait un autre véhicule, Odoo l'en retire :
+  une personne, un véhicule.
+
+  Contrôlez les dates de l'historique après chaque changement. Ce sont elles qui répondront à la question du
+  mois de septembre.
+  ## Les services et le kilométrage
+  Chaque intervention se saisit dans *Parc automobile › Parc automobile › Services* : type, date, véhicule,
+  fournisseur, coût, kilométrage.
+
+  Si la comptabilité est dans Odoo, évitez la double saisie. Sur la facture du garage, indiquez le
+  **Véhicule** sur la ligne concernée. Quand la facture est comptabilisée, Odoo crée le service avec le
+  montant de la ligne. Ce montant ne se modifie plus dans la flotte : on corrige la facture.
+
+  Dans l'autre sens, rien ne se passe. Un service saisi à la main ne crée ni facture, ni paiement.
+
+  Pour le kilométrage, choisissez un rythme tenable : un relevé chaque lundi matin, au départ. Odoo affiche la
+  valeur la plus **haute** jamais saisie, et la fiche refuse une valeur plus basse. Après une faute de frappe,
+  485 000 au lieu de 48 500, la fiche est donc bloquée. Ouvrez les **Odomètres** et supprimez ce relevé.
+  ## Exemple chiffré : le coût d'un fourgon
+  Le fourgon n° 4 sur un trimestre :
+  - assurance : 45 000 FCFA par mois, soit 45 000 × 3 = 135 000 FCFA ;
+  - une vidange : 60 000 FCFA ;
+  - deux pneus : 90 000 FCFA ;
+  - carburant, d'après les factures : 540 000 FCFA.
+  Total : 135 000 + 60 000 + 90 000 + 540 000 = 825 000 FCFA. Le compteur est passé de 48 500 à 53 000 km,
+  soit 4 500 km. Le coût est de 825 000 ÷ 4 500 = 183 FCFA par kilomètre, arrondi.
+
+  Comparé aux autres fourgons, ce chiffre dit s'il faut réparer encore ou remplacer. Odoo additionne les coûts
+  dans *Parc automobile › Analyse › Coûts*. La division par les kilomètres reste à faire.
+
+  Vérifiez ce rapport sur un véhicule avant de le montrer. Dans Odoo 19, un coût **hebdomadaire** n'y est pas
+  compté. Et si un véhicule a plusieurs contrats mensuels, le coût d'un contrat **annuel** peut y apparaître
+  plusieurs fois. Saisissez de préférence des montants mensuels.
+  ## Ce que la flotte ne fait pas
+  - Elle ne suit pas la position des véhicules. Il faut un boîtier et un service externes.
+  - Elle ne contient pas la marchandise. Pour savoir ce qu'il y a dans le camion, voyez la leçon «
+    Emplacements mobiles : stocker, vendre et déstocker depuis un véhicule ».
+  - Elle n'organise pas les tournées. Une autre fonction relie les véhicules et les livraisons ; elle est
+    traitée plus loin dans ce parcours.
+  - Elle ne compte pas l'amortissement ni les salaires des conducteurs. Dites-le quand vous présentez un coût
+    au kilomètre.
+  ## À vous de jouer
+  Le gérant vous écrit : « L'assurance du fourgon n° 2 finit le 31 janvier. Mme Tano remplacera M. Yéo au
+  volant le 15 janvier. Le garage a envoyé une facture de 85 000 FCFA pour les freins. » Quelles saisies
+  faites-vous, et dans quel ordre ?
+
+  La correction : d'abord le contrat, avec sa date de fin et un responsable, pour que l'activité apparaisse à
+  partir du début de janvier. Ensuite, Mme Tano en **Futur conducteur**, avec la date du 15 janvier ; vous
+  appliquerez le changement ce jour-là. Enfin, la facture du garage, avec le véhicule indiqué sur la ligne :
+  le service se crée tout seul. Vous ne saisissez donc pas le service à la main, sinon les freins seraient
+  comptés deux fois.
+  ## Bonne pratique : une personne responsable, un rendez-vous par mois
+  Nommez un responsable de la flotte et bloquez trente minutes par mois : contrats qui finissent bientôt,
+  relevés manquants, services sans coût. La raison : une fiche de véhicule jamais relue devient fausse en un
+  trimestre, et l'alerte d'assurance avec elle.
+  ## Erreur à éviter : saisir la date de fin au hasard
+  À la création d'un contrat, Odoo propose une date de fin un an plus tard. On valide sans regarder. Symptôme
+  : le contrat est affiché *En cours*, alors que l'attestation papier est périmée. Aucune alerte ne viendra.
+  Correctif : ouvrez chaque attestation, recopiez sa date exacte, et joignez le document au contrat. Les
+  obligations d'assurance et de visite technique sont à valider avec l'assureur ou le juriste du client.
+  ## Au client : comment lui expliquer
+  « Chaque fourgon a maintenant sa fiche, comme un carnet de santé. Vous serez prévenu trente jours avant la
+  fin d'une assurance, vous saurez qui conduisait, et vous verrez ce que chaque véhicule coûte. Il faut
+  seulement trois habitudes : le kilométrage du lundi, le véhicule sur les factures du garage, et la vraie
+  date sur les contrats. »
+  ## À retenir
+  - Une fiche de véhicule réunit conducteurs, contrats, services et kilométrage.
+  - Un camion se déclare en type *Voiture* ; la catégorie fait la différence.
+  - L'alerte de fin de contrat a besoin d'une date exacte et d'un responsable.
+  - La facture du garage, avec le véhicule sur la ligne, crée le service toute seule.
+  - Odoo affiche le kilométrage le plus haut : une faute de frappe se supprime.
+  - Le coût au kilomètre se calcule à la main, en disant ce qu'il ne contient pas.
+questions:
+  - id: q1
+    enonce: "Un contrat d'assurance a expiré sans que personne ne reçoive d'activité. La date de fin était pourtant exacte. Quelle est la cause la plus probable ?"
+    choix:
+      - "Le véhicule n'a pas de conducteur"
+      - "Le contrat n'a pas de responsable"
+      - "Le kilométrage n'est pas à jour"
+      - "Le contrat est mensuel"
+    reponse: 1
+    explication: "L'activité est créée pour le responsable du contrat. Sans lui, Odoo n'a personne à prévenir."
+  - id: q2
+    enonce: "La facture du garage est comptabilisée, avec le véhicule indiqué sur la ligne. Que faites-vous dans la flotte ?"
+    choix:
+      - "Vous saisissez aussi le service, avec le même montant"
+      - "Vous créez un contrat"
+      - "Vous modifiez le montant du service créé"
+      - "Rien à ressaisir : le service existe déjà, vous vérifiez seulement sa présence"
+    reponse: 3
+    explication: "La ligne de facture a créé le service. Une seconde saisie compterait la dépense deux fois."
+  - id: q3
+    enonce: "Le compteur d'un fourgon affiche 612 000 km. Le relevé d'hier devait être de 61 200. Que faites-vous ?"
+    choix:
+      - "Vous supprimez le relevé erroné, puis vous saisissez le bon"
+      - "Vous saisissez 61 200 sur la fiche : Odoo prendra le plus récent"
+      - "Vous créez une nouvelle fiche de véhicule"
+      - "Vous changez l'unité en miles"
+    reponse: 0
+    explication: "Odoo affiche la valeur la plus haute. Tant que le mauvais relevé existe, la fiche refuse une valeur plus basse."
+  - id: q4
+    enonce: "Un véhicule coûte 600 000 FCFA sur le trimestre et parcourt 4 000 km. Quel est son coût au kilomètre ?"
+    choix:
+      - "15 FCFA"
+      - "240 FCFA"
+      - "150 FCFA"
+      - "667 FCFA"
+    reponse: 2
+    explication: "600 000 ÷ 4 000 = 150 FCFA. Précisez toujours si l'amortissement et le conducteur sont compris."
+  - id: q5
+    enonce: "L'assurance est renouvelée à un prix plus élevé. Comment l'enregistrez-vous ?"
+    choix:
+      - "Vous changez la date et le prix de l'ancien contrat"
+      - "Vous créez un nouveau contrat et vous laissez l'ancien expirer"
+      - "Vous supprimez l'ancien contrat"
+      - "Vous ajoutez un service « Assurance »"
+    reponse: 1
+    explication: "Deux contrats successifs gardent l'historique des prix et des dates. Une modification l'effacerait."

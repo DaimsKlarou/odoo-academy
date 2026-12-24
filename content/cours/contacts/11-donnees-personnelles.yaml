@@ -1,0 +1,180 @@
+id: contacts-11
+module: contacts
+niveau: avance
+cible: RSI
+ordre: 11
+titre: "Données personnelles : conservation, anonymisation, export"
+duree_minutes: 35
+xp: 50
+lab: contacts-deb-1
+contenu: |
+  ## Le besoin : répondre à une demande simple… en apparence
+  Centre de formation Wozo, au Plateau, forme des salariés d'entreprises. Une ancienne stagiaire écrit : «
+  Quelles informations avez-vous sur moi ? Je veux une copie, puis leur effacement. »
+
+  La direction se tourne vers vous, responsable du système d'information. La base compte 12 000 contacts. Le
+  nom de la stagiaire figure peut-être dans un contact, une opportunité, une commande, une facture, un
+  message.
+
+  Votre rôle n'est pas de cliquer sur « Supprimer ». Il est de décider **ce que l'on garde, pourquoi et
+  combien de temps**, d'écrire la règle, et de prouver qu'elle est appliquée.
+
+  Ce chapitre explique ce qu'Odoo sait faire. Les obligations légales applicables et les durées exactes sont
+  **à valider avec le juriste**.
+
+  ## Le mécanisme : quatre gestes à ne pas confondre
+  - **Archiver** : la fiche sort des listes, mais toutes les données restent. Ce n'est pas un effacement.
+  - **Supprimer** : la fiche disparaît. Odoo refuse si une commande ou une facture s'y rattache.
+  - **Anonymiser** : la fiche reste, mais rien ne permet plus d'identifier la personne. Les documents gardent
+    leur logique.
+  - **Exporter** : remettre une copie lisible des données.
+  Pour une personne qui a un historique commercial, la vraie question est rarement « supprimer ou non ». Elle
+  est : « que doit-on conserver, et que peut-on rendre anonyme ? »
+
+  ## Cartographier avant de décider
+  Faites la liste des endroits où se trouvent des données personnelles :
+  1. les contacts et leurs notes ;
+  2. les pistes et opportunités, avec e-mails et téléphones ;
+  3. les commandes et factures, avec le nom et l'adresse ;
+  4. les messages et pièces jointes ;
+  5. les fiches employés et les candidatures ;
+  6. les **sauvegardes**, et les fichiers exportés sur les postes.
+  Le dernier point est le plus oublié. Un effacement dans Odoo ne vide pas la sauvegarde d'hier ni le tableur
+  envoyé par e-mail le mois dernier.
+
+  Pour chaque endroit, notez l'usage, le responsable et la durée. C'est votre registre.
+
+  ## Écrire une règle de conservation
+  Une règle tient en quatre colonnes : la donnée, sa raison d'être, sa durée, ce qui se passe à la fin.
+  Exemple de travail, durées **à valider avec le juriste et l'expert-comptable** :
+  - **Prospect sans réponse** : utile à la vente, durée courte, puis suppression.
+  - **Client facturé** : utile à la comptabilité, durée imposée par les obligations comptables, puis
+    anonymisation.
+  - **Candidature non retenue** : durée courte, puis suppression.
+  Chiffrez l'enjeu. Chez Wozo, 3 400 contacts sur 12 000 n'ont eu aucun échange depuis cinq ans : 3 400 ÷ 12
+  000 = 28 %. Plus d'une fiche sur quatre ne sert plus à rien, mais reste exposée en cas de fuite.
+
+  ## Retrouver une personne dans toute la base
+  Odoo fournit un assistant de recherche, réservé à l'administrateur. Il s'ouvre depuis la fiche d'un contact,
+  menu *Actions*. Selon la traduction, il s'affiche encore sous le nom anglais **Privacy Lookup**.
+  1. Saisissez le nom **et** l'e-mail. Les deux sont obligatoires.
+  2. Lancez la recherche.
+  3. Lisez la liste : chaque ligne indique le type de document et la fiche trouvée.
+  4. Pour chaque ligne, vous pouvez ouvrir, archiver ou supprimer.
+  Dans notre essai, la recherche a trouvé le contact, une opportunité et une commande. Elle a aussi remonté
+  une **homonyme**, avec un autre e-mail. Vérifiez donc chaque ligne avant d'agir : la suppression est
+  irréversible.
+
+  L'assistant tient un journal : qui a traité la demande, ce qui a été trouvé et fait. Le nom et l'e-mail y
+  sont masqués. Un administrateur le consulte en mode développeur, dans *Paramètres › Technique ›
+  Confidentialité*.
+
+  ## Anonymiser : possible, mais manuel
+  Point à dire clairement au client : cet assistant **n'anonymise pas**. Il trouve, archive ou supprime. Dans
+  notre essai, la suppression d'un contact lié à un simple devis a été refusée.
+
+  L'anonymisation se fait en remplaçant les valeurs de la fiche : « Client anonymisé 0001 », e-mail, téléphone
+  et adresse vidés. La commande affiche alors le nouveau nom.
+
+  Attention à ce qui survit :
+  - les **messages** de la fiche gardent l'ancienne valeur des champs suivis, comme le nom, l'e-mail et le
+    téléphone ;
+  - les factures déjà enregistrées en **PDF** gardent le nom d'origine ;
+  - les sauvegardes gardent tout, jusqu'à leur expiration.
+  Rendre anonyme une facture émise est une décision juridique et comptable, jamais un geste technique isolé.
+
+  ## Exporter les données d'une personne
+  Pour une copie, sélectionnez la fiche dans la liste, puis *Actions › Exporter*. Choisissez les champs utiles
+  à la personne, pas les champs techniques. Ajoutez les documents : factures, inscriptions.
+
+  Avant l'envoi, vérifiez l'**identité** du demandeur, retirez les données d'autres personnes et choisissez un
+  canal sûr.
+
+  L'export est aussi un risque : un fichier clients complet tient dans une clé USB. Le droit **Exporter** se
+  donne par utilisateur. Demandez la liste de ceux qui l'ont, une fois par trimestre.
+
+  ## Automatiser l'ancien, avec prudence
+  L'application **Nettoyage de données** permet des règles de recyclage : un modèle, un filtre, un champ de
+  date et un délai. Les fiches trouvées sont proposées, ou traitées seules en mode automatique.
+
+  Deux consignes pour votre équipe :
+  - choisir l'action **Archiver** au départ : l'action par défaut est **Supprimer** ;
+  - garder le mode **Manuelle** et relire les listes pendant plusieurs mois.
+  La « dernière modification » n'est pas la dernière relation commerciale : un import change toutes les dates.
+
+  ## À vous de jouer
+  La stagiaire a deux factures payées et une opportunité perdue. Elle demande l'effacement complet. Écrivez
+  votre réponse et le plan d'action.
+
+  La correction : vérifier son identité ; lancer la recherche ; écarter l'homonyme ; supprimer l'opportunité
+  perdue, devenue inutile ; conserver les factures pour la durée que le juriste et l'expert-comptable
+  confirment ; vider les données non nécessaires de la fiche. Répondre par écrit : ce qui est effacé, ce qui
+  est gardé, pour quelle raison et jusqu'à quand. Noter la demande et sa date de clôture.
+
+  ## Bonne pratique : un indicateur et une revue
+  Suivez trois chiffres par trimestre : demandes reçues, délai moyen de réponse, part de fiches inactives. Si
+  cette part passe de 28 % à 10 %, votre règle vit. Sinon, elle n'existe que sur le papier.
+
+  ## Erreur à éviter : prendre l'archivage pour un effacement
+  Symptôme : on répond « vos données sont supprimées », puis un filtre **Archivé** fait réapparaître la fiche
+  complète. La réponse était fausse, et la confiance est perdue. Le vocabulaire de vos courriers doit
+  correspondre au geste réel.
+
+  ## Au client : comment lui expliquer
+  « Odoo retrouve une personne dans vos documents, mais il ne décide pas à votre place. Votre juriste fixe les
+  durées, nous les appliquons. Un contact facturé ne s'efface pas d'un clic. Et un effacement dans Odoo ne
+  touche ni vos sauvegardes ni vos fichiers exportés : la règle doit les couvrir aussi. »
+
+  ## À retenir
+  - Archiver, supprimer, anonymiser et exporter sont quatre gestes différents.
+  - Une règle dit la donnée, la raison, la durée et la fin.
+  - L'assistant de confidentialité retrouve ; il n'anonymise pas.
+  - Messages, PDF et sauvegardes gardent les anciennes valeurs.
+  - Le droit d'exporter se contrôle régulièrement.
+  - Les durées et obligations sont à valider avec le juriste.
+questions:
+  - id: q1
+    enonce: "Une fiche archivée répond-elle à une demande d'effacement ?"
+    choix:
+      - "Oui, elle n'est plus visible"
+      - "Oui, après trente jours"
+      - "Non, toutes les données restent dans la base"
+      - "Non, sauf si le contact est une société"
+    reponse: 2
+    explication: "L'archivage retire la fiche des listes. Le filtre Archivé la fait réapparaître avec toutes ses données."
+  - id: q2
+    enonce: "L'assistant de confidentialité affiche deux contacts du même nom, avec deux e-mails différents. Que faites-vous ?"
+    choix:
+      - "Vous supprimez les deux pour être sûr"
+      - "Vous vérifiez chaque ligne : l'une peut être une homonyme"
+      - "Vous fusionnez les deux fiches"
+      - "Vous abandonnez la demande"
+    reponse: 1
+    explication: "La recherche par nom remonte aussi les homonymes. Une suppression à tort est irréversible."
+  - id: q3
+    enonce: "Pourquoi la suppression d'un contact déjà commandé est-elle refusée ?"
+    choix:
+      - "Le contact a trop de messages"
+      - "L'administrateur n'a pas ce droit"
+      - "La base est en lecture seule"
+      - "Des documents de vente s'appuient encore sur cette fiche"
+    reponse: 3
+    explication: "Odoo protège les documents liés. Il faut envisager l'anonymisation, après avis juridique et comptable."
+  - id: q4
+    enonce: "Vous remplacez le nom et l'e-mail d'une fiche par des valeurs anonymes. Que reste-t-il à traiter ?"
+    choix:
+      - "Les messages de la fiche, les PDF déjà enregistrés et les sauvegardes"
+      - "Rien, la modification agit partout"
+      - "Seulement la couleur de l'étiquette"
+      - "Seulement les listes de prix"
+    reponse: 0
+    explication: "Les champs suivis laissent l'ancienne valeur dans les messages, et les PDF comme les sauvegardes ne changent pas."
+  - id: q5
+    enonce: "Qui fixe la durée de conservation des factures d'un client ?"
+    choix:
+      - "L'intégrateur Odoo"
+      - "Le premier vendeur du client"
+      - "La direction, sur avis du juriste et de l'expert-comptable"
+      - "Odoo, par défaut"
+    reponse: 2
+    explication: "L'outil applique une règle ; il ne la définit pas. La durée relève d'obligations à faire valider."

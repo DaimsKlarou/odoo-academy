@@ -1,0 +1,177 @@
+id: abonnements-06
+module: abonnements
+niveau: intermediaire
+cible: Conf
+ordre: 6
+titre: "Revenu récurrent, attrition et anomalies de facturation"
+duree_minutes: 30
+xp: 45
+lab: abonnements-deb-1
+contenu: |
+  ## Le besoin : trois chiffres que tout le monde discute
+  Cristal Entretien nettoie des bureaux au Plateau, sous contrat mensuel ou annuel. À la réunion du mois, le
+  commercial annonce une belle croissance. Le comptable répond que les factures n'ont pas augmenté. La
+  directrice, elle, demande combien de clients sont partis.
+
+  Tous ont ouvert Odoo, et personne n'a tort. Ils ne lisent pas le même chiffre. Votre rôle est de fixer une
+  définition pour chacun, de montrer où la lire, et d'installer un contrôle qui signale les contrats mal
+  facturés avant le client.
+
+  L'application **Abonnements** est une fonction **Enterprise**.
+  ## Le mécanisme : le MRR n'est pas une facture
+  Le **MRR** est le revenu mensuel récurrent. Odoo prend chaque ligne récurrente du contrat, hors taxes, et la
+  ramène à un mois :
+  - 60 000 FCFA par mois : MRR de 60 000 ;
+  - 660 000 FCFA par an : 660 000 ÷ 12 = 55 000 ;
+  - 165 000 FCFA par trimestre : 165 000 ÷ 3 = 55 000.
+  Trois conséquences. Les frais payés une fois n'y entrent pas. Une facture annuelle ne fait pas bondir le
+  MRR. Enfin, le chiffre d'affaires comptable suit une autre règle encore, celle des **produits constatés
+  d'avance**, qui étale la facture sur la période. Ces trois chiffres ne seront jamais égaux un mois donné.
+  ## Les cinq mouvements du MRR
+  Odoo tient un journal. À chaque changement d'un contrat confirmé, il inscrit un mouvement :
+  - **Nouveau** : un contrat démarre ;
+  - **Expansion** : le MRR d'un contrat monte ;
+  - **Contraction** : il baisse ;
+  - **Attrition** : le contrat est résilié ;
+  - **Transfert** : un renouvellement déplace le MRR de l'ancien contrat vers le nouveau.
+  Le transfert s'annule : moins d'un côté, plus de l'autre. Si le prix change au renouvellement, la différence
+  apparaît à part, en expansion ou en contraction.
+
+  Chaque mouvement porte deux dates : celle de l'**événement**, et celle de l'**effet**, quand le changement
+  est facturé. Un client résilié le 20 novembre, payé jusqu'au 30, a un événement en novembre et un effet au
+  1er décembre. Choisissez une date pour vos rapports, et écrivez-la.
+  ## Où lire les chiffres
+  - *Abonnements › Analyse › Abonnements* : l'état du portefeuille aujourd'hui, par plan, produit ou vendeur.
+  - *Abonnements › Analyse › Répartition du MRR* : les mouvements, par type et par mois.
+  - *Abonnements › Analyse › Ligne de temps du MRR* : l'évolution dans le temps.
+  - *Abonnements › Analyse › Rétention* : combien de clients d'un même mois de départ sont encore là.
+  Sur un contrat, le bouton **MRR** ouvre son propre journal. C'est le premier endroit où regarder quand un
+  total surprend.
+
+  Créez avec la direction un favori partagé par rapport utile. Deux personnes qui filtrent chacune de leur
+  côté obtiendront deux résultats.
+  ## Exemple chiffré : un mois de Cristal Entretien
+  Début novembre : 200 clients, MRR de 4 800 000 FCFA. Pendant le mois :
+  - Nouveau : 12 contrats, +400 000 ;
+  - Expansion : +150 000 ;
+  - Contraction : -50 000 ;
+  - Attrition : 8 contrats, -240 000.
+  Fin novembre : 4 800 000 + 400 000 + 150 000 - 50 000 - 240 000 = **5 060 000 FCFA**. Clients : 200 + 12 - 8
+  = 204.
+
+  Attrition en clients : 8 ÷ 200 = **4 %**. Attrition en MRR : 240 000 ÷ 4 800 000 = **5 %**. Le second taux
+  est plus haut : les clients partis payaient plus que la moyenne, 30 000 contre 24 000. Voilà l'information
+  utile. Annoncez toujours les deux.
+  ## Ce qui fausse les rapports
+  - **La pause** : un contrat mis en attente garde son MRR. Il ne facture plus, mais il compte encore. Isolez
+    ces contrats avec le filtre **Mis en attente**.
+  - **Le renouvellement en retard** : si plus de 30 jours séparent la prochaine facture de l'ancien contrat et
+    le début du nouveau, Odoo inscrit une attrition et un nouveau client, pas un transfert.
+  - **Résilier et recréer** pour changer un prix : même effet, un faux départ et un faux client.
+  - **Les services facturés après livraison** : le MRR prend la quantité commandée. Un contrat d'une heure à
+    15 000 qui en facture trois affiche toujours 15 000.
+  - **La résiliation par date de fin** : le contrat compte jusqu'à sa fermeture effective.
+  - **Les contrats terminés** : leur fiche garde l'ancien MRR. Filtrez sur **En cours** avant d'additionner
+    une liste.
+  ## Chercher les anomalies chaque semaine
+  1. **En retard** : filtre **À facturer**. Un contrat en cours dont la date est passée depuis plus d'un jour
+     est une anomalie. Cherchez d'abord un brouillon de facture : il bloque la suite.
+  2. **En erreur** : filtre **Erreur**, les contrats dont le paiement a échoué de façon anormale.
+  3. **En attente trop longtemps** : filtre **Mis en attente**, regroupé par prochaine facture. Une pause sans
+     date de retour est un départ non déclaré.
+  4. **Sans responsable** : filtre **Non assigné**.
+  5. **Trop bas** : liste triée par MRR. Un contrat à zéro est soit une offre voulue, soit un oubli : Odoo ne
+     crée pas de facture, mais avance quand même la date. Rien ne vous alerte.
+  Puis le grand contrôle. Si **aucune** facture n'est partie depuis hier, ce n'est plus un contrat, c'est la
+  tâche quotidienne. Un cas observé : le compte ou le journal des produits constatés d'avance manque dans la
+  comptabilité. La tâche s'arrête alors pour **tous** les contrats, avec un message sur les paramètres de
+  report.
+  ## Les droits : qui peut changer quoi
+  Nous avons vérifié trois profils de l'application Ventes :
+  - **Utilisateur : mes documents seulement** voit ses contrats et ceux sans vendeur. Il peut résilier et
+    changer un prix.
+  - **Utilisateur : tous les documents** voit tout, avec les mêmes gestes.
+  - **Administrateur** crée aussi les plans et les motifs, change le client d'un contrat et corrige la
+    prochaine facture.
+  Un vendeur peut donc baisser un prix récurrent sans validation. Ce changement laisse une contraction dans le
+  journal : passez-la en revue chaque semaine. Si l'entreprise veut un blocage, c'est un développement, pas
+  une case à cocher.
+
+  En **multi-société**, chacun ne voit que les contrats de ses sociétés. Un plan sans société est partagé par
+  toutes. Ne consolidez jamais deux sociétés sans vérifier la devise.
+  ## À vous de jouer
+  Novembre chez Cristal Entretien, selon le rapport : attrition de 600 000 FCFA, douze départs. La directrice
+  s'alarme. En ouvrant les contrats, vous trouvez ceci : quatre d'entre eux, pour 360 000 FCFA au total, ont
+  été résiliés puis recréés le même jour, avec une hausse de 10 %.
+
+  Quelle est la vraie attrition ? Quel mouvement aurait dû apparaître ?
+
+  La correction : les vrais départs sont 12 - 4 = 8, pour 600 000 - 360 000 = **240 000 FCFA**. Les quatre
+  contrats auraient dû passer par **Renouveler** : un transfert, neutre, et une **expansion** de 360 000 x 10
+  % = 36 000 FCFA. À la place, le rapport montre 360 000 d'attrition et 396 000 de nouveau. Le total du MRR
+  est juste, mais l'histoire racontée est fausse.
+  ## Bonne pratique : une fiche de définitions signée
+  Écrivez une page : ce qu'est le MRR, la date retenue, le sort des pauses, le calcul de l'attrition.
+  Faites-la valider par la direction. La raison : un taux qui change de définition d'un mois à l'autre est
+  inutilisable, même s'il est bien calculé.
+  ## Erreur à éviter : rapprocher le MRR et la comptabilité au franc près
+  Symptôme : un consultant passe deux jours à chercher un écart entre le MRR et le compte 701100, et finit par
+  « corriger » des contrats justes. Correctif : comparez des choses comparables. Pour contrôler la
+  facturation, partez du montant récurrent des contrats dont la prochaine facture tombait dans le mois, et
+  comparez-le aux factures hors taxes de ces contrats.
+  ## Au client : comment lui expliquer
+  « Votre MRR répond à une question : si rien ne change, combien vos contrats rapportent-ils par mois ? Il ne
+  dit pas ce que vous avez encaissé. Ce mois-ci, vous avez gagné douze clients et perdu huit. Ces huit
+  payaient plus cher que la moyenne : c'est là qu'il faut regarder. »
+  ## À retenir
+  - Le MRR ramène le récurrent hors taxes à un mois ; ce n'est ni une facture, ni un encaissement.
+  - Cinq mouvements : nouveau, expansion, contraction, attrition, transfert.
+  - Donnez l'attrition en clients et en MRR.
+  - Une pause garde son MRR ; une résiliation suivie d'une création fausse tout.
+  - Plus aucune facture depuis hier : cherchez du côté de la tâche, pas des contrats.
+questions:
+  - id: q1
+    enonce: "Un client signe un contrat annuel à 1 320 000 FCFA hors taxes, avec 100 000 FCFA de mise en service. Quel est son MRR ?"
+    choix:
+      - "1 420 000 FCFA"
+      - "118 333 FCFA"
+      - "110 000 FCFA"
+      - "100 000 FCFA"
+    reponse: 2
+    explication: "1 320 000 ÷ 12 = 110 000. La mise en service n'est payée qu'une fois : elle n'entre pas dans le MRR."
+  - id: q2
+    enonce: "Un contrat est renouvelé à temps, avec une hausse de 20 000 FCFA par mois. Que montre le journal ?"
+    choix:
+      - "Un transfert neutre et une expansion de 20 000"
+      - "Une attrition et un nouveau client"
+      - "Un nouveau contrat au nouveau prix, sans autre trace"
+      - "Rien, tant que la facture n'est pas payée"
+    reponse: 0
+    explication: "Le transfert déplace l'ancien MRR vers le nouveau contrat. Seule la différence compte comme expansion."
+  - id: q3
+    enonce: "Le matin du 2 décembre, aucun contrat n'a été facturé, alors que cent étaient attendus. Où cherchez-vous d'abord ?"
+    choix:
+      - "Dans chaque contrat, un par un"
+      - "Dans les motifs de résiliation"
+      - "Dans la liste de prix"
+      - "Dans la tâche quotidienne et les réglages comptables qui peuvent l'arrêter"
+    reponse: 3
+    explication: "Une panne générale a une cause commune. Un compte ou un journal de report manquant suffit à tout arrêter."
+  - id: q4
+    enonce: "Vingt contrats sont en pause depuis quatre mois. Quel est l'effet sur les rapports ?"
+    choix:
+      - "Ils sont comptés comme perdus"
+      - "Leur MRR est toujours compté, alors qu'ils ne facturent rien"
+      - "Leur MRR est divisé par deux"
+      - "Ils disparaissent de l'analyse"
+    reponse: 1
+    explication: "La pause arrête la facture, pas le MRR. Il faut les présenter à part."
+  - id: q5
+    enonce: "Le portefeuille perd 10 clients sur 250, pour 90 000 FCFA sur un MRR de 4 500 000. Que dites-vous à la direction ?"
+    choix:
+      - "L'attrition est de 4 % dans les deux cas"
+      - "L'attrition est de 2 % en clients et 4 % en MRR"
+      - "4 % en clients, 2 % en MRR : ce sont surtout de petits contrats"
+      - "L'attrition est de 6 %"
+    reponse: 2
+    explication: "10 ÷ 250 = 4 % et 90 000 ÷ 4 500 000 = 2 %. Les clients partis payaient moins que la moyenne."

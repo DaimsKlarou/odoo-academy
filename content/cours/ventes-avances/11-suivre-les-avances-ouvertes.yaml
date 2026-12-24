@@ -1,0 +1,172 @@
+id: ventes-avances-11
+module: ventes-avances
+niveau: intermediaire
+cible: Conf
+ordre: 11
+titre: "Suivre les avances ouvertes : liste, ancienneté, relance, décision"
+duree_minutes: 30
+xp: 45
+lab: ventes-avances-int-1
+contenu: |
+  ## Le besoin : de l'argent qui dort et des clients qui oublient
+  Chez Climat & Froid Koumassi, le directeur demande : « Combien devons-nous à nos clients ? » Personne ne
+  sait répondre. Le grand livre partenaires donne un total client de 48 000 000 FCFA, mais ce chiffre
+  **mélange** ce que les clients doivent et ce qu'ils ont avancé.
+
+  Une avance ancienne n'est pas une bonne nouvelle. Soit le client a été livré et l'on a oublié d'imputer,
+  soit il attend toujours, soit il a renoncé sans rien dire. Dans les trois cas, quelqu'un doit agir. Votre
+  mission de consultant confirmé est de rendre ces avances visibles, puis d'installer une routine.
+
+  ## Le mécanisme : ce qu'est une avance ouverte
+  Techniquement, une avance ouverte est une écriture sur le compte client, **créditrice**, issue d'un
+  paiement, dont le **montant résiduel** n'est pas nul. Trois familles de crédits se ressemblent :
+  - le **paiement non imputé** : c'est la vraie avance ;
+  - l'**avoir non utilisé** : l'entreprise doit aussi cet argent, mais pour une autre raison ;
+  - l'**écriture manuelle** : reprise de solde ou correction, à examiner une par une.
+
+  Séparez-les dès le départ. Elles n'ont ni le même responsable, ni la même décision.
+
+  ## Construire la liste dans Odoo
+  1. *Comptabilité › Comptabilité › Pièces comptables*, puis affichez les **écritures comptables** (les
+     lignes).
+  2. Filtrez : compte `411100`, écriture comptabilisée, crédit supérieur à zéro, montant résiduel différent de
+     zéro.
+  3. Ajoutez le filtre personnalisé « Paiement d'origine est défini » pour ne garder que les vrais versements.
+  4. Regroupez par **Partenaire**, puis par **Date : Mois**.
+  5. Affichez les colonnes Date, Libellé, Crédit et **Montant résiduel**.
+  6. Enregistrez la recherche en favori : « Avances clients ouvertes », partagée avec l'équipe.
+
+  Ce favori suffit à la plupart des entreprises. Un développement n'est utile que si la direction veut un état
+  imprimé ou un compte séparé.
+
+  ## Lire l'ancienneté sans se tromper
+  L'*Échéancier clients* (*Comptabilité › Analyse › Rapports partenaires*) répartit les soldes par tranche
+  d'âge. Les avances y figurent en **négatif**, dans la tranche de leur date.
+
+  Un client peut donc afficher 2 000 000 FCFA en retard et -2 000 000 dans une tranche plus ancienne. Le total
+  est nul, et un lecteur pressé conclut que tout va bien. En réalité, il manque une imputation. La règle :
+  **un même client positif et négatif à la fois est une anomalie à traiter**, même si son total est zéro.
+
+  ## Pas à pas : le diagnostic d'un client déséquilibré
+  1. Listez ses lignes ouvertes, dans l'ordre des dates.
+  2. Pour chaque avance, lisez le Mémo : désigne-t-il une commande ?
+  3. Cherchez les factures de la même période, y compris sur une fiche en double.
+  4. Proposez l'imputation : la facture la plus ancienne d'abord, sauf consigne du client.
+  5. Imputez, puis relisez le solde : il ne doit **pas** avoir bougé.
+  6. S'il reste un crédit sans facture, classez-le : à livrer, à rembourser ou à éclaircir.
+
+  Le point 5 est votre contrôle. Une imputation relie des lignes. Si le solde a changé, vous avez créé une
+  écriture au lieu de relier.
+
+  ## Relancer un client… à qui l'on doit de l'argent
+  La relance d'avance est inhabituelle : on demande au client de **décider**. Une règle simple, à faire
+  valider par la direction :
+  - à 30 jours, le vendeur appelle : « Votre commande est-elle prête ? » ;
+  - à 90 jours, un courrier rappelle le montant et propose trois choix : commander, attendre ou être remboursé
+    ;
+  - à 180 jours, le directeur tranche, dossier par dossier.
+
+  Utilisez une **activité** Odoo sur la fiche du client, affectée au vendeur, avec une date. Un fichier à côté
+  ne sera plus à jour la semaine suivante.
+
+  ## Exemple chiffré : ce que cache le total
+  Total du compte client : 48 000 000 FCFA. Après tri :
+  - factures à encaisser : 61 000 000 ;
+  - avances ouvertes : -11 500 000 ;
+  - avoirs non utilisés : -1 500 000 ;
+  - contrôle : 61 000 000 - 11 500 000 - 1 500 000 = 48 000 000 FCFA.
+
+  Parmi les 11 500 000 d'avances, 7 200 000 concernent des clients qui ont aussi une facture ouverte. Ce ne
+  sont pas des dettes : ce sont des oublis d'imputation. Une demi-journée de travail ramène donc les avances
+  réelles à 4 300 000 FCFA, et les factures à encaisser à 53 800 000. Le total, lui, reste à 48 000 000.
+
+  ## Cas particuliers
+  - **Sociétés et contacts** : l'avance est au nom du directeur, la facture au nom de la société. Rattachez le
+    contact à la société pour les prochaines fois, et faites déplacer l'avance par le comptable.
+  - **Groupe d'entreprises** : l'avance d'une société ne paie pas la facture d'une autre sans accord écrit.
+  - **Avance non réclamée** : elle reste due. La faire passer en produit demande une base juridique ; c'est
+    une décision de la direction, avec son conseil.
+  - **Reprise de l'ancien logiciel** : une ligne unique « avances » sans détail par client est inutilisable.
+    Exigez le détail à la reprise.
+
+  ## À vous de jouer
+  Voici trois lignes d'une liste d'avances. Classez-les : à imputer, à rembourser, à éclaircir.
+  - Clinique du Lac, 1 800 000 FCFA, 95 jours, Mémo « Climatisation bloc B ». Une facture « bloc B » de 1 800
+    000 est ouverte.
+  - M. Gnahoré, 75 000 FCFA, 210 jours, sans Mémo. Aucune facture, aucun appel depuis.
+  - Garage Sainte-Marie, 640 000 FCFA, 40 jours. Commande annulée par le client la semaine dernière.
+
+  La correction : la clinique est à **imputer** aujourd'hui, avant qu'une relance parte. Le garage est à
+  **rembourser**, après accord du responsable. M. Gnahoré est à **éclaircir** : un appel, puis un courrier si
+  l'appel échoue.
+
+  Donnez à chaque ligne un nom et une date. « À voir » n'est pas une décision.
+
+  ## Bonne pratique : une revue le premier lundi du mois
+  Quinze minutes, trois personnes : la comptable, le responsable commercial, le consultant au début. On ouvre
+  le favori et l'on traite les lignes de plus de 30 jours. La raison : une avance d'un mois se règle par un
+  appel. Au bout d'un an, plus personne ne se souvient.
+
+  ## Erreur à éviter : solder les vieux crédits par une écriture
+  Pour nettoyer la liste, un utilisateur passe un crédit de 1 200 000 FCFA en produit exceptionnel. Symptôme :
+  la liste est propre, puis le client revient avec son reçu. L'entreprise doit toujours l'argent, et le
+  résultat de l'année était faux. Correctif : extournez l'écriture, puis ouvrez une décision écrite pour ce
+  client.
+
+  ## Au client : comment lui expliquer
+  « Votre compte client mélangeait trois choses : ce qu'on vous doit, ce que vous devez et des oublis. Nous
+  les avons séparées. Vous devez réellement 4 300 000 FCFA à vos clients. Chaque mois, cette liste vous dira
+  qui appeler. »
+
+  ## À retenir
+  - Une avance ouverte est un crédit issu d'un paiement, avec un reste non nul.
+  - Un client positif et négatif à la fois révèle une imputation oubliée.
+  - Une bonne imputation ne change jamais le solde du client.
+  - La relance d'avance propose un choix : commander, attendre, être remboursé.
+  - Un vieux crédit reste une dette tant que personne n'a décidé.
+questions:
+  - id: q1
+    enonce: "Un client a une facture ouverte de 2 000 000 FCFA et une avance ouverte de 2 000 000 FCFA. Son solde est nul. Que concluez-vous ?"
+    choix:
+      - "Tout est en ordre"
+      - "Il manque une imputation entre l'avance et la facture"
+      - "Il faut rembourser 2 000 000 FCFA"
+      - "La facture est fausse"
+    reponse: 1
+    explication: "Le total nul cache deux lignes ouvertes. La facture sera relancée alors qu'elle est couverte."
+  - id: q2
+    enonce: "Après une imputation, le solde du client a changé. Que faut-il en penser ?"
+    choix:
+      - "C'est normal, l'avance est utilisée"
+      - "La TVA a été recalculée"
+      - "Le client a changé de devise"
+      - "Une écriture a été créée : ce n'était pas une simple imputation"
+    reponse: 3
+    explication: "Relier deux lignes ne modifie aucun montant. Un solde qui bouge révèle un nouveau document."
+  - id: q3
+    enonce: "Quel filtre distingue une avance d'un avoir non utilisé, parmi les crédits ouverts ?"
+    choix:
+      - "Le montant"
+      - "Le vendeur"
+      - "Le paiement d'origine est défini"
+      - "La devise"
+    reponse: 2
+    explication: "Les deux sont des crédits sur le compte client. Seule l'avance vient d'un paiement."
+  - id: q4
+    enonce: "Une avance de 1 200 000 FCFA a trois ans. Le client ne répond pas. Que recommandez-vous ?"
+    choix:
+      - "La garder en dette et demander une décision écrite de la direction, avec son conseil"
+      - "La passer en produit pour nettoyer la liste"
+      - "L'imputer sur la facture d'un autre client"
+      - "Archiver le client"
+    reponse: 0
+    explication: "L'ancienneté n'efface pas la dette. La sortie du compte demande une base juridique et une décision tracée."
+  - id: q5
+    enonce: "Total client 48 000 000 FCFA : factures 61 000 000, avances 11 500 000, avoirs 1 500 000. On impute 7 200 000 FCFA d'avances. Que devient le total ?"
+    choix:
+      - "40 800 000 FCFA"
+      - "48 000 000 FCFA"
+      - "55 200 000 FCFA"
+      - "53 800 000 FCFA"
+    reponse: 1
+    explication: "Factures et avances baissent du même montant : la différence ne change pas."

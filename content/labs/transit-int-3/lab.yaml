@@ -1,0 +1,40 @@
+id: transit-int-3
+module: transit
+niveau: intermediaire
+cible: Dev
+titre: Calculer les surestaries et la détention
+xp: 600
+odoo_modules: [contacts]
+versions: [19]
+api_key_users: [yao.dossiers]
+
+# Espace de code : l'apprenant complète le module frais_conteneur (squelette dans starter/).
+workspace:
+  modules: [frais_conteneur]
+  starter: starter
+  ouvrir: frais_conteneur/models/conteneur.py
+
+ticket:
+  client: Transit de l'Escale SARL
+  commune: Port-Bouët
+  interlocuteur: Mme Edwige Séri, responsable des dossiers
+  priorite: P2
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Nos clients contestent les frais d'immobilisation de leurs conteneurs, et nous les calculons encore sur un tableur. Votre collègue a préparé le module « frais_conteneur » (onglet « Code ») : les fiches, les écrans et les boutons sont là, le calcul est vide. Voici nos règles. La grille est fictive et chaque compagnie a la sienne.
+    Deux frais, qui ne se mélangent pas :
+    1. les surestaries : le conteneur plein est encore au port. Le jour du déchargement est le jour 1, le jour de sortie compte aussi ;
+    2. la détention : le conteneur est sorti du port et n'est pas encore rendu vide. Le jour 1 est le lendemain de la sortie, le jour du retour compte aussi.
+    Pour chacun, tous les jours du calendrier comptent, samedis, dimanches et fériés compris. On retire d'abord les jours de franchise. Les jours qui restent sont les jours facturés, numérotés à partir de 1. Les paliers sont progressifs : chaque jour facturé est payé au tarif du palier où il tombe. Un palier « à partir du jour 8 » commence au 8e jour facturé, pas au 8e jour de séjour. Le premier palier part toujours du jour 1.
+    La grille dépend de la compagnie, du type de conteneur, du frais et de la date : on prend la dernière entrée en vigueur au jour 1 du frais, et on la garde jusqu'au bout, même si une nouvelle grille arrive entre-temps. S'il y a des jours à compter et aucune grille en vigueur, le calcul doit être refusé avec un message clair : un zéro ferait croire que rien n'est dû.
+    Tant qu'une date réelle (sortie ou retour) manque, on compte jusqu'à la date « Arrêté au », comprise. Dès qu'elle est connue, elle seule compte. Pas de déchargement : aucun jour, aucun frais. Pas de sortie : aucune détention. Jamais de jours négatifs.
+    Exemple : un 20 pieds déchargé le 2 mars 2027, sorti le 20, rendu vide le 30. Au port, 19 jours, moins 7 de franchise : 12 jours facturés, soit 7 x 10 000 + 5 x 20 000 = 170 000 FCFA. Dehors, 10 jours, moins 5 : 5 jours facturés à 8 000, soit 40 000 FCFA.
+    Le bouton « Calculer » doit aussi donner les deux dates à annoncer au client : le dernier jour sans frais au port (ici le 8 mars) et, une fois le conteneur sorti, le dernier jour sans frais pour rendre le vide (ici le 25 mars).
+    Un conteneur « Facturé » a déjà été annoncé au client : un nouveau clic sur « Calculer » ne le change plus. Les jours et les tarifs se règlent sur les grilles : ne les écrivez pas dans le code et ne changez pas nos réglages. Yao, notre agent, doit pouvoir calculer avec ses propres droits. Le correcteur crée ses grilles et ses conteneurs, dont le nom commence par « CTRL ».
+
+objectifs:
+  - Compter les jours au port et hors du port sans facturer deux fois le même jour
+  - Appliquer une franchise et des paliers progressifs lus dans une grille datée
+  - Arrêter le calcul à la bonne date tant que le conteneur n'est pas sorti ou rendu
+  - Refuser un calcul sans grille et garder intact un conteneur facturé

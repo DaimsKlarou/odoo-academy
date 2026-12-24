@@ -1,0 +1,179 @@
+id: assurance-06
+module: assurance
+niveau: debutant
+cible: Jr
+ordre: 6
+titre: "Contrats à paiement récurrent : échéancier et avis d'échéance"
+duree_minutes: 25
+xp: 40
+lab: assurance-deb-2
+contenu: |
+  ## Le besoin : prévenir à temps, sur le bon montant
+  Assurances du Cap Ouest gère 1 800 contrats. Certains clients paient une fois par an, d'autres tous les
+  trois mois. En juin, quarante clients ont reçu leur facture le jour même du renouvellement. Beaucoup
+  n'avaient pas l'argent. Trois d'entre eux ont eu un accident la même semaine, sans prime payée.
+
+  Le directeur vous demande deux choses : savoir quelles primes tombent chaque mois, et prévenir les clients
+  assez tôt. L'application Abonnements d'Odoo Enterprise fait très bien la première. La seconde demande une
+  organisation, car Odoo n'a pas de fonction « avis d'échéance d'assurance ».
+  ## Le mécanisme : trois dates à distinguer
+  - **La prochaine facture**, sur l'abonnement : le jour où la prime de la période suivante doit être
+    facturée.
+  - **L'échéance**, sur la police : le dernier jour du contrat, dans l'application d'assurance sur mesure des
+    labs.
+  - **L'avis d'échéance** : le jour où vous prévenez le client. Aucun champ ne le porte, c'est à vous de le
+    calculer.
+  Pour un contrat annuel payé en une fois, la prochaine facture tombe le lendemain de l'échéance. Pour un
+  contrat payé au trimestre, il y a quatre factures pour une seule échéance. Confondre les deux, c'est
+  annoncer une fin de contrat à quelqu'un qui doit seulement payer son troisième trimestre.
+  ## Lire l'échéancier dans Odoo
+  Odoo ne crée pas à l'avance les factures de l'année. Il garde seulement la date de la prochaine, puis avance
+  cette date à chaque facture validée. L'échéancier se lit donc dans la liste des contrats.
+  1. Ouvrez **Abonnements › Abonnements › Abonnements**.
+  2. Appliquez le filtre **En cours** pour écarter les devis et les contrats terminés.
+  3. Dans **Regrouper par**, choisissez **Prochaine date de facturation** : les contrats se rangent par mois.
+  4. Ouvrez un mois : chaque ligne montre le client et le montant récurrent.
+  5. Enregistrez cette recherche sous un nom clair, « Primes à venir par mois », pour la retrouver chaque
+     lundi.
+  Cette liste montre la **prochaine** prime de chaque contrat. Un contrat trimestriel dont la prochaine
+  facture est en juin n'apparaît pas en septembre, alors qu'il paiera aussi en septembre. Ne la présentez pas
+  comme une prévision de l'année entière.
+  ## Exemple chiffré : une police payée en quatre fois
+  Une boulangerie assure son local du 1er juin 2026 au 31 mai 2027. Le tarif trimestriel est de 84 000 FCFA.
+  - 1er juin 2026 : 84 000, pour la période du 1er juin au 31 août.
+  - 1er septembre 2026 : 84 000, du 1er septembre au 30 novembre.
+  - 1er décembre 2026 : 84 000, du 1er décembre au 28 février.
+  - 1er mars 2027 : 84 000, du 1er mars au 31 mai.
+  - Total : 84 000 × 4 = 336 000 FCFA. C'est la prime annuelle à lire sur la police.
+  La facture suivante, le 1er juin 2027, appartient déjà au contrat renouvelé. C'est celle-là qui demande un
+  avis d'échéance de renouvellement.
+  ## Ce que dit la règle des 45 jours
+  D'après l'article 14 du code CIMA, pour un contrat à tacite reconduction, l'assureur doit aviser l'assuré au
+  moins 45 jours à l'avance. L'avis donne la date d'échéance et le montant dû. Il rappelle aussi que le
+  contrat sera résilié si la prime de renouvellement n'est pas payée dans les délais. Il prend la forme d'une
+  lettre avec accusé de réception ou remise contre décharge.
+
+  D'après l'article 21, l'assureur qui n'a pas envoyé cet avis ne peut pas se prévaloir du non-paiement de la
+  prime de renouvellement.
+
+  Ces points sont à faire valider par un juriste, comme deux questions pratiques : l'avis est-il aussi exigé
+  pour chaque prime trimestrielle ? Un message électronique suffit-il comme preuve ? Ne tranchez pas
+  vous-même.
+  ## Calculer la date de l'avis
+  La prime de renouvellement de la boulangerie tombe le 1er juin 2027. Quarante-cinq jours avant, nous sommes
+  le **17 avril 2027**. C'est la date limite, pas la date conseillée.
+
+  Regardez maintenant l'autre règle. D'après l'article 21, une résiliation à l'échéance s'annonce au moins
+  deux mois avant. Pour une échéance au 31 mai, la limite est le 31 mars. Un avis envoyé le 17 avril arrive
+  donc **après** la date où le client pouvait encore dire non.
+
+  Beaucoup de litiges naissent là. Proposez au client d'envoyer l'avis plus tôt : 75 jours avant, soit le 18
+  mars 2027. Le client peut alors comparer, poser des questions et décider. C'est une proposition
+  d'organisation, pas une obligation.
+  ## Pas à pas : la tournée des avis
+  1. Une fois par semaine, ouvrez **Assurance › Polices**.
+  2. Ajoutez un **Filtre personnalisé…** : **État** est « En vigueur » et **Échéance** est comprise dans la
+     semaine située 75 jours plus loin.
+  3. Pour chaque police, ouvrez son **Abonnement** et vérifiez le montant récurrent. Le tarif change-t-il au
+     renouvellement ? L'avis doit annoncer le nouveau montant.
+  4. Contrôlez l'adresse du souscripteur. L'article 14 parle de la dernière adresse connue.
+  5. Envoyez l'avis selon la forme validée par le juriste.
+  6. Sur la police, écrivez une **Note** : « Avis d'échéance envoyé le 18/03/2027, 336 000 FCFA, lettre avec
+     accusé. » Joignez ensuite l'accusé.
+  7. Sur l'abonnement, planifiez une **activité** quinze jours plus tard pour vérifier la réponse.
+  Pourquoi l'activité sur l'abonnement ? Parce que la fiche police de notre application sur mesure accepte les
+  notes, mais pas les activités.
+  ## Facturer avant l'échéance, pas le jour même
+  La tâche automatique d'Odoo crée la facture **le jour** de la prochaine date de facturation. Pour un
+  abonnement téléphonique, c'est parfait. En assurance, la prime doit être payée pour que le contrat renouvelé
+  prenne effet. Le jour même, c'est trop tard.
+
+  Vous pouvez facturer plus tôt, à la main : ouvrez l'abonnement et cliquez sur **Créer une facture**. La
+  ligne indique la période couverte, et la prochaine facture avance d'une période quand vous confirmez. La
+  tâche automatique ne facturera pas cette période une seconde fois.
+
+  Si des centaines de contrats sont concernés, ce geste manuel ne suffit plus. Signalez-le : c'est une demande
+  d'automatisation, à confier à un développeur.
+
+  Et les **rappels automatiques** d'Odoo ? Odoo sait envoyer des rappels de paiement 14, 7 et 2 jours avant la
+  date, puis après. Mais ils concernent seulement les abonnements qui exigent un paiement en ligne et n'ont
+  pas de moyen de paiement enregistré. Ils arrivent bien après la limite des 45 jours, et ce sont des
+  courriels.
+
+  Ils ne remplacent donc pas l'avis d'échéance. Dites-le clairement au client, sinon il croira la question
+  réglée.
+  ## À vous de jouer
+  Une école a une police annuelle de 420 000 FCFA, qui finit le 31 août 2027. Elle paie en une fois. Quand
+  tombe la prime de renouvellement ? Quelle est la date limite de l'avis à 45 jours ? Quelle est la date
+  conseillée à 75 jours ? Que faites-vous si le tarif passe à 440 000 ?
+
+  La correction : la prime de renouvellement tombe le **1er septembre 2027**. Quarante-cinq jours avant, c'est
+  le **18 juillet**. À 75 jours, c'est le **18 juin**. L'avis doit annoncer **440 000 FCFA**, soit 20 000 de
+  plus. Il faut aussi préparer le changement dans l'abonnement, car changer le tarif du produit ne modifie pas
+  les contrats en cours. Le chapitre sur la reconduction montre comment.
+  ## Bonne pratique : une seule liste, un seul responsable
+  Une personne fait la tournée chaque lundi, une autre la contrôle une fois par mois. La raison : quand tout
+  le monde est chargé des avis, chacun pense que l'autre l'a fait. La note datée sur la police permet de
+  vérifier en dix secondes.
+  ## Erreur à éviter : laisser l'abonnement et la police diverger
+  Quelqu'un avance la prochaine facture de l'abonnement et oublie la police. Symptôme : le client reçoit une
+  facture pour la nouvelle année, alors que sa police affiche une échéance dépassée. Au téléphone, on lui
+  répond qu'il n'est plus couvert. Correctif : à chaque renouvellement payé, mettez aussi à jour l'échéance de
+  la police, avec une note.
+  ## Au client : comment lui expliquer
+  « Odoo sait quand chaque prime est due et prépare les factures. L'avis d'échéance, lui, est un courrier
+  d'assurance, avec un délai et une preuve à garder. Nous l'organisons avec une liste chaque lundi. Si le
+  volume devient trop grand, nous pourrons l'automatiser. »
+  ## À retenir
+  - Prochaine facture et échéance du contrat sont deux dates différentes.
+  - La liste regroupée par prochaine date de facturation sert d'échéancier.
+  - L'avis part au moins 45 jours avant ; 75 jours laissent au client le temps de choisir.
+  - On facture le renouvellement avant l'échéance, avec Créer une facture.
+  - Les rappels de paiement d'Odoo ne remplacent pas l'avis.
+  - Chaque avis laisse une note datée et une preuve sur la police.
+questions:
+  - id: q1
+    enonce: "Une police court du 1er mars 2027 au 29 février 2028 et se paie au semestre. Combien de factures de prime portera ce contrat ?"
+    choix:
+      - "Une seule"
+      - "Deux"
+      - "Quatre"
+      - "Douze"
+    reponse: 1
+    explication: "Un an compte deux semestres : une facture le 1er mars et une le 1er septembre."
+  - id: q2
+    enonce: "Une prime de renouvellement tombe le 1er juin. L'avis doit partir au moins 45 jours avant. Quelle est la date limite ?"
+    choix:
+      - "Le 1er mai"
+      - "Le 31 mai"
+      - "Le 17 avril"
+      - "Le 1er juin"
+    reponse: 2
+    explication: "45 jours avant le 1er juin : 31 jours ramènent au 1er mai, puis 14 jours au 17 avril."
+  - id: q3
+    enonce: "Le directeur veut éviter que la prime soit facturée le jour même du renouvellement. Que proposez-vous ?"
+    choix:
+      - "Créer la facture à l'avance depuis l'abonnement, puis contrôler le paiement avant l'échéance"
+      - "Avancer la date d'effet de la police"
+      - "Supprimer la tâche automatique"
+      - "Passer tous les contrats au mois"
+    reponse: 0
+    explication: "Odoo permet de facturer la période suivante à l'avance. La prochaine facture avance ensuite d'une période."
+  - id: q4
+    enonce: "Un client paie au trimestre. Sa troisième facture part. Que devient l'échéance de sa police annuelle ?"
+    choix:
+      - "Elle recule de trois mois"
+      - "Elle passe à la date de la facture"
+      - "Elle est effacée"
+      - "Elle ne change pas"
+    reponse: 3
+    explication: "La facture suit le rythme de paiement. L'échéance est la fin du contrat d'un an."
+  - id: q5
+    enonce: "Où gardez-vous la preuve qu'un avis d'échéance a été envoyé ?"
+    choix:
+      - "Dans le nom du client"
+      - "Dans une note datée sur la police, avec l'accusé en pièce jointe"
+      - "Dans le prix de l'article"
+      - "Nulle part, l'abonnement suffit"
+    reponse: 1
+    explication: "En cas de désaccord, il faut montrer la date et le mode d'envoi. L'abonnement ne contient pas cette preuve."

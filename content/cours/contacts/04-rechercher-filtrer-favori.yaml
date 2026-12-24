@@ -1,0 +1,172 @@
+id: contacts-04
+module: contacts
+niveau: debutant
+cible: Stg
+ordre: 4
+titre: "Rechercher, filtrer, regrouper, enregistrer un favori"
+duree_minutes: 20
+xp: 30
+lab: contacts-deb-1
+contenu: |
+  ## Le besoin : trouver vite, sans faire défiler
+  Papeterie Kalanga, à Treichville, vend des fournitures aux écoles et aux bureaux. Sa base compte 240
+  contacts : 96 sociétés et 144 personnes. Chaque lundi, Awa doit préparer la liste des sociétés clientes, par
+  vendeur, pour la réunion commerciale.
+
+  Au début, elle faisait défiler les fiches et recopiait les noms dans un tableur. Une heure de travail, et
+  toujours un oubli. Avec la recherche d'Odoo, la même liste s'affiche en deux clics, à jour, chaque lundi.
+
+  Ce chapitre vous apprend quatre gestes : rechercher, filtrer, regrouper, enregistrer. Ils servent dans
+  toutes les applications, pas seulement dans Contacts.
+
+  ## Le mécanisme : trois outils dans une seule barre
+  Ouvrez *Contacts › Contacts*. La barre de recherche se trouve en haut de l'écran. Une petite flèche, à sa
+  droite, ouvre un panneau en trois colonnes :
+  - **Filtres** : ne garder que certaines fiches, par exemple les sociétés ;
+  - **Regrouper par** : ranger les fiches en paquets, par exemple un paquet par vendeur ;
+  - **Favoris** : retrouver une recherche déjà préparée.
+  Un filtre **cache** des fiches. Un regroupement n'en cache aucune : il les range autrement. Cette différence
+  évite bien des confusions.
+
+  Chaque critère actif apparaît dans la barre sous forme d'une petite étiquette. Une croix permet de le
+  retirer. Tant que l'étiquette est là, le critère s'applique.
+
+  ## Rechercher un nom, un code, un e-mail
+  Tapez quelques lettres, puis Entrée. La recherche sur le nom regarde aussi la référence interne, l'e-mail,
+  le numéro fiscal et l'identifiant de la société.
+  - « kalan » suffit pour trouver une fiche dont le nom contient ces lettres.
+  - Le nom de la société remonte aussi **ses contacts** : une personne s'affiche sous la forme « Société,
+    Personne ».
+  - Deux mots dans le désordre ne donnent rien : « banco savonnerie » ne trouve pas « Savonnerie du Banco ».
+    Tapez un seul mot, le plus rare.
+  - Une faute de frappe ne pardonne pas : « savonerie » avec un seul n ne trouve rien.
+  - Selon l'installation, les accents comptent : « traore » peut ne pas trouver « Traoré ». En cas de doute,
+    tapez « traor ».
+  Quand vous tapez, Odoo propose aussi de chercher ailleurs que dans le nom : l'adresse, la **Société
+  associée**, l'e-mail, le téléphone, l'**Étiquette** ou le vendeur. Choisissez la bonne ligne avec les
+  flèches du clavier.
+
+  ## Filtrer pas à pas
+  Pour obtenir les sociétés clientes :
+  1. Ouvrez *Contacts › Contacts* et passez en vue liste, plus pratique pour compter.
+  2. Cliquez sur la flèche de la barre de recherche.
+  3. Dans **Filtres**, cliquez sur **Sociétés**. La liste passe de 240 à 96 fiches.
+  4. Cliquez ensuite sur **Factures clients**. Il ne reste que les sociétés déjà facturées. Ce filtre existe
+     quand la facturation est installée.
+  Retenez la règle de combinaison. Deux filtres de la **même famille**, séparés des autres par un trait,
+  s'additionnent : « Personnes » et « Sociétés » ensemble redonnent les 240 fiches. Deux filtres de **familles
+  différentes** se croisent : « Sociétés » et « Factures clients » ne gardent que les fiches qui remplissent
+  les deux conditions.
+
+  Si le critère n'existe pas, **Filtre personnalisé...** permet de le construire : un champ, une condition,
+  une valeur.
+
+  ## Regrouper pour voir la répartition
+  1. Gardez le filtre **Sociétés**.
+  2. Dans **Regrouper par**, choisissez **Vendeur**.
+  Odoo affiche un paquet par vendeur, avec le nombre de fiches. Chez Papeterie Kalanga : Awa 38, Idriss 41, et
+  17 fiches sans vendeur. Vérifions : 38 + 41 + 17 = 96. Le total correspond bien aux 96 sociétés.
+
+  Le paquet sans vendeur est souvent le plus utile : ce sont 17 clients que personne ne suit. On peut ajouter
+  un second regroupement, par exemple le pays, pour des paquets dans les paquets.
+
+  Un clic sur le nom d'un paquet le déplie. Pour revenir à la liste simple, retirez l'étiquette du
+  regroupement dans la barre : le filtre, lui, reste en place.
+
+  ## Enregistrer un favori
+  Votre écran est prêt : il reste à le garder.
+  1. Ouvrez à nouveau le panneau et allez dans **Favoris**.
+  2. Cliquez sur **Enregistrer la recherche actuelle**.
+  3. Donnez un nom clair : « Sociétés clientes par vendeur ». Le nom est obligatoire.
+  4. Cochez **Filtre par défaut** si vous voulez retrouver cet écran à chaque ouverture du menu.
+  5. Cliquez sur **Enregistrer**.
+  Le favori est **personnel** : vos collègues ne le voient pas. Le bouton **Modifier** permet d'aller plus
+  loin et d'indiquer d'autres utilisateurs. Sans aucun utilisateur, le favori devient visible par tous.
+
+  ## Les cas particuliers
+  - **Favori partagé** : un favori commun appartient à tout le monde. Un collègue peut le modifier ou le
+    supprimer. Prévenez avant d'y toucher.
+  - **Favori par défaut** : il filtre dès l'ouverture. Si vous l'oubliez, vous croirez que des fiches ont
+    disparu.
+  - **Fiches archivées** : elles n'apparaissent jamais dans une recherche normale. Le filtre **Archivé** les
+    montre, et ne montre qu'elles.
+  - **Exporter** : cochez les lignes, puis *Actions › Exporter*. Sans ce menu, votre accès ne le permet pas :
+    demandez à votre responsable.
+
+  ## À vous de jouer
+  Dans le lab, ouvrez *Contacts › Contacts*. On vous demande : « Combien de sociétés, et combien n'ont pas de
+  vendeur ? » Préparez l'écran, puis gardez-le pour la semaine prochaine.
+
+  La correction : filtre **Sociétés**, puis **Regrouper par › Vendeur**. Lisez le nombre total, puis celui du
+  paquet sans vendeur. Enregistrez dans **Favoris** sous un nom qui dit ce que l'on voit. Fermez
+  l'application, rouvrez-la, cliquez sur le favori : l'écran revient, avec les données du jour. Un favori
+  garde la question, pas la réponse.
+
+  ## Bonne pratique : nommer un favori comme une question
+  « Test » ou « Liste 2 » ne disent rien dans trois mois. « Sociétés clientes par vendeur » se comprend tout
+  de suite. Relisez votre liste une fois par trimestre, avec le collègue qui partage votre poste. Gardez cinq
+  favoris utiles plutôt que vingt oubliés, et supprimez ceux qui ne servent plus.
+
+  ## Erreur à éviter : conclure « le client n'existe pas »
+  Symptôme : vous cherchez un client, la liste est vide, vous recréez la fiche. Le lendemain, un collègue
+  trouve deux fiches. La cause est presque toujours un critère resté actif dans la barre. Avant de créer,
+  retirez **toutes** les étiquettes de la barre et cherchez de nouveau avec un seul mot.
+
+  ## Au client : comment lui expliquer
+  « La barre du haut est une question posée à votre fichier. Les filtres disent qui vous voulez voir. Le
+  regroupement dit comment les ranger. Le favori garde la question, pour ne plus la retaper. Si une fiche
+  manque, regardez d'abord la barre : une condition est sans doute restée. »
+
+  ## À retenir
+  - Un filtre cache des fiches ; un regroupement les range.
+  - Même famille de filtres : on additionne. Familles différentes : on croise.
+  - La recherche par nom regarde aussi la référence, l'e-mail et le numéro fiscal.
+  - Un seul mot, le plus rare, bien orthographié.
+  - Un favori est personnel tant qu'on ne l'ouvre pas à d'autres.
+  - Liste vide : videz la barre avant de créer une fiche.
+questions:
+  - id: q1
+    enonce: "Awa active les filtres « Personnes » et « Sociétés » en même temps. La base compte 144 personnes et 96 sociétés. Combien de fiches voit-elle ?"
+    choix:
+      - "0, car une fiche ne peut pas être les deux"
+      - "96, car le dernier filtre l'emporte"
+      - "240, car deux filtres de la même famille s'additionnent"
+      - "48, la différence entre les deux"
+    reponse: 2
+    explication: "Personnes et Sociétés sont dans la même famille : Odoo garde les fiches qui remplissent l'une ou l'autre condition, soit 144 + 96 = 240."
+  - id: q2
+    enonce: "Quelle est la différence entre un filtre et un regroupement ?"
+    choix:
+      - "Le filtre cache des fiches, le regroupement les range en paquets"
+      - "Le regroupement supprime les fiches en double"
+      - "Le filtre est réservé à l'administrateur"
+      - "Il n'y en a pas, ce sont deux noms du même outil"
+    reponse: 0
+    explication: "Un regroupement garde toutes les fiches affichées et les répartit ; un filtre en retire de l'écran."
+  - id: q3
+    enonce: "Vous tapez « banco savonnerie » et rien ne sort, alors que « Savonnerie du Banco » existe. Que faites-vous ?"
+    choix:
+      - "Vous créez la fiche"
+      - "Vous demandez à l'administrateur de réindexer la base"
+      - "Vous passez en mode développeur"
+      - "Vous cherchez un seul mot, par exemple « banco »"
+    reponse: 3
+    explication: "La recherche attend le texte tel qu'il est écrit dans le nom. Un seul mot, le plus rare, suffit et évite le problème d'ordre."
+  - id: q4
+    enonce: "Votre collègue ne voit pas le favori que vous venez d'enregistrer. Pourquoi ?"
+    choix:
+      - "Il doit redémarrer Odoo"
+      - "Un favori est personnel tant que vous ne l'ouvrez pas à d'autres utilisateurs"
+      - "Les favoris disparaissent chaque soir"
+      - "Il n'a pas la même langue"
+    reponse: 1
+    explication: "À l'enregistrement, le favori vous est réservé. Le bouton Modifier permet d'indiquer d'autres utilisateurs."
+  - id: q5
+    enonce: "Chaque matin, votre liste de contacts s'ouvre avec 17 fiches au lieu de 240. Quelle est la cause la plus probable ?"
+    choix:
+      - "Des fiches ont été supprimées pendant la nuit"
+      - "Votre abonnement est limité à 17 fiches"
+      - "Un favori est coché « Filtre par défaut »"
+      - "Le serveur n'a pas fini de charger"
+    reponse: 2
+    explication: "Un favori par défaut s'applique dès l'ouverture du menu. Son étiquette est visible dans la barre de recherche."

@@ -1,6 +1,7 @@
 id: pos-08
 module: pos
 niveau: intermediaire
+cible: Conf
 ordre: 8
 titre: "Caissiers et droits, comptabilisation de la session et analyse des ventes"
 duree_minutes: 25

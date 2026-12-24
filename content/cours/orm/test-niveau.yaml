@@ -1,5 +1,6 @@
 module: orm
 niveau: debutant
+cible: Dev
 questions:
   - {id: t01, enonce: "Que fait un ORM ?", choix: ["Il relie des classes Python à des tables SQL", "Il compile le JavaScript", "Il sauvegarde la base", "Il gère les e-mails"], reponse: 0, explication: "L'ORM traduit les opérations sur les objets en SQL."}
   - {id: t02, enonce: "Quel attribut donne son nom technique à un nouveau modèle ?", choix: ["_table", "_name", "_description", "_order"], reponse: 1, explication: "_name = 'mon.modele' ; _description en est le libellé lisible."}

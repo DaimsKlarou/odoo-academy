@@ -1,0 +1,166 @@
+id: compta-15
+module: compta
+niveau: intermediaire
+cible: Conf
+ordre: 15
+titre: "Multi-devises et écarts de change"
+duree_minutes: 30
+xp: 45
+lab: compta-int-1
+contenu: |
+  ## Le besoin : une facture de 10 000 dollars qui change de prix
+  Les Équipements Gourmets d'Azito importent des fours payés en dollars. Le 15 octobre, la facture de 10 000
+  USD vaut 6 000 000 FCFA. Le 20 novembre, la banque débite 6 200 000. Le comptable cherche une erreur de 200
+  000 FCFA. Il n'y en a pas : le dollar a monté.
+
+  Le chapitre « Paiements, avoirs et annulations » a présenté l'écart de change. Ici, vous apprenez à
+  l'**anticiper**, à le **régler proprement** et à traiter les factures encore ouvertes en fin d'année.
+  ## Le mécanisme : deux montants sur chaque ligne
+  Une écriture en devise porte deux montants : celui de la devise et celui en FCFA. Le montant en FCFA est
+  calculé avec le cours **du jour de la pièce**, puis il ne bouge plus.
+
+  Au paiement, Odoo prend le cours du **jour du paiement**. En dollars, la facture est soldée : 10 000 contre
+  10 000. En FCFA, il reste une différence. Odoo la constate seul, par une écriture dans le journal
+  **Différence de change**.
+
+  Deux idées à retenir :
+  - la dette se mesure dans la devise de la facture ;
+  - l'écart de change est une vraie perte ou un vrai gain, pas un arrondi à effacer.
+  ## Configuration pas à pas
+  Ces réglages demandent le rôle d'administrateur de la comptabilité.
+  1. *Comptabilité › Configuration › Comptabilité › Devises* : activez la devise utile. L'euro est **inactif**
+     au départ sur une base ivoirienne.
+  2. Ouvrez la devise, puis ses taux. Ajoutez une ligne avec la date et le cours.
+  3. Utilisez la colonne **XOF par Unité** : vous y tapez 600 pour un dollar. L'autre colonne attend
+     l'inverse.
+  4. *Comptabilité › Configuration › Paramètres*, bloc **Écritures de différence de change** : contrôlez le
+     journal, le compte de gain et le compte de perte.
+  5. Décidez qui saisit les cours, à quelle fréquence, et d'après quelle source.
+
+  Odoo propose aussi des **taux de change automatiques**. Vérifiez que la source choisie convient au client et
+  à son expert-comptable avant de l'activer.
+  ## Quels comptes de change pour le client ?
+  Par défaut, Odoo utilise `676000` pour les pertes et `776000` pour les gains. Le plan livré contient aussi
+  `656000` et `756000`, dédiés au change sur les créances et dettes **commerciales**.
+
+  Une facture de fournisseur est une dette commerciale. La question du bon compte se pose donc dès le
+  paramétrage. Posez-la à l'expert-comptable, notez sa réponse, et réglez les comptes **avant** le premier
+  paiement. Corriger ensuite cent écritures de change est un travail ingrat : elles ne se remettent pas en
+  brouillon.
+  ## Régler une facture en devise pas à pas
+  1. Lisez l'avis de débit de la banque : montant en devise, montant en FCFA, date.
+  2. Calculez le cours réel : 6 200 000 / 10 000 = 620.
+  3. Saisissez ce cours à la **date du paiement**.
+  4. Ouvrez la facture, cliquez sur **Payer**, gardez le montant en devise et mettez la bonne date.
+  5. Validez, puis vérifiez trois points : montant dû à 0, paiement de 6 200 000 FCFA, écriture de change de
+     200 000.
+
+  Si vous oubliez l'étape 3, Odoo prend le dernier cours connu. Le paiement vaut alors 6 000 000, et le
+  rapprochement bancaire bloque sur 200 000 FCFA.
+
+  Les frais de virement sont une autre chose. Ils se passent en charges bancaires, jamais dans le cours.
+  ## Exemple chiffré : fournisseur et client
+  **Fournisseur.** Facture de 10 000 USD à 600 : dette de 6 000 000. Paiement à 620 : 6 200 000. Écriture de
+  change : débit perte 200 000, crédit `401100` 200 000. Le fournisseur est soldé dans les deux monnaies.
+
+  **Client.** Facture de 5 000 USD à 600 : créance de 3 000 000. Il paie quand le cours est à 620, et verse 3
+  000 000 FCFA. Est-il quitte ? Non. À 620, sa dette vaut 3 100 000. Il a payé 3 000 000 / 620 = 4 838,71 USD.
+  Il reste 161,29 USD, et la facture affiche *Partiellement réglé*.
+
+  Ce second cas crée des disputes. Le contrat doit dire dans quelle monnaie on paie, et à quel cours.
+  ## En fin d'année : réévaluer ce qui reste ouvert
+  Au 31 décembre, une facture de 2 000 USD enregistrée à 600 n'est pas payée. Le cours est de 610. La dette
+  vaut 1 220 000, et non 1 200 000. Il y a 20 000 FCFA de perte **latente**.
+
+  1. Saisissez le cours de clôture au 31 décembre.
+  2. *Comptabilité › Révision › Écritures de régularisation › Devises latentes*.
+  3. Comparez **Solde au taux d'opération** et **Solde au taux actuel**. L'**Ajustement** doit valoir 20 000.
+  4. Cliquez sur **Écriture d'ajustement**, choisissez le journal, les comptes et la date d'extourne, puis
+     validez.
+
+  Odoo passe l'écriture au 31 décembre et l'annule au 1er janvier. Le vrai écart sera constaté au paiement.
+
+  Le SYSCOHADA prévoit des comptes d'écarts de conversion, `478` et `479`, pour ces différences latentes. Le
+  schéma proposé par défaut va directement en charges et produits. Faites valider le traitement par
+  l'expert-comptable avant la clôture.
+  ## Cas particuliers
+  - **Date de l'écriture de change** : dans nos essais, un paiement du 20 novembre donne une écriture datée du
+    30 novembre. Tenez-en compte avant de fermer le mois.
+  - **Acompte en devise** : le paiement garde le cours de son jour. L'écart apparaît quand vous le rattachez à
+    la facture.
+  - **Cours manquant** : Odoo utilise le dernier cours antérieur, sans alerte visible. Un cours oublié depuis
+    trois mois fausse toutes les factures.
+  - **Facture saisie avec un mauvais cours** : si elle n'est ni payée ni verrouillée, remettez-la en
+    brouillon, corrigez le cours de la devise, puis actualisez le taux affiché sur la facture. Il ne se met
+    pas à jour seul. Comptabilisez ensuite de nouveau.
+  ## À vous de jouer
+  Une facture de 4 000 USD a été enregistrée au cours de 605. La banque débite 2 400 000 FCFA le jour du
+  paiement, hors frais. Quel cours saisissez-vous ? Quel est l'écart, et dans quel sens ?
+
+  La correction : le cours est 2 400 000 / 4 000 = 600. La dette valait 4 000 x 605 = 2 420 000. Le client
+  paie 20 000 FCFA de moins que prévu : c'est un **gain** de change de 20 000.
+  ## Bonne pratique : partir toujours de l'avis de débit
+  Le cours utile n'est pas celui d'un site Internet, c'est celui que la banque a appliqué. La raison : c'est
+  ce montant que vous retrouverez sur le relevé. Joignez l'avis à la pièce, et le rapprochement se fait sans
+  discussion.
+  ## Erreur à éviter : corriger le montant en devise pour « tomber juste »
+  Certains saisissent 10 333,33 USD pour obtenir 6 200 000 FCFA au cours de 600. Symptôme : le fournisseur
+  semble avoir reçu 333,33 USD de trop, et sa fiche montre un avoir qui n'existe pas. Correctif : le montant
+  en devise est sacré, c'est le cours qui s'ajuste.
+  ## Au client : comment lui expliquer
+  « Vous avez commandé quand le dollar valait 600 francs et payé quand il en valait 620. Votre four n'est pas
+  plus cher, c'est le dollar qui l'est. Odoo isole ces 200 000 francs sur une ligne à part. Vous voyez ainsi
+  ce que vous coûtent les achats, et ce que vous coûte la monnaie. »
+  ## À retenir
+  - La dette se suit en devise ; le montant en FCFA dépend du cours du jour.
+  - Saisissez le cours de la banque à la date du paiement, avant de payer.
+  - L'écart est constaté tout seul dans le journal de change.
+  - Les frais bancaires ne sont pas du change.
+  - En fin d'année, réévaluez les factures ouvertes avec Devises latentes.
+  - Comptes 656, 676 et 478 : le choix revient à l'expert-comptable.
+questions:
+  - id: q1
+    enonce: "Une facture de 10 000 USD enregistrée à 600 est payée au cours de 620. Quel est l'écart ?"
+    choix:
+      - "Une perte de 200 000 FCFA"
+      - "Un gain de 200 000 FCFA"
+      - "Une perte de 20 FCFA"
+      - "Aucun écart"
+    reponse: 0
+    explication: "La dette valait 6 000 000 et la banque débite 6 200 000. Payer plus que prévu est une perte."
+  - id: q2
+    enonce: "Le relevé montre 6 200 000 FCFA, mais le paiement Odoo vaut 6 000 000. Qu'a-t-on oublié ?"
+    choix:
+      - "De changer le montant en dollars"
+      - "D'envoyer la facture"
+      - "De saisir le cours du jour du paiement"
+      - "De créer un avoir"
+    reponse: 2
+    explication: "Sans cours à cette date, Odoo prend le dernier connu, ici celui de la facture."
+  - id: q3
+    enonce: "Un client doit 5 000 USD et verse 3 000 000 FCFA le jour où le cours est de 620. Que montre sa facture ?"
+    choix:
+      - "Payé"
+      - "Partiellement réglé, avec un reste d'environ 161 USD"
+      - "Extourné"
+      - "Un trop-perçu"
+    reponse: 1
+    explication: "3 000 000 / 620 = 4 838,71 USD. Il manque 161,29 USD."
+  - id: q4
+    enonce: "À quoi sert l'écriture d'ajustement des devises latentes au 31 décembre ?"
+    choix:
+      - "À payer le fournisseur"
+      - "À changer la facture d'origine"
+      - "À bloquer le cours pour l'année suivante"
+      - "À montrer la valeur actuelle des factures encore ouvertes, puis à s'annuler au début de l'exercice suivant"
+    reponse: 3
+    explication: "L'écart latent est constaté à la clôture et extourné. L'écart réel attend le paiement."
+  - id: q5
+    enonce: "La banque prélève 15 000 FCFA de frais sur le virement. Où les passez-vous ?"
+    choix:
+      - "Dans l'écart de change"
+      - "Dans le cours du dollar"
+      - "En charges bancaires, à part"
+      - "Sur la facture du fournisseur"
+    reponse: 2
+    explication: "Les mélanger au cours fausserait le change et masquerait le coût des virements."

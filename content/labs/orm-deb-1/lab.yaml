@@ -1,6 +1,7 @@
 id: orm-deb-1
 module: orm
 niveau: debutant
+cible: Dev
 titre: Nettoyer les données d'une pharmacie avec du code
 xp: 400
 odoo_modules: [sale_management]

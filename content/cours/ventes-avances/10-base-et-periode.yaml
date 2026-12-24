@@ -1,0 +1,175 @@
+id: ventes-avances-10
+module: ventes-avances
+niveau: debutant
+cible: Jr
+ordre: 10
+titre: "Choisir la base et la période de calcul des commissions"
+duree_minutes: 25
+xp: 35
+lab: ventes-avances-deb-3
+contenu: |
+  ## Le besoin : « vendu », mais qu'est-ce que cela veut dire ?
+  « Je veux payer 3 % sur les ventes. » Le directeur d'Équip'Bureau Marcory trouve sa phrase claire. Elle ne
+  l'est pas. Une vente existe à plusieurs moments : le client signe, l'entreprise livre, elle facture, puis
+  elle est payée. Entre le premier et le dernier, il peut s'écouler trois mois.
+
+  Le choix de la **base** décide du moment où la commission naît. Le choix de la **période** décide du jour où
+  elle est payée. Deux réglages discrets, et la moitié des litiges.
+
+  ## Le mécanisme : les quatre bases disponibles
+  Dans la ligne d'accomplissement d'un plan, le **Type** propose :
+  - **Montant vendu** : le total hors taxes des commandes confirmées, à la date de la commande ;
+  - **Montant facturé** : le total hors taxes des factures comptabilisées, à la date de la facture ;
+  - **Quantité vendue** : le nombre d'unités commandées ;
+  - **Quantité facturée** : le nombre d'unités facturées.
+
+  Des applications complémentaires ajoutent d'autres bases, comme la marge ou le revenu des abonnements. En
+  revanche, il n'existe **pas de base « montant encaissé »** dans Odoo standard. Si le client l'exige,
+  dites-le tout de suite : c'est un développement.
+
+  ## Montant vendu ou montant facturé ?
+  **Montant vendu** motive vite : le vendeur voit sa commission le jour de la signature. Mais une commande
+  peut être modifiée ou annulée ensuite. On a payé pour une vente qui n'existe plus.
+
+  **Montant facturé** est plus prudent : la facture suit en général la livraison. Les **avoirs** sont déduits
+  automatiquement. C'est la base la plus utilisée, et celle à proposer par défaut.
+
+  Une question tranche souvent : « Si le client rend la marchandise, le vendeur garde-t-il sa commission ? »
+  Si la réponse est non, choisissez le montant facturé.
+
+  ## Payer à la quantité
+  Les bases en quantité servent quand le prix varie peu, ou quand on veut écouler un stock. Le « taux »
+  devient alors un **montant par unité** : 2 000 FCFA par fauteuil vendu, quelle que soit la remise.
+
+  Trois précautions :
+  - Le champ **Taux** s'affiche en pourcentage, même ici. 100 % veut dire 1 FCFA par unité : pour 2 000 FCFA,
+    saisissez 200 000 %. Vérifiez toujours avec une facture d'essai.
+  - Précisez toujours un **article** ou une **catégorie**. Sinon, un stylo rapporte autant qu'un bureau.
+  - Contrôlez l'**unité de mesure**. Un article vendu au carton et à la pièce peut fausser le compte.
+
+  ## Pas à pas : choisir avec le client
+  1. Demandez la dernière commission payée et les ventes qui l'ont produite.
+  2. Posez trois questions : quel moment compte, que se passe-t-il en cas de retour, qui touche si deux
+     vendeurs ont travaillé ?
+  3. Choisissez la base qui répond aux trois.
+  4. Dans le plan, onglet **Accomplissements**, sélectionnez le **Type**, puis l'article ou la catégorie.
+  5. Réglez la **Fréquence des objectifs** : Mensuel, Trimestriel ou Annuel.
+  6. Approuvez sur une base de test, puis comparez avec la commission de référence.
+  7. Expliquez chaque écart avant de passer en production.
+
+  ## La période : la date de la vente décide
+  Odoo range chaque vente dans une période selon **sa date** : date de commande pour le vendu, date de facture
+  pour le facturé. La **Date de règlement** affichée est la fin de la période.
+
+  Trois effets à connaître :
+  - une facture datée du 1er février ne compte pas pour janvier, même si la vente a été signée le 15 janvier ;
+  - une facture en retard, comptabilisée après coup à une date de janvier, **modifie** le résultat de janvier
+    ;
+  - un avoir compte à la date de l'avoir, pas à celle de la facture d'origine.
+
+  Le deuxième effet justifie une règle simple : on ne paie les commissions qu'après la clôture des ventes du
+  mois.
+
+  ## Mensuel, trimestriel ou annuel ?
+  - **Mensuel** : résultat rapide, motivation régulière. Sensible aux hasards : une grosse facture décalée de
+    deux jours change tout.
+  - **Trimestriel** : lisse les écarts. Convient aux ventes longues, comme l'équipement complet d'un immeuble.
+  - **Annuel** : réservé à une prime de fin d'année.
+
+  Avec un plan à objectifs, la fréquence crée le nombre d'objectifs à saisir : douze, quatre ou un.
+
+  ## Exemple chiffré : une même vente, trois résultats
+  Une école commande pour 6 000 000 FCFA hors taxes le 28 janvier. Tout est facturé le 10 février. Elle rend
+  pour 1 000 000 le 5 mars. Taux de 3 %, plan mensuel.
+  - **Montant vendu** : janvier, 180 000 FCFA. Le retour ne change rien tant que la commande n'est pas
+    modifiée.
+  - **Montant facturé** : février, 180 000 FCFA ; mars, -30 000 FCFA. Total : 150 000 FCFA.
+  - **Montant facturé, plan trimestriel** : 150 000 FCFA, en une seule ligne fin mars.
+
+  Le vendeur, le directeur et le comptable avaient chacun raison, selon la base qu'ils avaient en tête.
+
+  ## Cas particuliers
+  - **Facture d'acompte** : elle est une facture, donc elle compte dans le montant facturé dès l'acompte. La
+    facture finale n'ajoute que le solde. Avec un acompte de 30 % sur 1 000 000 à 3 %, le vendeur a 9 000
+    FCFA, puis 21 000.
+  - **Avance sans facture** : elle ne compte jamais, puisque rien n'est vendu.
+  - **Devise étrangère** : la vente est convertie dans la devise de la société.
+  - **Commande sans vendeur** : elle n'entre dans aucun plan par vendeur.
+  - **Facture sans vendeur ni équipe** : même chose. Contrôlez les factures créées directement en
+    comptabilité.
+
+  ## À vous de jouer
+  Un client vend des groupes électrogènes, livrés deux mois après la commande. Il veut motiver ses vendeurs à
+  signer, mais ne veut pas payer pour une vente annulée. Quelle base proposez-vous ?
+
+  Il n'y a pas de réponse parfaite. Le montant vendu motive tout de suite, et expose aux annulations. Le
+  montant facturé protège, et retarde la prime de deux mois. Une solution honnête consiste à présenter les
+  deux avec un exemple chiffré, puis à proposer deux plans : un petit taux sur le vendu, le reste sur le
+  facturé. Le directeur choisit, et vous l'écrivez.
+
+  ## Bonne pratique : comparer avec un mois déjà payé
+  Avant d'approuver, rejouez un mois passé. La raison : si le plan retrouve la somme payée à la main, la règle
+  est bien traduite. S'il en trouve une autre, l'écart révèle une règle que personne n'avait dite.
+
+  ## Erreur à éviter : payer sur le vendu et découvrir les annulations
+  Le directeur choisit le montant vendu pour motiver. En mars, trois commandes déjà payées en commission sont
+  annulées. Symptôme : l'historique de janvier baisse, alors que l'argent est déjà versé. Correctif : passez
+  au montant facturé pour la suite, et réglez le passé par un ajustement décidé par le responsable.
+
+  ## Au client : comment lui expliquer
+  « Une vente se signe, se livre, se facture et se paie. Dites-moi lequel de ces quatre moments déclenche la
+  prime. Odoo sait calculer sur le signé ou sur le facturé. Sur le payé, il faut un développement : nous
+  pouvons l'étudier, avec un coût et un délai. »
+
+  ## À retenir
+  - La base décide du moment où la commission naît ; la période, du jour où on la paie.
+  - Le montant facturé déduit les avoirs : c'est le choix prudent.
+  - Il n'existe pas de base « encaissé » en standard.
+  - Chaque vente est rangée selon la date de son document.
+  - On paie après la clôture des ventes du mois.
+questions:
+  - id: q1
+    enonce: "Le directeur veut que le vendeur perde sa commission si la marchandise est rendue. Quelle base proposez-vous ?"
+    choix:
+      - "Montant vendu"
+      - "Montant facturé"
+      - "Quantité vendue"
+      - "Aucune, c'est impossible"
+    reponse: 1
+    explication: "Les avoirs se soustraient automatiquement du montant facturé."
+  - id: q2
+    enonce: "Le client demande une commission calculée quand la facture est payée. Que répondez-vous ?"
+    choix:
+      - "Il suffit de choisir « Montant encaissé »"
+      - "C'est le fonctionnement par défaut"
+      - "Il faut un plan annuel"
+      - "Odoo standard n'a pas cette base : c'est un développement à chiffrer"
+    reponse: 3
+    explication: "Les bases natives sont le vendu et le facturé, en montant ou en quantité."
+  - id: q3
+    enonce: "Une vente est signée le 28 janvier et facturée le 10 février. Le plan est mensuel, sur le montant facturé. Dans quel mois compte-t-elle ?"
+    choix:
+      - "Février"
+      - "Janvier"
+      - "Moitié janvier, moitié février"
+      - "Aucun"
+    reponse: 0
+    explication: "Avec le montant facturé, la date de la facture range la vente dans sa période."
+  - id: q4
+    enonce: "Un acompte de 30 % est facturé sur une commande de 1 000 000 FCFA hors taxes. Le plan verse 3 % du montant facturé. Quelle commission naît avec l'acompte ?"
+    choix:
+      - "30 000 FCFA"
+      - "0 FCFA"
+      - "9 000 FCFA"
+      - "21 000 FCFA"
+    reponse: 2
+    explication: "300 000 × 3 % = 9 000 FCFA. Les 21 000 restants viennent avec la facture finale."
+  - id: q5
+    enonce: "Un plan paie 2 000 FCFA par unité vendue, sans préciser d'article. Quel est le risque ?"
+    choix:
+      - "Le plan ne s'approuve pas"
+      - "Un stylo rapporte autant qu'un bureau"
+      - "La TVA est ajoutée"
+      - "Seuls les services comptent"
+    reponse: 1
+    explication: "En quantité, chaque unité vaut le même montant. Il faut limiter la ligne à un article ou une catégorie."

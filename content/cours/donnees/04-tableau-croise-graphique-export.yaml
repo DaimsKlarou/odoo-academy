@@ -1,0 +1,151 @@
+id: donnees-04
+module: donnees
+niveau: debutant
+cible: Jr
+ordre: 4
+titre: "Tableau croisé, graphique, export vers Excel"
+duree_minutes: 25
+xp: 40
+lab: donnees-deb-2
+contenu: |
+  ## Le besoin : présenter un résultat en cinq minutes
+  Textiles Adjamé Nord vend des pagnes, des voiles et de la mercerie. La directrice prépare sa réunion. Elle
+  veut voir les ventes par famille et par mois, un graphique lisible de loin et un fichier Excel pour son
+  associé. Jusqu'ici, son assistante recopie les chiffres à la main depuis trois écrans.
+
+  Odoo donne ces trois présentations à partir de la **même recherche**. Le travail du junior est de choisir la
+  bonne forme et d'éviter les totaux qui mentent.
+  ## Le mécanisme : trois vues, les mêmes données
+  - La **liste** montre les documents. Elle sert à vérifier et à agir.
+  - Le **tableau croisé** additionne une mesure au croisement de lignes et de colonnes. Il sert à comparer.
+  - Le **graphique** montre une forme : une tendance, une part, un classement. Il sert à convaincre.
+  Quand vous passez d'une vue à l'autre avec les icônes en haut à droite, les filtres restent posés. Si les
+  totaux diffèrent, c'est que la **mesure** n'est pas la même.
+  ## Construire un tableau croisé pas à pas
+  1. Ouvrez *Ventes › Analyse › Ventes* et choisissez la vue tableau croisé.
+  2. Posez les filtres : **Commandes clients** et la période, par exemple octobre et novembre 2026.
+  3. Ouvrez **Mesures** et cochez **Total hors taxes**. Décochez ce qui ne sert pas.
+  4. Cliquez sur le **+** devant *Total*, à gauche, puis choisissez **Catégorie de produits**.
+  5. Cliquez sur le **+** de l'en-tête des colonnes, puis choisissez **Date de la commande** et **Mois**.
+  6. Cliquez sur l'en-tête d'une colonne pour trier.
+  Trois boutons complètent la vue : **Inverser les axes** échange lignes et colonnes, **Tout déplier** ouvre
+  le niveau suivant, **Télécharger le xlsx** exporte le tableau tel qu'il est affiché.
+  ## Exemple chiffré : lire les deux sens
+  Le tableau de Textiles Adjamé Nord donne, en FCFA hors taxes :
+  - pagnes : 8 200 000 en octobre, 9 100 000 en novembre ;
+  - voiles : 3 400 000, puis 2 900 000 ;
+  - mercerie : 1 100 000, puis 1 300 000.
+  Octobre fait 12 700 000 et novembre 13 300 000. Les ventes montent de 600 000, soit 4,7 %. Lu trop vite,
+  tout va bien. Pourtant les voiles perdent 500 000 FCFA, soit 14,7 % de leur montant d'octobre.
+
+  Contrôlez toujours le total général par les deux chemins : 12 700 000 + 13 300 000 = 26 000 000 par les
+  colonnes, et 17 300 000 + 6 300 000 + 2 400 000 = 26 000 000 par les lignes.
+  ## Le piège des pourcentages
+  Un montant s'additionne. Un pourcentage, non. Deux commandes :
+  - la première : 1 000 000 de ventes, 100 000 de marge, soit 10 % ;
+  - la seconde : 100 000 de ventes, 50 000 de marge, soit 50 %.
+  La moyenne simple des deux taux donne 30 %. La réalité est 150 000 ÷ 1 100 000 = 13,6 %. Quand un écran
+  regroupe un champ **Marge (%)**, il fait la moyenne des commandes, sans tenir compte de leur taille.
+
+  La règle : affichez la **marge en FCFA** et les **ventes en FCFA**, puis divisez les totaux. Le même piège
+  existe pour la remise en pourcentage et pour le prix unitaire.
+  ## Choisir un graphique
+  - Une **évolution** dans le temps : graphique linéaire, une courbe par famille au plus.
+  - Une **comparaison** entre clients ou articles : graphique à barres, trié du plus grand au plus petit.
+  - Une **part** d'un total : graphique circulaire, avec cinq parts au maximum.
+  1. Passez en vue graphique et choisissez la forme.
+  2. Choisissez une seule mesure, puis un ou deux groupements.
+  3. Testez **Empilé** : les barres s'additionnent au lieu de se placer côte à côte.
+  4. Pour un cumul depuis le début de la période, utilisez **Cumulatif** sur le graphique linéaire.
+  Odoo refuse de mélanger des valeurs positives et négatives dans un graphique circulaire. C'est logique : une
+  part négative n'existe pas.
+  ## Exporter une liste pas à pas
+  1. En vue liste, cochez les lignes voulues. Pour toutes les pages, cliquez sur le lien qui sélectionne tout
+     le résultat.
+  2. Ouvrez *Actions › Exporter*.
+  3. Choisissez les champs. La flèche d'un champ ouvre ses sous-champs, par exemple le téléphone du client.
+  4. Choisissez le format : XLSX pour Excel, CSV pour un autre logiciel.
+  5. Enregistrez votre choix de colonnes comme modèle si vous le referez.
+  6. Cliquez sur **Exporter**, ouvrez le fichier et comparez le nombre de lignes et le total avec l'écran.
+  La case **Je veux mettre à jour les données (export compatible avec l'import)** sert à corriger un fichier,
+  puis à le réimporter. Ne la cochez pas pour un simple rapport.
+  ## Cas particuliers
+  - **Le menu Exporter est absent** : ce droit est accordé par l'administrateur. Demandez-lui, ne contournez
+    pas.
+  - **Liste groupée** : l'export en CSV est refusé, le format XLSX fonctionne.
+  - **Trop de lignes** : un fichier Excel a une limite. Réduisez la période.
+  - **Données personnelles** : un export contient peut-être des téléphones et des adresses. N'exportez que les
+    colonnes utiles et ne l'envoyez pas n'importe où.
+  - **Le chiffre a bougé** : l'export est une photo. Odoo, lui, continue de vivre.
+  ## À vous de jouer
+  Une collègue vous montre un tableau croisé par vendeur. La colonne **Marge (%)** affiche 22 % au total. Elle
+  a pourtant 9 000 000 FCFA de marge pour 60 000 000 de ventes. Que lui dites-vous ?
+
+  La correction : le vrai taux est 9 000 000 ÷ 60 000 000 = 15 %. Les 22 % sont une moyenne de taux, où une
+  petite commande très rentable pèse autant qu'une grande. Vous remplacez la colonne par deux montants, ventes
+  et marge, et vous calculez le taux à partir des totaux.
+  ## Bonne pratique : dater et sourcer chaque export
+  Dans le nom du fichier, mettez le sujet, la période et la date d'extraction : «
+  ventes-par-famille_oct-nov-2026_extrait-2026-12-02.xlsx ». La raison : dans un mois, deux versions
+  circuleront. Il faudra savoir laquelle est la plus récente et comment la refaire.
+  ## Erreur à éviter : faire vivre l'entreprise dans Excel
+  L'assistante corrige un prix dans le fichier exporté, puis l'envoie à tout le monde. Symptôme : le fichier
+  et Odoo ne donnent plus le même total, et la facture part avec l'ancien prix. Correctif : la correction se
+  fait dans Odoo, par la personne responsable, puis on exporte de nouveau. Le fichier ne redevient jamais la
+  source.
+  ## Au client : comment lui expliquer
+  « Odoo vous donne le même résultat sous trois formes : la liste pour vérifier, le tableau pour comparer, le
+  graphique pour montrer. Vous pouvez l'envoyer dans Excel en un clic. Retenez seulement que le fichier est
+  une photo : le jour où vous corrigez un chiffre, corrigez-le dans Odoo et refaites la photo. »
+  ## À retenir
+  - Liste pour vérifier, tableau croisé pour comparer, graphique pour convaincre.
+  - Une bonne vue commence par la bonne mesure.
+  - On additionne des montants, jamais des pourcentages.
+  - Une tendance globale positive peut cacher une famille qui baisse.
+  - Un export se date, se vérifie et ne remplace pas Odoo.
+questions:
+  - id: q1
+    enonce: "Deux commandes ont 10 % et 50 % de marge. La première pèse 1 000 000 FCFA, la seconde 100 000. Quel est le taux global ?"
+    choix:
+      - "30 %"
+      - "60 %"
+      - "50 %"
+      - "13,6 %"
+    reponse: 3
+    explication: "On divise les totaux : 150 000 de marge pour 1 100 000 de ventes."
+  - id: q2
+    enonce: "La directrice veut montrer l'évolution des ventes sur douze mois. Quelle forme lui proposez-vous ?"
+    choix:
+      - "Un graphique circulaire à douze parts"
+      - "Un graphique linéaire, avec la date en mois"
+      - "Une liste des commandes"
+      - "Un export CSV"
+    reponse: 1
+    explication: "Une évolution dans le temps se lit sur une ligne. Le circulaire sert à montrer des parts."
+  - id: q3
+    enonce: "Vous exportez une liste groupée en CSV et Odoo refuse. Que faites-vous ?"
+    choix:
+      - "Vous choisissez le format XLSX, ou vous retirez le groupement"
+      - "Vous recopiez la liste à la main"
+      - "Vous supprimez des lignes"
+      - "Vous changez de navigateur"
+    reponse: 0
+    explication: "L'export de données groupées n'existe pas en CSV. Il fonctionne en XLSX."
+  - id: q4
+    enonce: "Le total de novembre dépasse celui d'octobre. Pouvez-vous annoncer que toutes les familles progressent ?"
+    choix:
+      - "Oui, le total suffit"
+      - "Oui, si l'écart dépasse 4 %"
+      - "Non, il faut lire chaque ligne du tableau croisé"
+      - "Non, il faut attendre la fin de l'année"
+    reponse: 2
+    explication: "Une famille peut baisser pendant que les autres compensent."
+  - id: q5
+    enonce: "L'associé trouve une erreur de prix dans le fichier Excel reçu. Où la corrige-t-on ?"
+    choix:
+      - "Dans le fichier, puis on le renvoie"
+      - "Dans Odoo, par la personne responsable, puis on exporte de nouveau"
+      - "Dans les deux, chacun de son côté"
+      - "Dans la base de données, en SQL"
+    reponse: 1
+    explication: "Le fichier est une photo. La source reste Odoo, et la correction s'y fait avec ses contrôles."

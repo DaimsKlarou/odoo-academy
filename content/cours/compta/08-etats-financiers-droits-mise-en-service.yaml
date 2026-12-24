@@ -1,6 +1,7 @@
 id: compta-08
 module: compta
 niveau: intermediaire
+cible: Conf
 ordre: 8
 titre: États financiers, droits d'accès et mise en service
 duree_minutes: 30

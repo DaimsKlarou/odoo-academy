@@ -1,6 +1,7 @@
 id: devops-01
 module: devops
 niveau: debutant
+cible: DevOps
 ordre: 1
 titre: Odoo dans Docker et le fichier odoo.conf
 duree_minutes: 15

@@ -1,6 +1,7 @@
 id: recrutement-03
 module: recrutement
 niveau: debutant
+cible: Jr
 ordre: 3
 titre: Embauche, suivi et rapports
 duree_minutes: 12

@@ -1,0 +1,160 @@
+id: maintenance-01
+module: maintenance
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Déclarer une panne"
+duree_minutes: 20
+xp: 30
+lab: maintenance-deb-1
+contenu: |
+  ## Le besoin : la sécheuse s'arrête, tout le monde appelle
+  La Blanchisserie Nappes Claires, à Koumassi, lave le linge de plusieurs hôtels. Elle a deux sécheuses. Lundi
+  matin, la sécheuse 2 s'arrête. L'opératrice prévient son chef. Le chef appelle le technicien. Une collègue
+  l'appelle aussi. À midi, personne ne sait dire si quelqu'un s'en occupe.
+
+  Vous assistez l'équipe. Votre rôle n'est pas de réparer. Vous devez obtenir une demande claire, unique, que
+  tout le monde peut suivre. C'est l'objet de l'application Maintenance. Elle fait partie d'Odoo Community.
+  Quelques fonctions liées à la fabrication demandent la version Enterprise : nous les signalerons.
+  ## L'enjeu : ce que coûte une heure de silence
+  Une sécheuse traite 30 kg de linge par heure. Sur une journée de 8 heures, les deux machines traitent 2 × 30
+  × 8 = 480 kg.
+
+  Avec une seule machine, il reste 240 kg. Or les hôtels attendent 400 kg pour ce soir. Il manque donc 160 kg.
+
+  Si la panne est déclarée à 8 h 15, le responsable peut prévenir les hôtels ou envoyer du linge chez un
+  confrère. S'il l'apprend à midi, il ne peut plus grand-chose. Déclarer vite, c'est donner du temps à celui
+  qui décide. La demande garde aussi l'heure des faits : la semaine suivante, personne ne discutera de
+  mémoire.
+  ## Le mécanisme : un équipement, une demande, une étape
+  L'**équipement** est la machine, le véhicule ou l'ordinateur que l'on entretient. Il a une fiche, avec un
+  numéro de série et un responsable.
+
+  La **demande de maintenance** raconte un besoin sur cet équipement. Elle est de type **Corrective** quand
+  quelque chose est en panne. Elle est de type **Préventive** quand on entretient la machine avant la panne.
+
+  La demande avance d'étape en étape : **Nouvelle demande**, **En cours**, **Réparé**, ou **Rebut** quand la
+  machine est à jeter. L'étape répond à la question que tout le monde pose : « où en est-on ? »
+  ## Le geste : déclarer la panne
+  1. Ouvrez **Maintenance › Maintenance › Demandes de maintenance**.
+  2. Cherchez d'abord la machine dans les demandes ouvertes. La panne est peut-être déjà déclarée.
+  3. Si elle ne l'est pas, cliquez sur **Nouveau**.
+  4. Dans **Demande**, écrivez la machine et le symptôme : « Sécheuse 2 : ne chauffe plus ».
+  5. Choisissez l'**Équipement**. Odoo reprend l'équipe et le responsable de sa fiche, s'ils y sont.
+  6. Laissez le **Type de maintenance** sur **Corrective**.
+  7. Réglez la **Priorité** avec les étoiles, selon la règle de votre entreprise.
+  8. Dans l'onglet **Notes**, décrivez les faits, puis enregistrez.
+  Vous pouvez joindre une photo au fil de discussion de la demande. Une photo du voyant allumé évite souvent
+  un appel.
+  ## Ce qu'il faut écrire : des faits, pas un diagnostic
+  Le technicien a besoin de quatre informations : ce qui se passe, depuis quand, dans quelles conditions, et
+  ce qui a déjà été fait.
+
+  Une bonne note ressemble à ceci : « Arrêt à 8 h 10 pendant le deuxième cycle. Le tambour tourne, l'air reste
+  froid. Voyant rouge allumé. Machine arrêtée au bouton, linge sorti. »
+
+  Écrivez « l'air reste froid », et non « la résistance est grillée ». Vous n'en savez rien, et le technicien
+  pourrait venir avec la mauvaise pièce.
+
+  Si la situation est dangereuse, la demande Odoo ne suffit pas. Prévenez tout de suite le responsable, de
+  vive voix, et suivez les consignes de sécurité du site. La demande vient après.
+  ## Le suivi : lire l'état sans déranger
+  La vue des demandes range les fiches par étape. Une fiche dans **Nouvelle demande** n'a pas encore été prise
+  en charge. Dans **En cours**, quelqu'un y travaille.
+
+  Une pastille complète l'étape : **En cours**, **Bloqué** ou **Prêt pour la prochaine étape**. Une demande
+  bloquée attend souvent une pièce ou une décision. Lisez le fil de discussion avant d'appeler : la raison y
+  est peut-être.
+
+  Vous pouvez aussi ouvrir la fiche de l'équipement. Un bouton en haut donne la liste de ses demandes. Vous
+  voyez en un clic si la même panne revient. Si c'est la troisième fois en deux mois, dites-le au responsable
+  : il décidera peut-être d'un entretien plus sérieux.
+  ## À vous de jouer
+  À 9 h, vous ouvrez Odoo et trouvez trois demandes de ce matin : « Sécheuse 2 : ne chauffe plus », avec une
+  note complète ; « ça marche pas », sans équipement ; « Sécheuse 2 en panne !!! », sans note. Que faites-vous
+  ?
+
+  La correction : la première demande est la bonne, gardez-la. La troisième parle de la même panne : c'est un
+  doublon. Ouvrez-la et cliquez sur **Annuler**. Elle quitte la liste, mais Odoo la conserve. Pour la
+  deuxième, ne devinez pas : demandez à son auteur de quelle machine il parle. S'il s'agit de la sécheuse 2,
+  annulez-la aussi. Sinon, complétez-la.
+
+  Si le bouton **Annuler** ne vous est pas permis, signalez les doublons au responsable de la maintenance.
+  N'essayez pas de les terminer : une demande **Réparé** compte comme une panne dans les statistiques.
+  ## Bonne pratique : une panne, une demande, un nom clair
+  Donnez au nom de la demande la forme « machine : symptôme ». On la retrouve alors en une recherche, même six
+  mois plus tard.
+
+  Mettez à jour la demande qui existe au lieu d'en créer une autre. L'information nouvelle, « odeur de brûlé
+  depuis 10 h », va dans le fil de discussion. Le technicien suit une seule histoire.
+  ## Erreur à éviter : passer à « Réparé » pour faire disparaître
+  La demande gêne dans la liste, alors on la glisse dans **Réparé**. C'est une erreur. L'étape **Réparé**
+  enregistre une date de clôture. Odoo s'en sert pour calculer la durée des réparations. Si la machine est
+  encore arrêtée, le chiffre est faux et le technicien croit son travail fini.
+
+  Une demande passe à **Réparé** quand la machine a été remise en service, et que la personne responsable l'a
+  confirmé.
+  ## Au client : comment lui expliquer
+  Dites-lui : « Avant, une panne tenait dans la mémoire de celui qui avait reçu l'appel. Maintenant, elle a
+  une fiche. Tout le monde voit la même chose : quelle machine, quel symptôme, qui s'en occupe, où en est la
+  réparation. »
+
+  Rassurez l'opératrice : déclarer une panne ne sert pas à chercher un coupable. Cela prend deux minutes et
+  lui évite cinq appels.
+
+  Si elle ne trouve pas sa machine dans la liste, ce n'est pas forcément un oubli. Un utilisateur sans droits
+  particuliers sur la maintenance ne voit que les équipements qu'il suit. Transmettez la question au
+  consultant ou à l'administrateur.
+  ## À retenir
+  - Maintenance est une application Community. La demande porte sur un équipement et avance par étapes.
+  - Cherchez la panne dans les demandes ouvertes avant d'en créer une.
+  - Écrivez « machine : symptôme », puis des faits dans les notes, jamais un diagnostic supposé.
+  - Un doublon s'annule. Il ne passe pas à « Réparé ».
+  - « Réparé » veut dire : la machine est de nouveau en service.
+  - Un danger se signale d'abord de vive voix.
+questions:
+  - id: q1
+    enonce: "Une presse s'arrête. Vous ouvrez Odoo pour déclarer la panne. Quel est votre premier geste ?"
+    choix:
+      - "Créer une demande et prévenir ensuite toute l'équipe"
+      - "Ouvrir la fiche de la presse et changer son numéro de série"
+      - "Chercher si une demande ouverte existe déjà pour cette presse"
+      - "Choisir l'étape « En cours » pour aller plus vite"
+    reponse: 2
+    explication: "Une panne ne doit avoir qu'une demande. On cherche avant de créer."
+  - id: q2
+    enonce: "Quel nom de demande aide le plus le technicien ?"
+    choix:
+      - "« Compresseur atelier : perd de l'air au démarrage »"
+      - "« Urgent, venez vite !!! »"
+      - "« Panne de ce matin »"
+      - "« Compresseur : joint à changer », sans avoir ouvert la machine"
+    reponse: 0
+    explication: "Le nom utile donne la machine et le symptôme constaté. Le diagnostic revient au technicien."
+  - id: q3
+    enonce: "Le responsable demande si quelqu'un s'occupe déjà de la sécheuse. Où regardez-vous ?"
+    choix:
+      - "Dans le numéro de série de l'équipement"
+      - "Dans la date de la demande"
+      - "Dans le type de maintenance"
+      - "Dans l'étape de la demande et son responsable"
+    reponse: 3
+    explication: "L'étape dit où en est le travail, et le responsable dit qui le fait."
+  - id: q4
+    enonce: "Deux demandes décrivent la même panne. Que faire de celle qui est en trop ?"
+    choix:
+      - "La passer à « Réparé », pour qu'elle quitte la liste"
+      - "L'annuler : elle quitte la liste et reste conservée"
+      - "La passer à « Rebut »"
+      - "La laisser ouverte jusqu'à la fin des travaux"
+    reponse: 1
+    explication: "Le bouton « Annuler » archive la demande. « Réparé » et « Rebut » la compteraient comme une panne terminée."
+  - id: q5
+    enonce: "L'opérateur vous dit : « Je sens une odeur de brûlé et la machine tourne encore. » Que faites-vous d'abord ?"
+    choix:
+      - "Vous créez une demande avec trois étoiles et attendez la réponse"
+      - "Vous joignez une photo à la fiche de l'équipement"
+      - "Vous prévenez tout de suite le responsable, selon les consignes du site"
+      - "Vous cherchez la panne dans l'historique"
+    reponse: 2
+    explication: "Un danger possible se signale de vive voix et sans attendre. La demande Odoo vient ensuite."

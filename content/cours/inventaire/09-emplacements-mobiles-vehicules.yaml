@@ -1,6 +1,7 @@
 id: inventaire-09
 module: inventaire
 niveau: intermediaire
+cible: Conf
 ordre: 9
 titre: "Emplacements mobiles : stocker, vendre et déstocker depuis un véhicule"
 duree_minutes: 25

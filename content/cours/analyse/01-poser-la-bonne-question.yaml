@@ -1,0 +1,163 @@
+id: analyse-01
+module: analyse
+niveau: avance
+cible: RSI
+ordre: 1
+titre: "Poser la bonne question avant de chercher les données"
+duree_minutes: 35
+xp: 50
+lab: analyse-ava-1
+contenu: |
+  ## Le besoin : une phrase floue et trois jours perdus
+  Meubles Palme d'Or vend des salons et des chambres à Abidjan. Lundi, la directrice générale vous écrit : «
+  Les ventes sont mauvaises. Faites-moi une analyse. » Vous ouvrez Odoo, vous exportez deux ans de commandes,
+  vous construisez douze graphiques. Jeudi, elle lit la première page et demande : « Et alors, je fais quoi ?
+  »
+
+  Le travail était exact, mais il ne répondait à rien. Une analyse ne commence pas par des données. Elle
+  commence par une **décision à prendre**. Votre rôle de responsable du système d'information est de
+  transformer une inquiétude en question précise, avant d'ouvrir le moindre écran.
+
+  Ce chapitre vous donne une méthode courte : écouter, reformuler, décomposer, écrire. Comptez une heure. Elle
+  en économise vingt.
+  ## Le mécanisme : partir de la décision et remonter
+  Une analyse utile suit toujours le même chemin, de droite à gauche :
+  - **La décision** : que fera la direction si la réponse est A ? Et si c'est B ?
+  - **La question** : quelle information permet de choisir entre A et B ?
+  - **L'indicateur** : quelle mesure porte cette information ?
+  - **Les données** : où sont-elles dans Odoo, et sont-elles fiables ?
+  Si la décision est la même quelle que soit la réponse, l'analyse est inutile. Dites-le poliment. « Vous
+  fermez ce point de vente de toute façon ? Alors analysons plutôt où replacer l'équipe. »
+  ## Les cinq éléments d'une question exploitable
+  Une bonne question contient cinq éléments. S'il en manque un, vous le demandez.
+  - **La mesure** : montant commandé hors taxes, nombre de commandes, marge…
+  - **Le périmètre** : toute l'entreprise, une boutique, une famille d'articles ?
+  - **La période et la comparaison** : par rapport à quoi parle-t-on de baisse ?
+  - **Le seuil** : à partir de quel écart faut-il agir ?
+  - **L'usage** : qui décide, quoi, et pour quelle date ?
+  Le seuil est le plus oublié. Une baisse de 2 % d'un mois sur l'autre est peut-être le mouvement ordinaire de
+  l'activité. Une baisse de 12 % sur un trimestre mérite une enquête.
+  ## De la plainte à la question
+  Voici trois plaintes entendues chez Meubles Palme d'Or, puis leur version exploitable.
+  - « Les ventes sont mauvaises » devient : « Pourquoi le montant commandé hors taxes du 2e trimestre 2026
+    est-il inférieur à celui du 1er, et sur quoi agir avant septembre ? »
+  - « Les clients ne reviennent plus » devient : « Quelle part des clients de 2025 a commandé de nouveau avant
+    le 30 juin 2026 ? »
+  - « Le dépôt travaille mal » devient : « Quelle part des livraisons de mai est partie après la date promise,
+    et pour quel motif ? »
+  Remarquez la troisième. La plainte accuse une équipe. La question mesure un fait. Une analyse qui part d'un
+  coupable finit presque toujours par le trouver, même quand il n'y est pour rien.
+  ## Décomposer l'indicateur avant de le mesurer
+  Un chiffre global cache ses composantes. Écrivez la formule, puis cherchez quelle partie a bougé.
+  - Montant des ventes = nombre de commandes × montant moyen d'une commande.
+  - Marge = ventes nettes − coût des ventes. Elle bouge donc par le prix, la remise, le coût, le volume ou le
+    mélange des articles vendus.
+  - Créances clients = factures émises − encaissements. Elles bougent par le volume facturé ou par le délai de
+    paiement.
+  Cette décomposition donne votre plan de travail. Chaque branche devient une piste à confirmer ou à écarter.
+  ## Exemple chiffré : la baisse n'est pas où l'on croit
+  Les ventes de Meubles Palme d'Or passent de 48 000 000 à 42 000 000 FCFA. L'écart est de 6 000 000, soit 6 ÷
+  48 = 12,5 %. Le directeur commercial propose déjà une promotion.
+
+  La décomposition raconte autre chose :
+  - 1er trimestre : 160 commandes × 300 000 FCFA = 48 000 000 ;
+  - 2e trimestre : 120 commandes × 350 000 FCFA = 42 000 000.
+  Le nombre de commandes recule de 40, soit 25 %. Le montant moyen, lui, augmente de 50 000 FCFA, soit 16,7 %.
+  Les clients qui achètent dépensent plus. Le problème est ailleurs : moins de clients commandent.
+
+  Baisser les prix aurait réduit le montant moyen sans traiter la cause. La question devient : « Pourquoi
+  avons-nous 40 commandes de moins ? » Elle est plus petite, donc plus facile à résoudre.
+  ## Écrire ses hypothèses, et ce qui les ferait tomber
+  Interrogez trois ou quatre personnes. Chacune a son explication. Notez-les toutes, sans les juger, avec le
+  fait qui les **contredirait**.
+  - « Un concurrent a ouvert. » À écarter si la baisse touche autant les quartiers éloignés de ce concurrent.
+  - « Les délais sont trop longs. » À écarter si les articles en stock baissent autant que les autres.
+  - « Deux vendeurs sont partis. » À écarter si la baisse avait commencé avant leur départ.
+  Cette colonne « ce qui contredirait » est votre protection. Sans elle, on ne cherche que les preuves qui
+  arrangent, et on les trouve.
+  ## Vérifier que la donnée existe, pas à pas
+  1. Ouvrez l'écran d'analyse du métier : *Ventes › Analyse › Ventes*, *Achats › Analyse* ou *Comptabilité ›
+     Analyse › Gestion › Analyse des factures*.
+  2. Lisez les filtres posés d'office dans la barre de recherche. L'analyse des ventes s'ouvre sur les
+     commandes confirmées des 365 derniers jours : retirez ce filtre de date et posez votre période.
+  3. Affichez le total de la mesure et comparez-le à un chiffre déjà connu et admis.
+  4. Descendez dans dix documents pris au hasard. Les champs utiles sont-ils remplis ?
+  5. Notez les trous : un champ vide sur la moitié des fiches ne peut pas servir à segmenter.
+  Si la donnée n'existe pas, dites-le tout de suite. « Nous ne saisissons pas le motif de perte. Je peux
+  répondre dans deux mois, à condition de commencer lundi. » Cette réponse vaut mieux qu'une estimation
+  cachée.
+  ## À vous de jouer
+  Le responsable logistique d'un distributeur vous dit : « On a trop de stock, il faut une analyse. » Rédigez
+  la question avec ses cinq éléments, puis nommez une hypothèse et le fait qui la contredirait.
+
+  La correction : une version possible est « Quelle est la valeur du stock sans sortie depuis 90 jours au 30
+  juin 2026, dépôt central seulement, et dépasse-t-elle 10 % du stock total ? Le directeur décidera le 15
+  juillet d'une vente de déstockage. » L'hypothèse : « Ce sont de vieux modèles. » Elle tombe si la plupart de
+  ces articles ont été achetés cette année. Votre seuil peut être différent : il doit seulement être fixé
+  avant de voir le résultat.
+  ## Bonne pratique : une fiche de question validée en une page
+  Envoyez ce message avant de commencer : « Question : pourquoi 40 commandes de moins au 2e trimestre 2026 ?
+  Mesure : commandes confirmées, hors taxes. Source : Odoo, Analyse des ventes. Décision attendue : le plan
+  commercial de septembre. Je vous réponds le 10 juillet. Est-ce bien votre question ? » La raison : une
+  correction coûte deux minutes avant l'analyse, et deux jours après.
+  ## Erreur à éviter : chercher dans tous les sens en espérant trouver
+  Sans question, on croise tout avec tout. Symptôme : vingt graphiques, une coïncidence amusante, aucune
+  conclusion. À force de croisements, un écart dû au hasard finit par ressembler à une découverte. Correctif :
+  écrivez les pistes d'abord, testez-les une par une, et gardez la trace de celles que vous écartez.
+  ## Au client : comment lui expliquer
+  « Avant de sortir des chiffres, j'ai besoin de savoir ce que vous allez décider avec. Donnez-moi dix minutes
+  : quelle décision, pour quand, et à partir de quel écart vous agissez. Je vous renverrai la question par
+  écrit. Si c'est la bonne, vous aurez une réponse courte. »
+  ## À retenir
+  - Une analyse part d'une décision, jamais d'un export.
+  - Une question exploitable précise mesure, périmètre, comparaison, seuil et usage.
+  - Décomposez l'indicateur : la partie qui a bougé devient la vraie question.
+  - Notez chaque hypothèse avec le fait qui la contredirait.
+  - Vérifiez tôt que la donnée existe, et dites franchement quand elle manque.
+  - Faites valider la question par écrit avant de commencer.
+questions:
+  - id: q1
+    enonce: "La directrice écrit : « Faites-moi une analyse des ventes. » Quelle est votre première action ?"
+    choix:
+      - "Exporter deux ans de commandes vers un tableur"
+      - "Construire un tableau de bord avec tous les indicateurs de vente"
+      - "Lui demander quelle décision elle veut prendre, et pour quelle date"
+      - "Comparer les vendeurs entre eux"
+    reponse: 2
+    explication: "La décision fixe la mesure, la période et le niveau de détail. Sans elle, on produit des chiffres exacts et inutiles."
+  - id: q2
+    enonce: "Les ventes passent de 160 commandes à 300 000 FCFA à 120 commandes à 350 000 FCFA. Que dites-vous ?"
+    choix:
+      - "Le nombre de commandes baisse de 25 % alors que le montant moyen augmente"
+      - "Les prix sont trop élevés, il faut une promotion"
+      - "Les ventes sont stables, car les deux effets s'annulent"
+      - "Le montant moyen baisse de 12,5 %"
+    reponse: 0
+    explication: "40 commandes de moins sur 160 font 25 %. Le montant moyen gagne 50 000 FCFA : le problème est le nombre de commandes."
+  - id: q3
+    enonce: "Quelle formulation est une question exploitable ?"
+    choix:
+      - "Pourquoi le dépôt travaille-t-il mal ?"
+      - "Comment vont nos livraisons ?"
+      - "Peut-on avoir plus de chiffres sur la logistique ?"
+      - "Quelle part des livraisons de mai 2026 est partie après la date promise, et pour quel motif ?"
+    reponse: 3
+    explication: "Elle contient une mesure, un périmètre et une période, sans désigner de coupable d'avance."
+  - id: q4
+    enonce: "Pourquoi noter, à côté de chaque hypothèse, le fait qui la contredirait ?"
+    choix:
+      - "Pour rallonger le rapport"
+      - "Pour ne pas chercher seulement les preuves qui confirment son idée"
+      - "Pour désigner la personne responsable"
+      - "Pour éviter de regarder les données"
+    reponse: 1
+    explication: "Une hypothèse que rien ne peut contredire ne s'éprouve pas. Le test protège contre ses propres préférences."
+  - id: q5
+    enonce: "La direction demande pourquoi des affaires sont perdues, mais le motif de perte n'est saisi que sur une fiche sur dix. Que répondez-vous ?"
+    choix:
+      - "Vous calculez les motifs sur les fiches remplies, sans rien préciser"
+      - "Vous complétez les motifs manquants au jugé"
+      - "Vous dites que la donnée manque, et vous proposez une saisie à partir de lundi avec une date de réponse"
+      - "Vous refusez de travailler sur le sujet"
+    reponse: 2
+    explication: "Un chiffre bâti sur 10 % des fiches trompe s'il est présenté sans réserve. Annoncer la limite et la solution est la réponse professionnelle."

@@ -1,0 +1,31 @@
+id: donnees-deb-3
+module: donnees
+niveau: debutant
+cible: Jr
+titre: Un fichier clients et articles à remettre en état
+xp: 450
+odoo_modules: [l10n_ci, contacts, sale_management, accountant, data_cleaning]
+versions: [19]
+
+ticket:
+  client: Quincaillerie du Rail
+  commune: Treichville
+  interlocuteur: Mme Solange Tapé, responsable administrative
+  priorite: P2
+  sla_minutes: 90
+  message: |
+    Bonjour,
+    Nous avons repris nos anciens fichiers Excel dans Odoo et le résultat n'est pas propre. Merci de le remettre en état.
+    - Des clients existent en deux ou trois exemplaires : même adresse e-mail, nom écrit autrement. Il me faut une seule fiche par client, avec toutes ses factures. La bonne fiche est celle qui porte notre code client dans le champ Référence (C suivi de trois chiffres) : son nom est bien écrit.
+    - Attention : quelques clients portent le même nom sans être la même entreprise. Leur ville et leur e-mail sont différents. Ne les mélangez pas.
+    - Les téléphones sont saisis de toutes les façons. Je veux le format international partout (+225 suivi du numéro complet), pour l'envoi de messages. Quand il manque des chiffres, laissez le numéro tel quel : nous rappellerons ces clients.
+    - Un tiers des articles n'a pas de catégorie, donc nos statistiques par famille sont fausses. La famille se lit au début de la référence interne : PLO pour Plomberie, ELE pour Électricité, PEI pour Peinture, OUT pour Outillage, VIS pour Visserie.
+    Le reste du fichier est bon : n'y touchez pas. Et aucune facture ne doit être modifiée.
+
+objectifs:
+  - Trouver les doublons, puis les fusionner sans perdre une facture
+  - Garder la fiche qui porte le code client et le nom bien écrit
+  - Laisser séparés les clients qui portent seulement le même nom
+  - Mettre les téléphones complets au format international, par lot
+  - Donner une catégorie à chaque article qui n'en a pas
+  - Ne rien abîmer de ce qui était sain

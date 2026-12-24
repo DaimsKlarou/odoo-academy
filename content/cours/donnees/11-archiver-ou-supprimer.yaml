@@ -1,0 +1,171 @@
+id: donnees-11
+module: donnees
+niveau: intermediaire
+cible: Conf
+ordre: 11
+titre: "Archiver ou supprimer les données anciennes, avec une règle écrite"
+duree_minutes: 30
+xp: 45
+lab: donnees-int-2
+contenu: |
+  ## Le besoin : un fichier où l'on ne trouve plus rien
+  Optique du Grand Carrefour utilise Odoo depuis huit ans. Son fichier compte 6 200 clients, dont 2 400 sans
+  aucune activité depuis cinq ans. Les vendeurs choisissent parfois l'ancienne fiche d'un homonyme. Le gérant
+  propose : « Supprimons tout ce qui a plus de cinq ans. »
+
+  L'intention est bonne, le geste est dangereux. Une donnée ancienne peut être encombrante pour le vendeur,
+  indispensable pour le comptable et interdite de conservation pour le juriste. Il faut donc une **règle
+  écrite**, pas une grande journée de ménage.
+  ## Le mécanisme : deux gestes très différents
+  - **Archiver** : la fiche garde tout, mais disparaît des listes et des choix. On la retrouve avec le filtre
+    **Archivé** et on la rétablit avec **Désarchiver**. Ses factures et commandes ne bougent pas.
+  - **Supprimer** : la fiche disparaît de la base, avec ses messages et ses pièces jointes. Aucun bouton ne
+    l'annule.
+
+  La règle générale tient en une phrase : on archive ce qui a **servi**, on supprime ce qui n'aurait **jamais
+  dû exister**, comme un essai ou une fiche vide. Le reste se décide au cas par cas, par écrit.
+  ## Ce qu'Odoo refuse de supprimer
+  Essais faits sur Odoo 19, avec un administrateur :
+  - un client qui a une facture, même en brouillon, ou un devis : refusé ;
+  - un article présent sur une commande ou une facture : refusé ;
+  - une commande confirmée ou un devis envoyé : refusé, il faut d'abord l'annuler ;
+  - une facture comptabilisée : refusé ;
+  - un compte ou un journal qui contient des écritures : refusé ;
+  - le contact d'un utilisateur actif : ni suppression ni archivage, tant que l'utilisateur est actif.
+
+  Un refus n'est pas une panne. Odoo protège un lien. La bonne réponse est presque toujours d'**archiver**,
+  pas de chercher un passage.
+  ## Ce qu'Odoo accepte, et qui fait mal
+  L'absence de refus ne veut pas dire « sans danger » :
+  - **une catégorie d'articles** encore utilisée se supprime. Les articles restent, mais sans catégorie : vos
+    statistiques par famille tombent dans **Aucun** ;
+  - **un projet** se supprime avec toutes ses tâches ;
+  - **une piste** ou un devis en brouillon disparaît, et votre taux de transformation change ;
+  - **une facture remise en brouillon** peut être supprimée par un responsable comptable. Elle laisse un trou
+    dans la numérotation.
+
+  Avant chaque suppression, demandez : « Quel rapport utilise cette donnée ? » Pour la comptabilité, on
+  corrige par un avoir ou une annulation, avec le comptable.
+  ## La règle écrite, et la loi
+  - **Quoi** : clients sans activité.
+  - **Critère** : aucune commande ni facture depuis cinq ans, solde nul.
+  - **Geste** : archiver, ou supprimer.
+  - **Qui décide, qui exécute** : le directeur commercial, l'administrateur Odoo.
+  - **Quand** : une fois par an, en janvier.
+  - **Preuve** : la liste exportée, le nombre de fiches et la date.
+
+  Un critère précis se traduit en filtre. « Vieux clients » n'est pas un critère. « Solde nul » compte autant
+  que l'âge : un client inactif qui doit encore de l'argent n'est pas à cacher.
+
+  **Et la loi ?** Deux obligations tirent en sens inverse. Les pièces comptables et fiscales se **conservent**
+  pendant une durée légale. Les données personnelles ne se gardent pas **plus longtemps que nécessaire**.
+
+  Ce chapitre ne donne volontairement aucune durée : elles dépendent du pays, du document et de l'activité.
+  Faites valider votre règle par **l'expert-comptable** pour les pièces, et par **un juriste** pour les
+  données personnelles. Notez leur réponse, sa date et son auteur dans la règle elle-même.
+  ## Trouver toutes les traces d'une personne
+  Un ancien client demande que ses données soient effacées. Il n'est pas seulement dans *Contacts* : il y a
+  aussi des pistes, des messages, des candidatures.
+  1. Dans la liste des contacts, cochez sa fiche.
+  2. Ouvrez *Actions › Privacy Lookup*. Ce libellé reste en anglais et n'apparaît qu'à un administrateur.
+  3. Vérifiez le nom et l'adresse e-mail, puis cliquez sur **Recherche**.
+  4. Relisez la liste des enregistrements trouvés, modèle par modèle.
+  5. Pour chacun, archivez ou supprimez selon la réponse du juriste.
+
+  La recherche se fait par nom **et** par e-mail. Des homonymes apparaissent donc : lisez chaque ligne avant
+  d'agir.
+  ## Automatiser avec les règles de recyclage
+  L'application *Nettoyage de données* contient un outil de recyclage, disponible aussi en Community.
+  1. Ouvrez *Nettoyage de données › Configuration › Règles › Recycler les enregistrements* et créez une règle.
+  2. Choisissez le **Modèle**, puis le mode **Manuelle**.
+  3. Regardez bien l'**action** : une nouvelle règle est réglée sur **Supprimer**. Passez-la à **Archiver**.
+  4. Écrivez le **filtre**, choisissez le **champ de temps** et le délai, par exemple 5 années.
+  5. Cliquez sur **Exécuter maintenant**. Odoo ne touche à rien : il **propose** une liste.
+  6. Relisez, puis **Valider** ou **Ignorer**.
+
+  Ensuite, Odoo cherche de nouvelles fiches chaque nuit. En mode manuel, elles attendent votre validation.
+  ## Exemple chiffré : les 2 400 clients inactifs
+  - Clients inactifs depuis cinq ans : 2 400.
+  - Avec au moins une facture : 1 900. Odoo refuserait la suppression : archiver.
+  - Parmi eux, 35 ont un solde non nul : à garder actifs et à transmettre au recouvrement.
+  - Jamais facturés : 2 400 − 1 900 = 500, dont 60 avec un devis, à archiver aussi.
+  - Reste 500 − 60 = 440 fiches sans aucun document, nées d'un vieil import : à supprimer après accord.
+
+  Archivées : 1 900 − 35 + 60 = 1 925. Supprimées : 440. Le fichier actif passe de 6 200 à 6 200 − 1 925 − 440
+  = **3 835** clients. Vérification : 1 925 + 440 + 35 = 2 400. Chaque fiche a une décision.
+  ## À vous de jouer
+  Vous préparez une règle de recyclage sur le champ **Mis à jour le**, délai cinq ans. Le nombre de
+  propositions est zéro, alors que le gérant connaît des centaines de clients inactifs. Pourquoi ?
+
+  La correction : le mois dernier, un nettoyage des téléphones a modifié presque toutes les fiches. **Mis à
+  jour le** a donc été remis à la date du nettoyage. Ce champ dit quand la fiche a été écrite, pas quand le
+  client a acheté. Vous repartez de l'activité réelle : la liste des clients facturés, ou un champ de date
+  rempli pour cet usage.
+  ## Bonne pratique : sauvegarder, exporter, agir par lots
+  Avant une suppression, faites une sauvegarde, exportez la liste concernée et commencez par dix fiches. La
+  raison : une erreur sur dix fiches se répare à la main, une erreur sur 440 demande une restauration, donc la
+  perte du travail de la journée. Rangez l'export dans un lieu protégé : lui aussi contient des données
+  personnelles, et sa conservation suit la même règle.
+  ## Erreur à éviter : supprimer pour contourner un refus
+  Un collègue veut supprimer un article. Odoo refuse. Il annule donc les commandes, puis les supprime.
+  Symptôme : le chiffre d'affaires de l'an dernier baisse et le bilan ne correspond plus aux ventes. Correctif
+  : restaurer la sauvegarde. Il suffisait d'archiver l'article. Et jamais de suppression en SQL : elle ignore
+  les contrôles et ne laisse aucune trace.
+  ## Au client : comment lui expliquer
+  « Nous séparons deux choses. Ce qui a servi est rangé à la cave : vos vendeurs ne le voient plus, votre
+  comptable le retrouve en deux clics. Ce qui n'a jamais servi est jeté, après votre accord et une sauvegarde.
+  Votre expert-comptable et un juriste confirment les durées. Ensuite, la même règle s'applique chaque année,
+  sans discussion. »
+  ## À retenir
+  - Archiver ce qui a servi, supprimer ce qui n'aurait jamais dû exister.
+  - Un refus d'Odoo protège un lien : on archive.
+  - Une catégorie ou un projet se supprime sans refus, avec de vrais dégâts.
+  - Une règle de recyclage neuve est réglée sur **Supprimer** : vérifiez-la.
+  - **Mis à jour le** ne mesure pas l'activité d'un client.
+  - Les durées de conservation se valident avec un expert-comptable et un juriste.
+questions:
+  - id: q1
+    enonce: "Odoo refuse de supprimer un client qui a trois factures de 2021. Que faites-vous ?"
+    choix:
+      - "Vous supprimez d'abord les factures"
+      - "Vous archivez la fiche : elle quitte les listes et les factures restent intactes"
+      - "Vous effacez la fiche directement dans la base"
+      - "Vous renommez la fiche « NE PLUS UTILISER »"
+    reponse: 1
+    explication: "Le refus protège le lien avec la comptabilité. L'archivage répond au besoin du vendeur sans toucher aux pièces."
+  - id: q2
+    enonce: "Une assistante supprime une catégorie d'articles encore utilisée. Odoo ne dit rien. Que se passe-t-il ?"
+    choix:
+      - "Les articles sont supprimés avec elle"
+      - "Les articles passent dans une catégorie « Autres »"
+      - "Odoo la recrée la nuit suivante"
+      - "Les articles restent, mais sans catégorie, et les rapports par famille sont faussés"
+    reponse: 3
+    explication: "Le champ est simplement vidé. Les ventes de ces articles se retrouvent dans le groupe Aucun."
+  - id: q3
+    enonce: "Vous créez une règle de recyclage pour des clients inactifs. Quel réglage vérifiez-vous avant tout ?"
+    choix:
+      - "L'action : une règle neuve est réglée sur Supprimer"
+      - "La couleur de la règle"
+      - "La langue de l'administrateur"
+      - "Le nombre de colonnes de la liste"
+    reponse: 0
+    explication: "Par défaut, l'action est Supprimer. En mode Manuelle, vous relisez la liste, mais mieux vaut choisir Archiver dès le départ."
+  - id: q4
+    enonce: "Un client inactif depuis six ans doit encore 180 000 FCFA. Votre règle dit « archiver après cinq ans ». Que faites-vous ?"
+    choix:
+      - "Vous archivez, la règle est la règle"
+      - "Vous supprimez la facture"
+      - "Vous le gardez actif, vous prévenez le recouvrement et vous ajoutez « solde nul » au critère"
+      - "Vous changez la date de la facture"
+    reponse: 2
+    explication: "Cacher un client débiteur, c'est oublier la créance. Une bonne règle prévoit ce cas dans son critère."
+  - id: q5
+    enonce: "Le gérant vous demande combien d'années garder les factures. Quelle est la bonne réponse ?"
+    choix:
+      - "« Cinq ans, comme partout »"
+      - "« La durée est légale : je la fais confirmer par votre expert-comptable et je l'écris dans la règle »"
+      - "« Odoo le décide tout seul »"
+      - "« Aussi longtemps que le disque a de la place »"
+    reponse: 1
+    explication: "Le consultant propose le geste technique. La durée dépend du droit applicable et doit être confirmée par un spécialiste."

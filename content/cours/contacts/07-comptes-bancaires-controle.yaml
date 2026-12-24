@@ -1,0 +1,171 @@
+id: contacts-07
+module: contacts
+niveau: debutant
+cible: Jr
+ordre: 7
+titre: "Comptes bancaires des partenaires et contrôle avant paiement"
+duree_minutes: 25
+xp: 40
+lab: contacts-deb-1
+contenu: |
+  ## Le besoin : ne pas payer le mauvais compte
+  Conserverie Ebrimar, au port de Vridi, règle une trentaine de fournisseurs par virement. Un vendredi, un
+  e-mail arrive : « Notre société change de banque, merci d'utiliser ce nouveau numéro. » Le logo est bon, la
+  signature aussi. Le comptable modifie la fiche et paie les deux factures en attente : 2 450 000 + 1 300 000
+  = 3 750 000 FCFA.
+
+  Le lundi, le vrai fournisseur réclame son argent. L'e-mail était faux.
+
+  Cette fraude au changement de compte est courante, et aucun logiciel ne la devine. Odoo apporte en revanche
+  trois aides : un compte **non approuvé** par défaut, une approbation réservée à certaines personnes, et une
+  trace de chaque changement.
+
+  ## Le mécanisme : un compte se crée, puis s'approuve
+  Un compte bancaire rattaché à un partenaire porte un interrupteur : **Envoyer de l'argent**. Il a deux états
+  :
+  - **Non sécurisé** : l'état de départ de tout nouveau compte ;
+  - **Sécurisé** : quelqu'un a vérifié le numéro et l'a approuvé.
+  Le principe est la séparation des rôles : une personne **saisit**, une autre **vérifie et approuve**. Seules
+  les personnes que l'administrateur a désignées peuvent basculer l'interrupteur. Les autres reçoivent ce
+  refus : « Vous n'avez pas le droit de faire confiance ou non à des comptes. »
+
+  Une fois le compte sécurisé, son numéro et son titulaire sont **verrouillés**. Même l'approbateur ne peut
+  plus les modifier. Il doit d'abord retirer la confiance, corriger, puis vérifier de nouveau.
+
+  ## Saisir un compte bancaire
+  1. Ouvrez la fiche de la **société**, puis l'onglet **Comptabilité** (il s'appelle **Facturation** sans
+     l'application Comptabilité).
+  2. Dans **Comptes bancaires**, tapez le numéro complet et créez le compte.
+  3. Ouvrez-le pour compléter la banque.
+  4. Vérifiez que l'interrupteur est sur **Non sécurisé**.
+  Sur une personne rattachée à une société, l'onglet renvoie vers la société : c'est elle qui porte les
+  comptes.
+
+  Vous préférez une vue d'ensemble ? *Contacts › Configuration › Comptes bancaires › Comptes bancaires* liste
+  tous les comptes de la base. Si ce menu ou la création vous sont refusés, votre accès ne le prévoit pas :
+  adressez-vous à l'administrateur.
+
+  ## Vérifier avant d'approuver
+  L'approbation n'est pas un clic, c'est un **appel**. Voici une procédure simple :
+  1. Comparez le numéro saisi avec un relevé d'identité bancaire reçu du fournisseur.
+  2. Appelez le fournisseur au numéro **déjà connu**, celui de la fiche ou d'une ancienne facture. Jamais
+     celui de l'e-mail qui annonce le changement.
+  3. Faites relire les quatre derniers chiffres.
+  4. Notez dans les messages de la fiche : la date, la personne jointe, le résultat.
+  5. Demandez ensuite à l'approbateur de basculer **Envoyer de l'argent**.
+  Odoo aide votre attention par des avertissements. Il signale un compte déjà utilisé par un **autre
+  partenaire**. Il signale aussi un numéro IBAN dont le pays diffère de celui du partenaire, ou un numéro qui
+  appartient à un service de transfert d'argent. Un avertissement n'est pas une preuve de fraude : c'est une
+  raison d'appeler. À l'inverse, l'absence d'avertissement ne prouve rien : un faux compte ouvert dans le bon
+  pays n'en déclenche aucun.
+
+  ## Au quotidien : ce qu'Odoo bloque, ce qu'il ne bloque pas
+  Lisez bien cette partie. À la saisie d'une facture fournisseur, Odoo propose le compte du partenaire, **même
+  s'il n'est pas sécurisé**.
+
+  Le blocage dépend ensuite du **mode de paiement** du journal de banque :
+  - les modes qui fabriquent un fichier de virement exigent un compte approuvé, et refusent sinon ;
+  - le mode **manuel** n'exige rien. Le paiement se confirme, même vers un compte non sécurisé.
+  Sur une base ivoirienne neuve, le journal de banque n'a que le mode manuel. Le virement se fait sur le site
+  de la banque ou sur un ordre papier. Dans ce cas, l'interrupteur est un **repère**, pas une barrière.
+  Affichez cette règle dans le bureau de la personne qui prépare les virements, car elle travaille souvent
+  hors d'Odoo. C'est votre procédure qui protège l'argent : pas de virement tant que l'étiquette du compte
+  n'est pas verte.
+
+  ## Les cas particuliers
+  - **Changement légitime de banque** : ajoutez le nouveau compte, faites-le approuver, puis archivez
+    l'ancien. Vous gardez l'historique.
+  - **Compte archivé puis ressaisi** : Odoo refuse de créer deux fois le même numéro pour le même partenaire.
+    Il vous demande de désarchiver l'ancien.
+  - **Même numéro chez deux partenaires** : parfois normal, dans un même groupe. Sinon, cherchez un doublon de
+    fiche ou une erreur de saisie.
+  - **Compte de votre entreprise** : il se règle avec le journal de banque, pas ici.
+
+  ## Retrouver qui a changé quoi
+  La fiche du partenaire garde la trace des comptes bancaires dans ses messages : compte créé, compte mis à
+  jour, ancien numéro, nouveau numéro, confiance donnée ou retirée. Chaque ligne porte un nom et une heure.
+
+  Pour lire ces messages, ouvrez la fiche de la société et descendez dans l'historique. Avant un gros
+  paiement, remontez-les toujours sur les dernières semaines. Un numéro changé hier, sans note d'appel, suffit
+  à suspendre le virement.
+
+  ## À vous de jouer
+  Un fournisseur habituel, à qui vous devez 1 800 000 FCFA, annonce une nouvelle banque par e-mail. L'échéance
+  est demain. Que faites-vous, dans l'ordre ?
+
+  La correction : ne modifiez pas l'ancien compte. Ajoutez le nouveau, qui reste **Non sécurisé**. Appelez le
+  fournisseur au numéro connu. S'il confirme, notez l'appel et faites approuver par la personne désignée.
+  Ensuite seulement, payez, puis archivez l'ancien compte. S'il est injoignable, le paiement attend : un jour
+  de retard coûte moins cher que 1 800 000 FCFA perdus.
+
+  ## Bonne pratique : un regard mensuel
+  Une fois par mois, au calme, ouvrez la liste des comptes bancaires. Comptez-les : sur 30 fournisseurs
+  réguliers, combien ont un compte vérifié ? Si la réponse est 21, il reste 30 - 21 = 9 appels à passer.
+  Cherchez ceux qui ne sont pas encore sécurisés et qui appartiennent à un fournisseur actif. Vérifiez-les au
+  calme, avant le jour des paiements, et non pendant.
+
+  ## Erreur à éviter : approuver pour faire partir le paiement
+  Symptôme : tous les comptes sont verts, mais aucune note d'appel n'existe. L'approbation est devenue un
+  réflexe. Elle ne protège plus personne et donne une fausse assurance. Règle simple : pas de note de
+  vérification, pas d'approbation. Si l'approbateur est absent, prévoyez un remplaçant désigné, plutôt qu'un
+  mot de passe partagé.
+
+  ## Au client : comment lui expliquer
+  « Un nouveau numéro de compte est suspect jusqu'à preuve du contraire. Une personne le saisit, une autre
+  appelle et l'approuve. Odoo verrouille ensuite le numéro et garde la trace des changements. Attention : si
+  vous payez à la main sur le site de votre banque, Odoo ne peut pas arrêter le virement. La règle de l'appel
+  reste donc indispensable. »
+
+  ## À retenir
+  - Tout nouveau compte bancaire est non sécurisé.
+  - Saisir et approuver sont deux rôles, deux personnes.
+  - Un compte sécurisé est verrouillé : on retire la confiance avant de corriger.
+  - Le mode de paiement manuel ne bloque pas un compte non sécurisé.
+  - On vérifie par téléphone, au numéro déjà connu.
+  - Les messages de la fiche gardent l'ancien et le nouveau numéro.
+questions:
+  - id: q1
+    enonce: "Un e-mail annonce le nouveau compte d'un fournisseur. À quel numéro appelez-vous pour vérifier ?"
+    choix:
+      - "Celui qui figure dans l'e-mail"
+      - "Aucun, une réponse par e-mail suffit"
+      - "Celui déjà connu, sur la fiche ou une ancienne facture"
+      - "Celui de votre propre banque"
+    reponse: 2
+    explication: "Si l'e-mail est faux, le numéro qu'il contient l'est aussi. Seul un numéro connu d'avance est fiable."
+  - id: q2
+    enonce: "Que fait Odoo quand un comptable non désigné veut sécuriser un compte ?"
+    choix:
+      - "Il refuse et signale qu'il n'en a pas le droit"
+      - "Il accepte, mais envoie un e-mail"
+      - "Il accepte après trois tentatives"
+      - "Il supprime le compte"
+    reponse: 0
+    explication: "L'approbation est réservée aux personnes désignées par l'administrateur. C'est la séparation entre saisie et contrôle."
+  - id: q3
+    enonce: "Un numéro sécurisé contient une erreur. Comment le corriger ?"
+    choix:
+      - "Modifier directement le numéro"
+      - "Supprimer la fiche du fournisseur"
+      - "Créer un second partenaire"
+      - "Retirer la confiance, corriger, vérifier, puis approuver de nouveau"
+    reponse: 3
+    explication: "Le numéro d'un compte sécurisé est verrouillé pour tous. Il faut d'abord retirer la confiance."
+  - id: q4
+    enonce: "Votre journal de banque n'a que le mode de paiement manuel. Vous payez un compte non sécurisé. Que se passe-t-il dans Odoo ?"
+    choix:
+      - "Le paiement est refusé"
+      - "Le paiement est accepté : le contrôle repose sur votre procédure"
+      - "Le compte devient sécurisé"
+      - "Odoo appelle le fournisseur"
+    reponse: 1
+    explication: "Seuls les modes qui produisent un fichier de virement exigent un compte approuvé. En manuel, rien n'arrête la saisie."
+  - id: q5
+    enonce: "Où retrouvez-vous l'ancien numéro de compte d'un fournisseur ?"
+    choix:
+      - "Nulle part, il est écrasé"
+      - "Dans la corbeille d'Odoo"
+      - "Dans les messages de la fiche du partenaire"
+      - "Dans la liste des taxes"
+    reponse: 2
+    explication: "Chaque changement de compte bancaire laisse une trace dans les messages, avec l'ancienne et la nouvelle valeur."

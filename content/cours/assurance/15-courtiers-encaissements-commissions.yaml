@@ -1,0 +1,171 @@
+id: assurance-15
+module: assurance
+niveau: intermediaire
+cible: Conf
+ordre: 15
+titre: "Courtiers : encaissements, reversements et commissions"
+duree_minutes: 30
+xp: 45
+lab: assurance-int-3
+contenu: |
+  ## Le besoin : où est passé l'argent du client ?
+  Les Assurances des Trois Collines travaillent avec le Courtage du Figuier. En octobre, trois clients paient
+  leur prime au comptoir du courtier. L'assureur, lui, ne voit rien. Ses relances partent, un client se fâche
+  : « J'ai payé, voici mon reçu ! »
+
+  À la fin du mois, un virement arrive avec le libellé « Figuier octobre ». Trois clients, un seul montant, et
+  une commission que chacun calcule à sa façon.
+
+  Le chapitre « Apporteurs d'affaires et revendeurs » a montré qu'un partenaire extérieur se paie comme un
+  fournisseur. Le courtier ajoute une difficulté : il **tient l'argent de l'assureur** pendant quelques jours.
+  ## Le mécanisme : trois flux à ne jamais mélanger
+  - La **prime** : le souscripteur la doit à l'assureur. La facture est à son nom, jamais au nom du courtier.
+  - Le **reversement** : le courtier remet à l'assureur les primes qu'il a reçues. C'est de l'argent qui
+    voyage, pas un produit.
+  - La **commission** : l'assureur doit au courtier le prix de son travail. C'est une charge, avec une facture
+    ou un relevé.
+  Quand on mélange, on perd l'information. Une prime de 300 000 FCFA enregistrée « nette de commission » à 264
+  000 laisse le client débiteur de 36 000. Il sera relancé alors qu'il a tout payé.
+  ## Ce que dit le code CIMA
+  Règles lues dans une transcription non officielle, à faire valider par un juriste :
+  - d'après l'article 541, l'intermédiaire ne peut pas encaisser de primes, sauf en **espèces, dans la limite
+    d'un million de FCFA par police**, et par **chèque libellé à l'ordre de l'assureur** ;
+  - le même article lui interdit de **retenir sa commission** sur la prime encaissée ;
+  - d'après l'article 542, il reverse les primes sous trente jours, avec un **bordereau justificatif** ;
+  - d'après l'article 544, l'assureur paie les commissions dans les trente jours qui suivent la remise des
+    primes.
+  Les taux de commission sont encadrés par le ministre en charge des assurances : demandez la règle en vigueur
+  dans le pays. On enregistre donc toujours la prime **brute**, et la commission à part.
+
+  Le **bordereau** est la pièce qui relie tout. Contrôlez-le avant de toucher à la banque : chaque police
+  existe, chaque prime est égale à la facture, la somme est égale au virement, aucune police ne figurait déjà
+  sur un bordereau précédent. S'il ne tombe pas juste, il retourne au courtier.
+  ## Préparer Odoo : un journal par courtier
+  Entre l'encaissement au comptoir et le virement, l'argent est chez le courtier. Odoo peut le montrer avec un
+  journal dédié.
+  1. Avec le comptable, créez un compte « Courtiers, primes à reverser », de type **Actifs circulants**, avec
+     **Autoriser le lettrage** coché. Le numéro du compte est à valider avec l'expert-comptable.
+  2. *Comptabilité › Configuration › Journaux* : créez le journal « Encaissements Courtage du Figuier », de
+     type **Espèces**.
+  3. Onglet **Paiements entrants** : sur le mode de paiement, indiquez ce compte dans **Comptes de paiements
+     entrants en suspens**.
+  4. Sur chaque police, remplissez le champ **Courtier** de notre application sur mesure.
+  Le solde de ce compte répond à une question simple : combien ce courtier nous doit-il aujourd'hui ? Aucune
+  application d'assurance native n'existe dans Odoo, mais ce montage n'utilise que la comptabilité standard.
+  ## Pas à pas : du comptoir au virement
+  1. Le courtier signale un encaissement. Ouvrez la facture du client et cliquez sur **Payer**.
+  2. Choisissez le journal « Encaissements Courtage du Figuier », la date du reçu et son numéro en Mémo. Le
+     client n'est plus relancé.
+  3. À réception du bordereau, contrôlez-le ligne par ligne.
+  4. Le virement arrive sur le relevé. Dans le rapprochement bancaire, sélectionnez les encaissements du
+     bordereau : une seule ligne de banque peut solder plusieurs clients.
+  5. Vérifiez que le compte « primes à reverser » ne garde plus que les encaissements non remis.
+  L'étape 2 protège le client. D'après l'article 13, la prime est payable chez l'assureur **ou chez
+  l'intermédiaire**, dans les conditions prévues par le code. Son paiement au comptoir compte donc dès ce jour
+  ; l'attente du virement ne regarde que l'assureur et le courtier.
+  ## Exemple chiffré : le bordereau d'octobre
+  Trois primes encaissées en espèces par le Figuier : 300 000, 450 000 et 900 000 FCFA.
+  - Total encaissé, donc à reverser : **1 650 000 FCFA**. Chaque police est sous le million, le plafond de
+    l'article 541 est respecté.
+  - Accessoires compris dans ces primes : 5 000 par police, soit 15 000. Base de commission, selon la
+    convention : 1 650 000 - 15 000 = 1 635 000 FCFA.
+  - Commission au taux convenu de 12 % : 1 635 000 × 12 % = **196 200 FCFA**.
+  Dans les comptes, le virement de 1 650 000 solde les trois encaissements. La commission de 196 200 arrive
+  par une **facture fournisseur** au nom du courtier, payée à part. Deux mouvements, deux pièces.
+  ## Payer la commission sans dispute
+  La convention avec le courtier doit répondre par écrit à quatre questions :
+  - la base : prime nette, sans accessoires ni taxes ?
+  - le déclencheur : la remise effective de la prime ;
+  - le sort d'un avoir : si une prime est restituée au prorata, la commission correspondante est reprise ;
+  - le traitement fiscal de la commission, à valider avec l'expert-comptable.
+  En pratique, le relevé de commission reprend les lignes du bordereau **payé**. Le courtier facture ce
+  montant, et le comptable compare deux chiffres au lieu de refaire un calcul.
+
+  Exemple de reprise : une prime de 300 000 donne lieu à 100 000 FCFA d'avoir. Commission reprise à 12 % : 12
+  000 FCFA, déduits du relevé suivant, avec le numéro de l'avoir.
+  ## Cas particuliers
+  - **Prime de plus d'un million en espèces** : elle dépasse la limite citée. Orientez vers un chèque à
+    l'ordre de l'assureur ou un paiement direct, et prévenez le responsable.
+  - **Client qui paie directement l'assureur** : la commission du courtier reste due si la convention le dit.
+  - **Changement de courtier en cours d'année** : la convention précise qui touche la commission de
+    renouvellement. Notez la date du changement sur la police.
+  - **Bordereau en retard** : le compte du courtier vieillit. Suivez les encaissements de plus de trente
+    jours.
+  ## À vous de jouer
+  En novembre, le Figuier encaisse 500 000 et 700 000 FCFA. Son virement est de 1 056 000 FCFA, avec le
+  message : « Net de notre commission de 12 %. » Le comptable propose d'enregistrer 1 056 000 et de solder
+  l'écart en « frais ». Que faites-vous ?
+
+  La correction :
+  - Total dû : 500 000 + 700 000 = 1 200 000 FCFA. Écart : 1 200 000 - 1 056 000 = 144 000, soit bien 12 %.
+  - La retenue est contraire à la règle citée plus haut. On ne la valide pas par une écriture de frais.
+  - Les deux clients ont payé : leurs factures restent soldées, et ils ne sont **pas** relancés.
+  - Le compte « primes à reverser » garde 144 000 FCFA ouverts au nom du dossier. On réclame ce complément au
+    courtier, et on lui demande sa facture de commission.
+  - On signale la situation au responsable : c'est la répétition qui devient grave.
+  ## Bonne pratique : un état de rapprochement par courtier
+  Chaque mois, comparez trois chiffres : encaissé selon le courtier, reversé à la banque, encore ouvert dans
+  Odoo. Le troisième doit égaler la différence des deux premiers. La raison : un écart trouvé en trente jours
+  s'explique avec un reçu. Au bout d'un an, il se plaide.
+  ## Erreur à éviter : facturer les primes au courtier
+  Pour aller vite, un agent établit une seule facture au nom du courtier. Symptôme : aucun client n'apparaît à
+  jour ou en retard, on ne sait plus qui est couvert, et une résiliation devient impossible à justifier.
+  Correctif : une facture par police, au nom du souscripteur. Le courtier est une information sur la police,
+  pas le débiteur de la prime.
+  ## Au client : comment lui expliquer
+  « Dès que le courtier vous donne son reçu, votre paiement est enregistré à votre nom. Le trajet de l'argent
+  entre le courtier et nous est notre affaire. Sa commission est payée par nous, elle ne change rien à votre
+  reçu. »
+  ## À retenir
+  - Prime, reversement et commission sont trois flux séparés.
+  - La facture est toujours au nom du souscripteur, pour la prime brute.
+  - Un journal par courtier montre l'argent encaissé et pas encore reversé.
+  - Le bordereau se contrôle avant le rapprochement bancaire.
+  - Pas de commission retenue sur la prime : article 541, à faire valider.
+  - Une prime restituée entraîne la reprise de la commission correspondante.
+questions:
+  - id: q1
+    enonce: "Un client a payé 300 000 FCFA au comptoir du courtier, qui n'a pas encore reversé. La relance automatique part demain. Que faites-vous ?"
+    choix:
+      - "Je laisse partir la relance : l'argent n'est pas en banque"
+      - "Je suspends la police jusqu'au virement"
+      - "J'enregistre son paiement dans le journal du courtier, à la date du reçu"
+      - "Je fais un avoir en attendant"
+    reponse: 2
+    explication: "Le client a payé. L'argent est chez le courtier, et le journal dédié le montre sans pénaliser le client."
+  - id: q2
+    enonce: "Le courtier vire 88 % des primes et garde 12 % pour sa commission. Quelle écriture proposez-vous ?"
+    choix:
+      - "Aucune écriture d'écart : le reste demeure à reverser, et la commission se facture à part"
+      - "L'écart en frais bancaires"
+      - "Une remise de 12 % aux clients"
+      - "Une facture de 12 % à chaque client"
+    reponse: 0
+    explication: "Retenir la commission sur la prime est interdit d'après l'article 541, à faire valider. Les deux flux restent séparés."
+  - id: q3
+    enonce: "À quel nom établissez-vous la facture d'une prime apportée par un courtier ?"
+    choix:
+      - "Au nom du courtier"
+      - "Au nom des deux, moitié-moitié"
+      - "Au nom de l'assureur"
+      - "Au nom du souscripteur"
+    reponse: 3
+    explication: "Le souscripteur doit la prime. Sans facture à son nom, on ne sait plus qui est à jour."
+  - id: q4
+    enonce: "Une prime nette de 400 000 FCFA est commissionnée à 12 %, puis 150 000 FCFA sont restitués par avoir. Quelle commission faut-il reprendre ?"
+    choix:
+      - "48 000 FCFA"
+      - "18 000 FCFA"
+      - "30 000 FCFA"
+      - "Aucune, elle est déjà payée"
+    reponse: 1
+    explication: "150 000 × 12 % = 18 000 FCFA. La base de la commission baisse avec la prime."
+  - id: q5
+    enonce: "Que montre le solde du compte « Courtiers, primes à reverser » ?"
+    choix:
+      - "Les commissions que l'assureur doit"
+      - "Les primes que les clients n'ont pas payées"
+      - "Les primes encaissées par les courtiers et pas encore remises"
+      - "Le chiffre d'affaires des courtiers"
+    reponse: 2
+    explication: "Le client est soldé, la banque n'a rien reçu : l'argent est chez le courtier."

@@ -1,0 +1,29 @@
+id: compta-int-1
+module: compta
+niveau: intermediaire
+cible: Conf
+titre: Clôturer l'exercice d'une société de services
+xp: 550
+odoo_modules: [l10n_ci, accountant, account_asset]
+versions: [19]
+
+ticket:
+  client: Baobab Ingénierie Conseil
+  commune: Cocody
+  interlocuteur: Mme Édith Lorougnon, responsable administrative et financière
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    Nous devons clôturer l'exercice 2025 et notre expert-comptable bloque sur trois points. Il attend un résultat 2025 de 20 050 000 FCFA ; Odoo en affiche 20 800 000.
+    - Le serveur acheté à Bureautique du Banco (5 400 000 F HT, mis en service le 1er juillet 2025) est bien au compte 244200, mais il n'a jamais été amorti. Il demande un amortissement linéaire sur 3 ans, au prorata du temps : 900 000 F de dotation pour 2025.
+    - La facture de licence de Nordlys Software (10 000 USD) apparaît toujours impayée. Notre banque l'a pourtant réglée par virement le 20 novembre 2025, et nous a débités de 6 150 000 F ce jour-là.
+    - Nous avons reçu une seule facture de ménage d'Éclat Services pour décembre, et nous l'avons payée. Odoo en montre deux. Corrigez en gardant la trace : le contrôle fiscal doit pouvoir retrouver ce qui s'est passé.
+    Une fois le résultat juste, fermez l'exercice : plus personne ne doit pouvoir écrire sur 2025. Mais restez prudent, l'expert-comptable peut encore nous demander une correction : rien d'irréversible.
+
+objectifs:
+  - Créer l'immobilisation du serveur et obtenir la dotation 2025 attendue
+  - Régler la facture en dollars au montant réellement débité, avec son écart de change
+  - Annuler la facture de ménage en double en gardant la trace
+  - Retrouver le résultat 2025 attendu par l'expert-comptable
+  - Fermer l'exercice 2025 sans verrou irréversible

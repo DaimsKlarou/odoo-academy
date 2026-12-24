@@ -1,5 +1,6 @@
 module: devops
 niveau: debutant
+cible: DevOps
 questions:
 - id: t01
   enonce: Quelle image officielle lance Odoo 19 dans Docker ?

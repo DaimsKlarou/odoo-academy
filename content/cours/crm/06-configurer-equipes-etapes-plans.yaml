@@ -1,0 +1,178 @@
+id: crm-06
+module: crm
+niveau: debutant
+cible: Jr
+ordre: 6
+titre: "Configurer équipes, étapes, motifs de perte et plans d'activités"
+duree_minutes: 25
+xp: 40
+lab: crm-deb-1
+contenu: |
+  ## Le besoin : un pipeline qui ressemble au métier
+  Cuisines Odiane, à Bingerville, vend des cuisines sur mesure. Le pipeline livré par Odoo a quatre étapes :
+  Nouveau, Qualifié, Proposition, Gagné. Or, chez Odiane, rien n'avance sans une **prise de mesures** au
+  domicile. Les vendeurs rangent donc ces affaires n'importe où, et la directrice ne sait plus lire l'écran.
+
+  Elle demande aussi pourquoi les affaires se perdent. Personne ne sait répondre : le motif est vide une fois
+  sur deux. Sur 24 affaires perdues au dernier trimestre, 12 n'ont donc aucune explication.
+
+  Votre mission : adapter les équipes, les étapes, les motifs et les relances. Quelques réglages, faits par
+  une personne qui a le rôle d'administrateur des ventes.
+
+  ## Le mécanisme : quatre réglages, quatre rôles
+  - L'**équipe commerciale** dit qui travaille ensemble.
+  - L'**étape** dit où en est l'affaire.
+  - Le **motif de perte** dit pourquoi elle s'est arrêtée.
+  - Le **plan d'activités** dit quoi faire, et quand.
+  Une règle guide tout le reste : une étape décrit un **fait vérifiable**, pas une impression. « Mesures
+  prises » est un fait. « Client motivé » n'en est pas un.
+
+  ## Créer une équipe
+  1. Ouvrez *CRM › Configuration › Équipes commerciales*, puis **Nouveau**.
+  2. Donnez un nom : « Particuliers ».
+  3. Choisissez le **Chef d'équipe**.
+  4. Cochez **Pipeline**. Cochez **Pistes** si cette équipe trie des contacts avant de les suivre.
+  5. Dans l'onglet **Membres**, ajoutez les vendeurs.
+  6. Enregistrez.
+  Quand on choisit un vendeur sur une affaire, Odoo propose son équipe. Par défaut, un vendeur appartient à
+  une seule équipe. L'option **Équipes multiples**, dans les paramètres du CRM, permet d'en avoir plusieurs.
+
+  Créez une équipe quand la façon de vendre change vraiment : autre cycle, autres étapes, autre responsable.
+  Deux vendeurs qui font le même travail restent dans la même équipe.
+
+  Une équipe sert à organiser et à analyser. Elle ne décide pas de ce que chacun peut voir.
+
+  ## Adapter les étapes
+  Le menu des étapes n'apparaît qu'en mode développeur. Vous n'en avez pas besoin : tout se fait depuis le
+  pipeline.
+  1. Ouvrez *CRM › Ventes › Mon pipeline*, en vue kanban.
+  2. Au bout des colonnes, ajoutez une étape : « Mesures prises ».
+  3. Faites-la glisser entre **Qualifié** et **Proposition**.
+  4. Passez la souris sur son titre, ouvrez la roue dentée, puis **Modifier**.
+  Quatre réglages méritent votre attention :
+  - **Équipes** : vide, l'étape est commune à toutes. Rempli, elle n'existe que pour ces équipes. Ce champ
+    apparaît quand il y a plus d'une équipe.
+  - **Est en étape gagné ?** : une seule étape devrait la porter. Ne la cochez pas ailleurs.
+  - **Jours avant inactivité** : le délai après lequel une affaire immobile est signalée. Zéro coupe le
+    signal.
+  - **Prérequis** : ce qui doit être vrai pour entrer dans l'étape.
+
+  ## Régler l'inactivité avec un exemple
+  Vous fixez 7 jours sur « Mesures prises ». Une affaire y entre le 2 mars. Le 11 mars, elle y est depuis 9
+  jours : 9 est plus grand que 7, la carte est signalée, et le filtre **Inactivité** la retrouve.
+
+  Que faut-il faire pour retirer le signal ? Changer le montant ne suffit pas. Écrire une note non plus. Seul
+  le **passage à une autre étape** remet le compteur à zéro. Expliquez-le aux vendeurs : le signal mesure
+  l'avancement, pas l'agitation.
+
+  Choisissez des délais réalistes, étape par étape. Trois jours pour rappeler un nouveau contact, quinze pour
+  une décision de famille. Un signal qui s'allume partout ne sert plus à rien.
+
+  ## Des motifs de perte utiles
+  1. Ouvrez *CRM › Configuration › Pipeline › Motifs de perte*.
+  2. Gardez ou modifiez les motifs livrés : Trop cher, Pas assez de stock, et un motif sur les compétences.
+  3. Ajoutez ceux du métier : « Délai de pose trop long », « Projet abandonné », « Sans réponse ».
+  Six à huit motifs suffisent, écrits avec les mots des vendeurs. Évitez « Autre » : il attire tout. Formulez
+  des motifs qui appellent une décision. Si « Délai de pose trop long » revient dix fois, la directrice sait
+  quoi changer.
+
+  ## Un plan d'activités pour la relance
+  Un plan crée plusieurs activités d'un seul coup.
+  1. Ouvrez *CRM › Configuration › Activités › Plans d'activité*, puis **Nouveau**.
+  2. Nommez-le « Suivi après mesures ».
+  3. Dans **Activités à créer**, ajoutez les lignes : le type, le résumé, l'assignation, le délai et le point
+     de départ.
+  4. Pour l'assignation, **Demander au lancement** laisse choisir la personne ; **Utilisateur par défaut** la
+     fixe d'avance.
+  Exemple : un appel le jour même, l'envoi des plans 2 jours après, une relance 7 jours après. Lancé le 2
+  mars, le plan crée des activités au **2, 4 et 9 mars**.
+
+  Pour le lancer, ouvrez l'affaire, choisissez de planifier une activité, puis sélectionnez le plan et sa
+  date.
+
+  ## Les cas particuliers
+  - **Supprimer une étape utilisée** : Odoo refuse tant qu'une affaire s'y trouve. Déplacez d'abord les
+    affaires, y compris les perdues.
+  - **Supprimer un motif utilisé** : refusé aussi. Archivez-le, l'historique reste lisible.
+  - **Modifier « Est en étape gagné ? »** sur une étape pleine : Odoo recalcule les probabilités de toutes ses
+    affaires, et vous prévient avant.
+
+  ## À vous de jouer
+  Cuisines Odiane ajoute une équipe « Promoteurs », avec une étape « Appel d'offres » que les particuliers ne
+  doivent pas voir. Décrivez vos réglages.
+
+  La correction : créer l'équipe « Promoteurs », cocher **Pipeline**, ajouter ses membres. Créer l'étape «
+  Appel d'offres » et y renseigner **Équipes** : Promoteurs seulement. Laisser les autres étapes sans équipe,
+  donc communes. Remplir **Prérequis** : « dossier reçu et date limite connue ». Tester avec une affaire de
+  chaque équipe.
+
+  ## Bonne pratique : cinq à sept étapes, pas plus
+  Chaque étape doit provoquer une action différente. Si deux étapes déclenchent la même action, réunissez-les.
+  Dessinez le parcours au tableau avec deux vendeurs avant d'ouvrir Odoo. Après un mois d'usage, revenez les
+  voir : une étape toujours vide est inutile, et une étape toujours pleine cache souvent deux situations
+  différentes.
+
+  ## Erreur à éviter : une étape « Perdu »
+  Symptôme : une colonne « Perdu » se remplit, gonfle le pipeline, et le motif n'est jamais demandé. Dans
+  Odoo, la perte n'est pas une étape : c'est le bouton **Perdu**, qui retire la carte et enregistre un motif.
+  Supprimez cette colonne après avoir traité ses affaires : marquez chacune **Perdu** avec son vrai motif, une
+  par une, avec le vendeur concerné.
+
+  ## Au client : comment lui expliquer
+  « Vos étapes décrivent des faits que tout le monde peut vérifier. Une affaire qui n'avance plus se signale
+  seule. Quand une vente est perdue, le vendeur choisit une raison dans une courte liste. Au bout de trois
+  mois, vous saurez quoi améliorer, chiffres à l'appui. »
+
+  ## À retenir
+  - Une étape est un fait vérifiable.
+  - L'étape sans équipe est commune à toutes.
+  - L'inactivité compte les jours dans l'étape, pas les notes.
+  - Un motif de perte doit aider à décider.
+  - Un plan crée plusieurs activités à partir d'une date.
+  - Perdu est un bouton, jamais une colonne.
+questions:
+  - id: q1
+    enonce: "L'étape « Mesures prises » a un délai de 7 jours. Une affaire y est depuis 9 jours. Le vendeur ajoute une note. Que se passe-t-il ?"
+    choix:
+      - "Le signal disparaît pour 7 jours"
+      - "Le signal reste tant que l'affaire ne change pas d'étape"
+      - "L'affaire passe en perdu"
+      - "L'affaire recule d'une étape"
+    reponse: 1
+    explication: "Le compteur mesure le temps passé dans l'étape. Ni une note ni un changement de montant ne le remettent à zéro."
+  - id: q2
+    enonce: "Vous voulez une étape visible seulement par l'équipe Promoteurs. Que réglez-vous ?"
+    choix:
+      - "Les droits de chaque vendeur"
+      - "Une seconde base de données"
+      - "La couleur de l'étape"
+      - "Le champ Équipes de l'étape"
+    reponse: 3
+    explication: "Une étape liée à une équipe n'existe que pour elle. Une étape sans équipe est commune."
+  - id: q3
+    enonce: "Un plan contient un appel le jour même, un document à 2 jours et une relance à 7 jours. Il est lancé le 2 mars. Quand tombe la relance ?"
+    choix:
+      - "Le 9 mars"
+      - "Le 7 mars"
+      - "Le 11 mars"
+      - "Le 4 mars"
+    reponse: 0
+    explication: "Chaque délai part de la date du plan, pas de l'activité précédente : 2 + 7 = 9 mars."
+  - id: q4
+    enonce: "La directrice veut une colonne « Perdu » dans le pipeline. Que lui répondez-vous ?"
+    choix:
+      - "D'accord, c'est l'usage dans Odoo"
+      - "D'accord, avec un délai d'inactivité"
+      - "Le bouton Perdu retire l'affaire et demande un motif : il remplace cette colonne"
+      - "Il faut supprimer les affaires perdues"
+    reponse: 2
+    explication: "La perte n'est pas une étape. Une colonne garderait des affaires mortes à l'écran, sans raison enregistrée."
+  - id: q5
+    enonce: "Quel motif de perte aide le mieux à décider ?"
+    choix:
+      - "Autre"
+      - "Délai de pose trop long"
+      - "Client difficile"
+      - "Perdu"
+    reponse: 1
+    explication: "Un motif utile désigne une cause sur laquelle l'entreprise peut agir. « Autre » ne dit rien."

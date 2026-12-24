@@ -1,0 +1,176 @@
+id: ventes-avances-13
+module: ventes-avances
+niveau: intermediaire
+cible: Conf
+ordre: 13
+titre: "Approuver, contrôler et payer les commissions"
+duree_minutes: 30
+xp: 45
+lab: ventes-avances-deb-3
+contenu: |
+  ## Le besoin : passer d'un calcul à une paie
+  Le plan fonctionne. Le rapport affiche 412 000 FCFA de commissions pour novembre. Le directeur
+  d'Équip'Bureau Marcory demande : « Je peux payer ? » Pas encore. Un chiffre calculé n'est pas un chiffre
+  **contrôlé**, et une commission est une rémunération : elle passe par la paie, avec ses cotisations et son
+  impôt.
+
+  Le consultant confirmé installe la chaîne entière : qui contrôle, quand on arrête les comptes, comment on
+  corrige et comment l'argent arrive sur le bulletin.
+
+  ## Le mécanisme : un rapport vivant
+  Le rapport des commissions n'est pas une photo. Odoo le **recalcule** à chaque ouverture, à partir des
+  factures et des plans approuvés. Trois conséquences :
+  - corriger une facture de novembre change la commission de novembre, même en janvier ;
+  - modifier un plan change toutes ses périodes, y compris celles déjà payées ;
+  - aucun écran natif ne dit « ce mois est payé et figé ».
+
+  Votre procédure doit donc créer la photo que le logiciel ne prend pas.
+
+  ## Les états d'un plan
+  - **Brouillon** : on prépare. Aucun chiffre n'apparaît.
+  - **Approuvé** : le plan produit des commissions.
+  - **Terminé** : la période est close et le plan est rangé. Attention : il **sort du rapport**, qui ne lit
+    que les plans approuvés.
+  - **Annulé** : le plan ne s'applique plus.
+
+  Conservez vos exports **avant** de marquer un plan comme terminé. Pour relire l'historique, il faudra sinon
+  le remettre en brouillon et l'approuver de nouveau.
+
+  ## Pas à pas : la clôture mensuelle des commissions
+  1. Attendez la clôture des ventes du mois : toutes les factures sont comptabilisées, les avoirs aussi.
+  2. Verrouillez la période des ventes en comptabilité, pour empêcher une facture en retard à une date passée.
+  3. *Ventes › Commissions › Commissions* : filtrez sur la période.
+  4. Contrôlez les anomalies de la diapositive suivante.
+  5. Saisissez les corrections décidées dans *Ventes › Commissions › Ajustements*, avec une note.
+  6. Exportez le rapport, faites-le signer par le responsable et classez-le. C'est votre photo.
+  7. Transmettez les montants à la paie.
+
+  ## Les contrôles qui trouvent les erreurs
+  - **Factures sans vendeur** : elles ne paient personne. Filtrez les factures du mois avec un vendeur vide.
+  - **Vendeur changé après coup** : comparez le vendeur de la facture et celui de la commande.
+  - **Taux supérieur à 100 %** du plafond habituel : une vente exceptionnelle, ou une facture en double ?
+  - **Commission nulle** pour un vendeur actif : dates du plan, ou taux de ligne resté à 5 % dans un plan à
+    objectifs.
+  - **Vendeur dans deux plans** : les deux montants s'ajoutent.
+  - **Avoir manquant** : une marchandise revenue au stock sans avoir établi.
+
+  ## Les ajustements : corriger sans toucher aux factures
+  Un **ajustement** ajoute une réalisation à un vendeur, ou en retire une. Il porte une date, un montant et
+  une **note**.
+
+  Point de vigilance : on ajuste le **réalisé**, pas toujours la commission. Dans un plan à objectifs, ajouter
+  2 000 000 FCFA de réalisé fait monter le taux atteint. La commission change selon les paliers, pas de 2 000
+  000. Vérifiez toujours le résultat après la saisie.
+
+  Exigez une note qui dit pourquoi et qui a décidé : « Vente école Les Palmiers partagée avec Rokia, accord du
+  directeur, 3 décembre ».
+
+  ## Payer : le passage en paie
+  Avec l'application **Commissions dans les fiches de paie** (Enterprise), chaque plan peut désigner un **type
+  d'entrée** du bulletin. Au calcul du bulletin, Odoo cherche les commissions du salarié dont la **date de
+  règlement** tombe dans la période de paie, puis remplit l'entrée.
+
+  Vérifiez trois points avant de compter dessus :
+  - l'employé est relié au bon **utilisateur** ;
+  - la structure de paie contient une **règle** qui utilise cette entrée ;
+  - la date de règlement est la fin de la période du plan. La commission de novembre tombe donc sur la paie de
+    **novembre**. Si l'entreprise paie avec un mois de décalage, l'automatisme ne convient pas tel quel.
+
+  Sans cette application, on saisit le montant du rapport signé dans les autres entrées du bulletin.
+
+  ## Exemple chiffré : novembre
+  Rapport brut : Awa 96 000, Bakary 60 000, Rokia 256 000, soit 412 000 FCFA.
+  - Contrôle : une facture de 3 200 000 hors taxes, au taux de 3 %, est au nom de Rokia. La vente vient d'Awa.
+    Montant : 96 000 FCFA.
+  - Correction : Rokia passe à 160 000, Awa à 192 000.
+  - Total : 192 000 + 60 000 + 160 000 = 412 000 FCFA.
+
+  Le total n'a pas bougé, mais deux personnes auraient été mal payées. Un contrôle limité au total n'aurait
+  rien vu.
+
+  ## Cas particuliers
+  - **Vendeur parti** : ses factures continuent parfois à son nom. Mettez une date de fin dans le plan et
+    réaffectez ses clients.
+  - **Avoir après paiement** : la commission déjà versée devient trop élevée. Décidez une règle : retenue sur
+    le mois suivant, dans les limites du droit du travail.
+  - **Client qui ne paie jamais** : la base « facturé » a déjà payé le vendeur. C'est la limite à annoncer dès
+    le départ.
+  - **Avance sur commission** : elle se traite en paie, comme une avance sur salaire.
+
+  ## À vous de jouer
+  Vous recevez le rapport de décembre avant la paie. Il contient quatre lignes : Awa 150 000, Bakary 0, Rokia
+  90 000 et Serge 45 000 FCFA. Serge a quitté l'entreprise le 15 novembre. Bakary a facturé 6 000 000 FCFA.
+  Quelles vérifications faites-vous ?
+
+  Pour Serge : ses anciens clients portent encore son nom, donc les factures aussi. Réaffectez les clients,
+  corrigez le vendeur des factures concernées avec l'accord du comptable, puis datez sa fin dans le plan. Pour
+  Bakary : contrôlez les dates du plan et, s'il a des objectifs, le taux de la ligne. Un vendeur actif à zéro
+  n'est presque jamais normal.
+
+  ## Bonne pratique : le vendeur voit son relevé avant la paie
+  Publiez les chiffres trois jours avant l'arrêté. Chaque vendeur lit *Mes commissions* et signale les écarts.
+  La raison : corriger avant la paie prend cinq minutes ; après, il faut un ajustement, une explication et une
+  ligne de rattrapage.
+
+  ## Erreur à éviter : modifier le plan pour corriger une personne
+  Le directeur veut donner 20 000 FCFA de plus à Awa. On augmente le taux du plan. Symptôme : tous les
+  vendeurs et tous les mois passés sont recalculés. Correctif : remettez le taux d'origine et saisissez un
+  ajustement daté, avec une note.
+
+  ## Au client : comment lui expliquer
+  « Odoo calcule, vous validez, la paie verse. Entre les deux, nous gardons un document signé, parce que le
+  rapport se met à jour si une facture change. Si un vendeur conteste dans six mois, vous aurez la preuve de
+  ce qui a été décidé. »
+
+  ## À retenir
+  - Le rapport se recalcule sans cesse : on garde un export signé chaque mois.
+  - Un plan « Terminé » disparaît du rapport.
+  - On corrige par un ajustement noté, jamais en changeant le plan.
+  - L'ajustement porte sur le réalisé : vérifiez l'effet sur la commission.
+  - Le passage en paie demande un utilisateur relié, une règle et la bonne date.
+questions:
+  - id: q1
+    enonce: "Un directeur ouvre en janvier le rapport de novembre et trouve un montant différent de celui payé. Quelle est l'explication la plus probable ?"
+    choix:
+      - "Odoo a perdu des données"
+      - "La devise a changé"
+      - "Une facture ou un avoir de novembre a été modifié, et le rapport s'est recalculé"
+      - "Le plan est mensuel"
+    reponse: 2
+    explication: "Le rapport est vivant. D'où l'export signé et le verrouillage de la période."
+  - id: q2
+    enonce: "Que se passe-t-il quand on marque un plan comme « Terminé » ?"
+    choix:
+      - "Ses commissions n'apparaissent plus dans le rapport"
+      - "Elles sont versées automatiquement"
+      - "Il est supprimé"
+      - "Il repart pour un an"
+    reponse: 0
+    explication: "Le rapport ne lit que les plans approuvés. On exporte donc avant de terminer un plan."
+  - id: q3
+    enonce: "Il faut ajouter 20 000 FCFA à une seule vendeuse, pour une vente partagée. Que faites-vous ?"
+    choix:
+      - "Augmenter le taux du plan"
+      - "Créer une fausse facture"
+      - "Changer le vendeur de toutes ses factures"
+      - "Saisir un ajustement daté, avec une note et le nom du décideur"
+    reponse: 3
+    explication: "L'ajustement ne touche ni les autres vendeurs, ni les mois passés, ni la comptabilité."
+  - id: q4
+    enonce: "L'application de commissions en paie est installée, mais le bulletin d'Awa n'a aucune commission. Que vérifiez-vous d'abord ?"
+    choix:
+      - "La couleur du plan"
+      - "Le lien entre l'employée et son utilisateur, le type d'entrée du plan et la date de règlement"
+      - "La TVA des factures"
+      - "L'adresse de l'employée"
+    reponse: 1
+    explication: "Odoo retrouve la commission par l'utilisateur de l'employé, pour une date de règlement dans la période."
+  - id: q5
+    enonce: "Pourquoi contrôler les factures sans vendeur ?"
+    choix:
+      - "Elles bloquent la paie"
+      - "Elles ne sont pas numérotées"
+      - "Elles ne comptent pour personne : un vendeur est peut-être lésé"
+      - "Elles sont comptées deux fois"
+    reponse: 2
+    explication: "Un plan par vendeur lit le vendeur de la facture. S'il est vide, la vente disparaît du calcul."

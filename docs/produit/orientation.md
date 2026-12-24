@@ -18,7 +18,7 @@ y renvoie.
 | Poste visé | Consultant fonctionnel, développeur, ingénieur DevOps, responsable SI / architecte |
 | Niveau actuel | Odoo, Python, SQL, Linux : aucun, débutant, intermédiaire, avancé |
 | Secteur | Distribution, industrie, BTP, services, commerce en ligne, autre |
-| Modules prioritaires | Facultatif, parmi les 14 modules du programme |
+| Modules prioritaires | Facultatif, parmi les 25 modules du programme |
 | Temps par jour | 30 min minimum : devient l'objectif quotidien (`notifications-progression.md`) |
 
 ## 2. Le parcours recommandé (`GET /me/parcours`)

@@ -1,6 +1,7 @@
 id: ventes-09
 module: ventes
 niveau: intermediaire
+cible: Jr
 ordre: 9
 titre: "Promotions, coupons et fidélité"
 duree_minutes: 25
@@ -83,7 +84,7 @@ contenu: |
   - Cartes-cadeaux et e-wallet passent en dernier, comme un paiement.
   - La promotion se calcule sur le montant des lignes, donc **après** la liste de prix : les deux se cumulent.
 
-  La liste de prix (leçon 3) change le prix de chaque ligne selon le client, le produit, la quantité et la
+  La liste de prix (leçon « Listes de prix et remises ») change le prix de chaque ligne selon le client, le produit, la quantité et la
   date, sans trace séparée. La promotion ajoute une ligne visible et sait faire ce que la liste ne fait pas :
   un seuil sur le montant de la commande, un code, une limite d'utilisation, des points, un bon pour la
   prochaine commande.
@@ -124,7 +125,7 @@ contenu: |
   Le vendeur envoie le 30 mars un devis avec la ligne « 10% sur votre commande » ; le client signe le
   3 avril. Symptôme : à la confirmation, la ligne de remise disparaît et le total remonte de 150 450 FCFA
   TTC, le client conteste. Correctif : alignez la date de fin du programme sur la validité des devis, ou
-  accordez le geste par une remise manuelle autorisée (leçon 10).
+  accordez le geste par une remise manuelle autorisée (leçon « Crédit client et validation des remises »).
 
   ## Au client : comment lui expliquer les promotions
   « Chaque promotion est une fiche avec ses conditions, sa récompense et ses dates. Vos vendeurs n'ont plus

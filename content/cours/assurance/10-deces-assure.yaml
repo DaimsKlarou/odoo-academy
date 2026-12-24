@@ -1,0 +1,188 @@
+id: assurance-10
+module: assurance
+niveau: intermediaire
+cible: Conf
+ordre: 10
+titre: "Décès d'un assuré : pièces, bénéficiaires, versement, clôture"
+duree_minutes: 30
+xp: 45
+lab: assurance-int-2
+contenu: |
+  ## Le besoin : une famille attend, et le système continue d'envoyer des avis
+  Mme Lobognon a perdu son mari en août. Elle a prévenu l'assureur en septembre. En octobre, elle reçoit un
+  avis de prime au nom du défunt. Personne n'a voulu mal faire : le service Vie étudiait le capital, la
+  facturation ne savait rien.
+
+  Un décès touche quatre choses à la fois : le dossier, le capital, le contrat et les primes. Si une seule est
+  oubliée, la famille le découvre par un courrier. Votre rôle est de construire un parcours complet, sobre, et
+  qui demande le moins possible aux proches.
+
+  ## Le mécanisme : qui est qui
+  Trois rôles peuvent désigner une ou plusieurs personnes. Le **souscripteur** a signé et paie. L'**assuré**
+  est la personne dont le décès déclenche la garantie. Le **bénéficiaire** reçoit le capital.
+
+  Odoo n'a pas d'application d'assurance. Dans notre application sur mesure, ces rôles se lisent sur la
+  police, au menu *Assurance › Polices*. Le dossier se suit dans *Sinistres*. Les primes, elles, viennent de
+  l'application **Abonnements** (Enterprise) et de la Comptabilité.
+
+  Le décès du souscripteur et celui de l'assuré n'ont donc pas les mêmes effets. Vérifiez toujours lequel des
+  deux rôles était tenu par la personne disparue.
+
+  ## Les premiers gestes, le jour de l'annonce
+  1. Retrouvez **toutes** les polices de la personne, comme souscripteur puis comme assuré.
+  2. Enregistrez le sinistre : date du décès, date de la déclaration, nom de la personne qui prévient.
+  3. Suspendez les relances et la facturation automatique des primes de cette police.
+  4. Envoyez une seule liste de pièces, celle du contrat.
+  5. Nommez un interlocuteur unique, avec un numéro direct.
+
+  Le contrat vie doit d'ailleurs indiquer la liste des documents à demander au bénéficiaire (article 64 du
+  code CIMA, à faire valider par un juriste). Ne l'allongez pas par habitude. Et n'inscrivez jamais la cause
+  du décès dans la discussion : si le contrat impose une vérification médicale, elle suit un circuit séparé,
+  réservé aux personnes habilitées.
+
+  ## Dossier complet : le jour où le délai commence
+  Notez chaque pièce avec son jour de réception. Le dossier est complet le jour où arrive la **dernière pièce
+  prévue au contrat**. Un courrier hors liste ne repousse rien.
+
+  Exemple : acte de décès le 8 septembre, police le 8, pièces d'identité le 15, dernier RIB le 22, lettre d'un
+  cousin le 30. Le dossier est complet le **22 septembre 2026**.
+
+  La durée du délai, elle, est **à confirmer**. D'après l'article 74, dans sa version issue du règlement n°
+  0004 de 2021, signé en février 2022, l'assureur a **un mois** après réception des pièces pour verser le capital décès. Une
+  publication spécialisée annonce **quinze jours ouvrés** depuis août 2025. Le texte officiel de 2025 n'a pas
+  été vérifié pour ce cours : faites trancher un juriste.
+
+  Ici, l'échéance tombe donc le 22 octobre ou le 13 octobre (hors jours fériés). En attendant la réponse,
+  retenez l'échéance la plus courte.
+
+  Le même texte de 2021 prévoit des intérêts de 2,5 % par mois en cas de retard. Sur 12 000 000 FCFA, un mois
+  de retard coûterait 300 000 FCFA. Gardez ces délais dans un paramètre daté.
+
+  ## Bénéficiaires désignés ou succession
+  D'après les articles 68 à 71 (à faire valider par un juriste) :
+  - le capital va aux **bénéficiaires désignés** ou assez bien décrits pour être reconnus ;
+  - il ne fait alors pas partie de la succession de l'assuré ;
+  - sans bénéficiaire désigné, il rejoint le patrimoine ou la succession du **contractant**.
+
+  Un parent non désigné n'a donc pas à être ajouté au partage parce qu'il écrit. On lui répond avec respect,
+  et l'on transmet sa lettre au service juridique. Un bénéficiaire mineur, déjà décédé ou introuvable, ou un
+  litige : même destination, avant tout versement.
+
+  L'assureur doit aussi rechercher le bénéficiaire et l'informer, sans lui faire payer ces démarches (article
+  16, même réserve).
+
+  ## Verser le capital dans Odoo
+  M. Lobognon avait un capital de 12 000 000 FCFA et trois bénéficiaires à parts égales. Chacun reçoit 12 000
+  000 / 3 = 4 000 000.
+  1. Ouvrez *Comptabilité › Fournisseurs › Paiements*, puis *Nouveau*.
+  2. Vérifiez que le paiement est un **envoi** d'argent, puis choisissez le bénéficiaire.
+  3. Saisissez 4 000 000, la date, le journal de banque, et en mémo le numéro du sinistre.
+  4. Confirmez, puis recommencez pour chaque personne. Un paiement en brouillon n'est pas un versement.
+
+  Un paiement par personne, jamais un virement global « à la famille ». Contrôlez le RIB avec la pièce
+  d'identité, et faites valider par une seconde personne. Le compte comptable à utiliser est à définir avec
+  l'expert-comptable.
+
+  ## Arrêter le contrat et les prélèvements
+  Sur la police : état « Résiliée », date de résiliation égale au **jour du décès**, motif renseigné. Cela ne
+  suffit pas. La police et l'abonnement sont deux enregistrements distincts, et c'est l'abonnement qui
+  facture.
+
+  Ouvrez l'abonnement lié, cliquez sur **Résilier** et choisissez un motif. Une mise en attente ne convient
+  pas : elle peut être levée, et les primes repartiraient. Un mandat de paiement mobile ou un virement
+  permanent se traite aussi chez le prestataire ou à la banque.
+
+  Attention : l'abonnement se ferme à la date du jour où vous agissez, pas à celle du décès. La date qui fait
+  foi pour les droits reste celle de la police.
+
+  ## Les primes facturées après le décès
+  Reprenons le dossier. Décès le 18 août, prime mensuelle de 30 000 FCFA. Les conditions disent : la prime du
+  mois du décès reste acquise, les suivantes ne sont pas dues. Septembre est payé, octobre est facturé mais
+  impayé.
+  - Septembre et octobre : un **avoir** chacun, par le bouton *Avoir* de la facture, puis comptabilisation.
+  - Octobre : l'avoir solde la facture. Rien à rendre.
+  - Septembre : l'avoir ouvre une dette de 30 000. Depuis cet avoir, enregistrez le **paiement** vers le
+    compte du souscripteur, que la succession gère désormais.
+
+  Total des avoirs : 60 000. Total rendu : 30 000. On rembourse ce qui a été encaissé, pas ce qui a été
+  facturé. Contrôle : il ne reste aucune ligne ouverte sur le compte.
+
+  La règle du mois acquis est une condition de ce contrat fictif. Lisez toujours celle du vôtre.
+
+  ## À vous de jouer
+  Capital 9 000 000 FCFA, deux bénéficiaires désignés à parts égales. Décès le 6 mai, prime de 20 000 par
+  mois, mois du décès acquis. Mai, juin et juillet ont été payés, août est facturé et impayé. Combien
+  versez-vous, et à qui ?
+
+  La correction : 4 500 000 à chaque bénéficiaire. Trois avoirs (juin, juillet, août), soit 60 000.
+  Remboursement de juin et juillet, **40 000 FCFA**, au compte du souscripteur. Mai reste acquis.
+
+  ## Bonne pratique : une liste de clôture à cinq lignes
+  Pièces, versements, police, abonnement, primes. Le dossier passe à « Clos » quand les cinq lignes sont
+  faites, avec une note sobre : à qui, combien, quand. La raison : chaque ligne dépend d'un service différent,
+  et l'oubli se voit chez la famille.
+
+  ## Erreur à éviter : tout résilier au nom du défunt
+  Pour bien faire, un agent ferme tous les contrats de la fiche. Symptôme : trois mois plus tard, un dégât des
+  eaux n'est plus couvert. D'après l'article 40 (à faire valider), une assurance de biens continue au profit
+  de l'héritier, qui peut ensuite choisir de résilier. Correctif : traitez chaque police selon le rôle de la
+  personne et la nature du contrat.
+
+  ## Au client : comment lui expliquer
+  « Nous vous présentons nos condoléances. Voici les pièces nécessaires, et seulement celles-là. Dès que la
+  dernière nous parvient, le délai de paiement commence. Nous arrêtons les primes dès maintenant et nous
+  rendrons celles qui ont été prises après le décès. Je reste votre interlocuteur. »
+
+  ## À retenir
+  - Distinguer souscripteur, assuré et bénéficiaire avant d'agir.
+  - Le délai part du dossier complet ; sa durée est à confirmer par un juriste.
+  - Le capital va aux bénéficiaires désignés, avec un paiement par personne.
+  - Terminer la police ne résilie pas l'abonnement.
+  - Avoir pour chaque prime non due, remboursement de ce qui a été encaissé.
+  - Aucune cause médicale dans le dossier courant.
+questions:
+  - id: q1
+    enonce: "La dernière pièce prévue au contrat arrive le 10 mars. Le 14, un parent non désigné envoie une réclamation. Quelle date de dossier complet retenez-vous ?"
+    choix:
+      - "La date du décès"
+      - "Le 14 mars"
+      - "Le 10 mars"
+      - "La date du premier appel"
+    reponse: 2
+    explication: "La réclamation n'est pas une pièce prévue au contrat. Elle se traite, mais ne repousse pas le point de départ."
+  - id: q2
+    enonce: "Capital 8 000 000 FCFA, deux bénéficiaires désignés à parts égales. Un frère du défunt demande un tiers. Que faites-vous ?"
+    choix:
+      - "Vous vous en tenez aux personnes désignées et transmettez la lettre au service juridique"
+      - "Vous partagez en trois par équité"
+      - "Vous ajoutez le frère sur la police"
+      - "Vous versez tout à l'aîné, qui partagera"
+    reponse: 0
+    explication: "Le capital revient aux bénéficiaires désignés. Modifier la police après le décès changerait les droits."
+  - id: q3
+    enonce: "La police est à l'état « Résiliée ». Le mois suivant, une prime part quand même. Pourquoi ?"
+    choix:
+      - "Odoo facture toujours un mois de plus"
+      - "Le sinistre n'est pas clos"
+      - "L'avoir n'a pas été imprimé"
+      - "L'abonnement lié n'a pas été résilié"
+    reponse: 3
+    explication: "La police et l'abonnement sont deux enregistrements. C'est l'abonnement qui produit les factures."
+  - id: q4
+    enonce: "Après le décès, trois primes de 15 000 FCFA ne sont pas dues : deux sont payées, une est impayée. Quels montants ?"
+    choix:
+      - "Avoirs 30 000, remboursement 30 000"
+      - "Avoirs 45 000, remboursement 30 000"
+      - "Avoirs 45 000, remboursement 45 000"
+      - "Aucun avoir, remboursement 30 000"
+    reponse: 1
+    explication: "On annule les trois factures par avoir, et l'on rend seulement ce qui a été encaissé."
+  - id: q5
+    enonce: "Le défunt avait aussi une assurance habitation pour la maison familiale. Quelle est la bonne conduite ?"
+    choix:
+      - "La résilier au jour du décès"
+      - "La suspendre jusqu'au partage"
+      - "La laisser en vigueur et informer les héritiers de leurs choix"
+      - "La transformer en contrat vie"
+    reponse: 2
+    explication: "D'après l'article 40, à faire valider, l'assurance continue au profit de l'héritier."

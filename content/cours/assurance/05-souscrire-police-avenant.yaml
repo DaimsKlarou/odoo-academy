@@ -1,0 +1,175 @@
+id: assurance-05
+module: assurance
+niveau: debutant
+cible: Jr
+ordre: 5
+titre: "Souscrire : de la proposition à la police, puis à l'avenant"
+duree_minutes: 25
+xp: 40
+lab: assurance-deb-2
+contenu: |
+  ## Le besoin : savoir à quel moment le client est assuré
+  Chez Assurances de la Baie Claire, un agent fait signer un devis le lundi. Le client part en voyage le
+  mercredi. Il a un accident le vendredi et découvre que sa police est encore à l'étape « Proposition ».
+  L'agent pensait que la signature suffisait. Le client aussi.
+
+  Entre le premier contact et la vraie protection, il y a plusieurs étapes. Chacune a son papier et sa date.
+  Votre rôle de consultant junior est d'aider le client à les suivre dans Odoo, sans en sauter une et sans en
+  inventer.
+  ## Le mécanisme : cinq documents, cinq rôles
+  - **La proposition** : ce que la compagnie offre. D'après l'article 6 du code CIMA, elle n'engage ni
+    l'assuré ni l'assureur.
+  - **La fiche d'information** : le prix, les garanties et les exclusions. D'après le même article, l'assureur
+    doit la fournir avant la conclusion du contrat.
+  - **La note de couverture** : un document provisoire qui engage déjà les deux parties, avant que la police
+    soit prête (article 7).
+  - **La police** : le contrat définitif, écrit.
+  - **L'avenant** : toute addition ou modification, signée des parties (article 7).
+  Ces règles viennent d'une transcription du code CIMA et sont à faire valider par un juriste. Retenez la
+  logique : informer d'abord, engager ensuite, modifier par écrit.
+  ## Où cela se passe dans Odoo
+  Odoo n'a pas d'application d'assurance. Nous combinons donc deux outils.
+  - **Le devis d'abonnement**, dans l'application Abonnements (Enterprise), porte le prix, le rythme de
+    paiement et l'accord du client.
+  - **La police**, dans l'application d'assurance sur mesure des labs, porte les garanties, les assurés, les
+    dates du contrat et son état.
+  Le champ **Abonnement** de la police les relie. Sans ce lien, un service lit « En vigueur » pendant que
+  l'autre lit « impayé », et personne ne fait le rapprochement.
+
+  Une police avance à la main : **Proposition**, puis **En vigueur**. L'abonnement avance avec les boutons
+  d'Odoo : devis, puis **En cours** après confirmation. Les deux ne se suivent pas automatiquement dans cette
+  application.
+  ## Pas à pas : préparer le devis d'abonnement
+  1. Ouvrez **Abonnements › Abonnements › Devis** et cliquez sur **Nouveau**.
+  2. Choisissez le client : c'est le **souscripteur**, celui qui paiera.
+  3. Choisissez le **Plan récurrent** : annuel, semestriel, trimestriel ou mensuel.
+  4. Ajoutez l'article du produit d'assurance. Le prix vient du tarif de ce plan.
+  5. Dans l'onglet **Autres informations**, saisissez la **Date de début** : c'est la date d'effet voulue.
+     Sans elle, Odoo prendra le jour de la confirmation.
+  6. Contrôlez le total, puis cliquez sur **Envoyer** pour adresser le devis avec la fiche d'information
+     jointe.
+  Ne cliquez pas sur **Confirmer** : le client n'a encore rien accepté.
+  ## Pas à pas : créer la police au stade de la proposition
+  1. Ouvrez **Assurance › Polices** et cliquez sur **Nouveau**.
+  2. Saisissez le **Numéro de police** selon la règle du client.
+  3. Choisissez le **Produit**, le **Souscripteur** et les **Assurés**.
+  4. Saisissez la **Date d'effet** et l'**Échéance**. Pour un an à partir du 1er mars 2027, l'échéance est le
+     29 février 2028, la veille de la date anniversaire.
+  5. Renseignez la valeur du bien et la **Prime annuelle**.
+  6. Dans **Abonnement**, choisissez le devis.
+  7. Laissez l'état sur **Proposition**.
+  La valeur du bien doit être juste. Si un entrepôt de 40 millions est assuré pour 20, l'indemnité peut être
+  réduite en cas de sinistre. Le chapitre sur le calcul des droits explique pourquoi.
+  ## Du oui du client à la protection
+  1. Le client accepte et signe. Vous rangez la pièce signée avec le devis.
+  2. Vous cliquez sur **Confirmer** : le devis devient un abonnement **En cours**.
+  3. Vous cliquez sur **Créer une facture** pour la première prime. Odoo l'accepte même si la date de début
+     est dans le futur, et la ligne indique la période couverte.
+  4. Le client paie et reçoit son reçu.
+  5. Vous contrôlez que la facture est réglée, puis vous passez la police à **En vigueur**.
+  Pourquoi facturer avant l'effet ? Parce que, d'après l'article 13, la prise d'effet du contrat dépend du
+  paiement de la prime (à faire valider par un juriste). Une facture envoyée après la date d'effet crée une
+  période où le client se croit protégé.
+
+  Et si le client a payé, mais que la police définitive attend encore une signature de la direction ? C'est le
+  rôle de la **note de couverture**. Elle porte une date de fin et se joint à la fiche de la police. Elle
+  vient de l'assureur : d'après l'article 543 du code CIMA, un courtier ne peut pas en délivrer sans mandat
+  exprès (à faire valider par un juriste). Odoo ne la produit pas tout seul ; son modèle s'écrit avec le
+  service juridique.
+  ## Exemple chiffré : un contrat au trimestre
+  Une couturière assure son atelier. Le tarif annuel est de 250 000 FCFA ; le tarif trimestriel est de 66 000
+  FCFA. Elle choisit le trimestre, avec un effet au 1er février 2027.
+  - Prime annuelle à inscrire sur la police : 66 000 × 4 = 264 000 FCFA.
+  - Première facture : 66 000 FCFA, pour la période du 1er février au 30 avril 2027.
+  - Prochaine facture après celle-ci : 1er mai 2027.
+  - Échéance du contrat : 31 janvier 2028.
+  La prime annuelle de la police est 264 000, et non 250 000. Le contrat se paie en quatre fois, mais il dure
+  un an. Ne mettez pas le 30 avril dans l'échéance : c'est la fin de la période payée, pas la fin du contrat.
+  ## L'avenant : modifier sans effacer
+  En juin, la couturière ajoute une machine de 3 000 000 FCFA à son contrat. La valeur assurée passe de 9 000
+  000 à 12 000 000 FCFA.
+  1. Préparez l'avenant et faites-le signer.
+  2. Joignez-le à la police avec l'icône en forme de trombone.
+  3. Écrivez une **Note** : « Avenant 1 du 15/06/2027. Capital : ancienne valeur 9 000 000, nouvelle valeur 12
+     000 000. »
+  4. Modifiez ensuite le champ **Capital ou valeur assurée**.
+  5. Si la prime change, traitez-le dans l'abonnement, avec une **Vente incitative**. Le module Abonnements y
+     consacre un chapitre, « Montée en gamme et prorata ».
+  Pourquoi noter l'ancienne valeur ? Parce qu'un sinistre du 2 juin se règle avec la valeur du 2 juin, pas
+  avec celle d'aujourd'hui.
+  ## À vous de jouer
+  Un commerçant signe une proposition le 10 mars 2027, pour un effet au 1er avril 2027, au semestre, à 90 000
+  FCFA. Il paie le 28 mars. Le 2 avril, sa police affiche toujours « Proposition ». Que contrôlez-vous, et que
+  corrigez-vous ?
+
+  La correction : le devis doit être confirmé, avec une date de début au 1er avril. La facture de 90 000 FCFA
+  doit couvrir la période du 1er avril au 30 septembre 2027 et être réglée depuis le 28 mars. Si tout est
+  vrai, le client est à jour et seul l'écran est en retard : passez la police à **En vigueur**. La prime
+  annuelle à inscrire est 90 000 × 2 = 180 000 FCFA, et l'échéance le 31 mars 2028. Ajoutez une note qui
+  explique le changement tardif.
+  ## Bonne pratique : une liste de contrôle avant « En vigueur »
+  Avant de changer l'état, cochez quatre points : pièce signée jointe, assurés renseignés, abonnement relié,
+  facture de la première période réglée. La raison : cet état est lu par les personnes qui répondent au
+  téléphone. S'il est faux, leurs réponses le seront aussi.
+  ## Erreur à éviter : oublier la date de début
+  L'agent confirme le devis le 10 mars sans saisir la date de début. Symptôme : la première facture couvre du
+  10 mars au 9 septembre, alors que la police commence le 1er avril. Le client paie trois semaines de trop et
+  toutes les factures suivantes sont décalées. Correctif : saisissez la date de début avant de confirmer, puis
+  comparez la période de la facture et les dates de la police.
+  ## Au client : comment lui expliquer
+  « Votre signature nous donne votre accord. Votre paiement déclenche la protection. Nous vous envoyons donc
+  la facture avant la date de départ du contrat. Dès qu'elle est réglée, votre police passe en vigueur et vous
+  recevez votre attestation. Si votre situation change, appelez-nous : nous ferons un avenant. »
+  ## À retenir
+  - Proposition, fiche d'information, note de couverture, police, avenant : chacun a son rôle.
+  - Le devis d'abonnement porte le prix ; la police porte les garanties ; un champ les relie.
+  - La date de début se saisit avant de confirmer le devis.
+  - La première prime se facture avant la date d'effet, et la police passe en vigueur après le paiement.
+  - L'échéance est la fin du contrat, pas la fin de la période payée.
+  - Un avenant se signe, se joint et se note avec l'ancienne valeur.
+questions:
+  - id: q1
+    enonce: "Une police prend effet le 1er juillet 2027 pour un an, payable au trimestre. Quelle échéance saisissez-vous ?"
+    choix:
+      - "30 septembre 2027"
+      - "30 juin 2028"
+      - "1er juillet 2028"
+      - "31 décembre 2027"
+    reponse: 1
+    explication: "Le contrat dure un an et finit la veille de la date anniversaire. Le trimestre est seulement le rythme de paiement."
+  - id: q2
+    enonce: "Le client a signé, mais n'a pas encore payé. Dans quel état laissez-vous la police ?"
+    choix:
+      - "En vigueur, puisqu'il a signé"
+      - "Résiliée"
+      - "Proposition, jusqu'au contrôle du paiement"
+      - "Suspendue, avec la prime à zéro"
+    reponse: 2
+    explication: "La prise d'effet dépend du paiement de la prime, en règle générale. La signature seule ne suffit pas."
+  - id: q3
+    enonce: "Vous confirmez un devis d'abonnement sans date de début. Que fait Odoo ?"
+    choix:
+      - "Il prend le jour de la confirmation comme date de début"
+      - "Il refuse de confirmer"
+      - "Il prend le 1er janvier suivant"
+      - "Il reprend la date d'effet de la police"
+    reponse: 0
+    explication: "La date de début est remplie avec la date du jour. L'application sur mesure et l'abonnement ne se copient pas leurs dates."
+  - id: q4
+    enonce: "Une cliente ajoute une garantie en cours d'année. Quelle est la bonne démarche ?"
+    choix:
+      - "Supprimer la police et en créer une autre au même numéro"
+      - "Changer la garantie sans rien écrire"
+      - "Attendre l'échéance dans tous les cas"
+      - "Faire signer un avenant, le joindre à la police et noter l'ancienne situation"
+    reponse: 3
+    explication: "Une modification du contrat se constate par un avenant signé. La trace de l'ancienne valeur sert aux sinistres antérieurs."
+  - id: q5
+    enonce: "Un tarif est de 40 000 FCFA par trimestre ou 150 000 par an. Le client choisit le trimestre. Quelle prime annuelle inscrivez-vous sur la police ?"
+    choix:
+      - "150 000 FCFA"
+      - "160 000 FCFA"
+      - "40 000 FCFA"
+      - "120 000 FCFA"
+    reponse: 1
+    explication: "40 000 × 4 = 160 000. C'est ce que ce client paiera réellement sur un an."

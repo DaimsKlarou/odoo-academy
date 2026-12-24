@@ -1,0 +1,494 @@
+module: transit
+niveau: debutant
+cible: Jr
+questions:
+  - id: v01
+    cible: Stg
+    enonce: "Que signifie le sigle RFCV ?"
+    choix:
+      - "Reçu fiscal de circulation des véhicules"
+      - "Registre des frais de chargement et de voyage"
+      - "Rapport final de classification et de valeur"
+      - "Récapitulatif des factures commerciales validées"
+    reponse: 2
+    explication: "Ce rapport donne le classement et la valeur retenus pour la marchandise. La déclaration en douane s'appuie dessus."
+  - id: v01b
+    cible: Stg
+    enonce: "À quel moment du parcours demande-t-on la fiche de déclaration à l'importation (FDI) ?"
+    choix:
+      - "À la commande, avant l'expédition"
+      - "Après la sortie du conteneur"
+      - "Quand le conteneur vide est rendu"
+      - "Une fois le bon à enlever obtenu"
+    reponse: 0
+    explication: "La FDI annonce l'intention d'importer. Elle vient donc en premier."
+  - id: v01c
+    cible: Stg
+    enonce: "Un dossier affiche « Arrivé au port ». Que pouvez-vous affirmer au client ?"
+    choix:
+      - "Que son camion peut venir demain"
+      - "Que les droits de douane sont payés"
+      - "Que le conteneur vide est rendu"
+      - "Que la marchandise est à Abidjan, sans garantir encore sa sortie"
+    reponse: 3
+    explication: "L'arrivée ne vaut pas autorisation de sortie. Il faut contrôler le bon à enlever."
+  - id: v02
+    cible: Stg
+    enonce: "Quel document donne le contenu de chaque colis, avec ses poids et ses dimensions ?"
+    choix:
+      - "Le bon à enlever"
+      - "La liste de colisage"
+      - "La réservation du navire"
+      - "Le bordereau de suivi de cargaison"
+    reponse: 1
+    explication: "La liste de colisage est établie par le fournisseur, colis par colis."
+  - id: v02b
+    cible: Stg
+    enonce: "Une liste annonce 15 palettes de 40 cartons, à 25 kg net le carton. Une palette vide pèse 20 kg. Quel est le poids brut ?"
+    choix:
+      - "15 000 kg"
+      - "15 020 kg"
+      - "12 300 kg"
+      - "15 300 kg"
+    reponse: 3
+    explication: "15 × 40 × 25 = 15 000 kg net, plus 15 × 20 = 300 kg de palettes."
+  - id: v02c
+    cible: Stg
+    enonce: "Que signifie la mention « said to contain » sur un connaissement ?"
+    choix:
+      - "Le contenu est déclaré par l'expéditeur, la compagnie ne l'a pas compté"
+      - "Le contenu a été vérifié par la douane"
+      - "Le conteneur est vide"
+      - "Le fret est à payer à destination"
+    reponse: 0
+    explication: "Quand l'expéditeur remplit lui-même le conteneur, la compagnie rapporte sa déclaration."
+  - id: v03
+    cible: Stg
+    enonce: "Quelle différence y a-t-il entre surestaries et détention ?"
+    choix:
+      - "Les surestaries concernent le conteneur plein resté au port, la détention le conteneur sorti et pas rendu"
+      - "Aucune, ce sont deux noms de la franchise"
+      - "Les surestaries sont une taxe de douane, la détention une amende"
+      - "La détention se paie au départ, les surestaries à l'arrivée"
+    reponse: 0
+    explication: "Les deux frais naissent d'un dépassement, avant ou après la sortie du port."
+  - id: v03b
+    cible: Stg
+    enonce: "Un conteneur a 7 jours de franchise, déchargé le 3. Jour 1 le lendemain. Il est rendu le 12. Combien de jours sont payants ?"
+    choix:
+      - "Aucun"
+      - "9 jours"
+      - "2 jours"
+      - "5 jours"
+    reponse: 2
+    explication: "Le dernier jour gratuit est le 10. Les 11 et 12 sont payants."
+  - id: v03c
+    cible: Stg
+    enonce: "L'état du dossier dit « En mer », mais une date d'arrivée réelle est notée. Que faites-vous ?"
+    choix:
+      - "Vous répondez que le conteneur est en mer"
+      - "Vous effacez la date"
+      - "Vous cliquez sur l'état suivant pour corriger"
+      - "Vous demandez à la personne qui suit le dossier avant de répondre"
+    reponse: 3
+    explication: "État et dates se contredisent : l'un des deux n'a pas été mis à jour. On vérifie au lieu de deviner."
+  - id: v04
+    cible: Jr
+    enonce: "Quelle règle met à la charge du vendeur le dédouanement et les droits à l'importation ?"
+    choix:
+      - "FOB"
+      - "CPT"
+      - "DDP"
+      - "DAP"
+    reponse: 2
+    explication: "En DDP, « rendu droits acquittés », le vendeur va jusqu'à l'importation et ses droits."
+  - id: v04b
+    cible: Jr
+    enonce: "Quel groupe ne contient que des règles réservées au transport maritime ou fluvial ?"
+    choix:
+      - "EXW, FCA, FOB, CIF"
+      - "FAS, FOB, CFR, CIF"
+      - "CPT, CIP, DAP, DPU"
+      - "FOB, DDP, CIP, CFR"
+    reponse: 1
+    explication: "Les sept autres règles conviennent à tous les modes de transport."
+  - id: v04c
+    cible: Jr
+    enonce: "Un client achète en CFR. Que doit-il penser à organiser lui-même avant le départ ?"
+    choix:
+      - "L'assurance de la marchandise"
+      - "Le chargement à bord"
+      - "Le fret jusqu'au port d'arrivée"
+      - "Le dédouanement à l'export"
+    reponse: 0
+    explication: "CFR comprend le fret, pas l'assurance. Le risque passe pourtant à l'acheteur dès le chargement."
+  - id: v05
+    cible: Jr
+    enonce: "Une commande occupe 60 m³ et pèse 8 tonnes. Quelle limite faut-il surveiller en premier ?"
+    choix:
+      - "Le volume"
+      - "Le poids"
+      - "Le nombre de factures"
+      - "La tare du navire"
+    reponse: 0
+    explication: "C'est une marchandise légère et encombrante : la place manque avant que la charge soit atteinte."
+  - id: v05b
+    cible: Jr
+    enonce: "Une liste de colisage indique 80 fauteuils, 1 200 kg brut et 24 m³. Que saisit-on sur la fiche de l'article, suivi à l'unité ?"
+    choix:
+      - "1 200 kg et 24 m³"
+      - "24 kg et 0,15 m³"
+      - "12 kg et 0,24 m³"
+      - "15 kg et 0,30 m³"
+    reponse: 3
+    explication: "On divise les totaux par la quantité : 1 200 ÷ 80 = 15 et 24 ÷ 80 = 0,30."
+  - id: v05c
+    cible: Jr
+    enonce: "Où se trouvent le poids et le volume sur la fiche d'un article ?"
+    choix:
+      - "Dans l'onglet Ventes"
+      - "Dans l'onglet Inventaire, groupe Logistique"
+      - "Dans l'onglet Comptabilité"
+      - "Sur la fiche du fournisseur"
+    reponse: 1
+    explication: "Ils servent aux chargements et à la répartition des coûts logistiques."
+  - id: v06
+    cible: Jr
+    enonce: "Dans quel onglet de la demande de prix se trouvent l'incoterm et son lieu ?"
+    choix:
+      - "Produits"
+      - "Autres informations"
+      - "Notes"
+      - "Factures et réceptions"
+    reponse: 1
+    explication: "Ces deux champs ne sont pas proposés automatiquement : on les saisit à chaque commande."
+  - id: v06b
+    cible: Jr
+    enonce: "Un carton de 1,44 m² est commandé 100 fois, pour un article suivi en m². De combien augmente le stock à la réception ?"
+    choix:
+      - "100 m²"
+      - "1,44 m²"
+      - "69,4 m²"
+      - "144 m²"
+    reponse: 3
+    explication: "Odoo convertit le conditionnement dans l'unité de l'article : 100 × 1,44."
+  - id: v06c
+    cible: Jr
+    enonce: "Deux conteneurs d'une même commande arrivent à dix jours d'écart. Comment les recevoir ?"
+    choix:
+      - "Valider le premier et créer un reliquat pour le second"
+      - "Attendre le second avant toute réception"
+      - "Créer une seconde commande"
+      - "Tout recevoir avec le premier"
+    reponse: 0
+    explication: "Le reliquat garde le lien avec la commande et montre ce qui reste à venir."
+  - id: v07
+    cible: Jr
+    enonce: "Quel menu ouvre la liste des coûts logistiques ?"
+    choix:
+      - "Achats › Commandes › Coûts logistiques"
+      - "Inventaire › Opérations › Ajustements › Coûts logistiques"
+      - "Comptabilité › Fournisseurs › Coûts logistiques"
+      - "Inventaire › Analyse › Coûts logistiques"
+    reponse: 1
+    explication: "Le document agit sur la valeur des réceptions : il se trouve avec les ajustements de l'inventaire."
+  - id: v07b
+    cible: Jr
+    enonce: "Un fret de 1 200 000 FCFA est réparti par volume : article A 10 m³, article B 30 m³. Quelle est la part de B ?"
+    choix:
+      - "900 000 FCFA"
+      - "600 000 FCFA"
+      - "400 000 FCFA"
+      - "300 000 FCFA"
+    reponse: 0
+    explication: "B occupe 30 m³ sur 40, soit les trois quarts."
+  - id: v07c
+    cible: Jr
+    enonce: "Pourquoi saisir les coûts d'approche avant les premières ventes ?"
+    choix:
+      - "Parce qu'Odoo refuse de les saisir après"
+      - "Pour réduire la TVA"
+      - "Parce que les articles déjà livrés gardent leur ancien coût"
+      - "Pour que la facture du fournisseur soit payée"
+    reponse: 2
+    explication: "La part des articles déjà sortis ne corrige pas leur coût de livraison : la marge de ces ventes reste trop élevée."
+  - id: v08
+    cible: Jr
+    enonce: "Quelle action évite de ressaisir la liste des documents à chaque nouveau dossier ?"
+    choix:
+      - "Archiver l'ancien dossier"
+      - "Créer un projet par dossier"
+      - "Convertir une tâche type en modèle"
+      - "Replier l'étape Clos"
+    reponse: 2
+    explication: "Le modèle recopie ses sous-tâches dans chaque nouveau dossier."
+  - id: v08b
+    cible: Jr
+    enonce: "Vous remplissez le « Modèle d'e-mail » d'une étape. Quelle est la conséquence ?"
+    choix:
+      - "Le client reçoit un message dès que le dossier entre dans l'étape"
+      - "Le modèle sert seulement à l'impression"
+      - "Rien tant que le dossier n'est pas clos"
+      - "L'équipe reçoit un rappel chaque matin"
+    reponse: 0
+    explication: "L'envoi est automatique, y compris quand on déplace la carte par erreur."
+  - id: v08c
+    cible: Jr
+    enonce: "Quel besoin dépasse le tableau de Projet et justifie un écran dédié ?"
+    choix:
+      - "Voir les dossiers en mer"
+      - "Joindre un connaissement"
+      - "Planifier une relance"
+      - "Calculer la franchise de chaque conteneur d'un dossier"
+    reponse: 3
+    explication: "Plusieurs conteneurs avec leurs dates et leurs calculs demandent une vraie fiche de dossier."
+  - id: v15
+    cible: Dev
+    enonce: "Un conteneur est sorti du port hier et n'est pas encore rendu vide. Quel frais peut maintenant courir ?"
+    choix:
+      - "Les surestaries"
+      - "La détention"
+      - "Le fret maritime"
+      - "Aucun, le dossier est terminé"
+    reponse: 1
+    explication: "Dans la convention du cours, la détention compte les jours entre la sortie du port et le retour du conteneur vide."
+  - id: v15b
+    cible: Dev
+    enonce: "Dans un barème progressif, un conteneur atteint le troisième palier. Que deviennent les jours déjà passés dans le premier ?"
+    choix:
+      - "Ils passent tous au tarif du troisième palier"
+      - "Ils deviennent gratuits"
+      - "Ils gardent le tarif du premier palier"
+      - "Ils passent au tarif moyen"
+    reponse: 2
+    explication: "Progressif signifie que chaque jour est payé au tarif du palier où il tombe."
+  - id: v18
+    cible: RSI
+    enonce: "Pourquoi suivre un coût par EVP plutôt qu'un coût par conteneur ?"
+    choix:
+      - "Parce que la douane l'exige"
+      - "Pour cacher les surestaries"
+      - "Parce que le mélange de 20 et de 40 pieds change d'un mois à l'autre"
+      - "Parce qu'un EVP ne coûte jamais plus cher"
+    reponse: 2
+    explication: "Le nombre d'EVP tient compte de la taille. La comparaison reste valable quand la répartition change."
+  - id: v18b
+    cible: RSI
+    enonce: "Un dossier clos hier n'a pas encore reçu la facture du transporteur. Que faites-vous de son écart entre estimé et réel ?"
+    choix:
+      - "Vous attendez la facture et signalez le dossier en attente"
+      - "Vous le publiez comme rentable"
+      - "Vous supprimez l'estimation du transport"
+      - "Vous mettez l'estimé à la place du réel, sans le dire"
+    reponse: 0
+    explication: "Un coût manquant fait paraître le dossier meilleur qu'il n'est."
+  - id: v14
+    cible: Dev
+    enonce: "Pourquoi créer une ligne par pièce au lieu d'une case à cocher par document ?"
+    choix:
+      - "Pour ralentir la saisie"
+      - "Parce qu'Odoo limite le nombre de cases"
+      - "Pour supprimer les fichiers joints"
+      - "Pour garder une date et ajouter un type sans changer le code"
+    reponse: 3
+    explication: "La ligne porte un type, une date et une remarque. La liste évolue sans nouvelle version du module."
+  - id: v14b
+    cible: Dev
+    enonce: "Odoo propose-t-il une application native pour les dossiers de transit ?"
+    choix:
+      - "Non, le dossier se construit et s'appuie sur les achats, le stock et la comptabilité"
+      - "Oui, dans l'Inventaire"
+      - "Oui, seulement en Enterprise"
+      - "Oui, avec les coûts d'approche"
+    reponse: 0
+    explication: "Les coûts d'approche sont natifs, mais le dossier d'importation est à construire."
+  - id: v16
+    cible: Dev
+    enonce: "Dans un modèle QWeb, comment afficher un montant avec sa devise ?"
+    choix:
+      - "En ajoutant le texte « FCFA » à la main"
+      - "Avec le composant monétaire et la devise du document"
+      - "En convertissant le nombre en texte dans Python"
+      - "Avec une image"
+    reponse: 1
+    explication: "Le composant monétaire applique la devise, les séparateurs et le nombre de décimales de la langue."
+  - id: v16b
+    cible: Dev
+    enonce: "Pourquoi trier les conteneurs avant de répartir un frais ?"
+    choix:
+      - "Pour accélérer l'impression"
+      - "Pour respecter la douane"
+      - "Pour que le franc restant aille toujours au même conteneur"
+      - "Pour masquer les conteneurs vides"
+    reponse: 2
+    explication: "Sans ordre fixe, deux impressions du même dossier pourraient afficher deux montants différents."
+  - id: v17
+    cible: Exp
+    enonce: "Pourquoi garder tous les événements reçus au lieu d'écraser la date du conteneur ?"
+    choix:
+      - "Pour occuper moins de place"
+      - "Pour recalculer et prouver ce qui a été annoncé, et quand"
+      - "Parce que la douane le demande"
+      - "Pour éviter les droits d'accès"
+    reponse: 1
+    explication: "L'historique permet de refaire le calcul et de répondre à une contestation."
+  - id: v17b
+    cible: Exp
+    enonce: "Une date de déchargement est « prévue ». Peut-elle servir à compter les surestaries ?"
+    choix:
+      - "Oui, dès sa réception"
+      - "Oui, si le conteneur est un 40 pieds"
+      - "Oui, après 24 heures"
+      - "Non, seul un déchargement réel fait courir le compteur"
+    reponse: 3
+    explication: "Une prévision peut changer. Le calcul démarre sur le fait constaté."
+  - id: v09
+    cible: Conf
+    enonce: "Fret de 900 000 FCFA, 300 pièces de 10 kg et 100 pièces de 60 kg. Quelle part portent les secondes, par poids ?"
+    choix:
+      - "450 000 FCFA"
+      - "225 000 FCFA"
+      - "300 000 FCFA"
+      - "600 000 FCFA"
+    reponse: 3
+    explication: "6 000 kg sur 9 000 kg, soit les deux tiers de 900 000 FCFA."
+  - id: v09b
+    cible: Conf
+    enonce: "Pourquoi régler la méthode de répartition par défaut sur l'article de fret ?"
+    choix:
+      - "Pour que la même erreur ne revienne pas au prochain arrivage"
+      - "Pour corriger les arrivages passés"
+      - "Pour éviter de valider le coût"
+      - "Pour calculer la TVA"
+    reponse: 0
+    explication: "Le réglage prépare les prochains documents. Les coûts déjà validés ne bougent pas."
+  - id: v09c
+    cible: Conf
+    enonce: "Un gestionnaire a tapé le coût moyen à la main, puis valide un coût logistique sur l'arrivage déjà reçu. Que constate-t-on dans nos essais ?"
+    choix:
+      - "Le coût double"
+      - "Le document est refusé"
+      - "Le coût moyen ne bouge pas"
+      - "Le stock passe à zéro"
+    reponse: 2
+    explication: "Le coût saisi à la main devient le nouveau point de départ. Les arrivages antérieurs ne sont plus recalculés."
+  - id: v10
+    cible: Conf
+    enonce: "Facture 10 000 000 FCFA, fret 1 500 000, assurance 100 000. Quelle est la valeur CAF ?"
+    choix:
+      - "10 000 000 FCFA"
+      - "11 500 000 FCFA"
+      - "11 600 000 FCFA"
+      - "10 100 000 FCFA"
+    reponse: 2
+    explication: "La valeur CAF réunit la marchandise, l'assurance et le fret jusqu'au port d'arrivée."
+  - id: v10b
+    cible: Conf
+    enonce: "Après un arrivage, le coût du carrelage augmente d'un montant égal à la TVA payée en douane. Quelle est la cause la plus probable ?"
+    choix:
+      - "La TVA a été marquée comme coût logistique"
+      - "Le fournisseur a augmenté ses prix"
+      - "Le stock a été compté deux fois"
+      - "La méthode de coût est le FIFO"
+    reponse: 0
+    explication: "Une TVA récupérable reprise dans un coût logistique gonfle la valeur du stock."
+  - id: v10c
+    cible: Conf
+    enonce: "Un complément de droits arrive six semaines après l'arrivage. Que faites-vous dans Odoo ?"
+    choix:
+      - "Vous modifiez l'ancien coût logistique validé"
+      - "Vous changez le coût à la main sur la fiche de l'article"
+      - "Vous l'ajoutez au prochain arrivage"
+      - "Vous saisissez la nouvelle facture, puis un nouveau coût logistique sur le même arrivage"
+    reponse: 3
+    explication: "Un coût validé ne se modifie plus. Le complément concerne l'arrivage d'origine, pas le suivant."
+  - id: v11
+    cible: Conf
+    enonce: "Une pièce de 1 180 000 FCFA est refacturée 1 200 000 FCFA en débours. Quel est le problème ?"
+    choix:
+      - "La TVA manque sur les 1 200 000 FCFA"
+      - "Le montant n'est plus rendu au franc près"
+      - "La pièce devait être hors taxes"
+      - "Le client doit payer directement le prestataire"
+    reponse: 1
+    explication: "Un débours se rend à l'identique. Une marge est une rémunération, à facturer comme telle."
+  - id: v11b
+    cible: Conf
+    enonce: "Des surestaries sont dues parce que le transitaire a oublié une pièce. Qui les supporte, en principe ?"
+    choix:
+      - "Le client, comme tout débours"
+      - "La compagnie maritime"
+      - "Le transitaire, sauf accord du client"
+      - "La douane"
+    reponse: 2
+    explication: "La dépense vient de sa propre faute. La faire payer au client demande une discussion et un accord."
+  - id: v11c
+    cible: Conf
+    enonce: "Quel est l'effet d'un débours comptabilisé en charges et en ventes ?"
+    choix:
+      - "Le chiffre d'affaires est gonflé, alors que le gain ne change pas"
+      - "La marge en francs augmente"
+      - "Le stock augmente"
+      - "Le client est livré deux fois"
+    reponse: 0
+    explication: "Charges et ventes montent du même montant. Les ratios et la TVA deviennent faux."
+  - id: v12
+    cible: Conf
+    enonce: "10 000 USD, facture à 604, paiement à 596. Quel est l'écart ?"
+    choix:
+      - "Une perte de 80 000 FCFA"
+      - "Aucun écart"
+      - "Un gain de 80 000 FCFA"
+      - "Un gain de 8 000 FCFA"
+    reponse: 2
+    explication: "La dette valait 6 040 000 FCFA et la banque a débité 5 960 000 FCFA."
+  - id: v12b
+    cible: Conf
+    enonce: "Une facture de fret de 1 500 USD arrive quand le cours est à 612. La facture de la marchandise était à 610. Quel cours sert au coût logistique ?"
+    choix:
+      - "610, celui de la marchandise"
+      - "611, la moyenne"
+      - "Celui du paiement"
+      - "612, celui de la facture de fret"
+    reponse: 3
+    explication: "Chaque facture se convertit à son propre cours. Une importation en mélange donc plusieurs."
+  - id: v12c
+    cible: Conf
+    enonce: "Après le paiement, un gestionnaire augmente le coût de l'article pour y mettre la perte de change. Quelle est la conséquence ?"
+    choix:
+      - "La perte est comptée deux fois"
+      - "La dette du fournisseur baisse"
+      - "L'écart de change disparaît"
+      - "Aucune, c'est la bonne méthode"
+    reponse: 0
+    explication: "La perte est déjà en comptabilité. L'ajouter au stock la compte une seconde fois, sans pièce."
+  - id: v13
+    cible: Conf
+    enonce: "500 sacs à 12 000 FCFA : 10 manquent, 30 se revendent à moitié prix, franchise de 100 000 FCFA. Combien réclamer ?"
+    choix:
+      - "300 000 FCFA"
+      - "200 000 FCFA"
+      - "480 000 FCFA"
+      - "380 000 FCFA"
+    reponse: 1
+    explication: "120 000 + 180 000 = 300 000 FCFA de perte, moins la franchise."
+  - id: v13b
+    cible: Conf
+    enonce: "Le plomb du conteneur ne porte pas le numéro du connaissement. Que faites-vous en premier ?"
+    choix:
+      - "Vous ouvrez vite pour compter"
+      - "Vous corrigez le numéro dans le dossier"
+      - "Vous refusez de payer le fret"
+      - "Vous le notez et le photographiez avant d'ouvrir"
+    reponse: 3
+    explication: "Le plomb est une preuve. Une fois le conteneur ouvert, il est trop tard pour la constater."
+  - id: v13c
+    cible: Conf
+    enonce: "Quand un dossier avec avarie peut-il être clos, selon la règle proposée ?"
+    choix:
+      - "Livraison faite, frais réels saisis, facture émise et réclamation envoyée"
+      - "Dès l'arrivée du navire"
+      - "Seulement après le versement de l'indemnité"
+      - "Quand le client ne pose plus de questions"
+    reponse: 0
+    explication: "La réclamation continue avec son document et son responsable. Attendre l'indemnité fausserait les délais."

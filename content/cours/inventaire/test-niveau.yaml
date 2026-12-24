@@ -1,5 +1,6 @@
 module: inventaire
 niveau: debutant
+cible: Jr
 questions:
   - id: t01
     enonce: Quel modèle représente un bon de réception ou de livraison ?
@@ -80,6 +81,7 @@ questions:
     reponse: 0
     explication: Le reliquat garde 100 à livrer.
   - id: t11
+    cible: Conf
     enonce: En Odoo 19, comment les conditionnements sont-ils gérés ?
     choix:
       - Par le modèle product.packaging
@@ -107,11 +109,13 @@ questions:
     reponse: 3
     explication: Le lot regroupe plusieurs unités ; le numéro de série en identifie une.
   - id: t14
+    cible: Conf
     enonce: Quelle méthode de coût fixe un coût unitaire saisi à la main ?
     choix: [Prix standard, Coût moyen (AVCO), FIFO, Perpétuelle]
     reponse: 0
     explication: Le prix standard ne change que si on le modifie.
   - id: t15
+    cible: Conf
     enonce: En valorisation perpétuelle, que se passe-t-il en comptabilité ?
     choix:
       - Rien, tout est manuel
@@ -130,6 +134,7 @@ questions:
     reponse: 2
     explication: Ce rapport liste chaque mouvement validé avec ses emplacements.
   - id: t17
+    cible: Conf
     enonce: Quel groupe configure entrepôts, emplacements et routes ?
     choix:
       - Inventaire / Utilisateur
@@ -180,6 +185,7 @@ questions:
     reponse: 0
     explication: "Le bon de livraison attend que le prélèvement Stock vers Sortie soit terminé."
   - id: t23
+    cible: Conf
     enonce: "Une facture de transit de 600 000 FCFA arrive pour 800 m² en coût moyen. Que faites-vous ?"
     choix:
       - "Un coût logistique réparti sur la réception"
@@ -198,6 +204,7 @@ questions:
     reponse: 2
     explication: "Le rebut déplace la marchandise vers l'emplacement de rebut et conserve le motif."
   - id: t25
+    cible: Conf
     enonce: "Un client commande 100 m² vendus en cartons de 1,44 m². Que livre-t-on ?"
     choix:
       - "69 cartons, soit 99,36 m²"
@@ -207,6 +214,7 @@ questions:
     reponse: 2
     explication: "100 ÷ 1,44 = 69,44 : on ne livre pas de carton entamé, donc 70 cartons."
   - id: t26
+    cible: Conf
     enonce: "Le magasinier ne voit pas le menu Configuration. Que répondez-vous ?"
     choix:
       - "Il faut lui donner Administrateur"
@@ -216,6 +224,7 @@ questions:
     reponse: 1
     explication: "Le profil Utilisateur traite les opérations. Configuration, Réassort et Analyse sont réservés aux administrateurs."
   - id: t27
+    cible: Conf
     enonce: "Un camion de vente doit porter son propre stock, sans que les livraisons du dépôt puissent le réserver. Où créez-vous son emplacement ?"
     choix:
       - "Sous ABJ/Stock, de type Interne"
@@ -225,6 +234,7 @@ questions:
     reponse: 2
     explication: "Une livraison réserve dans son emplacement d'origine et ses enfants. Hors de ABJ/Stock mais sous l'entrepôt, le camion reste valorisé et compté dans l'entrepôt sans être réservé."
   - id: t28
+    cible: Conf
     enonce: "Le camion 2 vend avec une caisse Point de vente. Quel réglage fait sortir les produits du camion ?"
     choix:
       - "Le Type d'opération de la caisse, dont l'emplacement d'origine par défaut est le camion"
@@ -234,6 +244,7 @@ questions:
     reponse: 0
     explication: "La caisse consomme les produits depuis l'emplacement d'origine par défaut de son type d'opération."
   - id: t29
+    cible: Conf
     enonce: "Un réfrigérateur prêté à un client doit rester dans la valeur du stock sans pouvoir être vendu. Comment le poser ?"
     choix:
       - "Par une livraison vers l'emplacement Customers"
@@ -242,3 +253,23 @@ questions:
       - "Par un transfert interne vers un emplacement Interne dédié, hors de l'entrepôt, avec son numéro de série"
     reponse: 3
     explication: "Un emplacement Interne reste valorisé ; hors de l'entrepôt, il n'est ni réservé ni compté dans la quantité Disponible. Customers ou un Propriétaire tiers le sortiraient de la valeur."
+  - id: v11
+    cible: Stg
+    enonce: "Un client affirme qu'il manque un article dans l'un de ses deux cartons. Quelle information d'Odoo vous aide le plus ?"
+    choix:
+      - "Le prix de vente de l'article"
+      - "La liste des fournisseurs"
+      - "Le nom du vendeur"
+      - "Le contenu de chaque colis, retrouvé par son numéro"
+    reponse: 3
+    explication: "Un colis garde la liste de son contenu ; encore faut-il que son numéro soit écrit sur le carton."
+  - id: v12
+    cible: Stg
+    enonce: "Un magasinier saisit par erreur un retour de 100 pour une livraison de 10. Que fait Odoo 19 d'après nos essais ?"
+    choix:
+      - "Il bloque la validation"
+      - "Il corrige la quantité à 10"
+      - "Il accepte la quantité : il faut la relire avant de valider"
+      - "Il prévient le client"
+    reponse: 2
+    explication: "Aucun contrôle natif ne compare le retour à la livraison dans cette fenêtre."

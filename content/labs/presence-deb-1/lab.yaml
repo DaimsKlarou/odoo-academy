@@ -1,6 +1,7 @@
 id: presence-deb-1
 module: presence
 niveau: debutant
+cible: Jr
 titre: "Suivre les présences d'un atelier"
 xp: 350
 profil: rh

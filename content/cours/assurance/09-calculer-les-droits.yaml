@@ -1,0 +1,186 @@
+id: assurance-09
+module: assurance
+niveau: intermediaire
+cible: Conf
+ordre: 9
+titre: "Calculer les droits d'un assuré : franchise, taux, plafond, sous-assurance"
+duree_minutes: 30
+xp: 45
+lab: assurance-int-1
+contenu: |
+  ## Le besoin : un montant juste, et une explication qui tient
+  Mme Zadi appelle l'assureur : « J'ai payé 640 000 FCFA à la clinique, vous me versez 250 000. Pourquoi ? »
+  Le gestionnaire relit son tableur, trouve 304 000, puis 300 000 en changeant l'ordre des colonnes. Il
+  rappellera.
+
+  Deux gestionnaires qui lisent le même contrat doivent trouver le même montant. Pour cela, le calcul doit
+  être écrit : quelles données, quelles étapes, et surtout **dans quel ordre**. C'est votre travail de
+  consultant confirmé, avant toute automatisation. Un programme ne fera qu'appliquer la règle que vous aurez
+  fait préciser.
+
+  ## Le mécanisme : cinq réglages, un sinistre
+  Odoo n'a pas d'application d'assurance. Nous travaillons ici dans une application sur mesure, au menu
+  *Assurance*. Un sinistre y est relié à une police, donc à un produit, et à une garantie. Le calcul lit :
+  - le **montant du dommage** (ou de la facture), et ce qui est **déjà pris en charge par ailleurs**, sur le
+    sinistre ;
+  - la **franchise** : la somme qui reste toujours à l'assuré ;
+  - le **taux pris en charge** : la part que l'assureur paie, le reste étant le ticket modérateur ;
+  - le **plafond** : le maximum versé, dont il faut connaître la portée ;
+  - la **valeur assurée**, sur la police, et la **valeur réelle** du bien, sur le sinistre.
+
+  Franchise, taux et plafond sont des réglages du produit, propres à chaque assureur. Ne les présentez jamais
+  comme des règles de droit.
+
+  ## Avant le calcul : la garantie joue-t-elle ?
+  Un calcul exact sur un sinistre non couvert reste une erreur. Contrôlez quatre points avant de sortir la
+  calculatrice :
+  1. La police était en vigueur à la **date de survenance**, pas à la date de l'appel.
+  2. La personne ou le bien figure bien sur la police.
+  3. La garantie choisie correspond aux circonstances, et le délai de carence était passé.
+  4. Aucune exclusion écrite au contrat ne s'applique.
+
+  Notez le résultat dans la discussion du sinistre. Si un point manque, le dossier passe à un responsable : on
+  ne calcule pas « en attendant ».
+
+  ## Santé : l'ordre des opérations change le résultat
+  Prenons un contrat dont les conditions disent : facture, moins le régime de base, moins la franchise,
+  multiplié par le taux, dans la limite du plafond. Facture 640 000 FCFA, régime de base 240 000, franchise 20
+  000, taux 80 %.
+  1. Reste après le régime de base : 640 000 - 240 000 = 400 000.
+  2. Moins la franchise : 400 000 - 20 000 = 380 000.
+  3. Fois le taux : 380 000 x 80 % = **304 000 FCFA**.
+
+  Maintenant, la franchise après le taux : 400 000 x 80 % = 320 000, moins 20 000 = 300 000. Et si l'on retire
+  le régime de base à la fin : (640 000 - 20 000) x 80 % = 496 000, moins 240 000 = 256 000.
+
+  Trois ordres, trois montants. Aucun n'est « le bon » en soi : c'est le contrat qui tranche. S'il se tait,
+  demandez une règle écrite à l'assureur, avec un exemple chiffré.
+
+  ## Régime de base puis complémentaire
+  Le régime de base (une couverture maladie obligatoire, par exemple) paie d'abord. La complémentaire
+  intervient ensuite, sur ce que son contrat prévoit : le reste à payer, ou un tarif de référence.
+
+  Exigez la preuve de la part de base, comme un décompte, et inscrivez-la dans *Déjà pris en charge par
+  ailleurs*. Laissez zéro seulement si vous savez que rien n'a été versé. Un champ vide et une information
+  inconnue ne sont pas la même chose.
+
+  Un contrôle simple protège de l'erreur : régime de base + indemnité + reste à charge = facture. Les règles
+  exactes entre régimes sont à faire valider par un juriste.
+
+  ## Le plafond : par sinistre, par an, par assuré ?
+  Un plafond de 1 000 000 FCFA ne veut rien dire seul. Est-il par sinistre ou par an ? Par assuré ou pour
+  toute la famille ? Par garantie ou pour le contrat ? L'année est-elle civile, ou celle du contrat ?
+
+  Chez Mme Zadi, il vaut par assurée, par garantie et par année civile. Ouvrez *Assurance › Sinistres*,
+  cherchez son nom, et retenez les lignes de la même garantie et de la même année : 750 000 FCFA déjà versés.
+
+  Il reste donc 1 000 000 - 750 000 = 250 000. Le calcul donnait 304 000 : elle reçoit **250 000 FCFA**. Son
+  reste à charge est de 640 000 - 240 000 - 250 000 = 150 000. Voilà la réponse à sa question.
+
+  ## Habitation : la règle proportionnelle
+  La Menuiserie des Ébènes a assuré son atelier pour 12 000 000 FCFA. Il en vaut 16 000 000 au jour de
+  l'incendie. Elle a payé une prime sur les trois quarts du bien.
+
+  D'après l'article 35 du code CIMA (transcription à faire valider par un juriste), l'assuré est alors son
+  propre assureur pour l'excédent et supporte une part proportionnelle du dommage, sauf convention contraire.
+  La formule : dommage x valeur assurée / valeur réelle.
+
+  Dommage de 3 200 000, franchise de 80 000, règle proportionnelle **avant** la franchise :
+  1. 3 200 000 x 12 / 16 = 2 400 000.
+  2. 2 400 000 - 80 000 = **2 320 000 FCFA**.
+
+  Dans l'autre ordre : (3 200 000 - 80 000) x 12 / 16 = 2 340 000. Encore 20 000 FCFA d'écart : l'ordre doit
+  être écrit au contrat.
+
+  Si le bien est assuré à sa valeur ou au-dessus, on n'augmente rien. L'indemnité ne dépasse pas la valeur du
+  bien au moment du sinistre (article 31, même réserve).
+
+  ## Les cas particuliers
+  - **Dommage inférieur à la franchise** : l'indemnité est zéro, jamais un montant négatif.
+  - **Plafond à zéro** : dans notre application, cela signifie « aucun plafond », et non « rien à payer ».
+    Vérifiez toujours cette convention.
+  - **Deux assureurs pour le même bien** : le total versé ne dépasse pas le dommage. L'article 34 organise ce
+    partage, à voir avec un juriste.
+  - **Valeur assurée corrigée après le sinistre** : on calcule avec la valeur en vigueur au jour du sinistre.
+  - **Données de santé** : le montant suffit au calcul. Limitez l'accès aux dossiers santé par un groupe et
+    une règle d'enregistrement, et n'écrivez aucun détail médical dans la discussion.
+
+  ## À vous de jouer
+  Premier dossier, santé, dans l'ordre vu plus haut : facture 300 000, régime de base 120 000, franchise 30
+  000, taux 70 %, plafond annuel 500 000 dont 410 000 consommés.
+
+  Second dossier, incendie, règle proportionnelle, puis franchise, puis plafond : dommage 6 000 000, valeur
+  assurée 18 000 000, valeur réelle 24 000 000, franchise 150 000, plafond 4 000 000.
+
+  La correction du premier : 180 000, puis 150 000, puis 105 000. Il ne reste que 90 000 de plafond :
+  indemnité **90 000**, reste à charge 90 000. Le second : 4 500 000, puis 4 350 000, limité à **4 000 000**.
+  L'assuré supporte 2 000 000 FCFA.
+
+  ## Bonne pratique : écrire le calcul, pas seulement le résultat
+  Dans la discussion du sinistre, laissez une ligne par étape, l'indemnité et le reste à charge. La raison :
+  dans six mois, un collègue, un auditeur ou un juge demandera d'où vient le montant. Cette note servira aussi
+  de cas de test le jour où le calcul sera automatisé.
+
+  ## Erreur à éviter : arranger les données pour tomber juste
+  Un gestionnaire trouve l'indemnité trop basse et relève la valeur assurée sur la police. Symptôme : la
+  police ne correspond plus au contrat signé, et la prime non plus. Correctif : remettez la valeur d'origine.
+  Un geste commercial se décide à part, par écrit, avec le nom de celui qui l'accorde.
+
+  ## Au client : comment lui expliquer
+  « Votre facture est de 640 000 FCFA. Votre régime de base a payé 240 000. Votre contrat rembourse ensuite 80
+  %, après une franchise de 20 000, dans la limite d'un million par an. Vous aviez déjà reçu 750 000 cette
+  année : nous vous versons les 250 000 qui restent. »
+
+  ## À retenir
+  - On vérifie d'abord que la garantie joue, à la date du sinistre.
+  - L'ordre des opérations vient du contrat, et il change le montant.
+  - Le plafond a une portée : sinistre, assuré, garantie, année.
+  - En sous-assurance, le dommage est réduit dans le rapport valeur assurée / valeur réelle.
+  - Contrôle final : régime de base + indemnité + reste à charge = facture.
+  - Le calcul s'écrit étape par étape dans le dossier.
+questions:
+  - id: q1
+    enonce: "Facture 500 000 FCFA, régime de base 200 000, franchise 20 000, taux 80 %. Ordre du contrat : régime de base, franchise, taux. Quelle indemnité ?"
+    choix:
+      - "220 000 FCFA"
+      - "224 000 FCFA"
+      - "184 000 FCFA"
+      - "240 000 FCFA"
+    reponse: 1
+    explication: "500 000 - 200 000 - 20 000 = 280 000, et 80 % font 224 000. Retirer la franchise après le taux donnerait 220 000."
+  - id: q2
+    enonce: "Le contrat ne précise pas si la franchise se retire avant ou après le taux. Que faites-vous ?"
+    choix:
+      - "Vous choisissez l'ordre le plus favorable à l'assureur"
+      - "Vous choisissez l'ordre le plus favorable à l'assuré"
+      - "Vous prenez la moyenne des deux résultats"
+      - "Vous demandez à l'assureur une règle écrite, avec un exemple chiffré"
+    reponse: 3
+    explication: "Le consultant n'invente pas une règle de contrat. Il montre l'écart et fait trancher par écrit."
+  - id: q3
+    enonce: "Un bien vaut 20 000 000 FCFA, il est assuré pour 10 000 000. Dommage 2 000 000, franchise 100 000 retirée après la règle proportionnelle. Quelle indemnité ?"
+    choix:
+      - "900 000 FCFA"
+      - "950 000 FCFA"
+      - "1 900 000 FCFA"
+      - "2 000 000 FCFA"
+    reponse: 0
+    explication: "2 000 000 x 10 / 20 = 1 000 000, puis moins 100 000. Dans l'autre ordre, on trouverait 950 000."
+  - id: q4
+    enonce: "Le calcul donne 400 000 FCFA. Plafond annuel par assuré : 1 000 000. L'assuré a reçu 300 000 cette année et son épouse 500 000, sur la même garantie. Que versez-vous ?"
+    choix:
+      - "200 000 FCFA"
+      - "700 000 FCFA"
+      - "400 000 FCFA"
+      - "0 FCFA"
+    reponse: 2
+    explication: "Le plafond vaut par assuré : il reste 700 000 à Monsieur. Les 500 000 de son épouse ne comptent pas pour lui."
+  - id: q5
+    enonce: "Un bien assuré 25 000 000 FCFA en vaut 20 000 000 au jour du sinistre. Que devient la règle proportionnelle ?"
+    choix:
+      - "On augmente l'indemnité d'un quart"
+      - "On réduit l'indemnité d'un cinquième"
+      - "Le contrat est annulé d'office"
+      - "Elle ne s'applique pas : il n'y a pas de sous-assurance"
+    reponse: 3
+    explication: "Elle sert quand la valeur réelle dépasse la valeur assurée. Et l'indemnité ne dépasse pas la valeur du bien."

@@ -482,7 +482,7 @@ export function TitleView({
   onGo: (index: number) => void;
 }) {
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr]">
+    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.15fr_1fr]">
       <div>
         <p className="anim-rise inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand">
           <KairosLogo className="h-5 w-5" />
@@ -506,7 +506,7 @@ export function TitleView({
       </div>
       <div className="anim-rise rounded-3xl border border-border bg-background/70 p-4 shadow-sm sm:p-5">
         <p className="label">Au programme</p>
-        <ol className="stagger mt-3 grid gap-1">
+        <ol className="stagger mt-3 grid grid-cols-1 gap-1">
           {slides.map((s, i) => {
             const ItemIcon = GLYPHS[iconKey(s, i + 1)];
             const accent = accentOf(s, i + 1);

@@ -1,0 +1,190 @@
+id: fabrication-08
+module: fabrication
+niveau: debutant
+cible: Jr
+ordre: 8
+titre: "Fabriquer sur stock ou à la commande"
+duree_minutes: 25
+xp: 40
+lab: fabrication-deb-3
+contenu: |
+  ## Le besoin : ni rupture, ni rayon plein d'invendus
+  Portails & Grilles de Koumassi fabrique deux choses. Des **grilles de fenêtre** standard, que les clients
+  veulent tout de suite. Et des **portails** à la taille du client, qui ne servent à personne d'autre.
+
+  Aujourd'hui, l'atelier travaille au téléphone. Il découvre une commande de portail trois jours trop tard, et
+  manque de grilles chaque samedi. Le gérant demande : « Odoo peut-il lancer l'atelier tout seul ? »
+
+  Oui, à condition de choisir, article par article, entre deux logiques : **fabriquer sur stock** ou
+  **fabriquer à la commande**.
+
+  ## Le mécanisme : qui déclenche la fabrication ?
+  **Sur stock.** Le déclencheur est un niveau. Quand le stock prévu passe sous un minimum, Odoo lance un ordre
+  pour remonter au maximum. La vente se sert dans le rayon.
+
+  **À la commande.** Le déclencheur est la vente. À la confirmation, Odoo crée un ordre de fabrication pour
+  cette commande, avec un lien entre les deux.
+
+  Sans aucun des deux réglages, rien ne part. Une commande confirmée crée une livraison en attente, et
+  l'atelier n'est pas prévenu. C'est la situation de départ de beaucoup de clients.
+
+  ## Choisir, article par article
+  Posez quatre questions :
+  1. Le client accepte-t-il d'attendre le temps de fabrication ?
+  2. L'article sert-il à un seul client ?
+  3. Se vend-il de façon régulière ?
+  4. Coûte-t-il cher à garder, en argent ou en place ?
+
+  Délai refusé et vente régulière : sur stock. Article unique ou cher, délai accepté : à la commande.
+
+  Le choix peut aussi se faire par étage. Le cadre standard du portail se fabrique sur stock, le portail
+  lui-même à la commande. Le client attend deux jours au lieu de cinq.
+
+  ## Régler la fabrication sur stock
+  1. Vérifiez que l'article a une **nomenclature** de type *Fabriquer ce produit* et que **Suivre
+     l'inventaire** est coché.
+  2. Ouvrez *Inventaire › Opérations › Approvisionnement › Réassort* (menu réservé aux administrateurs de
+     l'Inventaire).
+  3. Créez une ligne pour l'article, avec sa **quantité min** et sa **quantité max**.
+  4. Choisissez le **déclencheur** : *Automatique* pour laisser Odoo lancer l'ordre, *Manuelle* pour que
+     quelqu'un clique sur **Commander**.
+
+  Avec un déclencheur automatique, l'ordre est créé déjà confirmé. Au début, préférez le mode manuel pendant
+  deux semaines : vous verrez si les niveaux sont bons avant de laisser faire.
+
+  ## Exemple chiffré : les grilles
+  Stock : 12 grilles. Minimum : 10. Maximum : 40. Un client en achète 5.
+
+  Le stock prévu tombe à 12 − 5 = 7. C'est moins que 10. Odoo lance donc un ordre de 40 − 7 = **33 grilles**.
+
+  Un deuxième client en achète 20. Le stock prévu devient 7 + 33 − 20 = 20. Il reste au-dessus de 10 : aucun
+  nouvel ordre.
+
+  Vous voyez l'intérêt du stock **prévu** : Odoo compte déjà les 33 grilles en route. Il ne relance pas
+  l'atelier à chaque vente.
+
+  ## Régler la fabrication à la commande
+  1. *Inventaire › Configuration › Paramètres* : activez **Réapprovisionner sur commande (MTO)**, puis
+     enregistrez.
+  2. Sur la fiche de l'article, onglet **Inventaire**, cochez la route **Réapprovisionner sur commande
+     (MTO)**.
+  3. Vérifiez que l'article a une nomenclature.
+  4. Confirmez une commande de test et ouvrez le bouton **Fabrication** qui apparaît dessus.
+
+  En Odoo 19, il n'y a pas de seconde route à cocher sur l'article : l'entrepôt fabrique par défaut ce qui
+  possède une nomenclature.
+
+  Si la nomenclature manque, la commande ne se confirme pas. Odoo affiche : « Aucune règle n'a été trouvée
+  pour réapprovisionner… ». Ne cherchez pas un problème de vente : créez la nomenclature.
+
+  ## Et les sous-ensembles ?
+  La route ne descend pas toute seule. Si le portail est à la commande et pas son cadre, seul l'ordre du
+  portail est créé. Le cadre manquant attend dans le Réassort.
+
+  Cochez la même route sur le cadre, et la commande de 3 portails crée deux ordres : 3 portails et 3 cadres.
+  Le bouton **OF enfants**, sur l'ordre du portail, mène à celui des cadres. Dans l'autre sens, le bouton
+  s'appelle **OF d'origine**.
+
+  Quand les cadres sont terminés, Odoo les réserve pour le portail, dont les composants deviennent
+  disponibles.
+
+  Attention, cette route **ignore le stock**. Il vous reste 10 cadres d'un ancien chantier. Une commande
+  arrive pour 4 portails. Avec la route à la commande, Odoo lance **quand même** 4 cadres neufs. Une commande,
+  une fabrication.
+
+  Si vous voulez que le stock serve d'abord, n'utilisez pas cette route pour le cadre. Donnez-lui plutôt une
+  règle automatique avec un minimum de 0 et un maximum de 0 : Odoo ne fabrique alors que ce qui manque.
+
+  ## Changements d'avis, délais et séries
+  - **Il augmente** la quantité, de 3 à 5 portails : l'ordre du portail et celui des cadres passent à 5.
+  - **Il diminue**, de 5 à 4 : la livraison baisse, mais l'ordre de fabrication reste à 5. À vous de décider
+    avec l'atelier.
+  - **Il annule** : l'ordre de fabrication n'est pas annulé. Odoo y dépose une activité pour prévenir le
+    responsable.
+
+  L'acier est peut-être déjà coupé, et seul l'atelier le sait. Toute baisse ou annulation se dit donc aussi de
+  vive voix.
+
+  Dans la nomenclature, onglet **Divers**, le **délai de fabrication** fixe le nombre de jours nécessaires.
+  Pour une livraison le 23 et un délai de 4 jours, Odoo prévoit le début le 19.
+
+  L'option **Taille de lot** découpe les gros besoins. Avec une taille de 10 et un besoin de 25, Odoo crée
+  trois ordres de 10, soit 30 pièces. C'est utile quand un four ou un moule impose son format.
+
+  ## À vous de jouer
+  Une boulangerie industrielle vend des biscuits secs tous les jours aux supérettes, et des pièces montées
+  pour les mariages. Elle fabrique aussi une crème, utilisée uniquement dans les pièces montées, qui ne se
+  garde pas. Que réglez-vous ?
+
+  La correction : biscuits sur stock, avec un minimum et un maximum. Pièces montées à la commande. Crème à la
+  commande aussi, puisqu'elle ne se conserve pas : une commande crée alors les deux ordres liés. Pour des
+  biscuits à 60 cartons en stock, minimum 50, maximum 200, une vente de 20 donne un prévu de 40 et un ordre de
+  160 cartons.
+
+  ## Bonne pratique : tester avec une vraie commande, puis l'annuler
+  Avant l'ouverture, confirmez une commande de test pour chaque famille d'articles. Lisez les ordres créés,
+  puis annulez la commande **et** les ordres. La raison : un réglage oublié ne se voit nulle part, sauf le
+  jour où le client attend son portail.
+
+  ## Erreur à éviter : cumuler les deux logiques sur le même article
+  Un article avec la route à la commande et une règle min/max reçoit des ordres de deux côtés. Symptôme : le
+  rayon déborde de grilles, chacune fabriquée « parce qu'Odoo l'a dit ». Correctif : une seule logique par
+  article, écrite dans un tableau validé par le gérant.
+
+  ## Au client : comment lui expliquer
+  « Pour vos grilles, Odoo surveille le rayon et relance l'atelier avant la rupture. Pour vos portails, c'est
+  la commande signée qui lance l'atelier. Si un client réduit ou annule, Odoo vous prévient, mais il n'arrête
+  pas les machines à votre place. »
+
+  ## À retenir
+  - Sur stock : un niveau déclenche. À la commande : une vente déclenche.
+  - Sans réglage, une commande confirmée ne lance aucune fabrication.
+  - La route à la commande se coche aussi sur chaque sous-ensemble voulu.
+  - Elle ignore le stock existant.
+  - Une baisse ou une annulation de commande ne réduit pas l'ordre de fabrication.
+questions:
+  - id: q1
+    enonce: "Un client confirme 3 portails. Aucun ordre de fabrication n'apparaît, et la livraison est en attente. Cause la plus probable ?"
+    choix:
+      - "Le client n'a pas payé"
+      - "L'article n'a ni route à la commande ni règle de réassort"
+      - "L'atelier est fermé"
+      - "Le portail a une nomenclature"
+    reponse: 1
+    explication: "Sans déclencheur, Odoo ne lance rien : la livraison attend un stock qui ne viendra pas."
+  - id: q2
+    enonce: "Stock de 12, minimum 10, maximum 40, déclencheur automatique. Une vente de 5 est confirmée. Quelle quantité Odoo lance-t-il ?"
+    choix:
+      - "3"
+      - "28"
+      - "33"
+      - "40"
+    reponse: 2
+    explication: "Le stock prévu tombe à 7 ; Odoo remonte jusqu'au maximum, donc 40 − 7."
+  - id: q3
+    enonce: "Le portail et son cadre ont la route à la commande. Il reste 10 cadres en stock et une commande de 4 portails arrive. Que se passe-t-il ?"
+    choix:
+      - "Odoo prend 4 cadres en stock"
+      - "Odoo refuse la commande"
+      - "Odoo demande de choisir"
+      - "Odoo lance la fabrication de 4 cadres neufs"
+    reponse: 3
+    explication: "Cette route crée une fabrication pour chaque besoin, sans regarder le stock."
+  - id: q4
+    enonce: "Le client annule sa commande de 3 portails. Que devient l'ordre de fabrication ?"
+    choix:
+      - "Il reste ouvert, avec une activité pour le responsable"
+      - "Il est supprimé"
+      - "Il est annulé avec la commande"
+      - "Il passe à Terminé"
+    reponse: 0
+    explication: "L'atelier a peut-être commencé : c'est à une personne de décider."
+  - id: q5
+    enonce: "À la confirmation d'une commande, Odoo affiche « Aucune règle n'a été trouvée pour réapprovisionner ». Que vérifiez-vous en premier ?"
+    choix:
+      - "Le prix de vente"
+      - "L'adresse du client"
+      - "La nomenclature de l'article à la commande"
+      - "Le compte bancaire"
+    reponse: 2
+    explication: "Sans nomenclature, l'entrepôt ne sait pas comment fabriquer l'article."

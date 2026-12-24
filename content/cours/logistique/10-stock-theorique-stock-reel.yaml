@@ -1,0 +1,176 @@
+id: logistique-10
+module: logistique
+niveau: intermediaire
+cible: Conf
+ordre: 10
+titre: "Stock théorique et stock réel divergent : enquêter et corriger"
+duree_minutes: 30
+xp: 45
+lab: logistique-int-2
+contenu: |
+  ## Le besoin : des chiffres remplacés, des écarts qui reviennent
+  La Papeterie des Trois Cahiers compte son dépôt de Vridi chaque trimestre. Chaque fois, l'équipe remplace
+  les chiffres d'Odoo par ceux du comptage. Trois mois plus tard, les écarts sont revenus, sur les mêmes
+  articles.
+
+  Remplacer un chiffre fait disparaître le symptôme. La cause reste en place, et le document faux aussi : la
+  commande du client annonce une quantité jamais livrée, le fournisseur réclame une facture que personne ne
+  comprend. Votre travail de consultant confirmé commence là où l'ajustement s'arrête.
+
+  Le chapitre « Inventaire, rebuts et retours » montre comment compter et appliquer un écart. Ici, on apprend
+  à trouver **pourquoi** il existe.
+  ## Le mécanisme : le stock est une addition
+  Odoo ne stocke pas un chiffre décidé par quelqu'un. La quantité en stock est le résultat de tous les
+  mouvements **terminés** : départ + entrées - sorties. Si le résultat est faux, une ligne de l'addition est
+  fausse, en double ou absente.
+
+  Notez l'écart toujours dans le même sens : **réel - théorique**.
+  - **Écart positif**, il y a plus en rayon que dans Odoo : une sortie enregistrée en trop, ou une entrée
+    oubliée ou trop petite.
+  - **Écart négatif**, il y a moins en rayon : une sortie oubliée, une entrée trop grande, une casse ou un
+    vol.
+  - **Deux écarts opposés** sur deux articles voisins : probablement un échange de références.
+  Ce premier tri divise déjà le travail par deux. Vous savez dans quelle colonne chercher.
+  ## Avant d'enquêter : trois fausses alertes
+  - **La réservation.** Un vendeur dit qu'il manque 30 pièces. Le stock en contient 80, dont 30 réservées pour
+    une livraison prête. La quantité en stock est juste ; seule la quantité disponible a baissé.
+  - **Le bon en cours.** Le camion est parti, le bon n'est pas validé. L'écart disparaîtra à la validation.
+    Listez les transferts prêts avant de compter.
+  - **Le comptage lui-même.** Une palette derrière une autre, un carton de 24 compté pour 20. Faites recompter
+    par une autre personne, sans lui donner le chiffre attendu.
+  Ne touchez à rien tant que ces trois points ne sont pas écartés.
+  ## L'outil : l'historique des mouvements
+  Ouvrez **Inventaire › Analyse › Historique des mouvements**. Ce menu est réservé à l'administrateur de
+  l'inventaire. Un utilisateur simple passe par la fiche de l'article, bouton **Entrée / Sortie**.
+  1. Filtrez sur l'article et sur le statut **Terminé**.
+  2. Triez par date et partez du dernier comptage fiable. Avant lui, l'histoire ne vous intéresse pas.
+  3. Lisez pour chaque ligne la référence, l'origine, la destination, la quantité et l'auteur.
+  4. Repérez les lignes dont la contrepartie est un emplacement de perte d'inventaire : ce sont des
+     ajustements.
+  5. Pour chaque ligne suspecte, ouvrez le bon et lisez le fil de discussion jusqu'en bas.
+  Un piège à connaître : la date d'un mouvement est celle de la **validation**, pas celle du camion. Un bon
+  oublié le 3 et validé le 9 apparaît le 9.
+  ## Lire la forme de l'écart
+  La taille de l'écart parle avant les documents.
+  - L'écart est égal à la quantité d'une livraison connue : cherchez un bon validé deux fois, ou jamais.
+  - L'écart est un multiple du carton : cherchez une confusion entre cartons et pièces, ou un carton oublié.
+  - L'écart vaut neuf fois la quantité saisie : un zéro a sauté. 150 devient 15, il manque 135.
+  - L'écart est divisible par 9 sans autre explication : deux chiffres ont pu être inversés, 54 pour 45.
+  - L'écart est petit et ne ressemble à rien : perte, vol, casse non déclarée.
+  Ce sont des indices, pas des preuves. La preuve est un document : bon signé, bordereau du fournisseur,
+  message du client.
+  ## Exemple chiffré : les ramettes de papier
+  Comptage du trimestre : 412 ramettes. Odoo en annonce 388. L'écart est de 412 - 388 = **+24** : il y a plus
+  en rayon.
+
+  On part du dernier comptage fiable, 300 ramettes. Depuis, l'historique montre 240 ramettes reçues et 152
+  livrées : 300 + 240 - 152 = 388. L'addition d'Odoo est cohérente. Une des lignes est donc fausse.
+
+  Dans les 152, deux bons de 24 portent le même document d'origine et le même client, à un jour d'intervalle.
+  Le client n'a signé qu'un bon. Sorties réelles : 152 - 24 = 128. On refait l'addition : 300 + 240 - 128 =
+  **412**. L'écart est expliqué à la pièce près.
+
+  C'est votre critère d'arrêt : une cause qui explique 20 pièces sur 24 n'est pas encore la bonne.
+  ## Corriger à la source, selon la cause
+  - **Livraison validée deux fois** : ouvrez le bon en trop et utilisez **Retour**, avec toute la quantité,
+    puis validez. La commande de vente retrouve la quantité vraiment livrée.
+  - **Mauvaise quantité à la réception** : l'administrateur de l'inventaire ouvre le bon terminé, menu
+    **Actions › Verrouiller/Déverrouiller**, corrige la quantité, puis verrouille de nouveau. La commande
+    d'achat affiche alors la vraie quantité reçue. Si un reliquat était resté ouvert, annulez-le, sinon la
+    marchandise sera attendue une seconde fois.
+  - **Références échangées** : retournez l'article qui n'est jamais parti, puis livrez au même client celui
+    qu'il a gardé.
+  - **Ajustement passé à tort** : dans l'historique, cochez la ligne, puis **Actions › Annuler l'ajustement de
+    l'inventaire**. Odoo crée le mouvement inverse et garde les deux traces.
+  - **Aucune cause trouvée** : ajustement d'inventaire, avec un motif qui cite le comptage.
+  Dans chaque cas, on ajoute un mouvement ou l'on corrige un document. On n'efface rien, et Odoo refuse
+  d'ailleurs d'annuler un transfert terminé.
+  ## Cas difficile : la double correction
+  Le 3, 40 classeurs partent chez un client. Le bon reste dans la cabine du camion. Le 5, un magasinier
+  compte, trouve 40 classeurs de moins et applique l'ajustement. Le 9, on retrouve le bon et on le valide.
+
+  Odoo a retiré 40 classeurs **deux fois**. L'écart est maintenant de +40, sur un article que l'on croyait
+  corrigé. Le bon est juste, la commande aussi : ne faites surtout pas de retour. C'est l'ajustement du 5
+  qu'il faut annuler.
+
+  Retenez la leçon : un ajustement passé sans enquête fabrique souvent l'écart suivant. En lisant
+  l'historique, regardez toujours ce qui se passe dans les jours qui suivent un ajustement.
+  ## À vous de jouer
+  Au comptage, les stylos bleus présentent un écart de -60 et les stylos noirs de +60. L'historique montre, la
+  semaine passée, une livraison de 60 stylos noirs au Collège Les Badamiers. Au bas du bon, une note : « Le
+  client signale avoir reçu des bleus, il les garde. » Que corrigez-vous ?
+
+  La correction : deux ajustements, -60 et +60, rendraient le stock juste, mais la commande dirait toujours «
+  60 noirs livrés ». Faites un retour des 60 noirs : ils n'ont jamais quitté le rayon. Livrez ensuite 60 bleus
+  au même client, en ajoutant l'article sur sa commande. Vérifiez les deux stocks, puis prévenez la personne
+  qui facture : le prix des deux articles peut différer.
+  ## Bonne pratique : une fiche d'enquête par écart
+  Pour chaque article, écrivez quatre lignes : l'écart, la cause, la preuve, la correction. Ajoutez une note
+  sur le bon corrigé, avec la date du comptage. La raison : dans trois mois, vous compterez les **causes**, et
+  non les pièces. Si la moitié des écarts vient de bons oubliés dans les camions, la solution est une boîte à
+  bons à l'entrée du dépôt, pas un nouvel inventaire.
+
+  Fixez aussi un seuil avec le client. Une heure d'enquête pour deux gommes n'a pas de sens ; pour deux
+  imprimantes, si.
+  ## Erreur à éviter : ajuster d'abord, chercher ensuite
+  Dès que l'ajustement est appliqué, l'écart affiché vaut zéro et plus personne ne cherche. Symptôme, quelques
+  semaines plus tard : le vrai document est enfin corrigé, et l'écart revient avec le signe inverse. Correctif
+  : annulez l'ajustement, puis corrigez le document. Un comptage saisi mais non appliqué n'écrit rien dans le
+  stock : gardez-le ouvert pendant l'enquête.
+  ## Au client : comment lui expliquer
+  « Votre stock est une addition. Quand le total est faux, nous cherchons la ligne fausse au lieu d'écrire un
+  autre total. Vous y gagnez trois choses : un stock juste, des factures justes, et la liste des habitudes à
+  changer pour que l'écart ne revienne pas. »
+  ## À retenir
+  - Écart = réel - théorique ; son signe indique où chercher.
+  - Réservation, bon en cours et erreur de comptage se vérifient avant toute correction.
+  - L'historique se lit depuis le dernier comptage fiable, à la date de validation.
+  - La bonne cause explique l'écart à la pièce près, avec un document à l'appui.
+  - On corrige le bon ou la commande ; l'ajustement est réservé à l'inexpliqué.
+  - Un ajustement suivi d'une validation tardive retire deux fois la même marchandise.
+questions:
+  - id: q1
+    enonce: "Le comptage trouve 412 pièces, Odoo en annonce 388. Dans quelle direction cherchez-vous d'abord ?"
+    choix:
+      - "Une casse non déclarée"
+      - "Une livraison jamais validée"
+      - "Une sortie enregistrée en trop, ou une entrée oubliée"
+      - "Un vol"
+    reponse: 2
+    explication: "L'écart est positif : il y a plus de marchandise que dans Odoo. Casse, vol et sortie oubliée donneraient un écart négatif."
+  - id: q2
+    enonce: "Une réception de 150 pièces a été saisie pour 15, sans reliquat. Quelle correction rend aussi la commande d'achat juste ?"
+    choix:
+      - "Un ajustement d'inventaire de +135"
+      - "Déverrouiller la réception, corriger la quantité, puis la verrouiller"
+      - "Un rebut de 15 pièces"
+      - "Un retour au fournisseur de 15 pièces"
+    reponse: 1
+    explication: "La commande d'achat lit la quantité de sa réception. L'ajustement corrigerait le rayon, pas la commande."
+  - id: q3
+    enonce: "Le 3, la marchandise part sans validation. Le 5, on ajuste le stock. Le 9, on valide le bon. Que faut-il annuler ?"
+    choix:
+      - "L'ajustement du 5"
+      - "La livraison du 9, par un retour"
+      - "Les deux"
+      - "Rien : les deux mouvements se compensent"
+    reponse: 0
+    explication: "La livraison a bien eu lieu : son bon est juste. L'ajustement a retiré la même marchandise une première fois."
+  - id: q4
+    enonce: "Un vendeur affirme qu'il manque 30 pièces. Le rayon en contient 80, Odoo aussi, dont 30 réservées. Que faites-vous ?"
+    choix:
+      - "Un ajustement de +30"
+      - "Un ajustement de -30"
+      - "Vous annulez la livraison réservée"
+      - "Rien dans le stock : vous expliquez la réservation au vendeur"
+    reponse: 3
+    explication: "La quantité en stock est juste. Les 30 pièces attendent simplement leur livraison."
+  - id: q5
+    enonce: "Un écart de 24 pièces s'explique à 20 pièces près par un bon en double. Que concluez-vous ?"
+    choix:
+      - "L'enquête est finie, on ajuste les 4 autres"
+      - "L'explication est incomplète : on vérifie ce bon et on continue à chercher"
+      - "Le comptage est forcément faux"
+      - "Odoo a perdu 4 pièces"
+    reponse: 1
+    explication: "Une vraie cause explique l'écart à la pièce près. Un reste signale une seconde cause, ou une mauvaise piste."

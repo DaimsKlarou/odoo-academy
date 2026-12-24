@@ -1,0 +1,175 @@
+id: logistique-07
+module: logistique
+niveau: intermediaire
+cible: Conf
+ordre: 7
+titre: "Cross-docking : passer d'un quai à l'autre sans stocker"
+duree_minutes: 30
+xp: 45
+lab: logistique-int-1
+contenu: |
+  ## Le besoin : ranger à 9 h ce qui repart à 11 h
+  Le grossiste Fleurs et Fruits d'Akouédo reçoit chaque matin un camion d'ananas. Tout est déjà vendu à cinq
+  hôtels. L'équipe range pourtant les caisses en chambre froide, puis les ressort deux heures plus tard.
+  Double manutention, fruits abîmés, et parfois une caisse oubliée au fond.
+
+  Le **cross-docking** supprime ce détour : la marchandise passe du quai d'arrivée au quai de départ. Le
+  chapitre « Routes et règles » explique ce qu'est une règle qui tire et une règle qui pousse. Ici, on s'en
+  sert pour construire un chemin qu'Odoo 19 ne livre pas tout prêt.
+  ## Ce qu'Odoo 19 donne, et ce qu'il ne donne pas
+  Les anciennes versions créaient une route de cross-docking avec l'entrepôt. **Odoo 19 ne la crée plus.** Il
+  fournit seulement :
+  - les emplacements **Entrée** et **Sortie**, quand l'entrepôt reçoit et livre en plusieurs étapes ;
+  - un **type d'opération** dédié, d'Entrée vers Sortie, dont les bons commencent par `XD`.
+  Ce type s'appelle « Cross Dock ». En français, il est traduit par « Correspondance » : ne le cherchez pas
+  sous un autre nom. Il n'est actif que si la réception **et** la livraison comptent au moins deux étapes.
+
+  La route, elle, reste à construire à la main. Et tout ce qui est construit à la main doit être essayé avant
+  d'être montré.
+  ## Est-ce une bonne idée ici ?
+  Posez la question avant d'ouvrir un écran de réglage.
+
+  Le cross-docking demande trois conditions.
+  - La marchandise est **déjà vendue** quand elle arrive.
+  - Le fournisseur livre **à l'heure** : sans stock, un camion en retard devient une livraison en retard.
+  - Le quai a la place et le temps de trier.
+  Si une seule manque, gardez le stock. Un article vendu régulièrement et disponible partout n'a rien à
+  gagner. Une promotion, un produit frais ou une commande spéciale, si.
+  ## Le mécanisme : deux règles suffisent
+  On construit une route, « De quai à quai », réservée aux articles concernés.
+
+  **Règle 1, Tirer depuis.** Quand un client a besoin de l'article, prendre à l'Entrée, avec le type
+  d'opération Cross Dock. Méthode d'approvisionnement : **Déclencher une autre règle**. Destination :
+  l'emplacement Clients.
+
+  **Règle 2, Acheter.** Quand l'Entrée a besoin de l'article, créer une demande de prix, reçue à l'**Entrée**.
+
+  Pourquoi une règle d'achat à part ? La règle d'achat standard sert l'emplacement Stock. L'Entrée n'est pas
+  dans le Stock : la règle standard ne la voit pas. Quant au dernier trajet, de la Sortie vers le client, la
+  route de livraison de l'entrepôt s'en charge toute seule.
+  ## Configuration pas à pas
+  1. **Inventaire › Configuration › Paramètres** : cochez **Routes en plusieurs étapes**.
+  2. **Configuration › Gestion de l'entrepôt › Entrepôts** : réception en 2 étapes, livraison en 2 étapes.
+  3. **Configuration › Gestion de l'entrepôt › Routes** : créez « De quai à quai », applicable à **Produits**.
+  4. Ajoutez la règle *Tirer depuis* : type Cross Dock (Correspondance), origine Entrée, destination Clients,
+     *Déclencher une autre règle*.
+  5. Ajoutez la règle *Acheter* : type Réceptions, destination Entrée.
+  6. Sur l'article, onglet Inventaire, cochez cette route. Vérifiez qu'un fournisseur et un prix existent dans
+     l'onglet Achats.
+  L'étape 2 change le travail de **tout** l'entrepôt : les autres articles passeront aussi par l'Entrée et la
+  Sortie. Parlez-en au chef de quai avant, pas après. Les bons déjà créés gardent leur ancien trajet.
+  ## Essayer : ce que vous devez voir
+  Confirmez une commande d'essai de 30 pièces, puis suivez l'ordre.
+  1. Une demande de prix de 30 pièces apparaît, avec la commande du client en origine. Par défaut, il y en a
+     **une par commande client**. Le champ **Grouper les demandes de prix**, sur la fiche du fournisseur,
+     permet de les réunir.
+  2. Un bon `XD`, d'Entrée vers Sortie, est **en attente d'une autre opération**.
+  3. Vous confirmez l'achat : la réception va vers l'Entrée, pas vers le Stock.
+  4. Vous validez la réception : le bon `XD` devient prêt.
+  5. Vous validez le bon `XD` : la livraison Sortie vers Client apparaît, prête elle aussi.
+  6. Vous validez la livraison : la commande est servie.
+  Contrôle final : dans l'historique des mouvements de l'article, le mot Stock ne doit apparaître nulle part.
+  ## Ce qui ne marche pas
+  Nous avons essayé les raccourcis que l'on propose souvent. Voici leurs résultats.
+  - **La route MTO avec Acheter.** L'achat est bien déclenché par la vente, mais la marchandise va en Stock
+    avant de repartir. C'est de l'achat sur commande, pas du cross-docking.
+  - **La règle « Tirer » sans règle d'achat vers l'Entrée.** La confirmation de la vente est bloquée : aucune
+    règle ne sait approvisionner l'Entrée.
+  - **Une règle « Pousser » d'Entrée vers Sortie.** Tout ce qui arrive part au quai de départ, vendu ou non,
+    puis Odoo propose une livraison sans client. Pendant ce temps, les vraies commandes attendent toujours.
+  - **Des transferts internes à la main.** Le stock est juste, mais plus rien ne relie la réception au client.
+    Le jour où il manque dix caisses, personne ne sait à qui.
+  ## Exemple chiffré : le surplus reste au quai
+  Cinq hôtels commandent 30, 25, 20, 15 et 10 caisses, soit 100. Le fournisseur livre par palettes de 60 :
+  l'acheteuse commande donc 120 caisses.
+
+  À la réception, 120 caisses entrent au quai d'arrivée. Les bons `XD` en prennent 100. Les **20 autres
+  restent à l'Entrée**, sans aucun transfert pour les ranger. Odoo ne se trompe pas : personne ne les a
+  demandées.
+
+  Prévoyez ce cas. Une personne regarde chaque jour ce qui reste dans l'emplacement Entrée et crée un
+  transfert interne vers le Stock. À 2 500 FCFA la caisse, 20 caisses oubliées, c'est 50 000 FCFA de fruits
+  perdus.
+  ## Cas difficiles
+  - **Livraison partielle du fournisseur** : chaque réception sert la commande qui l'a déclenchée. Le bon `XD`
+    part avec ce qui est arrivé, et le reste attend dans un reliquat. Prévenez ce client-là, pas les autres.
+  - **Annulation d'une vente** : le bon `XD` est annulé, mais **l'achat ne baisse pas**. Odoo pose une
+    activité d'exception sur l'achat ; quelqu'un doit la lire et décider.
+  - **Deux entrepôts** : les règles portent un entrepôt et des emplacements précis. Il faut une route par
+    site.
+  - **Droits** : l'administrateur de l'inventaire construit la route. Les magasiniers valident les bons avec
+    leur droit habituel.
+  ## À vous de jouer
+  Un client applique la route de quai à la catégorie entière « Boissons », 80 articles. Le lendemain, un
+  vendeur confirme une commande d'eau minérale alors que 400 packs sont en Stock. Que se passe-t-il, et que
+  faites-vous ?
+
+  La correction : Odoo **ignore** les 400 packs et lance un achat, car la règle tire depuis l'Entrée et
+  déclenche une autre règle. Le client attend un camion pour un produit disponible à dix mètres. Retirez la
+  route de la catégorie et posez-la sur les seuls articles de la promotion. Annulez l'achat inutile avant
+  qu'il parte, puis relancez la livraison depuis le Stock.
+  ## Bonne pratique : une route, un article, une commande
+  Essayez avec un seul article et une seule commande fictive, jusqu'à la livraison. Faites valider le test par
+  un magasinier, avec son propre compte. La raison : une route fausse ne se voit pas dans le réglage, elle se
+  voit sur le quai, un matin de promotion.
+  ## Erreur à éviter : garder la route après la promotion
+  La promotion se termine, l'article revient dans l'assortiment courant et l'on constitue un stock. Symptôme :
+  chaque vente lance un achat alors que les rayons sont pleins. Correctif : notez la date de fin dans une
+  activité, retirez la route de l'article ce jour-là et vérifiez que *Acheter* est coché.
+  ## Au client : comment lui expliquer
+  « Pour ces articles, la commande du client réserve sa place dans le camion du fournisseur. À l'arrivée, les
+  caisses traversent le quai et repartent. Vous gagnez une manutention et de la place. En échange, vous
+  dépendez de la ponctualité du fournisseur : nous n'ouvrirons ce chemin que pour ceux qui livrent à l'heure.
+  »
+  ## À retenir
+  - Odoo 19 fournit les quais et le type d'opération Cross Dock, pas la route.
+  - Deux règles suffisent : tirer depuis l'Entrée pour le client, acheter vers l'Entrée.
+  - Le stock existant est ignoré : la route ne convient qu'aux articles choisis.
+  - Le surplus reste au quai d'arrivée jusqu'à ce que quelqu'un le range.
+  - Une route se prouve par une commande suivie jusqu'à la livraison.
+questions:
+  - id: q1
+    enonce: "Vous créez une route qui tire depuis l'Entrée, sans règle d'achat vers l'Entrée. Que se passe-t-il à la confirmation d'une vente ?"
+    choix:
+      - "L'achat standard livre l'Entrée"
+      - "La marchandise vient du Stock"
+      - "Odoo bloque : aucune règle n'approvisionne l'Entrée"
+      - "Une réception vide est créée"
+    reponse: 2
+    explication: "La règle d'achat standard sert le Stock. L'Entrée est en dehors : il faut sa propre règle."
+  - id: q2
+    enonce: "Le type d'opération Cross Dock n'apparaît pas dans la liste. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Que l'entrepôt reçoit et livre en au moins deux étapes"
+      - "Que l'article a un code-barres"
+      - "Que le client a une adresse"
+      - "Que la livraison est en une étape"
+    reponse: 0
+    explication: "Ce type relie Entrée et Sortie. Odoo l'archive tant que les deux emplacements ne servent pas."
+  - id: q3
+    enonce: "100 caisses sont vendues, 120 sont achetées et reçues avec la route de quai. Où sont les 20 autres ?"
+    choix:
+      - "En Stock, rangées automatiquement"
+      - "Au quai de départ"
+      - "Chez le premier client"
+      - "À l'Entrée, sans transfert prévu"
+    reponse: 3
+    explication: "Les bons de passage à quai ne prennent que le besoin des clients. Le surplus attend un transfert interne."
+  - id: q4
+    enonce: "L'article a 400 pièces en Stock et porte la route de quai. Un client en commande 10. Que fait Odoo ?"
+    choix:
+      - "Il livre depuis le Stock"
+      - "Il lance un achat de 10 pièces"
+      - "Il demande au vendeur de choisir"
+      - "Il refuse la commande"
+    reponse: 1
+    explication: "La règle déclenche une autre règle sans regarder le stock. C'est pourquoi on limite cette route à quelques articles."
+  - id: q5
+    enonce: "Un directeur propose MTO et Acheter « parce que c'est la même chose ». Quelle est la différence ?"
+    choix:
+      - "Il n'y en a pas"
+      - "MTO n'achète jamais"
+      - "Avec MTO et Acheter, la marchandise passe par le Stock"
+      - "MTO supprime la livraison"
+    reponse: 2
+    explication: "L'achat est lié à la vente dans les deux cas, mais seul le cross-docking évite l'entrée en Stock."

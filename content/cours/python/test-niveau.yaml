@@ -1,5 +1,6 @@
 module: python
 niveau: debutant
+cible: Dev
 questions:
   - {id: t01, enonce: "Quelle commande crée un environnement virtuel ?", choix: ["python3 -m venv .venv", "pip freeze", "odoo-bin scaffold", "python3 -m http.server"], reponse: 0, explication: "Le module venv de la bibliothèque standard crée l'environnement."}
   - {id: t02, enonce: "Quel fichier liste les bibliothèques Python nécessaires à Odoo ?", choix: ["__manifest__.py", "requirements.txt", "odoo.conf", "setup.cfg uniquement"], reponse: 1, explication: "pip install -r requirements.txt installe les dépendances d'Odoo."}

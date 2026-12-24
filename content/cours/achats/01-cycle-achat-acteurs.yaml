@@ -1,6 +1,7 @@
 id: achats-01
 module: achats
 niveau: debutant
+cible: Stg
 ordre: 1
 titre: Le cycle d'achat et ses acteurs
 duree_minutes: 25

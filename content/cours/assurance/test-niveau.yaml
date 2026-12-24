@@ -1,0 +1,544 @@
+module: assurance
+niveau: debutant
+cible: Jr
+questions:
+  - id: v17
+    cible: Dev
+    enonce: "Que rend la méthode qui cherche la version d'une police à une date antérieure à la date d'effet, si elle finit par `[-1:]` ?"
+    choix:
+      - "Une erreur d'index"
+      - "Un ensemble vide, à traiter comme « non couvert »"
+      - "La première version"
+      - "La dernière version"
+    reponse: 1
+    explication: "La tranche ne lève pas d'erreur sur un ensemble vide. Le code appelant doit prévoir ce cas et donner un motif."
+  - id: v17b
+    cible: Dev
+    enonce: "Un client veut un module d'assurance dans Odoo. Quel élément ne faut-il surtout pas recréer ?"
+    choix:
+      - "La police"
+      - "L'avenant"
+      - "La garantie"
+      - "La facturation des primes"
+    reponse: 3
+    explication: "La Comptabilité et les Abonnements la gèrent déjà. Le module sur mesure se limite au métier absent d'Odoo."
+  - id: v18
+    cible: Dev
+    enonce: "Une note médicale est protégée par un groupe, puis recopiée dans le fil de discussion du dossier. Quelle est la conséquence ?"
+    choix:
+      - "Le message prend le même groupe automatiquement"
+      - "Odoo bloque l'envoi"
+      - "Toute personne qui lit le dossier peut lire la note"
+      - "La note disparaît du dossier"
+    reponse: 2
+    explication: "Les messages suivent les droits du document, pas ceux du champ d'origine. La protection est contournée."
+  - id: v18b
+    cible: Dev
+    enonce: "Un délai de cinq jours ouvrés est calculé sans tenir compte d'un jour férié. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Que le jour férié est saisi dans le calendrier et que le calcul retire les absences"
+      - "Que le serveur est à l'heure"
+      - "Que le dossier a un numéro"
+      - "Que la police est payée"
+    reponse: 0
+    explication: "Odoo ne connaît que les jours fériés saisis, et le calcul doit demander de les retirer."
+  - id: v19
+    cible: Dev
+    enonce: "Garantie sans plafond, champ à 0. Toutes les indemnités sortent à zéro. Quelle ligne soupçonnez-vous ?"
+    choix:
+      - "Un minimum entre le montant et le plafond, sans test du zéro"
+      - "Un arrondi à la fin du calcul"
+      - "Une date de couverture trop large"
+      - "Un taux à 100 %"
+    reponse: 0
+    explication: "Le minimum entre un montant et zéro vaut zéro. Le sens « aucun plafond » doit être traité avant."
+  - id: v19b
+    cible: Dev
+    enonce: "Tous les tests d'un moteur sont verts depuis toujours. Quel contrôle simple montre qu'ils servent à quelque chose ?"
+    choix:
+      - "Les lancer deux fois"
+      - "Les renommer"
+      - "Augmenter le nombre de dossiers moyens"
+      - "Casser volontairement la formule et vérifier qu'un test échoue"
+    reponse: 3
+    explication: "Un test qui ne peut pas échouer ne protège rien. Le sabotage volontaire le révèle en une minute."
+  - id: v22
+    cible: RSI
+    enonce: "Un directeur demande un nouveau délai le soir même, après la lecture d'un article de presse. Quelle est la meilleure réponse ?"
+    choix:
+      - "Saisir la valeur, puis vérifier plus tard"
+      - "Refuser sans explication"
+      - "Demander au développeur son avis"
+      - "Ouvrir une fiche, demander le texte publié et garder le réglage validé en attendant"
+    reponse: 3
+    explication: "La presse alerte, elle ne fait pas foi. Le métier peut toujours aller plus vite que le délai sans changer l'outil."
+  - id: v22b
+    cible: RSI
+    enonce: "Un contrat de quinze ans doit garder ses traces dix ans après sa fin. Quelle décision prenez-vous aujourd'hui ?"
+    choix:
+      - "Prévoir un export lisible sans l'application et tester sa relecture"
+      - "Garder le même logiciel pendant vingt-cinq ans"
+      - "Imprimer tous les dossiers"
+      - "Effacer les traces à la fin du contrat"
+    reponse: 0
+    explication: "La durée dépasse la vie d'un logiciel. L'export doit rester lisible, et seule une relecture le prouve."
+  - id: v23
+    cible: RSI
+    enonce: "Un indicateur a une formule et un graphique, mais aucun responsable ni décision associée. Que recommandez-vous ?"
+    choix:
+      - "Ajouter une couleur"
+      - "Le calculer chaque jour"
+      - "Le présenter en premier"
+      - "Le supprimer, ou lui donner un responsable et une décision"
+    reponse: 3
+    explication: "Un chiffre qui ne déclenche rien affaiblit les autres. La fiche de définition doit prévoir la décision."
+  - id: v23b
+    cible: RSI
+    enonce: "Sur une petite branche, la sinistralité passe de 25 à 85 % en un an. Quel est le premier réflexe ?"
+    choix:
+      - "Chercher un sinistre exceptionnel et regarder plusieurs années"
+      - "Doubler le tarif"
+      - "Arrêter la branche"
+      - "Changer la formule"
+    reponse: 0
+    explication: "Un seul gros dossier suffit à renverser un petit volume. La tendance se lit sur plusieurs années."
+  - id: v09
+    cible: Conf
+    enonce: "Dommage de 60 000 FCFA, franchise de 75 000. Quelle indemnité inscrire ?"
+    choix:
+      - "-15 000 FCFA"
+      - "60 000 FCFA"
+      - "0 FCFA"
+      - "15 000 FCFA"
+    reponse: 2
+    explication: "Un dommage inférieur à la franchise reste à la charge de l'assuré. L'indemnité n'est jamais négative."
+  - id: v09b
+    cible: Conf
+    enonce: "Quel contrôle confirme un calcul santé avec un régime de base ?"
+    choix:
+      - "Indemnité + franchise = plafond"
+      - "Régime de base + indemnité + reste à charge = facture"
+      - "Indemnité + prime annuelle = facture"
+      - "Régime de base + franchise = reste à charge"
+    reponse: 1
+    explication: "Chaque franc de la facture est payé par quelqu'un. Si l'égalité est fausse, une étape l'est aussi."
+  - id: v10
+    cible: Conf
+    enonce: "Une police vie ne désigne aucun bénéficiaire. À qui revient le capital décès, d'après l'article 70 du code CIMA (à faire valider) ?"
+    choix:
+      - "À la personne qui déclare le décès"
+      - "À l'assureur"
+      - "Au courtier, pour partage"
+      - "Au patrimoine ou à la succession du contractant"
+    reponse: 3
+    explication: "Sans désignation, le capital suit la succession du contractant. Un juriste ou un notaire doit intervenir."
+  - id: v10b
+    cible: Conf
+    enonce: "Pourquoi ne pas mettre l'abonnement en attente après un décès ?"
+    choix:
+      - "L'attente peut être levée, et les primes repartiraient"
+      - "L'attente supprime les factures passées"
+      - "L'attente rembourse toutes les primes"
+      - "L'attente efface la fiche du client"
+    reponse: 0
+    explication: "Le contrat est terminé : l'abonnement se résilie. L'attente sert à un arrêt provisoire."
+  - id: v11
+    cible: Conf
+    enonce: "Quelle phrase de rejet est la plus solide ?"
+    choix:
+      - "« Votre dossier ne correspond pas à nos critères. »"
+      - "« Le système a refusé votre demande. »"
+      - "« Vous auriez dû lire votre contrat. »"
+      - "« Le bien n'est pas sur votre police, article 3. Vous pouvez contester par écrit. »"
+    reponse: 3
+    explication: "Elle donne un fait, une clause et une voie de contestation. Les autres n'expliquent rien."
+  - id: v11b
+    cible: Conf
+    enonce: "L'assureur a payé 1 500 000 FCFA et l'assuré a gardé 200 000 de franchise. Le tiers est responsable à 100 %. Que peut réclamer l'assureur pour lui-même ?"
+    choix:
+      - "1 700 000 FCFA"
+      - "1 500 000 FCFA"
+      - "1 300 000 FCFA"
+      - "200 000 FCFA"
+    reponse: 1
+    explication: "D'après l'article 42, à faire valider, le recours va jusqu'à l'indemnité payée. La franchise reste la perte de l'assuré."
+  - id: v20
+    cible: Exp
+    enonce: "Toutes les lignes du journal sont signées par le système. Quel appel est le plus suspect ?"
+    choix:
+      - "`sudo()`"
+      - "`lock_for_update()`"
+      - "`with_user(SUPERUSER_ID)`"
+      - "`next_by_code()`"
+    reponse: 2
+    explication: "sudo() élève les droits et garde l'identité. with_user() change vraiment l'utilisateur."
+  - id: v20b
+    cible: Exp
+    enonce: "Une chaîne d'empreintes protège le journal. Quelle fraude laisse-t-elle passer si on ne la complète pas ?"
+    choix:
+      - "La modification d'une ancienne ligne"
+      - "L'échange de deux lignes"
+      - "Le changement d'un montant du mois dernier"
+      - "La suppression de la toute dernière ligne"
+    reponse: 3
+    explication: "Aucune ligne suivante ne la contredit. Il faut envoyer régulièrement la dernière empreinte hors du serveur."
+  - id: v21
+    cible: Exp
+    enonce: "Le compteur de la page d'accueil du portail annonce 4 812 contrats à un assuré qui en a deux. Que cherchez-vous ?"
+    choix:
+      - "Une erreur d'arrondi"
+      - "Un comptage fait en sudo, ou une règle absente"
+      - "Un doublon de contact"
+      - "Un problème de traduction"
+    reponse: 1
+    explication: "Le comptage doit se faire au nom de l'utilisateur. La règle limite alors le résultat à ses contrats."
+  - id: v21b
+    cible: Exp
+    enonce: "La provision d'un sinistre est retirée de la page du portail. Un assuré la lit quand même par un appel direct. Quel réglage manque ?"
+    choix:
+      - "Une nouvelle page"
+      - "Un mot de passe plus long"
+      - "Une action planifiée"
+      - "Un groupe interne sur le champ, dans le modèle"
+    reponse: 3
+    explication: "La page cache, le modèle protège. L'attribut groups= refuse le champ, même sur le dossier de l'assuré."
+  - id: v12
+    cible: Conf
+    enonce: "Une prime annuelle de 730 000 FCFA pour 365 jours est résiliée alors qu'il reste 100 jours. Quel est l'avoir, en jours et hors accessoires ?"
+    choix:
+      - "530 000 FCFA"
+      - "200 000 FCFA"
+      - "243 333 FCFA"
+      - "730 000 FCFA"
+    reponse: 1
+    explication: "730 000 ÷ 365 = 2 000 FCFA par jour, multipliés par les 100 jours restants."
+  - id: v12b
+    cible: Conf
+    enonce: "Quelle date sert à séparer la portion de prime courue de la portion à restituer ?"
+    choix:
+      - "La date de la lettre du client"
+      - "La date de l'avoir"
+      - "La date de paiement de la prime"
+      - "La date d'effet de la résiliation"
+    reponse: 3
+    explication: "La garantie cesse à la date d'effet. Avant elle, le risque est couvert et la prime est acquise."
+  - id: v13
+    cible: Conf
+    enonce: "Un client a deux polices. L'auto est à jour, l'habitation a 45 jours de retard. La procédure suspend après 30 jours. Que faites-vous ?"
+    choix:
+      - "Je suspends les deux polices"
+      - "Je ne suspends rien, le client paie en partie"
+      - "Je suspends l'auto, plus risquée"
+      - "Je suspends seulement l'habitation"
+    reponse: 3
+    explication: "Le retard se mesure police par police. Une prime payée donne droit à sa garantie."
+  - id: v13b
+    cible: Conf
+    enonce: "Situation au 30 novembre, échéance au 20 octobre. Quel est le retard ?"
+    choix:
+      - "30 jours"
+      - "41 jours"
+      - "51 jours"
+      - "60 jours"
+    reponse: 1
+    explication: "11 jours en octobre après le 20, plus 30 jours en novembre."
+  - id: v14
+    cible: Conf
+    enonce: "Quelle différence sépare un rachat total d'une avance ?"
+    choix:
+      - "L'avance est gratuite, le rachat est payant"
+      - "Le rachat met fin au contrat, l'avance le laisse vivre et se rembourse"
+      - "Le rachat est réservé aux bénéficiaires"
+      - "L'avance dépasse toujours la valeur de rachat"
+    reponse: 1
+    explication: "L'avance est un prêt limité par la valeur de rachat. Le rachat rend cette valeur et arrête la garantie."
+  - id: v14b
+    cible: Conf
+    enonce: "Une avance de 600 000 FCFA est accordée à 6 % par an, en intérêts simples, pour quatre mois. Quels sont les intérêts ?"
+    choix:
+      - "36 000 FCFA"
+      - "24 000 FCFA"
+      - "9 000 FCFA"
+      - "12 000 FCFA"
+    reponse: 3
+    explication: "600 000 × 6 % = 36 000 par an, multipliés par 4 ÷ 12."
+  - id: v15
+    cible: Conf
+    enonce: "Un virement de 900 000 FCFA d'un courtier règle les primes de quatre clients. Comment le traitez-vous ?"
+    choix:
+      - "Je crée quatre virements dans la banque"
+      - "Je l'affecte au client le plus ancien"
+      - "Je le garde en compte d'attente"
+      - "Je solde les quatre encaissements avec la seule ligne de banque, d'après le bordereau"
+    reponse: 3
+    explication: "Une ligne de relevé peut solder plusieurs pièces. Le bordereau dit lesquelles."
+  - id: v15b
+    cible: Conf
+    enonce: "Quels contrôles faire sur un bordereau de reversement avant de rapprocher la banque ?"
+    choix:
+      - "Numéros de police, montants facturés et total égal au virement"
+      - "Seulement la signature du courtier"
+      - "Le taux de commission de chaque ligne"
+      - "La couverture de chaque sinistre"
+    reponse: 0
+    explication: "Si les lignes ou le total ne correspondent pas, le bordereau retourne au courtier."
+  - id: v16
+    cible: Conf
+    enonce: "Une prime annuelle de 600 000 FCFA prend effet le 1er septembre 2026. Quelle part est non acquise au 31 décembre 2026, en mois ?"
+    choix:
+      - "200 000 FCFA"
+      - "600 000 FCFA"
+      - "400 000 FCFA"
+      - "150 000 FCFA"
+    reponse: 2
+    explication: "Quatre mois sont acquis, soit 200 000 FCFA. Il reste huit mois à couvrir."
+  - id: v16b
+    cible: Conf
+    enonce: "Quelle est la différence entre une prime non acquise à la clôture et une prime non courue après résiliation ?"
+    choix:
+      - "Dans le premier cas le contrat continue ; dans le second il s'arrête et l'argent peut être rendu"
+      - "Il n'y en a aucune, les deux se remboursent"
+      - "La première concerne la vie, la seconde l'automobile"
+      - "La première est une charge, la seconde une taxe"
+    reponse: 0
+    explication: "La part non acquise sera gagnée l'an prochain. La part non courue ne couvrira plus rien."
+  - id: v01
+    cible: Stg
+    enonce: "Sur une consultation de 30 000 FCFA, l'assurance prend en charge 70 %. Que représentent les 9 000 FCFA restants ?"
+    choix:
+      - "La prime"
+      - "Le ticket modérateur, à la charge du patient"
+      - "L'indemnité"
+      - "Le plafond"
+    reponse: 1
+    explication: "30 000 × 30 % = 9 000. Cette part reste au patient : c'est le ticket modérateur."
+  - id: v01b
+    cible: Stg
+    enonce: "Dans quel cas parle-t-on de bénéficiaire plutôt que d'assuré ?"
+    choix:
+      - "Pour la personne qui signe le contrat"
+      - "Pour l'agent qui a vendu la police"
+      - "Pour la personne qui paie la prime"
+      - "Pour la personne qui recevra l'argent, par exemple en assurance vie"
+    reponse: 3
+    explication: "Le bénéficiaire reçoit la somme prévue au contrat. Il peut être différent du souscripteur et de l'assuré."
+  - id: v01c
+    cible: Stg
+    enonce: "Quel objet, dans l'application d'assurance sur mesure des labs, porte la franchise et le plafond ?"
+    choix:
+      - "Le reçu de paiement"
+      - "La fiche du courtier"
+      - "La garantie, rattachée au produit"
+      - "La facture de prime"
+    reponse: 2
+    explication: "Les limites sont celles d'une garantie. On les lit en ouvrant le produit de la police."
+  - id: v02
+    cible: Stg
+    enonce: "Le vol a eu lieu le 8 du mois. Le client règle sa prime en retard le 10. Que pouvez-vous lui promettre au téléphone ?"
+    choix:
+      - "Que le vol sera remboursé"
+      - "Que la prime lui sera rendue"
+      - "Que la franchise sera supprimée"
+      - "Rien : j'enregistre les faits et je transmets à un responsable"
+    reponse: 3
+    explication: "Un paiement après le sinistre ne garantit pas la couverture du sinistre passé. Ce n'est pas au stagiaire de trancher."
+  - id: v02b
+    cible: Stg
+    enonce: "Un employeur, souscripteur du contrat santé, demande pour quels soins une salariée a été remboursée. Que faites-vous ?"
+    choix:
+      - "Je ne donne pas l'information et je préviens mon responsable"
+      - "Je lui lis la liste, puisqu'il paie la prime"
+      - "Je lui envoie les factures de la clinique"
+      - "Je lui donne seulement le diagnostic"
+    reponse: 0
+    explication: "Payer la prime ne donne pas accès aux soins des assurés. Les données de santé sont à protéger."
+  - id: v02c
+    cible: Stg
+    enonce: "La facture d'une prime de 150 000 FCFA affiche « Partiellement réglé » et un montant dû de 60 000 FCFA. Que notez-vous ?"
+    choix:
+      - "Prime payée"
+      - "Prime non soldée : 90 000 versés, 60 000 à verser"
+      - "Prime non soldée : 60 000 versés, 90 000 à verser"
+      - "Facture à annuler"
+    reponse: 1
+    explication: "Le montant dû est ce qui reste à payer : 150 000 − 60 000 = 90 000 déjà versés."
+  - id: v03
+    cible: Stg
+    enonce: "Quand renseigne-t-on « Dossier complet le » ?"
+    choix:
+      - "Le jour de la déclaration"
+      - "Le jour du sinistre"
+      - "Le jour où l'indemnité est versée"
+      - "Le jour où la dernière pièce demandée est arrivée"
+    reponse: 3
+    explication: "Des délais peuvent partir de cette date : elle doit correspondre à la réception de la dernière pièce."
+  - id: v03b
+    cible: Stg
+    enonce: "Un vol a eu lieu dans la nuit du 6 au 7 juin et l'assuré appelle le 8 juin. Pourquoi faut-il enregistrer la déclaration sans attendre ?"
+    choix:
+      - "Parce que la prime augmente chaque jour"
+      - "Parce que le délai de déclaration d'un vol est court : 48 heures d'après l'article 12 du code CIMA"
+      - "Parce que la police expire après un vol"
+      - "Parce que la facture de prime doit être annulée"
+    reponse: 1
+    explication: "Le vol a un délai plus court que les autres sinistres. La règle est à faire valider par un juriste, mais on n'attend pas."
+  - id: v03c
+    cible: Stg
+    enonce: "Une assurée déclare des soins pris en charge par son contrat santé. Quelle information ne demandez-vous pas ?"
+    choix:
+      - "La date des soins"
+      - "Le type de garantie : consultation, optique ou hospitalisation"
+      - "Le nom de sa maladie"
+      - "La facture de l'établissement"
+    reponse: 2
+    explication: "La nature des soins couverts et les justificatifs suffisent. Le diagnostic est une donnée de santé que le stagiaire n'a pas à recueillir."
+  - id: v06
+    cible: Jr
+    enonce: "Une police annuelle se paie 55 000 FCFA par trimestre. Quelle prime annuelle doit-on lire sur la police ?"
+    choix:
+      - "55 000 FCFA"
+      - "165 000 FCFA"
+      - "220 000 FCFA"
+      - "660 000 FCFA"
+    reponse: 2
+    explication: "55 000 × 4 = 220 000."
+  - id: v06b
+    cible: Jr
+    enonce: "Pourquoi les rappels de paiement automatiques d'Odoo ne remplacent-ils pas l'avis d'échéance ?"
+    choix:
+      - "Parce qu'ils partent un an avant"
+      - "Parce qu'ils partent au plus tôt 14 jours avant, et seulement pour certains abonnements"
+      - "Parce qu'ils annulent le contrat"
+      - "Parce qu'ils s'adressent au courtier"
+    reponse: 1
+    explication: "Ils visent les abonnements à paiement en ligne exigé, sans moyen de paiement enregistré. L'avis demande au moins 45 jours et une preuve."
+  - id: v06c
+    cible: Jr
+    enonce: "Dans la liste des abonnements, quel regroupement donne une vue des primes à facturer mois par mois ?"
+    choix:
+      - "Prochaine date de facturation"
+      - "Vendeur"
+      - "Client"
+      - "Première date de contrat"
+    reponse: 0
+    explication: "Il range chaque contrat selon le mois de sa prochaine prime. Il ne montre pas les primes suivantes."
+  - id: v08
+    cible: Jr
+    enonce: "Quelle est la durée maximale d'une reconduction tacite, d'après l'article 24 du code CIMA ?"
+    choix:
+      - "Trois mois"
+      - "Un an"
+      - "Deux ans"
+      - "La durée du premier contrat, sans limite"
+    reponse: 1
+    explication: "La police doit mentionner que la reconduction ne dépasse pas une année. Point à faire valider par un juriste."
+  - id: v08b
+    cible: Jr
+    enonce: "Une échéance tombe le 31 août. Avec un préavis de deux mois, quand la lettre doit-elle être partie au plus tard ?"
+    choix:
+      - "Le 31 juillet"
+      - "Le 15 août"
+      - "Le 31 août"
+      - "Le 30 juin"
+    reponse: 3
+    explication: "Deux mois avant le 31 août, c'est la fin du mois de juin."
+  - id: v08c
+    cible: Jr
+    enonce: "Un abonnement n'a pas de date de fin. Que se passe-t-il à la prochaine date de facturation si personne n'agit ?"
+    choix:
+      - "Odoo crée la facture de la période suivante"
+      - "Odoo ferme le contrat"
+      - "Odoo demande une nouvelle signature"
+      - "Odoo baisse le prix"
+    reponse: 0
+    explication: "Sans date de fin, le contrat continue seul. La tâche automatique facture la période suivante."
+  - id: v04
+    cible: Jr
+    enonce: "Une offre coûte 30 000 FCFA par mois ou 330 000 FCFA par an. Combien paie de plus, sur un an, le client mensuel ?"
+    choix:
+      - "0 FCFA"
+      - "30 000 FCFA"
+      - "60 000 FCFA"
+      - "300 000 FCFA"
+    reponse: 1
+    explication: "30 000 × 12 = 360 000, et 360 000 − 330 000 = 30 000."
+  - id: v04b
+    cible: Jr
+    enonce: "Quel champ relie le produit d'assurance sur mesure au prix facturé dans Odoo ?"
+    choix:
+      - "La branche"
+      - "Les conditions"
+      - "Le courtier"
+      - "L'article facturé"
+    reponse: 3
+    explication: "L'article porte les tarifs récurrents. Le produit d'assurance porte les garanties."
+  - id: v04c
+    cible: Jr
+    enonce: "« 20 000 FCFA à votre charge à chaque sinistre » : dans quel champ se range cette information ?"
+    choix:
+      - "La franchise"
+      - "Le taux pris en charge"
+      - "Le plafond"
+      - "Le délai de carence"
+    reponse: 0
+    explication: "Un montant fixe laissé à l'assuré est une franchise. Le taux est un pourcentage, le plafond un maximum versé."
+  - id: v05
+    cible: Jr
+    enonce: "À quoi sert une note de couverture ?"
+    choix:
+      - "À prouver qu'un sinistre est réglé"
+      - "À remplacer le reçu de paiement"
+      - "À engager l'assureur et l'assuré avant que la police soit délivrée"
+      - "À annuler une proposition"
+    reponse: 2
+    explication: "C'est un document provisoire, qui engage les parties en attendant la police."
+  - id: v05b
+    cible: Jr
+    enonce: "Pourquoi facturer la première prime avant la date d'effet ?"
+    choix:
+      - "Pour que la prime soit réglée quand le contrat doit commencer"
+      - "Pour éviter de créer la police"
+      - "Parce qu'Odoo refuse de facturer après cette date"
+      - "Pour ne pas envoyer de reçu"
+    reponse: 0
+    explication: "La protection dépend du paiement. Une facture tardive laisse une période sans garantie."
+  - id: v05c
+    cible: Jr
+    enonce: "Que contient le champ « Abonnement » de la police, dans l'application sur mesure des labs ?"
+    choix:
+      - "La liste des garanties"
+      - "Le courtier"
+      - "Le numéro de l'attestation"
+      - "Le devis ou l'abonnement qui facture la prime"
+    reponse: 3
+    explication: "Ce lien permet de passer du contrat à ses factures et de contrôler le paiement."
+  - id: v07
+    cible: Jr
+    enonce: "Le matin, la caisse contient 20 000 FCFA. Dans la journée : 85 000 en espèces, 130 000 par chèque, 40 000 par mobile money. Combien doit contenir la caisse le soir ?"
+    choix:
+      - "85 000 FCFA"
+      - "275 000 FCFA"
+      - "235 000 FCFA"
+      - "105 000 FCFA"
+    reponse: 3
+    explication: "Seules les espèces entrent dans la caisse : 20 000 + 85 000 = 105 000."
+  - id: v07b
+    cible: Jr
+    enonce: "Un paiement est confirmé, mais la comptabilité ne voit aucune écriture. Quelle est la cause la plus probable ?"
+    choix:
+      - "Le reçu n'a pas été imprimé"
+      - "Le mode de paiement n'a pas de compte en suspens"
+      - "La police est encore une proposition"
+      - "Le client n'a pas signé"
+    reponse: 1
+    explication: "Sans ce compte, Odoo garde le paiement mais ne crée pas de pièce comptable."
+  - id: v07c
+    cible: Jr
+    enonce: "D'où s'imprime le reçu de paiement standard d'Odoo ?"
+    choix:
+      - "De la police"
+      - "Du produit d'assurance"
+      - "Du paiement"
+      - "De la fiche du courtier"
+    reponse: 2
+    explication: "Le reçu est un document du paiement. Il cite la facture réglée et le montant encore dû."

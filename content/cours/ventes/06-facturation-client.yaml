@@ -1,6 +1,7 @@
 id: ventes-06
 module: ventes
 niveau: debutant
+cible: Jr
 ordre: 6
 titre: La facturation client, des acomptes au paiement
 duree_minutes: 25
@@ -22,7 +23,7 @@ contenu: |
   - si le produit est facturé sur les **quantités commandées**, c'est la quantité commandée moins la
     quantité déjà facturée ;
   - s'il est facturé sur les **quantités livrées**, c'est la quantité livrée moins la quantité déjà
-    facturée (leçon 2).
+    facturée (leçon « Produits, variantes et unités »).
 
   La somme de ces lignes donne le **statut de la facture** de la commande : **Rien à facturer** (rien de
   facturable, ou commande non confirmée), **À facturer** (une quantité est à facturer), **Entièrement
@@ -100,7 +101,7 @@ contenu: |
   - **Quantité livrée en trop** sur un produit facturé à la commande : statut *Opportunité de vente
     incitative*, sans facture automatique.
   - **Erreur sur une facture confirmée** : **Remettre en brouillon** si le comptable l'autorise, sinon un
-    **Avoir** (leçon 7).
+    **Avoir** (leçon « Annulations, retours et avoirs »).
 
   ## Bonne pratique : un acompte déduit, jamais bricolé
   Passez toujours par l'assistant pour l'acompte, et laissez Odoo le déduire de la facture suivante. La

@@ -1,6 +1,7 @@
 id: pos-deb-1
 module: pos
 niveau: debutant
+cible: Conf
 titre: Mettre en service la caisse d'une boutique, de l'ouverture à la clôture
 xp: 400
 profil: pos

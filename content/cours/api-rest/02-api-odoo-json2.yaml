@@ -1,6 +1,7 @@
 id: api-rest-02
 module: api-rest
 niveau: debutant
+cible: Conf
 ordre: 2
 titre: "Les API d'Odoo : XML-RPC, JSON-RPC et JSON-2"
 duree_minutes: 16

@@ -1,0 +1,180 @@
+id: assurance-14
+module: assurance
+niveau: intermediaire
+cible: Conf
+ordre: 14
+titre: "Assurance vie : rachat, avance et relevé annuel"
+duree_minutes: 30
+xp: 45
+lab: assurance-int-2
+contenu: |
+  ## Le besoin : trois demandes, trois réponses différentes
+  À la Prévoyance du Golfe Bleu, trois clients se présentent le même matin. Le premier veut « casser » son
+  contrat d'épargne. Le deuxième a besoin d'argent pour six mois, mais tient à son contrat. La troisième
+  demande : « Où en est mon épargne ? Je n'ai rien reçu cette année. »
+
+  L'agent leur tend le même formulaire. C'est une erreur : le premier demande un **rachat**, le deuxième une
+  **avance**, la troisième un **avis de situation**. Un rachat fait à la place d'une avance peut priver une
+  famille de sa protection.
+
+  Votre rôle est de poser les bons mots, puis de dire ce qu'Odoo peut porter et ce qui reste chez l'actuaire.
+  ## Le vocabulaire en cinq mots
+  - **Provision mathématique** : la somme que l'assureur met de côté pour tenir son engagement envers ce
+    client. Elle est calculée par un actuaire.
+  - **Valeur de rachat** : ce que le client toucherait s'il arrêtait aujourd'hui.
+  - **Valeur de réduction** : la garantie, plus petite, qui resterait s'il cessait de payer sans rien retirer.
+  - **Rachat** : le client reprend son argent, et le contrat s'arrête pour la part rachetée.
+  - **Avance** : l'assureur prête une somme, dans la limite de la valeur de rachat. Le contrat continue, et
+    l'avance se rembourse avec des intérêts.
+  La phrase à retenir : le rachat **ferme**, l'avance **emprunte**, la réduction **diminue**.
+  ## Ce que dit le code CIMA
+  Voici les règles lues dans une transcription non officielle du code. Elles sont à faire valider par un
+  juriste avant tout paramétrage.
+  - D'après l'article 74, l'assureur ne peut refuser le rachat ou la réduction lorsque 15 % des primes prévues
+    ont été versés. Le droit est acquis, en tout cas, dès deux primes annuelles payées.
+  - Pour verser la valeur de rachat après la demande, l'ancienne version de l'article donnait deux mois. Le
+    règlement n° 0004 de 2021, signé en février 2022, donne **un mois**. L'article a encore été modifié en
+    2025 : faites confirmer le délai en vigueur.
+  - D'après l'article 76, la valeur de rachat est égale à la provision mathématique, moins une indemnité
+    éventuelle d'au plus 5 %. Cette indemnité est nulle dix ans après la date d'effet.
+  - D'après l'article 77, certaines assurances n'ont pas de rachat, dont la **temporaire décès**.
+  Vérifiez donc toujours le type de contrat avant de parler de rachat. Beaucoup de clients croient avoir une
+  épargne alors qu'ils ont une garantie décès seule.
+  ## Exemple chiffré : un rachat total
+  Un contrat a sept ans. L'actuaire donne une provision mathématique de 2 400 000 FCFA. Le règlement du
+  produit prévoit une indemnité de rachat de 3 %.
+  - Indemnité : 2 400 000 × 3 % = 72 000 FCFA.
+  - Valeur de rachat : 2 400 000 - 72 000 = **2 328 000 FCFA**.
+  - Contrôle : 3 % est inférieur au plafond de 5 %, et le contrat a moins de dix ans. L'indemnité est donc
+    possible.
+  Le client a versé 2 520 000 FCFA de primes. Il recevra moins que ses versements, et il doit l'apprendre
+  **avant** de signer. La différence vient des frais, de la garantie décès dont il a profité et de
+  l'indemnité.
+  ## L'avance : un prêt adossé au contrat
+  D'après les articles 74 et 74-1, l'avance se fait par un contrat écrit. On y trouve notamment la valeur de
+  rachat, les capitaux garantis, la durée, le taux annuel et le taux effectif global. L'assureur remet un
+  tableau d'amortissement et une notice. La durée est **inférieure à douze mois**, et le taux effectif global
+  ne peut pas dépasser 7 %.
+
+  Notre deuxième client a une valeur de rachat de 2 328 000 FCFA. Il demande 1 000 000 pour six mois. Le
+  produit prévoit 6 % par an, remboursement en une fois.
+  - Limite : 1 000 000 est inférieur à 2 328 000. C'est possible.
+  - Intérêts simples : 1 000 000 × 6 % × 6 ÷ 12 = 30 000 FCFA.
+  - À rembourser dans six mois : 1 030 000 FCFA.
+  S'il ne rembourse pas, le contrat d'avance dit ce qui se passe. D'après l'article 76, un rachat fait pour
+  compenser le reste dû d'une avance ne supporte pas d'indemnité.
+  ## L'avis de situation annuel, et le rôle d'Odoo
+  D'après l'article 75, tant que le contrat donne lieu à paiement de prime, l'assureur communique au client un
+  avis de situation, au plus tard le **30 juin**, avec des montants arrêtés au 31 décembre précédent. On y lit
+  notamment la valeur de rachat, la valeur de réduction, les capitaux garantis, la prime, les taux et une
+  explication claire du rachat. La troisième cliente avait donc raison : c'est un envoi de masse, avec un
+  calendrier et une preuve.
+
+  Odoo n'a pas d'application d'assurance vie : ni provision mathématique, ni table de mortalité, ni valeur de
+  rachat. La bonne frontière :
+  - **l'actuaire** ou son outil calcule les valeurs, une fois par an et à chaque demande ;
+  - **Odoo** les reçoit, les date, les affiche, produit l'avis et suit les paiements.
+  Proposez un objet « Situation annuelle », lié à la police : date d'arrêté, valeurs, capitaux garantis,
+  source du calcul. Une ligne par an, sans jamais écraser la précédente : elle prouve ce que le client a reçu.
+  ## Pas à pas : traiter une demande de rachat
+  1. Vérifiez l'identité du demandeur. Seul le **souscripteur** demande ; ni l'agent, ni un proche, ni
+     l'assuré s'il est une autre personne.
+  2. Ouvrez la police : branche Vie, état **En vigueur**, date d'effet, bénéficiaires.
+  3. Cherchez une avance non remboursée. Elle viendra en déduction.
+  4. Demandez la valeur de rachat à l'actuaire, à une date précise.
+  5. Remettez le calcul écrit au client, avec la proposition d'avance ou de réduction. Laissez-lui le temps de
+     lire.
+  6. À la demande signée, notez la date : le délai de versement commence.
+  7. Transmettez à la comptabilité, qui enregistre la dette puis le paiement.
+  8. Passez la police à **Résiliée** avec le motif « Rachat total », et résiliez l'abonnement de prime.
+  Le client reçoit son argent sur un compte ou un numéro **à son nom**. Un rachat versé à un tiers est l'une
+  des fraudes les plus simples à commettre.
+  ## Cas particuliers
+  - **Bénéficiaire ayant accepté** : d'après l'article 69, son acceptation rend la désignation irrévocable. Un
+    rachat peut alors poser une question juridique : transmettez.
+  - **Prime vie impayée** : l'assureur ne peut pas exiger la prime. Après la lettre et le délai prévus par
+    l'article 73, le contrat est réduit ou résilié.
+  - **Client qui change d'avis** : d'après l'article 65, une personne physique peut renoncer dans les trente
+    jours du premier versement. Ce n'est pas un rachat, et le calcul est différent.
+  - **Décès pendant une avance** : le reste dû et le capital se règlent selon le contrat d'avance. Voyez «
+    Décès d'un assuré : pièces, bénéficiaires, versement, clôture ».
+  ## À vous de jouer
+  Une cliente a un contrat de quinze ans, à 240 000 FCFA par an. Elle a payé deux primes annuelles, soit 480
+  000 FCFA. L'actuaire donne une provision de 380 000 FCFA, et le produit prévoit 5 % d'indemnité. Elle veut
+  200 000 FCFA pour quatre mois, à cause d'une rentrée scolaire difficile. A-t-elle droit au rachat ? Que lui
+  conseillez-vous ?
+
+  La correction :
+  - Primes prévues : 15 × 240 000 = 3 600 000 ; 15 % font 540 000. Ce seuil n'est pas atteint. Mais deux
+    primes annuelles sont payées : d'après l'article 74, le droit est acquis.
+  - Valeur de rachat : 380 000 - 19 000 = 361 000 FCFA. Elle perdrait 119 000 sur ses versements, et sa
+    protection.
+  - Une avance de 200 000 reste sous 361 000 et dure moins de douze mois. À 6 %, les intérêts seraient de 200
+    000 × 6 % × 4 ÷ 12 = 4 000 FCFA.
+  On lui présente les deux options, chiffres à l'appui. Elle décide. Votre outil doit rendre la comparaison
+  visible, pas choisir à sa place.
+  ## Bonne pratique : toujours chiffrer deux options
+  Devant une demande de rachat, remettez une page avec deux colonnes d'informations : ce que donne le rachat,
+  ce que coûte l'avance. La raison : une difficulté passagère ne mérite pas toujours la fin d'une protection.
+  Gardez cette page signée dans la discussion de la police.
+  ## Erreur à éviter : recalculer la valeur de rachat dans Odoo
+  Un développeur ajoute une formule « primes versées moins 5 % ». Symptôme : la cliente lit 456 000 FCFA à
+  l'écran et reçoit 361 000. Elle se sent trompée. L'indemnité s'applique à la provision mathématique, pas aux
+  primes. Correctif : remplacez la formule par la valeur transmise par l'actuaire, avec sa date.
+  ## Au client : comment lui expliquer
+  « Racheter, c'est arrêter votre contrat et reprendre sa valeur du jour. Prendre une avance, c'est emprunter
+  sur cette valeur et garder votre protection. Voici les deux montants. Vous pouvez réfléchir avant de signer.
+  »
+  ## À retenir
+  - Le rachat ferme, l'avance emprunte, la réduction diminue.
+  - La valeur de rachat part de la provision mathématique, jamais des primes versées.
+  - Délais et plafonds : articles 74 à 77, à faire valider par un juriste.
+  - L'avis de situation part chaque année, avec des valeurs au 31 décembre.
+  - L'actuaire calcule ; Odoo date, conserve, informe et paie.
+  - Avant un rachat, on montre toujours l'avance.
+questions:
+  - id: q1
+    enonce: "Un client a besoin de 300 000 FCFA pour cinq mois et veut garder la protection de sa famille. Quelle opération lui présentez-vous d'abord ?"
+    choix:
+      - "Le rachat total"
+      - "La renonciation"
+      - "L'avance sur police"
+      - "La résiliation pour impayé"
+    reponse: 2
+    explication: "L'avance est un prêt dans la limite de la valeur de rachat. Le contrat et ses garanties continuent."
+  - id: q2
+    enonce: "La provision mathématique est de 2 000 000 FCFA et l'indemnité de rachat de 4 %. Quelle est la valeur de rachat ?"
+    choix:
+      - "1 920 000 FCFA"
+      - "2 000 000 FCFA"
+      - "1 900 000 FCFA"
+      - "2 080 000 FCFA"
+    reponse: 0
+    explication: "L'indemnité vaut 80 000 FCFA et se retire de la provision mathématique."
+  - id: q3
+    enonce: "Un client demande le rachat de sa temporaire décès, payée depuis six ans. Que répondez-vous ?"
+    choix:
+      - "Il touchera 95 % de ses primes"
+      - "Il doit attendre dix ans"
+      - "Il recevra le capital garanti"
+      - "Ce contrat n'a pas de valeur de rachat ; je vérifie la police avec lui"
+    reponse: 3
+    explication: "D'après l'article 77, une assurance temporaire en cas de décès ne comporte pas de rachat. À faire valider."
+  - id: q4
+    enonce: "Où faut-il calculer la provision mathématique d'un contrat vie ?"
+    choix:
+      - "Dans une formule sur la fiche de la police"
+      - "Chez l'actuaire ou dans son outil, puis on l'importe avec sa date"
+      - "Dans l'abonnement Odoo"
+      - "Dans le compte client"
+    reponse: 1
+    explication: "Odoo n'a aucun moteur actuariel. Il conserve et présente une valeur dont la source est connue."
+  - id: q5
+    enonce: "Nous sommes en mars. Une cliente qui paie encore ses primes demande son avis de situation annuel. Que faut-il prévoir ?"
+    choix:
+      - "Rien : l'avis est réservé aux contrats terminés"
+      - "Un avis avec les valeurs du jour de l'appel"
+      - "Un envoi avant le 30 juin, avec des valeurs arrêtées au 31 décembre précédent"
+      - "Un relevé des paiements de prime suffit"
+    reponse: 2
+    explication: "C'est le calendrier de l'article 75, à faire valider. L'avis donne les valeurs du contrat, pas seulement les paiements."

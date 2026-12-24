@@ -1,0 +1,178 @@
+id: fabrication-07
+module: fabrication
+niveau: debutant
+cible: Jr
+ordre: 7
+titre: "Postes de travail, gammes, capacités et temps de réglage"
+duree_minutes: 25
+xp: 40
+lab: fabrication-deb-3
+contenu: |
+  ## Le besoin : « combien de temps pour vingt tables ? »
+  Le gérant de Meubles de la Baie reçoit une demande urgente : vingt tables pour vendredi. Le chef d'atelier
+  répond « deux jours, peut-être trois ». Le devis part sans certitude, et le coût de la main-d'œuvre n'y
+  figure pas.
+
+  Pour répondre avec un chiffre, Odoo a besoin de savoir **où** l'on travaille, **dans quel ordre** et **en
+  combien de minutes**. C'est le rôle des postes de travail et de la gamme.
+
+  ## Le mécanisme : poste, opération, ordre de travail
+  - Le **poste de travail** est un lieu ou une machine : la scie, le banc de montage. Il porte des heures
+    d'ouverture, un coût horaire et une capacité.
+  - L'**opération** est une étape écrite dans la nomenclature : « Découper, 8 minutes, à la scie ». La suite
+    des opérations forme la **gamme**.
+  - L'**ordre de travail** est la copie de l'opération dans un ordre de fabrication réel, avec sa durée prévue
+    et sa durée réelle.
+
+  Retenez cette phrase : la gamme dit comment on fait en général, l'ordre de travail dit ce qui se passe
+  aujourd'hui.
+
+  ## Mettre en place les postes
+  1. *Fabrication › Configuration › Paramètres* : activez **Ordres de travail**, puis enregistrez.
+  2. *Fabrication › Configuration › Postes de travail › Nouveau* : nommez le poste, par exemple *Scie à
+     panneaux*.
+  3. Choisissez ses **heures de travail** : c'est le calendrier d'ouverture. Par défaut, Odoo propose 40
+     heures par semaine.
+  4. Onglet **Informations générales** : renseignez le **temps de configuration** (le réglage avant de
+     commencer), le **temps de nettoyage** et l'**efficacité temporelle**.
+  5. Saisissez le **coût horaire** du poste.
+  6. Onglet **Capacités par produit** : indiquez combien de pièces passent en même temps.
+
+  Attention à l'onglet des capacités : chaque ligne a ses propres temps de configuration et de nettoyage.
+  Quand une ligne s'applique, ce sont ces temps-là qui comptent, pas ceux du poste.
+
+  ## Écrire la gamme
+  1. Ouvrez la nomenclature, onglet **Opérations**, puis ajoutez une ligne.
+  2. Donnez un nom d'action : *Découper les panneaux*.
+  3. Choisissez le poste de travail.
+  4. **Calcul de la durée** : *Fixe* pour saisir vous-même les minutes, *Calculé* pour laisser Odoo utiliser
+     la moyenne des derniers ordres terminés.
+  5. Saisissez la **durée par défaut**, puis rangez les opérations dans l'ordre réel.
+
+  Au démarrage, choisissez *Fixe*. Il n'y a encore aucun historique à moyenner. Dans la liste des composants,
+  la colonne **Consommé dans l'opération** permet de dire à quelle étape chaque pièce est utilisée.
+
+  ## Le calcul de la durée, sans mystère
+  La durée prévue suit toujours la même formule :
+
+  **réglage + nettoyage + nombre de cycles × durée du cycle ÷ efficacité**
+
+  Un **cycle** est un passage sur le poste. Le nombre de cycles est la quantité divisée par la capacité,
+  arrondie **au supérieur** : on ne fait pas un demi-passage.
+
+  Si vous n'indiquez aucune capacité, Odoo prend la **quantité de la nomenclature**. Une nomenclature écrite
+  pour 10 tables compte donc un cycle pour 10 tables, et la durée saisie doit être celle de ces 10 tables.
+
+  ## Exemple chiffré : la scie
+  La scie demande 30 minutes de réglage et 10 minutes de nettoyage. Elle traite 5 tables par passage, en 8
+  minutes. Son efficacité est de 80 %.
+
+  Pour 20 tables :
+  - cycles : 20 ÷ 5 = 4 ;
+  - travail : 4 × 8 ÷ 0,8 = 40 minutes ;
+  - total : 30 + 10 + 40 = **80 minutes**.
+
+  Pour 22 tables, il faut 5 cycles : 50 minutes de travail, soit 90 minutes au total. Deux tables de plus
+  coûtent dix minutes.
+
+  ## Le coût dépend de la taille de la série
+  Le poste coûte 6 000 FCFA l'heure, soit 100 FCFA la minute.
+  - 20 tables : 80 minutes, 8 000 FCFA, donc **400 FCFA** par table.
+  - 5 tables : 40 minutes fixes plus un cycle de 10 minutes, soit 50 minutes, 5 000 FCFA, donc **1 000 FCFA**
+    par table.
+
+  Le réglage se partage entre toutes les pièces. C'est pourquoi une petite série coûte cher.
+
+  Conséquence pratique : le bouton **Calculer le prix depuis la nomenclature** raisonne sur la quantité de la
+  nomenclature. Écrite pour 1 table, elle fait porter tout le réglage à cette table. Écrivez la nomenclature
+  pour la **série habituelle** de l'atelier si vous voulez un coût réaliste.
+
+  ## Au quotidien : planifier et suivre
+  Sur un ordre confirmé, le bouton **Programmer** place chaque étape dans le calendrier de son poste, l'une
+  après l'autre. Si le poste est déjà pris, l'étape se met à la suite.
+
+  Deux scies peuvent se remplacer ? Déclarez la seconde dans **Postes de travail alternatifs**. À la
+  planification, Odoo choisit celle qui finit le plus tôt, avec ses propres réglages.
+
+  Pendant la production, l'équipe relève la **durée réelle**. L'écart entre prévu et réel vous dira, après
+  quelques semaines, si vos minutes sont justes. Une étape prévue à 80 minutes et toujours terminée en 110
+  cache souvent un réglage plus long que prévu ou une matière livrée en retard au poste.
+
+  ## À vous de jouer
+  Un four de séchage accepte 12 pièces à la fois. Il demande 20 minutes de chauffe, aucun nettoyage, et 45
+  minutes par fournée. Son efficacité est de 100 %. Quelle est la durée prévue pour 30 pièces ? Et pour 36 ?
+
+  La correction : 30 ÷ 12 donne 2,5, arrondi à 3 fournées. 3 × 45 = 135, plus 20, soit **155 minutes**. Pour
+  36 pièces, il faut aussi 3 fournées : 155 minutes également. Le commercial a donc intérêt à proposer 36
+  pièces.
+
+  ## Bonne pratique : chronométrer trois fois avant de saisir
+  Prenez trois séries normales, notez les minutes, séparez le réglage du travail. La raison : le chef
+  d'atelier donne souvent un temps « tout compris », et le réglage compterait alors à chaque pièce. Une durée
+  approximative mais mesurée vaut mieux qu'une durée devinée.
+
+  ## Erreur à éviter : mélanger durée par pièce et durée par série
+  Vous avez une nomenclature pour 10 tables et vous saisissez 8 minutes, en pensant « par table ». Symptôme :
+  l'ordre de 20 tables prévoit 16 minutes de travail au lieu de 160. Correctif : saisissez 80 minutes, ou
+  déclarez une capacité de 1 sur le poste.
+
+  Autre confusion fréquente : une étape au statut *Bloqué* attend la précédente. Un **poste** bloqué, lui, est
+  à l'arrêt.
+
+  ## Au client : comment lui expliquer
+  « Nous décrivons vos postes et le temps de chaque étape. Le réglage d'une machine se paie une fois par série
+  : plus la série est grande, moins il pèse sur chaque meuble. Avec ces chiffres, vous saurez répondre à un
+  client pressé, et vous verrez quelles petites commandes vous coûtent de l'argent. »
+
+  ## À retenir
+  - Poste : où. Opération : comment. Ordre de travail : aujourd'hui.
+  - Durée = réglage + nettoyage + cycles × durée ÷ efficacité.
+  - Les cycles s'arrondissent toujours au supérieur.
+  - Sans capacité déclarée, un cycle vaut la quantité de la nomenclature.
+  - Le coût unitaire baisse quand la série grandit.
+questions:
+  - id: q1
+    enonce: "Un poste a 30 minutes de réglage, aucun nettoyage, une capacité de 5, 10 minutes par cycle et 100 % d'efficacité. Durée prévue pour 12 pièces ?"
+    choix:
+      - "50 minutes"
+      - "54 minutes"
+      - "60 minutes"
+      - "150 minutes"
+    reponse: 2
+    explication: "12 ÷ 5 s'arrondit à 3 cycles, soit 30 minutes, plus 30 minutes de réglage."
+  - id: q2
+    enonce: "La nomenclature est écrite pour 10 tables et aucune capacité n'est déclarée. Que représente la durée saisie sur une opération ?"
+    choix:
+      - "Le temps pour 10 tables"
+      - "Le temps pour une table"
+      - "Le temps de réglage"
+      - "Le temps d'une journée"
+    reponse: 0
+    explication: "Sans capacité, un cycle correspond à la quantité de la nomenclature."
+  - id: q3
+    enonce: "Pourquoi une série de 5 tables coûte-t-elle plus cher par table qu'une série de 20 ?"
+    choix:
+      - "Les composants sont plus chers"
+      - "L'efficacité du poste baisse"
+      - "Odoo applique une majoration"
+      - "Le temps de réglage se partage entre moins de pièces"
+    reponse: 3
+    explication: "Le réglage et le nettoyage sont fixes : ils pèsent davantage sur une petite série."
+  - id: q4
+    enonce: "Vous démarrez chez un client qui n'a jamais mesuré ses temps. Quel calcul de durée choisissez-vous ?"
+    choix:
+      - "Calculé, Odoo devinera"
+      - "Fixe, avec des minutes chronométrées"
+      - "Aucun, en laissant zéro"
+      - "Celui du fournisseur"
+    reponse: 1
+    explication: "Le mode Calculé s'appuie sur les ordres déjà terminés ; au départ, il n'y en a pas."
+  - id: q5
+    enonce: "Deux scies peuvent faire le même travail. Quel réglage permet à Odoo de choisir la première libre ?"
+    choix:
+      - "Deux nomenclatures"
+      - "Une capacité de 2"
+      - "Le champ Postes de travail alternatifs"
+      - "Un coût horaire nul sur la seconde"
+    reponse: 2
+    explication: "À la planification, Odoo compare les postes alternatifs et retient celui qui finit le plus tôt."

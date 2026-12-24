@@ -1,0 +1,177 @@
+id: contacts-09
+module: contacts
+niveau: intermediaire
+cible: Conf
+ordre: 9
+titre: "Droits sur les contacts, adresses privées, multi-société"
+duree_minutes: 30
+xp: 45
+lab: contacts-deb-1
+contenu: |
+  ## Le besoin : tout le monde lit, tout le monde ne modifie pas
+  Le groupe Sanankoro réunit deux sociétés à Abidjan : Sanankoro Négoce, qui vend des matériaux, et Sanankoro
+  Services, qui fait de la maintenance. Elles partagent une base Odoo de 1 800 contacts.
+
+  La direction pose trois questions. Qui peut créer ou modifier une fiche ? Les vendeurs de l'une voient-ils
+  les clients de l'autre ? L'adresse personnelle d'une salariée est-elle lisible par ses collègues ?
+
+  Les réponses ne se devinent pas. Elles se vérifient avec de vrais comptes, comme nous l'avons fait pour
+  écrire ce chapitre.
+
+  ## Le mécanisme : deux serrures différentes
+  Odoo combine deux contrôles :
+  - le **groupe** dit ce que l'on peut faire : lire, créer, modifier, supprimer ;
+  - la **règle d'enregistrement** dit sur quelles fiches : toutes, ou celles de ma société.
+  Il faut passer les **deux** serrures. Un droit de modification ne sert à rien sur une fiche que la règle
+  vous cache.
+
+  Sur les contacts, la règle principale est celle de la société. Aucune règle standard ne réserve un contact à
+  son vendeur : c'est une différence importante avec les opportunités.
+
+  ## Qui peut faire quoi
+  Voici ce que donnent des comptes de test, chacun avec un seul rôle :
+  - **Utilisateur interne sans rôle** : lit tous les contacts permis par la société. Il ne crée rien et ne
+    modifie rien.
+  - **Ventes / Utilisateur** : lit, crée, modifie et **archive**. Il ne supprime pas.
+  - **Ventes / Administrateur** : la même chose. Il ne supprime pas non plus.
+  - **Contact / Création** : lit, crée, modifie, archive et **supprime**.
+  Deux conséquences. Un simple lecteur voit tous les numéros de téléphone des clients. Et le droit **Contact /
+  Création**, souvent donné « pour dépanner », est en réalité le plus fort, puisqu'il permet de supprimer.
+
+  Pour les comptes bancaires des partenaires : tout utilisateur interne peut les **lire** ; les créer demande
+  **Contact / Création**, même à un comptable.
+
+  ## Régler les droits
+  1. Ouvrez *Paramètres › Utilisateurs & Sociétés › Utilisateurs*, avec un compte d'administrateur.
+  2. Ouvrez l'utilisateur, puis l'onglet des droits d'accès.
+  3. Repérez la ligne **Contact** et choisissez **Création**, ou laissez vide.
+  4. Repérez **Exporter**. Sans ce droit, l'utilisateur ne peut pas sortir le fichier clients.
+  5. Enregistrez, puis testez avec **un compte qui a ce rôle**, jamais avec le vôtre.
+  Une administratrice voit tout : son écran ne prouve rien pour les autres.
+
+  ## Le champ Société d'un contact
+  Dans une base à plusieurs sociétés, la fiche porte un champ **Société**, dans l'onglet **Ventes & Achats**.
+  Vide, il affiche « Visible pour tous ».
+  - **Vide** : la fiche est partagée par toutes les sociétés.
+  - **Rempli** : seuls les utilisateurs qui travaillent dans cette société la voient.
+  Exemple : sur 1 800 contacts, 1 500 sont partagés, 200 réservés à Négoce et 100 à Services. Un vendeur de
+  Négoce voit 1 500 + 200 = 1 700 fiches. Un technicien de Services en voit 1 500 + 100 = 1 600. Une
+  assistante qui affiche les deux sociétés voit 1 800 fiches.
+
+  Le champ se règle sur la **société mère** : quand on le change, ses contacts et ses adresses suivent.
+
+  Exception voulue : les fiches des **collègues** restent visibles d'une société à l'autre, pour que l'on
+  puisse écrire à chacun.
+
+  ## Partager ou séparer : l'arbitrage
+  Cette décision se prend avant la reprise des données, car la changer ensuite oblige à relire des centaines
+  de fiches.
+
+  Le partage évite les doublons et donne une vue de groupe. La séparation protège un portefeuille. Posez trois
+  questions :
+  1. Ces deux sociétés ont-elles des clients communs ?
+  2. Un vendeur peut-il voir le nom des clients de l'autre société sans problème ?
+  3. Qui corrigera une fiche partagée ?
+  Sauf raison forte, **partagez**. Les conditions de paiement, les listes de prix et les positions fiscales se
+  règlent de toute façon société par société, sur la même fiche. Une fiche partagée n'oblige donc pas à avoir
+  les mêmes accords.
+
+  ## Les adresses privées
+  Dans Odoo 19, un contact peut avoir une adresse de facture, de livraison ou un autre type. Il n'existe
+  **plus** de type « adresse privée ».
+
+  L'adresse personnelle, le téléphone privé et l'e-mail privé d'un salarié se trouvent dans sa **fiche
+  employé**, réservés aux responsables des ressources humaines.
+
+  Le risque vient des vieilles habitudes : une assistante écrit l'adresse du domicile dans les **notes** de la
+  fiche contact. Tout utilisateur interne peut alors la lire. Recherchez ces cas et déplacez l'information.
+
+  ## Les cas particuliers
+  - **Fusion entre sociétés** : dans notre essai, une fiche partagée fusionnée avec une fiche réservée est
+    devenue **réservée**. L'autre société a perdu le client de vue. Contrôlez le champ Société après la
+    fusion.
+  - **Réserver une fiche déjà utilisée** : Odoo l'a accepté dans notre essai, même avec une facture brouillon
+    dans l'autre société. Vérifiez vous-même les documents avant de changer.
+  - **Documents croisés** : un devis de Négoce pour un client réservé à Services est refusé, avec un message
+    sur les incohérences entre sociétés.
+  - **Contact d'un utilisateur actif** : impossible à archiver tant que l'utilisateur est actif.
+
+  ## À vous de jouer
+  Sanankoro Services veut que ses techniciens consultent les clients, sans rien modifier. Elle veut aussi que
+  100 contrats sensibles restent invisibles pour Négoce. Que proposez-vous ?
+
+  La correction : aucun rôle Ventes et rien sur la ligne **Contact** pour les techniciens ; l'utilisateur
+  interne lit déjà. Pour les 100 clients sensibles, remplissez le champ **Société** avec Sanankoro Services,
+  sur la société mère. Testez ensuite avec un compte technicien et un compte vendeur de Négoce. Le second doit
+  voir 1 700 fiches, pas 1 800.
+
+  ## Bonne pratique : une matrice et un compte de test par rôle
+  Écrivez une page : les rôles en lignes, les actions en colonnes. Faites-la valider par la direction avant de
+  toucher aux comptes, car un droit accordé oralement ne se retrouve jamais. Créez un compte de test par rôle.
+  Après chaque changement, rejouez la page : créer, modifier, archiver, exporter. Vingt minutes, et une preuve
+  à montrer au client.
+
+  ## Erreur à éviter : donner Contact / Création à tout le monde
+  Symptôme : des fiches disparaissent, sans archive, et personne ne sait pourquoi. Le rôle permettait la
+  suppression. Les vendeurs n'en ont pas besoin : leur rôle Ventes suffit pour créer et modifier. Réservez
+  **Contact / Création** à une ou deux personnes.
+
+  ## Au client : comment lui expliquer
+  « Tout collaborateur interne peut lire vos contacts. Vos vendeurs peuvent les créer et les corriger, sans
+  les effacer. Si une société du groupe a des clients confidentiels, nous les lui réservons. Enfin, les
+  adresses personnelles vont dans la fiche employé, pas dans les contacts : c'est le seul endroit réservé aux
+  ressources humaines. »
+
+  ## À retenir
+  - Le groupe dit quoi faire, la règle dit sur quelles fiches.
+  - Tout utilisateur interne lit les contacts de sa société et les contacts partagés.
+  - Contact / Création est le rôle qui permet de supprimer.
+  - Champ Société vide : fiche partagée.
+  - Les données personnelles des salariés vont dans la fiche employé.
+  - On teste toujours avec un compte du rôle concerné.
+questions:
+  - id: q1
+    enonce: "Un vendeur « Ventes / Utilisateur » veut supprimer un contact créé par erreur. Que se passe-t-il ?"
+    choix:
+      - "La suppression réussit"
+      - "Le contact passe à un autre vendeur"
+      - "Odoo refuse ; il peut en revanche l'archiver"
+      - "Odoo demande le mot de passe de l'administrateur"
+    reponse: 2
+    explication: "Le rôle Ventes permet de lire, créer et modifier, donc d'archiver. La suppression demande Contact / Création."
+  - id: q2
+    enonce: "Une base contient 1 500 contacts partagés, 200 réservés à la société A et 100 à la société B. Combien en voit un utilisateur qui ne travaille que dans A ?"
+    choix:
+      - "1 700"
+      - "1 500"
+      - "1 800"
+      - "200"
+    reponse: 0
+    explication: "Il voit les fiches partagées et celles de sa société : 1 500 + 200 = 1 700."
+  - id: q3
+    enonce: "Où ranger l'adresse du domicile d'une salariée ?"
+    choix:
+      - "Dans les notes de sa fiche contact"
+      - "Dans une étiquette de contact"
+      - "Dans une adresse de livraison"
+      - "Dans sa fiche employé, réservée aux ressources humaines"
+    reponse: 3
+    explication: "Les contacts et leurs notes sont lisibles par tout utilisateur interne. La fiche employé protège les données privées."
+  - id: q4
+    enonce: "Après une fusion, les vendeurs de la société B ne trouvent plus un client autrefois partagé. Quelle est la cause probable ?"
+    choix:
+      - "Le client a été facturé"
+      - "La fiche conservée a repris la société A de l'autre fiche"
+      - "La fusion supprime toujours le client dans B"
+      - "Les vendeurs de B ont perdu leur rôle"
+    reponse: 1
+    explication: "La fiche gardée peut récupérer le champ Société de la fiche fusionnée. Il faut le vider pour la partager de nouveau."
+  - id: q5
+    enonce: "Pour vérifier les droits d'un technicien, quelle preuve est valable ?"
+    choix:
+      - "Votre écran d'administrateur"
+      - "La lecture de la documentation"
+      - "Un essai avec un compte qui porte exactement ce rôle"
+      - "L'absence de plainte"
+    reponse: 2
+    explication: "L'administrateur voit et fait presque tout. Seul un compte du rôle concerné montre la réalité."

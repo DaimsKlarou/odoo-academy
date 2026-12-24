@@ -1,0 +1,176 @@
+id: assurance-17
+module: assurance
+niveau: intermediaire
+cible: Dev
+ordre: 17
+titre: "Développer un module « contrats » : polices, garanties, avenants"
+duree_minutes: 35
+xp: 50
+lab: assurance-int-4
+contenu: |
+  ## Le besoin : retrouver le contrat tel qu'il était ce jour-là
+  Chez Assurances Karité, les polices sont dans un tableur, une ligne par client. Quand un assuré augmente son
+  capital, l'agent remplace l'ancien montant par le nouveau. En juillet, un client déclare un dégât des eaux
+  survenu en juin. Le gestionnaire lit le capital de juillet et indemnise trop.
+
+  Personne n'a triché. Le tableur ne sait répondre qu'à une question : « comment est le contrat aujourd'hui ?
+  » Or l'assurance en pose une autre, chaque jour : « comment était-il à la date du sinistre ? »
+
+  Odoo n'a pas d'application d'assurance. Le module « contrats » est donc à construire, et cette question du
+  temps décide de toute son architecture.
+  ## Le mécanisme : construire peu, s'appuyer sur le standard
+  Avant d'écrire un modèle, listez ce qu'Odoo fait déjà :
+  - les personnes : `res.partner`, pour le souscripteur, l'assuré, le bénéficiaire et le courtier ;
+  - l'argent : les factures et les paiements de la Comptabilité ;
+  - les échéances répétées : les Abonnements, en Enterprise, avec un simple lien `Many2one` vers `sale.order`
+    ;
+  - l'historique et les rappels : `mail.thread` et `mail.activity.mixin`.
+  Il reste quatre modèles à créer : le produit, la garantie, la police et l'avenant. Un module d'assurance qui
+  recrée sa propre facturation double le travail et perd la comptabilité en route.
+
+  Dans le modèle de données, cinq liens ne doivent pas être confondus :
+  - `assurance.produit` : ce que l'on vend, avec ses garanties modèles.
+  - `assurance.police` : le contrat signé. `souscripteur_id` paie, `assure_ids` sont protégés,
+    `beneficiaire_ids` reçoivent. Trois champs distincts, même si c'est souvent la même personne.
+  - `assurance.garantie` : taux, franchise, plafond, carence. Elle appartient à un produit ou à une police.
+  - `assurance.police.version` : l'état du contrat à partir d'une date. La première est la souscription, les
+    suivantes sont les avenants.
+  - `company_id` : la société. Ajoutez-le dès le premier jour, même pour une seule société.
+  Protégez l'historique : `ondelete="restrict"` entre la version et la police. Avec `cascade`, supprimer une
+  police effacerait ses avenants sans un mot.
+  ## Figer les conditions à la signature
+  Un champ `related` vers le produit paraît élégant. C'est un piège : le jour où le produit passe de 80 % à 60
+  %, tous les anciens contrats changent.
+
+  Les conditions sont donc **copiées** à la signature. Dans notre essai, le taux du modèle est passé de 80 à
+  60, la garantie de la police est restée à 80. Deux lignes suffisent :
+  1. `valeurs = [g.copy_data({"police_id": self.id})[0] for g in produit.garantie_ids]`
+  2. `self.garantie_ids = [Command.create(v) for v in valeurs]`
+  La règle à retenir : ce qui a été **promis** se copie, ce qui sert à **classer** se relie. Le nom de la
+  branche peut rester un lien.
+  ## Les avenants : des versions datées, pas des corrections
+  D'après l'article 7 du code CIMA, à faire valider par un juriste, toute modification du contrat est
+  constatée par un avenant signé des parties. Techniquement, un avenant est une nouvelle ligne avec sa date
+  d'effet. On n'écrase rien.
+  1. Déclarez l'unicité : `_une = models.Constraint("UNIQUE(police_id, date_effet)", "Un seul avenant par date
+     d'effet.")`
+  2. Écrivez la lecture : `def _version_au(self, jour):`
+  3. `return self.version_ids.filtered(lambda v: v.date_effet <= jour).sorted("date_effet")[-1:]`
+  La tranche `[-1:]` rend un ensemble vide si aucune version n'existe encore. Avec `[-1]`, la même situation
+  lèverait une erreur.
+
+  Tout le reste du module appelle `_version_au`. Aucun écran, aucun calcul ne lit « le capital de la police ».
+  ## « En vigueur » est une question, pas un état
+  Beaucoup de développeurs ajoutent un champ calculé et enregistré `en_vigueur`. Il est juste le soir du
+  calcul, puis faux le lendemain : la date du jour ne déclenche aucun recalcul.
+
+  Préférez une méthode qui reçoit une date, `_couvert_le(jour)`. Elle vérifie l'effet, l'échéance, la
+  résiliation, la suspension et le paiement. L'état affiché, lui, ne dit que ce qu'une personne a décidé :
+  proposition, signé, suspendu, résilié.
+
+  Contrôlez aussi les dates à la source : `_dates = models.Constraint("CHECK(date_echeance >= date_effet)",
+  "L'échéance précède la date d'effet.")`. En Odoo 19, les contraintes de base se déclarent ainsi, avec
+  `models.Constraint` ; l'ancienne liste `_sql_constraints` est à oublier.
+  ## Numéroter les polices sans trou
+  D'après l'article 414 du code CIMA, à faire valider par un juriste, les polices portent un numérotage
+  continu, « sans omission ni double emploi », et les avenants sont rattachés à la police d'origine. Le
+  registre mentionne aussi la date et le motif de sortie.
+
+  Cela impose deux choix techniques :
+  - la séquence utilise l'implémentation `no_gap`, avec une sous-séquence par année ;
+  - le numéro est donné à la **mise en vigueur**, jamais au brouillon. Une proposition abandonnée ne consomme
+    alors rien.
+  L'appel : `self.env["ir.sequence"].next_by_code("assurance.police", sequence_date=police.date_effet)`.
+  Rendez l'action répétable : si la police a déjà un numéro, on ne fait rien. Enfin, pas de suppression : une
+  police résiliée reste au registre.
+  ## Exemple chiffré : un avenant change la réponse d'un million
+  Un commerçant assure son local pour 20 000 000 FCFA. Un avenant porte le capital à 26 000 000 au 1er
+  juillet. Le local vaut 25 000 000. Un dégât de 5 000 000 survient le 24 juin et il est déclaré le 12
+  juillet. La garantie prévoit la règle proportionnelle, sans franchise.
+  - Version du 24 juin : 20 000 000 assurés pour 25 000 000. L'indemnité vaut 5 000 000 × 20 / 25 = **4 000
+    000 FCFA**.
+  - Version du 12 juillet : 26 000 000 assurés, aucune réduction, donc 5 000 000 FCFA.
+  L'écart est de 1 000 000 FCFA. Le bon appel est `police._version_au(sinistre.date_survenance)`. Celui qui
+  lit la date du jour ou la date de déclaration paie un million de trop, sans aucun message d'erreur.
+  ## Cas particuliers à prévoir dès le modèle
+  - **Avenant rétroactif** : interdit par défaut. S'il est accepté, il porte la date d'effet, la date de
+    saisie et le nom de celui qui l'a autorisé.
+  - **Deux avenants le même jour** : la contrainte d'unicité oblige à les regrouper. Demandez l'accord du
+    métier.
+  - **Contrat de groupe** : une police, cent assurés, avec des entrées et des sorties datées. Un simple
+    `Many2many` ne garde pas ces dates : il faut un modèle intermédiaire.
+  - **Reprise d'un ancien logiciel** : importez au moins la version en cours et sa date. Écrivez noir sur
+    blanc que l'historique d'avant n'existe pas.
+  ## À vous de jouer
+  Une police santé démarre le 1er mars avec un plafond de 1 500 000 FCFA. Un avenant le porte à 2 000 000 au
+  1er octobre. Le client présente un soin du 30 septembre, déclaré le 4 octobre. Quel plafond ? Et que rend
+  `_version_au` pour un soin du 20 février ?
+
+  La correction : 1 500 000 FCFA, car le soin date de la première version. Pour le 20 février, la méthode rend
+  un ensemble vide : la police n'avait pas commencé. Le code appelant doit le traiter comme « non couvert »,
+  avec un motif, et non afficher un plafond de zéro.
+  ## Bonne pratique : tester la veille, le jour et le lendemain
+  Pour chaque date du module, écrivez trois tests : la veille, le jour même et le lendemain. La raison :
+  presque toutes les erreurs de contrat se cachent dans un `<` écrit à la place d'un `<=`. Ajoutez un test
+  avec `with_user` et un compte d'agent ordinaire, car l'administrateur ne rencontre jamais les refus de
+  droits.
+  ## Erreur à éviter : modifier la garantie d'un contrat signé
+  Un agent corrige directement la franchise sur la police pour « gagner du temps ». Symptôme : six mois plus
+  tard, un ancien dossier recalculé donne un autre montant et personne ne sait pourquoi. Correctif : les
+  champs promis passent en lecture seule dès la signature, et le seul bouton qui les change crée un avenant.
+  ## Au client : comment lui expliquer
+  « Votre contrat garde toutes ses pages. Quand vous augmentez votre capital, nous ajoutons une page datée,
+  nous n'effaçons pas la précédente. En cas de sinistre, nous ouvrons le contrat à la page du jour de
+  l'accident. »
+  ## À retenir
+  - On construit les polices et les avenants ; on réutilise contacts, factures et abonnements.
+  - Les conditions promises sont copiées à la signature, jamais reliées au produit.
+  - Un avenant est une version datée, lue par une seule méthode.
+  - « En vigueur » se demande à une date, il ne s'enregistre pas.
+  - Le numéro de police est continu et se donne à la mise en vigueur.
+questions:
+  - id: q1
+    enonce: "Le taux d'un produit passe de 80 à 60 %. Les anciens contrats affichent aussi 60 %. Quelle est la cause la plus probable ?"
+    choix:
+      - "La séquence est mal réglée"
+      - "Le contrat a été résilié"
+      - "La garantie du contrat est un champ relié au produit, elle n'a pas été copiée"
+      - "Il manque une contrainte de dates"
+    reponse: 2
+    explication: "Un champ relié suit toujours sa source. Ce qui a été promis au client doit être copié à la signature."
+  - id: q2
+    enonce: "Un sinistre du 24 juin est déclaré le 12 juillet. Un avenant a pris effet le 1er juillet. Quelle version lisez-vous ?"
+    choix:
+      - "Celle du 24 juin"
+      - "Celle du 12 juillet"
+      - "La plus récente"
+      - "La plus favorable au client"
+    reponse: 0
+    explication: "La couverture se juge à la date de survenance. La date de déclaration sert à contrôler le délai, pas les garanties."
+  - id: q3
+    enonce: "Un champ enregistré « en vigueur » est juste hier et faux aujourd'hui. Pourquoi ?"
+    choix:
+      - "Le cache du navigateur est plein"
+      - "L'utilisateur n'a pas les droits"
+      - "La police n'a pas de numéro"
+      - "Le passage du temps ne déclenche aucun recalcul d'un champ enregistré"
+    reponse: 3
+    explication: "Un champ enregistré se recalcule quand l'un des champs dont il dépend change. La date du jour n'en est pas un."
+  - id: q4
+    enonce: "À quel moment donner le numéro d'une police pour garder un numérotage continu ?"
+    choix:
+      - "À la création du brouillon"
+      - "À la mise en vigueur"
+      - "À la première impression"
+      - "À la fin de l'année"
+    reponse: 1
+    explication: "Beaucoup de brouillons sont abandonnés. Un numéro donné trop tôt laisserait un trou dans le registre."
+  - id: q5
+    enonce: "Dans l'exemple, le local vaut 25 000 000 FCFA, il est assuré 20 000 000, le dommage est de 5 000 000. Quelle indemnité, sans franchise ?"
+    choix:
+      - "5 000 000 FCFA"
+      - "1 000 000 FCFA"
+      - "4 000 000 FCFA"
+      - "6 250 000 FCFA"
+    reponse: 2
+    explication: "5 000 000 × 20 / 25 = 4 000 000. La part non assurée du bien reste à la charge de l'assuré."

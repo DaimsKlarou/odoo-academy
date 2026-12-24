@@ -52,6 +52,8 @@ palier (sans leur XP), pour qu'un profil expérimenté ne perde pas de temps.
 
 - Organisée en **modules** rangés par palier et par parcours Fondations (`content/00-fondations/`).
 - Chaque module annonce ses **prérequis**, ses **objectifs** et la **compétence** du radar qu'il fait progresser.
+- Chaque leçon a une **cible** : l'apprenant voit celles de son grade et du suivant ; les autres sont annoncées
+  (« 3 leçons au grade … ») et s'ouvrent au fil des grades. Les règles sont dans `docs/programme/modules-fonctionnels.md`.
 - Chaque leçon est courte (10 à 20 min) et se termine par des exercices : QCM de notions, exercices de code
   corrigés automatiquement, petites manipulations dans un lab.
 - **70 % de bonnes réponses** pour valider une leçon et débloquer la suivante.

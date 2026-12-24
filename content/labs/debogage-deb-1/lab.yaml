@@ -1,6 +1,7 @@
 id: debogage-deb-1
 module: debogage
 niveau: debutant
+cible: Conf
 titre: Une panne bloque la confirmation des commandes
 xp: 400
 odoo_modules: [sale_management, base_automation]

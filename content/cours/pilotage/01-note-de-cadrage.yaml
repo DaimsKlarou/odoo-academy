@@ -1,0 +1,179 @@
+id: pilotage-01
+module: pilotage
+niveau: avance
+cible: RSI
+ordre: 1
+titre: "Note de cadrage : besoin, périmètre, budget, planning, risques"
+duree_minutes: 35
+xp: 50
+lab: pilotage-ava-1
+contenu: |
+  ## Le besoin : cinq personnes, cinq projets différents
+  L'Imprimerie du Lagon Bleu veut installer Odoo. Le gérant parle de « gérer les commandes ». La comptable
+  attend la facturation. Le chef d'atelier veut suivre ses machines. Le commercial a promis une boutique en
+  ligne à deux clients. Le prestataire, lui, a chiffré autre chose.
+
+  Personne ne ment. Personne n'a écrit. Trois mois plus tard, chacun dira : « ce n'est pas ce qu'on avait dit
+  ».
+
+  La note de cadrage évite cela. C'est un texte de deux pages, signé **avant** de commencer. Elle dit pourquoi
+  on fait le projet, ce qu'on fait, ce qu'on ne fait pas, combien, quand et avec quels dangers. Les ateliers
+  et l'analyse des écarts vous donnent la matière. Votre rôle de responsable du système d'information est d'en
+  faire une décision.
+  ## Le mécanisme : huit parties, une seule histoire
+  Une bonne note tient en huit parties courtes :
+  - **Besoin** : le problème de l'entreprise, avec un fait.
+  - **Objectif** : le résultat visé, avec un chiffre et une date.
+  - **Périmètre** : ce qui est inclus.
+  - **Hors périmètre** : ce qui est exclu, nommé.
+  - **Budget** : l'enveloppe, le coût, la réserve.
+  - **Planning** : quatre ou cinq dates.
+  - **Risques** : ce qui peut faire échouer, et la parade.
+  - **Rôles** : qui décide, qui fait, qui valide.
+  Ces parties se tiennent. Si vous ajoutez un besoin, le budget et le planning bougent. Une note où une seule
+  partie change est presque toujours fausse.
+  ## Écrire le besoin et l'objectif
+  Comparez deux versions du même besoin.
+
+  Version faible : « Moderniser la gestion et gagner en efficacité. » Personne ne peut être contre, donc cela
+  ne décide rien.
+
+  Version utile : « Entre janvier et juin 2026, 38 commandes sur 410 ont été livrées sans être facturées. Le
+  montant oublié est de 6 150 000 FCFA. »
+
+  L'objectif répond au besoin, avec trois éléments : la valeur d'aujourd'hui, la valeur visée, la date. «
+  Ramener les livraisons non facturées de 38 à moins de 5 par semestre, au premier semestre 2027. »
+
+  Le test est simple. Dans un an, deux personnes qui ne s'aiment pas doivent pouvoir dire ensemble : atteint,
+  ou pas atteint.
+  ## Tracer la frontière et trancher les contradictions
+  La partie la plus utile est souvent la plus courte. Extrait de la note de l'imprimerie :
+
+  « Hors périmètre : la boutique en ligne, le suivi des machines en temps réel et la paie. Ces sujets pourront
+  faire l'objet d'un second projet, après le bilan de juin 2027. »
+
+  Écrire une exclusion n'est pas la refuser pour toujours. C'est dire : pas dans ce budget, pas à cette date.
+  Nommez chaque demande entendue en atelier et écartée. Une demande passée sous silence reviendra au milieu du
+  projet, présentée comme une évidence.
+
+  En entretien, le gérant a dit « 20 millions ». Le procès-verbal dit 14. Qui croire ? Fixez une règle avant
+  de rédiger :
+  - un document signé l'emporte sur une parole ;
+  - le plus récent l'emporte, à valeur égale ;
+  - celui qui paie tranche le budget, celui qui fait le travail décrit le besoin.
+  Puis écrivez l'écart au lieu de le cacher : « Le montant de 20 millions cité en entretien n'a pas été voté.
+  La présente note retient 14 millions. » Le lecteur concerné vous en parlera avant la signature, pas après.
+  ## Exemple chiffré : le budget qui tient, ou pas
+  La direction a voté 14 000 000 FCFA **toutes taxes comprises**. Le devis est de 9 400 000 FCFA **hors
+  taxes**. On compare d'abord des montants de même nature.
+  - Devis TTC, avec la TVA à 18 % : 9 400 000 × 1,18 = 11 092 000 FCFA.
+  - Réserve pour imprévus, 10 % de l'enveloppe : 1 400 000 FCFA.
+  - Disponible pour le projet : 14 000 000 - 1 400 000 = 12 600 000 FCFA.
+  - Reste : 12 600 000 - 11 092 000 = 1 508 000 FCFA.
+  Le commercial demande la boutique en ligne, à 1 400 000 HT. En apparence, elle passe : 1 400 000 est plus
+  petit que 1 508 000. Mais elle coûte 1 652 000 TTC. Elle ne passe pas. Le traitement de la TVA et des
+  licences est à valider avec l'expert-comptable.
+
+  La réserve n'est pas une cagnotte. Elle ne sert qu'à un imprévu, sur décision du comité.
+  ## Construire le planning à partir des contraintes
+  On ne part pas de la date souhaitée. On part des contraintes, puis on calcule.
+  1. Notez la première date possible : disponibilité du prestataire, signature.
+  2. Ajoutez la durée des travaux, recette comprise.
+  3. Ajoutez un délai de correction avant la mise en production.
+  4. Placez les périodes interdites : forte activité, inventaire, clôture.
+  5. Vérifiez les dates imposées de l'extérieur : subvention, contrat, loi.
+  Pour l'imprimerie : début le 7 septembre 2026, douze semaines de travaux et de recette, soit le 30 novembre.
+  Deux semaines de correction mènent au 14 décembre. Or d'octobre à décembre, l'atelier imprime agendas et
+  calendriers. La mise en production est donc fixée au 11 janvier 2027.
+
+  Si aucune date ne respecte tout, ne trichez pas. Dites-le, et demandez quelle contrainte la direction
+  accepte de lever.
+  ## Les risques : une cause, un effet, une parade
+  « Risque de retard » n'est pas un risque, c'est une plainte. Écrivez plutôt :
+
+  « La comptable est seule et prépare le bilan en mars. Si la reprise des soldes glisse jusque-là, elle ne
+  pourra pas la vérifier. Parade : reprise validée avant le 15 janvier. Responsable : la comptable. »
+
+  Quatre à six risques suffisent. Gardez ceux qui changeraient une date, un coût ou l'objectif. Chacun porte
+  un nom et une échéance, sinon personne ne s'en occupe.
+  ## La ranger dans Odoo
+  1. Écrivez la note dans *Connaissances* (Enterprise), avec un titre par partie.
+  2. Dans *Projet*, ouvrez la fiche du projet : renseignez le chef de projet et les dates.
+  3. Dans l'onglet *Paramètres* du projet, cochez les **jalons**, puis créez un jalon par date clé.
+  4. Créez une tâche par risque, avec un assigné et une date limite.
+  Les dates existent alors à deux endroits. Prenez l'habitude de les changer ensemble. Sans l'application
+  Connaissances, utilisez la description du projet.
+  ## À vous de jouer
+  Enveloppe : 10 000 000 FCFA TTC. Réserve : 10 %. Devis : 7 500 000 HT. Le chef d'atelier demande une option
+  à 300 000 HT. Passe-t-elle ?
+
+  La correction : le devis fait 8 850 000 TTC. Le disponible est de 9 000 000. Il reste 150 000. L'option
+  coûte 354 000 TTC : elle ne passe pas. Elle va dans le hors périmètre, avec son montant.
+
+  Relisez ensuite votre propre note avec cette grille : un fait chiffré dans le besoin ? une valeur de départ
+  et une valeur visée ? chaque exclusion nommée ? tous les montants de même nature ? un responsable par risque
+  ? les mêmes dates partout ?
+  ## Bonne pratique : faire relire par celui qui perd
+  Envoyez la note d'abord à la personne dont la demande est écartée. S'il existe une objection, elle viendra
+  d'elle. Mieux vaut l'entendre dans votre bureau qu'en réunion, devant la direction.
+  ## Erreur à éviter : annoncer une date avant de l'avoir calculée
+  Le gérant annonce « tout sera prêt en décembre » à ses clients. Symptôme : la recette est raccourcie, puis
+  la facturation démarre avec des prix faux, en pleine saison. Correctif : donnez une date seulement après le
+  calcul, avec ses conditions. « Le 11 janvier, si les fiches articles sont validées le 15 novembre. »
+  ## Au client : comment lui expliquer
+  « Avant de dépenser, nous allons écrire deux pages. Elles diront ce que vous aurez, ce que vous n'aurez pas,
+  le prix et la date. Si une phrase vous gêne, c'est le moment de la changer : aujourd'hui, cela ne coûte
+  rien. »
+  ## À retenir
+  - La note de cadrage se signe avant de commencer et tient en deux pages.
+  - Un objectif a une valeur de départ, une valeur visée et une date.
+  - Le hors périmètre nomme chaque demande écartée.
+  - On compare des montants de même nature, réserve déduite.
+  - Le planning se calcule depuis les contraintes, pas depuis un souhait.
+  - Entre deux versions, le document signé l'emporte, et l'écart s'écrit.
+questions:
+  - id: q1
+    enonce: "L'enveloppe est de 12 000 000 FCFA TTC, avec 10 % de réserve. Le devis est de 9 500 000 HT. Que concluez-vous ?"
+    choix:
+      - "Il passe : 9 500 000 est inférieur à 10 800 000"
+      - "Il passe si l'on n'écrit pas la réserve dans la note"
+      - "Il ne passe pas : il coûte 11 210 000 TTC pour 10 800 000 disponibles"
+      - "On ne peut rien dire sans connaître le planning"
+    reponse: 2
+    explication: "9 500 000 × 1,18 = 11 210 000. On compare du TTC avec du TTC, une fois la réserve déduite."
+  - id: q2
+    enonce: "Quelle phrase est un objectif de note de cadrage ?"
+    choix:
+      - "« Passer de 38 à moins de 5 livraisons non facturées par semestre, au premier semestre 2027 »"
+      - "« Améliorer nettement la facturation »"
+      - "« Installer les applications Ventes et Comptabilité »"
+      - "« Satisfaire tous les services »"
+    reponse: 0
+    explication: "Elle donne la valeur de départ, la valeur visée et la date. Installer une application est un moyen, pas un résultat."
+  - id: q3
+    enonce: "Le commercial a demandé une boutique en ligne, non retenue. Que faites-vous dans la note ?"
+    choix:
+      - "Rien : ce qui n'est pas écrit n'est pas dû"
+      - "Vous la nommez dans le hors périmètre"
+      - "Vous la placez dans les risques"
+      - "Vous l'ajoutez au périmètre, sans montant"
+    reponse: 1
+    explication: "Une demande passée sous silence revient au milieu du projet. L'exclusion écrite se discute avant la signature."
+  - id: q4
+    enonce: "En entretien, le gérant annonce 20 millions. Le procès-verbal signé, plus récent, dit 14. Que retenez-vous ?"
+    choix:
+      - "17 millions, la moyenne"
+      - "20 millions, car le gérant dirige"
+      - "Aucun montant, pour éviter le conflit"
+      - "14 millions, en signalant l'écart dans la note"
+    reponse: 3
+    explication: "Un document signé l'emporte sur une parole. Écrire l'écart permet au gérant de réagir avant la signature."
+  - id: q5
+    enonce: "Les travaux finissent en pleine saison de l'atelier. Quelle est la meilleure décision ?"
+    choix:
+      - "Raccourcir la recette pour finir plus tôt"
+      - "Placer la mise en production après la saison et vérifier les dates imposées"
+      - "Mettre en production le week-end, sans recette"
+      - "Retirer le planning de la note"
+    reponse: 1
+    explication: "La recette protège le démarrage. On déplace la date, puis on contrôle qu'aucune contrainte extérieure n'est violée."

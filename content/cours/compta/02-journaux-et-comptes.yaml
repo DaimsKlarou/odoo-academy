@@ -1,6 +1,7 @@
 id: compta-02
 module: compta
 niveau: debutant
+cible: Jr
 ordre: 2
 titre: Journaux, comptes par défaut et comptes de rapprochement
 duree_minutes: 25

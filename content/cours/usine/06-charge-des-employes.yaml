@@ -1,0 +1,167 @@
+id: usine-06
+module: usine
+niveau: intermediaire
+cible: Conf
+ordre: 6
+titre: "Charge des employés : temps machine, contrats et heures supplémentaires"
+duree_minutes: 30
+xp: 45
+lab: usine-int-1
+contenu: |
+  ## Le besoin : la machine est libre, mais personne ne peut la conduire
+  Reprenons Capsules de Vridi. Après une réunion, la direction ouvre la presse un dimanche de plus. Sur le
+  papier, la semaine passe. Le mardi, la presse s'arrête à 17 h : les deux opérateurs ont fini leur journée.
+
+  Le manque de machine et le manque de main-d'œuvre sont **deux problèmes différents**. Le premier se mesure
+  en heures ouvertes. Le second se mesure en heures de contrat. Résoudre l'un peut aggraver l'autre.
+
+  Ce chapitre construit le second calcul et le croise avec le premier. Odoo n'offre pas d'état natif qui
+  rapproche les ordres de travail, les contrats et les heures supplémentaires. Vous saurez donc quoi lire, où
+  le lire et comment l'assembler.
+  ## Le mécanisme : du temps machine au temps humain
+  La formule tient en une ligne :
+
+  **heures de personnel = heures machine × nombre d'opérateurs nécessaires**
+
+  En face, on place les heures **réellement disponibles** : les contrats des personnes **qualifiées** sur ce
+  poste, moins leurs absences.
+
+  Trois mots comptent ici. « Nécessaires » : une machine peut demander deux personnes ou une demi-personne. «
+  Qualifiées » : un emballeur ne remplace pas un régleur. « Réellement » : quelqu'un en congé ne compte pas.
+  ## Exemple chiffré : la suite de la presse
+  Le chapitre précédent a donné un besoin de **81,3 h** de machine pour 77 h ouvertes. La presse demande 2
+  opérateurs.
+  - Besoin de personnel : 81,3 × 2 = **162,6 h** ;
+  - équipe : trois temps pleins de 40 h et un contrat de 24 h ;
+  - disponible : 3 × 40 + 24 = **144 h** ;
+  - manque : 162,6 - 144 = **18,6 h**, soit un taux de 112,9 %.
+  La machine est à 105,6 % et l'équipe à 112,9 %. C'est donc l'équipe qui limite l'usine cette semaine. Avec
+  144 heures, deux opérateurs tiennent 72 heures de machine, pas une de plus.
+  ## Résoudre un problème ne résout pas l'autre
+  Supposons qu'on ramène la machine à 77 heures, en reportant quelques pièces. Le plan de charge devient vert
+  : 100 %.
+
+  Refaisons le calcul humain : 77 × 2 = 154 h pour 144. Il manque toujours **10 heures**.
+
+  Prenons l'inverse. On ouvre la presse 8 heures de plus le dimanche. La machine respire : 81,3 h pour 85 h.
+  L'équipe, elle, n'a pas gagné une minute : il manque encore 18,6 h.
+
+  La règle : à chaque levier, refaites **les deux** calculs. Un plan n'est bon que si les deux passent.
+  ## Où lire chaque donnée dans Odoo
+  - **Heures machine** : *Fabrication › Analyse › Ordres de travail*, mesure Durée prévue.
+  - **Opérateurs nécessaires** : champ **Capacité d'employés** de l'opération, visible en mode développeur en
+    Enterprise. Sinon, dans la fiche de méthode du client.
+  - **Personnes qualifiées** : champ **Employés autorisés** du poste de travail (Enterprise).
+  - **Heures de contrat** : champ **Heures de travail** de la fiche employé, puis le total par semaine du
+    calendrier.
+  - **Absences** : l'application Congés, filtrée sur la semaine.
+  La Capacité d'employés sert au coût prévu. Elle ne vérifie rien : Odoo programme un ordre de travail même si
+  personne n'est disponible.
+  ## Construire le tableau croisé
+  1. Choisissez la semaine et le poste. Commencez par le goulot, pas par toute l'usine.
+  2. Reprenez le besoin machine du plan de charge, disponibilité comprise.
+  3. Multipliez par le nombre d'opérateurs.
+  4. Listez les personnes autorisées sur le poste, une par ligne.
+  5. Notez leurs heures de contrat, puis retirez congés, formation et absences connues.
+  6. Vérifiez qu'aucune n'est déjà comptée sur un autre poste.
+  7. Comparez, puis écrivez l'écart en heures, pas seulement en pourcentage.
+  En Enterprise, l'application **Planification** aide à la suite : on y crée des **postes** de travail
+  horaires par personne et par rôle, puis on les publie. Mais elle n'est pas reliée d'office aux ordres de
+  travail : le nombre d'heures à couvrir vient de votre tableau.
+  ## Les heures supplémentaires sont un paramètre
+  Une heure supplémentaire a une durée, un prix et un plafond. Ces règles dépendent du pays, de la convention
+  et de l'accord d'entreprise. Elles changent. Ne les écrivez jamais de mémoire : demandez-les au client et
+  faites-les **valider avec un juriste ou un spécialiste de la paie**.
+
+  Dans votre plan, notez-les en tête, avec leur source et leur date :
+  - plafond par personne et par semaine ;
+  - plafond par jour ;
+  - personnes concernées : les temps partiels ont souvent leurs propres règles ;
+  - majoration, pour chiffrer le coût.
+  ## Exemple chiffré : tenir dans les plafonds
+  Le client fixe ses paramètres pour l'exercice : 3 heures supplémentaires au plus par temps plein, aucune
+  pour le temps partiel. Le plafond est donc de 3 × 3 = **9 heures**.
+  - Heures de personnel possibles : 144 + 9 = 153 h ;
+  - heures machine tenables : 153 ÷ 2 = **76,5 h** ;
+  - besoin actuel : 81,3 h. Il faut retirer 4,8 h de machine.
+  Une pièce bonne pèse 0,0433 h avec tous les facteurs. Reporter **112 pièces** retire 4,85 h. Le besoin tombe
+  à 76,5 h de machine et 152,9 h de personnel. La machine passe sous 77 h et l'équipe sous 153 h.
+
+  Reporter 100 pièces suffisait à la machine, de justesse. Cela n'aurait pas suffi à l'équipe : 154 heures
+  pour 153.
+  ## Comparer les leviers
+  - **Reporter** : gratuit en salaires, coûteux en confiance. Demandez l'accord du client final.
+  - **Heures supplémentaires** : rapides, limitées, plus chères. Elles fatiguent si elles deviennent la norme.
+  - **Former un collègue** : rien pour cette semaine, beaucoup pour les suivantes.
+  - **Simplifier le poste** : passer de 2 à 1 opérateur sur une partie du cycle, seulement si le responsable
+    de la sécurité l'accepte.
+  - **Intérim** : utile si la personne est qualifiée et formée aux risques de la machine.
+  Ne proposez jamais de réduire les effectifs autour d'une machine pour faire passer un tableau. La sécurité
+  des personnes n'est pas une variable d'ajustement.
+  ## Bonne pratique : demander des heures, pas des dossiers personnels
+  Ce travail croise deux mondes. Le responsable de production voit les ordres, mais pas les contrats. Le
+  service du personnel voit les contrats, mais pas les ordres.
+
+  Ne donnez pas des droits étendus sur les employés au chef d'atelier pour lui éviter une question. Demandez
+  au service du personnel un tableau minimal : nom, heures disponibles, semaine. Ni salaire, ni motif
+  d'absence. « Absent » suffit : la raison ne regarde pas le planning.
+  ## Erreur à éviter : compter les présents au lieu des qualifiés
+  L'usine a douze personnes, soit 480 heures. Le chef conclut que 162 heures ne posent aucun problème.
+  Symptôme : la presse s'arrête, alors que l'emballage est en sureffectif. Correctif : comptez seulement les
+  personnes autorisées sur la machine, et chaque personne une seule fois.
+  ## Au client : comment lui expliquer
+  « Votre semaine a deux limites. La presse peut tourner 77 heures, mais votre équipe ne peut la conduire que
+  72 heures. Ouvrir un dimanche ne change donc rien. Avec 9 heures supplémentaires et 112 pièces livrées la
+  semaine d'après, les deux limites sont respectées. À moyen terme, formez un cinquième opérateur. »
+  ## À retenir
+  - Heures de personnel = heures machine × opérateurs nécessaires.
+  - Comparez-les aux contrats des seules personnes qualifiées, absences déduites.
+  - Machine et équipe se calculent séparément, à chaque scénario.
+  - Les heures supplémentaires sont des paramètres validés, sourcés et datés.
+  - Odoo ne croise pas ces données nativement : le tableau est votre travail.
+questions:
+  - id: q1
+    enonce: "Besoin machine : 81,3 h, avec 2 opérateurs. Contrats : trois temps pleins de 40 h et un de 24 h. Que manque-t-il ?"
+    choix:
+      - "4,3 heures de personnel"
+      - "18,6 heures de personnel"
+      - "2,6 heures de personnel"
+      - "Rien, car 144 dépasse 81,3"
+    reponse: 1
+    explication: "81,3 × 2 = 162,6 heures nécessaires, pour 144 heures de contrat."
+  - id: q2
+    enonce: "On ouvre la machine 8 heures de plus le dimanche, sans embaucher. Quel est l'effet sur le manque de main-d'œuvre ?"
+    choix:
+      - "Il disparaît"
+      - "Il diminue de 16 heures"
+      - "Il double"
+      - "Aucun : l'équipe a toujours les mêmes heures de contrat"
+    reponse: 3
+    explication: "Ouvrir la machine augmente la capacité machine. Les heures des personnes ne changent pas."
+  - id: q3
+    enonce: "144 heures de contrat, plafond de 9 heures supplémentaires au total, 2 opérateurs par machine. Combien d'heures machine l'équipe peut-elle tenir ?"
+    choix:
+      - "76,5 heures"
+      - "153 heures"
+      - "81 heures"
+      - "72 heures"
+    reponse: 0
+    explication: "(144 + 9) ÷ 2 = 76,5 heures."
+  - id: q4
+    enonce: "Le client vous demande le plafond légal d'heures supplémentaires. Que répondez-vous ?"
+    choix:
+      - "Le chiffre lu sur un forum"
+      - "Celui de votre client précédent"
+      - "Vous le traitez comme un paramètre, à faire valider par un juriste ou un spécialiste de la paie"
+      - "Il n'y en a pas"
+    reponse: 2
+    explication: "Ces règles varient et évoluent. Un plan solide note la source et la date de chaque paramètre."
+  - id: q5
+    enonce: "Le chef d'atelier veut accéder à toutes les fiches employés pour préparer son plan. Que proposez-vous ?"
+    choix:
+      - "Lui donner le rôle Administrateur des employés"
+      - "Un tableau minimal fourni par le service du personnel : nom et heures disponibles"
+      - "Lui donner le mot de passe du service du personnel"
+      - "Exporter les salaires une fois par mois"
+    reponse: 1
+    explication: "Il a besoin d'heures, pas de salaires ni de motifs d'absence. On donne le strict nécessaire."

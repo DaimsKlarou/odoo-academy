@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_garantie_user,indemnite.garantie user,model_indemnite_garantie,base.group_user,1,0,0,0
+access_garantie_admin,indemnite.garantie admin,model_indemnite_garantie,base.group_system,1,1,1,1
+access_contrat_user,indemnite.contrat user,model_indemnite_contrat,base.group_user,1,1,1,1
+access_sinistre_user,indemnite.sinistre user,model_indemnite_sinistre,base.group_user,1,1,1,1

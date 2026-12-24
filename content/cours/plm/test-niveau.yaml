@@ -1,0 +1,164 @@
+module: plm
+niveau: debutant
+cible: Jr
+questions:
+  - id: v01
+    cible: Conf
+    enonce: "Où retrouve-t-on la version 1 après l'application de la version 2 ?"
+    choix:
+      - "Nulle part, elle est supprimée"
+      - "Dans les nomenclatures archivées, avec ses lignes d'origine"
+      - "Dans la corbeille du serveur"
+      - "Dans la fiche du fournisseur"
+    reponse: 1
+    explication: "L'application archive l'ancienne version. Ses composants restent consultables."
+  - id: v01b
+    cible: Conf
+    enonce: "Vous vouliez changer une vis. L'onglet **Changements de composants** montre aussi une colle retirée. Que faites-vous ?"
+    choix:
+      - "J'applique, Odoo a sûrement raison"
+      - "Je supprime la version 1"
+      - "Je change la date effective"
+      - "Je cherche qui a retiré la colle avant de continuer"
+    reponse: 3
+    explication: "Un écart non prévu signale une autre modification. Un OMT ne doit porter que son sujet."
+  - id: v01c
+    cible: Conf
+    enonce: "Deux OMT sont ouverts sur la même nomenclature. Le premier est appliqué. Que devient le second, déjà commencé ?"
+    choix:
+      - "Il passe en refonte : sa base n'est plus la version en vigueur"
+      - "Il est supprimé"
+      - "Il s'applique aussi"
+      - "Il devient la version 1"
+    reponse: 0
+    explication: "La révision partait de l'ancienne version. Il faut la reprendre, puis relire chaque ligne."
+  - id: v01d
+    cible: Conf
+    enonce: "Le chef d'atelier a amélioré un ordre de fabrication. Comment transformer cette idée en modification tracée ?"
+    choix:
+      - "Recopier l'ordre dans un tableur"
+      - "Modifier la nomenclature active"
+      - "Utiliser **Créer un OMT** dans les actions de l'ordre"
+      - "Créer un nouveau produit"
+    reponse: 2
+    explication: "La révision reprend les composants de l'ordre, ramenés à une pièce. Il reste à relire et à valider."
+  - id: v01e
+    cible: Conf
+    enonce: "Quelle édition d'Odoo faut-il pour gérer des ordres de modification technique ?"
+    choix:
+      - "Community, après activation dans les paramètres"
+      - "Enterprise, avec l'application GCVP"
+      - "N'importe laquelle, c'est dans Fabrication"
+      - "Aucune, c'est un module de la communauté"
+    reponse: 1
+    explication: "GCVP est une application Enterprise. En Community, une nomenclature se modifie sans version."
+  - id: v01f
+    cible: Conf
+    enonce: "Pourquoi la révision n'est-elle pas proposée quand l'atelier crée un ordre avant l'application ?"
+    choix:
+      - "Parce qu'elle n'a pas de prix"
+      - "Parce que l'atelier n'a pas GCVP"
+      - "Parce qu'elle est incomplète"
+      - "Parce qu'elle reste archivée jusqu'à l'application"
+    reponse: 3
+    explication: "Une nomenclature archivée n'est pas choisie par les nouveaux ordres. Elle devient active à l'application."
+  - id: v01g
+    cible: Conf
+    enonce: "Un OMT de nomenclature est terminé. La fiche du produit indique toujours la version 1. Est-ce normal ?"
+    choix:
+      - "Oui, la version du produit et celle de la nomenclature sont distinctes"
+      - "Non, il faut relancer l'OMT"
+      - "Non, la nomenclature n'a pas changé"
+      - "Oui, elle changera demain"
+    reponse: 0
+    explication: "Un OMT de type *Produit uniquement* fait avancer la version du produit."
+  - id: v01h
+    cible: Conf
+    enonce: "Un ordre en brouillon a été créé avec la version 1. La version 2 est appliquée. Quelle phrase est juste ?"
+    choix:
+      - "Un brouillon prend toujours la dernière version"
+      - "Le brouillon est supprimé"
+      - "Le brouillon garde la version 1 et peut être mis à jour à la main"
+      - "Le brouillon ne peut plus être confirmé"
+    reponse: 2
+    explication: "Même un brouillon garde ses composants. Le bouton de mise à jour laisse la décision à l'utilisateur."
+  - id: v02
+    cible: Conf
+    enonce: "À quel moment Odoo crée-t-il la demande de validation d'une étape ?"
+    choix:
+      - "À la création de la nomenclature"
+      - "Quand l'ordre quitte l'étape"
+      - "Chaque matin"
+      - "Quand l'ordre arrive sur l'étape"
+    reponse: 3
+    explication: "L'arrivée crée la demande et une activité pour les personnes désignées. Le départ est bloqué jusqu'à la réponse."
+  - id: v02b
+    cible: Conf
+    enonce: "Un approbateur rejette une modification, puis l'approuve après correction. Que garde l'historique ?"
+    choix:
+      - "Les deux décisions"
+      - "La dernière seulement"
+      - "Le rejet seulement"
+      - "Aucune des deux"
+    reponse: 0
+    explication: "L'onglet **Validations** conserve le rejet et l'approbation, avec leur auteur et leur date."
+  - id: v02c
+    cible: Conf
+    enonce: "L'unique approbateur part en congé et trois modifications attendent. Quelle configuration évitait ce blocage ?"
+    choix:
+      - "Une validation sur l'étape finale"
+      - "Une date effective plus lointaine"
+      - "Un second utilisateur désigné sur la même validation"
+      - "Un document masqué"
+    reponse: 2
+    explication: "Une validation nécessaire accepte plusieurs utilisateurs. Un remplaçant évite l'arrêt du circuit."
+  - id: v02d
+    cible: Conf
+    enonce: "Vous supprimez l'ancien plan dans les documents de l'OMT. Où le retrouver après l'application ?"
+    choix:
+      - "Sur la fiche article"
+      - "Dans l'OMT, en copie archivée"
+      - "Dans la nouvelle nomenclature"
+      - "Nulle part"
+    reponse: 1
+    explication: "Il quitte la fiche article, donc l'atelier. L'ordre de modification en garde la trace."
+  - id: v02e
+    cible: Conf
+    enonce: "Un plan du produit n'apparaît pas dans les documents de l'OMT de nomenclature. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Son poids"
+      - "La date effective"
+      - "Le nombre d'approbateurs"
+      - "Son réglage **Visible dans** : il doit indiquer *Nomenclatures*"
+    reponse: 3
+    explication: "Au début de la révision, Odoo copie les documents réglés sur *Nomenclatures*. Un document masqué n'est pas copié."
+  - id: v02f
+    cible: Conf
+    enonce: "Trois signatures successives prennent 1,5 jour chacune. Deux deviennent de simples commentaires. Combien de jours gagne-t-on par modification ?"
+    choix:
+      - "1,5 jour"
+      - "4,5 jours"
+      - "3 jours"
+      - "Aucun"
+    reponse: 2
+    explication: "On passe de 4,5 à 1,5 jour d'attente : les commentaires ne bloquent pas l'avancement."
+  - id: v02g
+    cible: Conf
+    enonce: "Les étiquettes et les circuits électriques n'exigent pas le même contrôle. Que configurez-vous ?"
+    choix:
+      - "Deux types OMT, chacun avec ses étapes et ses validations"
+      - "Deux bases Odoo"
+      - "Une validation facultative pour tout"
+      - "Deux nomenclatures par produit"
+    reponse: 0
+    explication: "Chaque type a ses propres étapes. Le contrôle est adapté au risque, sans ralentir les changements simples."
+  - id: v02h
+    cible: Conf
+    enonce: "Une nomenclature active a changé et aucun OMT n'existe. Quelle est l'explication la plus probable ?"
+    choix:
+      - "Une validation a expiré"
+      - "Un administrateur de Fabrication l'a modifiée directement"
+      - "La date effective est passée"
+      - "Un document a été supprimé"
+    reponse: 1
+    explication: "La validation contrôle le circuit, pas la fiche. Il faut limiter le droit de modifier les nomenclatures."

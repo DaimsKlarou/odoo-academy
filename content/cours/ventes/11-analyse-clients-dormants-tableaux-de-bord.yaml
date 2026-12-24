@@ -1,6 +1,7 @@
 id: ventes-11
 module: ventes
 niveau: intermediaire
+cible: Conf
 ordre: 11
 titre: "Analyser les ventes : clients dormants, segmentation et tableaux de bord"
 duree_minutes: 25
@@ -71,7 +72,7 @@ contenu: |
   Pour l'analyse, préférez le **Secteur d'activité** du client : c'est un regroupement natif de l'analyse
   des ventes. Les étiquettes de contact servent à filtrer (**Filtre personnalisé** sur *Client ›
   Étiquettes*), pas à regrouper. Elles permettent aussi de générer des bons de réduction pour un segment
-  (leçon 9).
+  (leçon « Promotions, coupons et fidélité »).
 
   ## Configuration pas à pas : étiqueter sans code
   La règle d'automatisation (module `base_automation`, Community) s'ouvre en mode développeur.

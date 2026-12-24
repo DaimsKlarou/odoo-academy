@@ -1,0 +1,54 @@
+id: pilotage-ava-3
+module: pilotage
+niveau: avance
+cible: RSI
+titre: "Épreuve finale : la marge du groupe baisse, que décide-t-on ?"
+xp: 700
+odoo_modules: [l10n_ci, contacts, sale_management, sale_margin, purchase, accountant, knowledge, project]
+versions: [19]
+
+ticket:
+  client: Groupe Quatre Vents Énergie
+  commune: Plateau
+  interlocuteur: Mme Aminata Doukouré, directrice générale
+  priorite: P1
+  sla_minutes: 120
+  message: |
+    Bonjour,
+    Notre groupe a trois activités, suivies par trois équipes commerciales : Négoce (câbles, appareillage, éclairage), Atelier (tableaux électriques) et Services (installation, maintenance). Au 3e trimestre 2026, l'écran des ventes montre un chiffre d'affaires en hausse et une marge qui s'effondre. Le comité penche pour fermer l'atelier. Avant de voter, je veux votre analyse. T2 veut dire avril à juin 2026, T3 juillet à septembre 2026.
+
+    1. DES DONNÉES JUSTES. Je n'ai pas entièrement confiance dans nos saisies. Corrigez dans Odoo ce qui fausse les chiffres, avec ces règles :
+    - la référence client (BC-…) désigne une seule commande : si elle a été saisie deux fois, une seule reste confirmée ;
+    - les commandes du client de formation ne sont pas des ventes ;
+    - chaque commande appartient à l'équipe qui vend ses articles ;
+    - le coût d'un tableau de l'atelier est celui de sa fiche article : il n'a pas changé de l'année.
+    Les autres commandes, les factures et les achats sont justes.
+
+    2. UN RAPPORT : un article de l'application Connaissances nommé « Rapport marge T3 2026 », avec six parties : Question, Données et limites, Constats, Cause, Recommandation, Décision demandée. Il contient ces lignes, avec les libellés exacts et des montants entiers en FCFA (pas en millions). Les ventes sont les commandes confirmées, hors taxes, à la date de la commande :
+    - CA HT T2 2026 : … et CA HT T3 2026 : …
+    - Taux de marge T2 2026 : … % et Taux de marge T3 2026 : … % (une décimale)
+    - Baisse de marge : … (marge T2 moins marge T3)
+    - Commande médiane T3 2026 : … (montant hors taxes)
+    - Surcoût d'achat T3 2026 : … (pour les articles dont le coût a monté au 1er juillet : quantités vendues au T3 × hausse du coût unitaire)
+    - Part de la baisse expliquée : … % (surcoût divisé par baisse)
+    - Créances échues au 30/09/2026 : … (toutes taxes comprises, restant dues ce soir-là, même si le client a payé depuis)
+    Dans la partie Cause, nommez la famille d'articles et le fournisseur concernés.
+
+    3. UNE RECOMMANDATION parmi trois options, à quantités du T3 inchangées :
+    - Option A : augmenter de 8 % les prix de vente de la famille en cause ;
+    - Option B : acheter cette famille chez le second fournisseur, dont l'offre dort dans les demandes de prix ;
+    - Option C : fermer l'atelier.
+    Terminez le rapport par « Option retenue : » suivi de la lettre, et « Gain trimestriel attendu : » suivi du montant de marge gagné par trimestre par rapport au T3. A et B se défendent toutes les deux : c'est à vous de choisir et de l'expliquer. Ne confirmez aucun achat : la décision revient au comité.
+
+    4. LA FICHE DE L'INDICATEUR : un article nommé « Fiche indicateur : Taux de marge brute », avec six lignes : Définition, Formule, Source, Fréquence, Seuil (un chiffre) et Responsable (un de nos cinq responsables, avec son nom).
+
+    5. UN PLAN D'ACTION : un projet nommé « Plan d'action T4 2026 » avec au moins quatre tâches. Chaque tâche a un responsable, une échéance entre le 1er octobre et le 31 décembre 2026 et une description avec une ligne « Cause : » et une ligne « Indicateur : » chiffrée. Le plan traite la cause principale, la qualité des données et les créances. Répartissez les tâches entre au moins deux des cinq responsables.
+
+    La vérification porte sur les données, les chiffres, la présence des parties et la cohérence de la conclusion. Elle ne note jamais le style : relisez votre texte comme si le comité allait voter dessus.
+
+objectifs:
+  - Trouver et corriger dans Odoo les saisies qui faussent la marge
+  - Calculer les indicateurs du trimestre sur des données justes
+  - Démontrer la cause de la baisse, sans suivre la première idée du comité
+  - Chiffrer une option et préparer la décision, sans la prendre à la place de la direction
+  - Transformer l'analyse en fiche d'indicateur et en plan d'action suivi

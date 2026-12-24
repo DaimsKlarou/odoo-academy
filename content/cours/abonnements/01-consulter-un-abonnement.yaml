@@ -1,0 +1,161 @@
+id: abonnements-01
+module: abonnements
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Consulter un abonnement et expliquer la prochaine facture"
+duree_minutes: 20
+xp: 30
+lab: abonnements-deb-1
+contenu: |
+  ## Le besoin : « Pourquoi ai-je encore une facture ? »
+  Ondes du Banco vend l'accès internet à des familles et à des boutiques d'Abidjan. Chaque matin, le même
+  appel revient : « J'ai payé il y a trois semaines, et je reçois déjà une nouvelle facture. » Le client n'est
+  pas de mauvaise foi. Personne ne lui a expliqué quelle période il paie.
+
+  Ce matin, c'est à vous de répondre. Vous n'avez rien à régler dans Odoo. Vous devez trouver le bon contrat,
+  lire quatre informations et dire une phrase claire. C'est un travail de stagiaire, et il évite bien des
+  disputes.
+
+  L'application **Abonnements** fait partie de l'édition **Enterprise** d'Odoo. Si votre base de démonstration
+  est en édition Community, vous ne verrez pas ce menu.
+  ## Le mécanisme : une commande qui se répète
+  Un abonnement n'est pas un objet à part. C'est une **commande client** à laquelle on a ajouté un **plan
+  récurrent** : tous les mois, tous les trimestres ou tous les ans.
+
+  Une commande ordinaire se facture une fois. Un abonnement se facture à chaque période, tant qu'il est en
+  cours. Odoo garde donc une date en mémoire : la **Prochaine facture**. Quand cette date arrive, une tâche
+  automatique crée la facture, la valide et repousse la date d'une période.
+
+  Dans le cas le plus courant, on paie **d'avance**. La facture du 15 novembre couvre du 15 novembre au 14
+  décembre. C'est ce point que les clients comprennent mal.
+  ## Trouver l'abonnement du client
+  1. Ouvrez *Abonnements › Abonnements › Abonnements*.
+  2. Tapez le nom du client dans la recherche, puis choisissez **Client**.
+  3. Si la liste est vide, retirez les filtres posés par défaut : un contrat terminé peut être masqué.
+  4. Ouvrez le contrat. Vérifiez le nom, le produit et le montant récurrent avec le client au téléphone.
+  5. Autre chemin : depuis la fiche du contact, le bouton **Abonnements** montre tous ses contrats.
+  Prenez l'habitude de vérifier deux éléments avant de parler d'argent. Deux clients peuvent porter le même
+  nom, et un même client peut avoir deux lignes.
+  ## Lire le statut
+  Une pastille indique où en est le contrat :
+  - **En cours** : le service est actif et les factures partent.
+  - **Mis en attente** : le contrat existe, mais il n'est plus facturé pour le moment.
+  - **Renouvelé** : il a été remplacé par un nouveau contrat ; c'est l'autre qu'il faut lire.
+  - **Perte** : il est terminé. Le mot surprend : il veut dire « client perdu », pas « argent perdu ».
+  Un contrat encore en préparation porte la mention **Devis d'abonnement**. Il ne facture rien.
+
+  Sur un contrat terminé, regardez aussi le **Motif de résiliation**. Il répond souvent à la question avant
+  même que vous la posiez.
+  ## Les quatre informations à lire
+  - Le **Plan récurrent** : tous les combien facture-t-on ? Mensuel, Trimestriel, Annuel.
+  - La **Prochaine facture** : à quelle date part la suivante ?
+  - Le montant **Récurrent**, sous les lignes : ce qui revient à chaque période. Le **Non récurrent** n'est
+    payé qu'une fois.
+  - La **Date de fin**, à côté du plan : si elle est vide, le contrat continue sans limite.
+  Le bouton **MRR**, en haut, donne le revenu mensuel récurrent. Il sert à la direction. Pour un contrat
+  annuel, c'est le prix divisé par douze : ne l'annoncez jamais au client comme le montant de sa facture.
+  ## Exemple chiffré : la première et la deuxième facture
+  Mme Akissi s'abonne le 15 octobre 2026. Fibre 50 : 25 000 FCFA par mois. Installation : 30 000 FCFA, une
+  seule fois. Prix hors taxes, TVA 18 %.
+  - Première facture, 15 octobre : 25 000 + 30 000 = 55 000 hors taxes. TVA : 9 900. Total : **64 900 FCFA**.
+    Période couverte : du 15 octobre au 14 novembre.
+  - La date de prochaine facture passe au **15 novembre 2026**.
+  - Deuxième facture, 15 novembre : 25 000 hors taxes, TVA 4 500. Total : **29 500 FCFA**. Période : du 15
+    novembre au 14 décembre.
+  La deuxième facture est plus basse, car l'installation ne revient pas. Si le client demande pourquoi « le
+  prix a changé », voilà la réponse.
+  ## Lire la période sur la facture
+  Depuis le contrat, le bouton des factures, en haut, ouvre toutes ses factures. Sur chaque ligne
+  d'abonnement, Odoo écrit la durée et les dates sous le nom du produit : « 1 mois 15/11/2026 au 14/12/2026 ».
+
+  C'est votre meilleure preuve. Au lieu de discuter de la date de la facture, vous lisez la période avec le
+  client. La plupart des désaccords s'arrêtent là.
+
+  Si deux factures portent la **même période** pour le même produit, là, il y a un problème. Vous ne corrigez
+  rien : vous transmettez les deux numéros à votre responsable.
+  ## Cas particuliers
+  - **La date de prochaine facture est passée** : la facture n'est pas partie. Un brouillon peut attendre sur
+    le contrat, ou le paiement automatique a échoué. Transmettez.
+  - **Le client a ajouté une option en cours de mois** : il reçoit une petite facture pour les jours restants,
+    puis une facture normale. C'est attendu.
+  - **Le contrat facture à terme échu** : certains services, comme des heures d'assistance, se facturent après
+    usage. La période écrite est alors déjà passée.
+  - **Le client veut changer de date ou de formule** : ce n'est pas une consultation. Notez sa demande et
+    passez-la à la personne habilitée.
+  ## À vous de jouer
+  M. Tiémélé appelle le 20 décembre 2026. Son contrat est mensuel, à 40 000 FCFA hors taxes, démarré le 5
+  septembre. Il est en cours, et la prochaine facture est au 5 janvier 2027. Il demande : « Suis-je à jour
+  jusqu'à la fin de l'année ? Combien paierai-je en janvier ? »
+
+  Cherchez la réponse avant de lire la suite.
+
+  La correction : la dernière facture date du 5 décembre et couvre du 5 décembre au **4 janvier**. Si elle est
+  payée, il est donc couvert au-delà du 31 décembre. En janvier, il paiera 40 000 + 7 200 de TVA, soit **47
+  200 FCFA**, pour la période du 5 janvier au 4 février. Avant de dire « vous êtes à jour », ouvrez la facture
+  de décembre et vérifiez qu'elle est payée. Le contrat seul ne le dit pas.
+  ## Bonne pratique : parler en périodes, jamais en mois
+  Dites « du 5 décembre au 4 janvier » plutôt que « le mois de décembre ». La raison : un abonnement commence
+  rarement le premier du mois. Le mot « mois » laisse chacun imaginer ses propres dates, et la dispute revient
+  au mois suivant.
+  ## Erreur à éviter : créer une facture pour rendre service
+  Un client demande un justificatif, et le stagiaire clique sur **Créer une facture** depuis le contrat.
+  Symptôme : une facture de trop apparaît, pour la période suivante. Une fois validée, elle repousse aussi la
+  date de prochaine facture. Correctif : prévenez tout de suite votre responsable, et la prochaine fois,
+  imprimez la facture existante.
+  ## Au client : comment lui expliquer
+  « Votre abonnement se paie d'avance. La facture du 15 novembre vous donne internet du 15 novembre au 14
+  décembre. La suivante arrivera le 15 décembre, pour un mois de plus. La première était plus élevée, car elle
+  comprenait l'installation, que vous ne paierez plus. »
+  ## À retenir
+  - Un abonnement est une commande client avec un plan récurrent. L'application est en édition Enterprise.
+  - Le statut se lit en premier : En cours, Mis en attente, Renouvelé ou Perte.
+  - La date de prochaine facture ouvre une nouvelle période, payée d'avance dans le cas courant.
+  - La période exacte est écrite sur chaque ligne de facture.
+  - Le contrat dit ce qui sera facturé ; seule la facture dit si c'est payé.
+questions:
+  - id: q1
+    enonce: "Un contrat mensuel a pour prochaine facture le 15 novembre. Quelle période cette facture couvrira-t-elle, si l'on paie d'avance ?"
+    choix:
+      - "Du 15 octobre au 14 novembre"
+      - "Du 1er au 30 novembre"
+      - "Du 15 novembre au 14 décembre"
+      - "Les jours réellement utilisés en novembre"
+    reponse: 2
+    explication: "Payée d'avance, la facture ouvre la période qui commence à sa date."
+  - id: q2
+    enonce: "Un client dit : « Ma deuxième facture est plus basse, vous vous êtes trompés. » Le contrat montre un montant non récurrent de 30 000 FCFA. Que répondez-vous ?"
+    choix:
+      - "La première facture comprenait des frais payés une seule fois"
+      - "Une remise a été accordée par erreur"
+      - "La TVA a baissé"
+      - "Le contrat a été résilié"
+    reponse: 0
+    explication: "Le non récurrent n'apparaît que sur la première facture. Seul le récurrent revient."
+  - id: q3
+    enonce: "Le contrat du client porte le statut « Renouvelé ». Que faites-vous ?"
+    choix:
+      - "Vous annoncez que le client est parti"
+      - "Vous rouvrez ce contrat"
+      - "Vous créez une facture"
+      - "Vous cherchez le nouveau contrat, qui a pris la suite"
+    reponse: 3
+    explication: "Un contrat renouvelé est remplacé par un autre. C'est ce dernier qui porte la prochaine facture."
+  - id: q4
+    enonce: "Un contrat annuel affiche un MRR de 22 500 FCFA. Le client demande le montant de sa prochaine facture. Que lui dites-vous ?"
+    choix:
+      - "22 500 FCFA, c'est affiché"
+      - "Le montant récurrent de l'année, soit 270 000 FCFA hors taxes"
+      - "45 000 FCFA"
+      - "Il n'y aura pas de facture"
+    reponse: 1
+    explication: "Le MRR ramène le prix à un mois pour la direction : 22 500 x 12 = 270 000. La facture, elle, couvre l'année."
+  - id: q5
+    enonce: "Deux factures du même client portent la même période pour le même produit. Quelle est la bonne réaction ?"
+    choix:
+      - "Supprimer la plus récente"
+      - "Dire au client de ne payer que la première"
+      - "Noter les deux numéros et transmettre à votre responsable"
+      - "Changer la date de prochaine facture"
+    reponse: 2
+    explication: "C'est une vraie anomalie. Un stagiaire la signale avec des preuves ; il ne corrige pas une facture validée."

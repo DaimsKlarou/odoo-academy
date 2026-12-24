@@ -9,7 +9,7 @@ import { useState } from "react";
 import { KairosLogo } from "@/components/kairos-logo";
 
 const POINTS = [
-  "14 modules Odoo de bout en bout, de la configuration au code",
+  "25 modules Odoo de bout en bout, de la configuration au code",
   "De vraies instances Odoo à dépanner, corrigées automatiquement",
   "Progression, classement et certificats vérifiables",
 ];

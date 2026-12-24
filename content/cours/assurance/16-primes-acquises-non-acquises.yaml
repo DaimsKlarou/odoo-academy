@@ -1,0 +1,188 @@
+id: assurance-16
+module: assurance
+niveau: intermediaire
+cible: Conf
+ordre: 16
+titre: "Primes acquises et non acquises : le bon résultat à la clôture"
+duree_minutes: 30
+xp: 45
+lab: assurance-int-3
+contenu: |
+  ## Le besoin : une bonne année qui n'en est pas une
+  Les Assurances du Pont Couvert ont facturé 120 000 000 FCFA de primes en 2026. Le directeur annonce une
+  année record. L'expert-comptable corrige : « Une partie de cet argent paie des garanties de 2027. Vous ne
+  l'avez pas encore gagnée. »
+
+  Une prime est encaissée d'un coup et gagnée jour après jour. À la clôture, il faut donc séparer ce qui est
+  **acquis** de ce qui ne l'est pas. Sans cela, le résultat est trop beau cette année, et trop triste la
+  suivante.
+
+  Vous n'êtes pas l'expert-comptable, et ce chapitre ne vous demande pas de le devenir. Vous devez comprendre
+  le principe, savoir ce qu'Odoo automatise, et poser les bonnes questions avant de paramétrer.
+  ## Le mécanisme : émise, acquise, non acquise
+  - La **prime émise** est facturée au client.
+  - La **prime acquise** correspond aux jours déjà garantis à la date de clôture.
+  - La **prime non acquise** couvre les jours à venir, après la clôture.
+  Le plus souvent : émise = acquise + non acquise.
+
+  Le code CIMA emploie un autre mot. D'après son article 334-8, la **provision pour risques en cours** couvre
+  les risques et les frais généraux entre la date d'inventaire et la prochaine échéance de prime. C'est la
+  version réglementaire de la même idée. Elle se constitue au passif : l'assureur doit encore cette couverture
+  à ses clients.
+
+  Ne confondez pas avec la **portion non courue** après résiliation. Là, le contrat s'arrête et l'argent peut
+  être rendu. Ici, le contrat continue, et l'argent sera simplement gagné plus tard.
+  ## Exemple chiffré : une police à cheval sur deux années
+  Une prime de 360 000 FCFA couvre du 1er octobre 2026 au 30 septembre 2027. La clôture est au 31 décembre
+  2026.
+  - Prime par mois : 360 000 ÷ 12 = 30 000 FCFA.
+  - Acquise en 2026, trois mois : **90 000 FCFA**.
+  - Non acquise, neuf mois : **270 000 FCFA**.
+  Si l'on compte en jours, octobre, novembre et décembre font 92 jours : 360 000 × 92 ÷ 365 = 90 740 FCFA.
+  L'écart est petit sur une police, plus visible sur dix mille. Choisissez une méthode, écrivez-la, et
+  gardez-la d'une année à l'autre.
+  ## Deux méthodes de calcul, une règle à valider
+  D'après l'article 334-10 (transcription non officielle, à valider avec l'expert-comptable et l'actuaire), le
+  montant **minimal** de la provision s'obtient en appliquant **36 %** aux primes payables d'avance : les
+  annuelles de l'exercice, les semestrielles du second semestre, les trimestrielles du dernier trimestre, les
+  mensuelles de décembre. L'article admet une méthode au **prorata temporis** quand les échéances sont
+  inégalement réparties.
+
+  Comparons. Les 120 000 000 FCFA sont des primes annuelles, émises par quarts : 30 000 000 au 1er janvier, au
+  1er avril, au 1er juillet et au 1er octobre.
+  - Forfait : 120 000 000 × 36 % = 43 200 000 FCFA.
+  - Prorata, janvier : 0. Avril : 3 mois sur 12, soit 7 500 000. Juillet : 6 mois, 15 000 000. Octobre : 9
+    mois, 22 500 000. Total : **45 000 000 FCFA**.
+  Les deux chiffres sont proches parce que les échéances sont régulières. Avec tout le portefeuille au 1er
+  octobre, le prorata donnerait 90 000 000, et le forfait serait très insuffisant. Le choix n'appartient pas
+  au consultant, mais c'est à vous de montrer l'écart.
+  ## Le résultat de l'année : la variation compte
+  La provision de l'an dernier devient gagnée cette année. Le calcul est donc :
+
+  prime acquise de l'exercice = primes émises + provision d'ouverture - provision de clôture.
+
+  Avec 38 000 000 FCFA de provision au 1er janvier 2026 et 45 000 000 au 31 décembre : 120 000 000 + 38 000
+  000 - 45 000 000 = **113 000 000 FCFA**.
+
+  Les sinistres de l'année coûtent 67 800 000 FCFA. Sur les primes acquises : 67 800 000 ÷ 113 000 000 = 60 %.
+  Sur les primes émises, on lirait 56,5 %. Un indicateur de sinistralité calculé sur les primes émises flatte
+  donc une société qui grandit.
+  ## Pas à pas : l'étalement dans Odoo Enterprise
+  Odoo n'a ni application d'assurance, ni provision technique. Il a par contre les **produits constatés
+  d'avance**, qui étalent une facture sur sa période. Le chapitre « Clôture, régularisations et contrôle » en
+  donne le principe.
+  1. *Comptabilité › Configuration › Paramètres*, réglage **Écritures de produits constatés d'avance** :
+     choisissez le **Journal**.
+  2. **Produits constatés d'avance** : le compte choisi par l'expert-comptable. Vérifiez toujours la valeur
+     proposée : sur une base ivoirienne neuve, nous avons trouvé le compte 151000, « Amortissement accéléré ».
+  3. **Générer des écritures** : à la validation de la facture, ou **Manuellement & groupées**. Ce second mode
+     donne moins de pièces à un assureur qui émet des milliers de polices.
+  4. **Basé sur** : Jours, Mois ou Mois complet. C'est votre décision de méthode.
+  5. Sur la facture d'essai, affichez la colonne **Date de report** et saisissez du 01/10/2026 au 30/09/2027.
+     Une facture d'abonnement porte déjà ces dates ; une facture saisie à la main, non.
+  6. Confirmez, puis vérifiez le calendrier avec le bouton **Écritures à reporter**.
+  7. À la clôture, ouvrez le rapport **Produits constatés d'avance**, dans le menu des écritures de
+     régularisation. Comparez la part à venir au solde du compte, puis à la liste des polices en vigueur.
+  Si le rapport et la liste des polices diffèrent, des factures n'ont pas de dates, ou des polices n'ont pas
+  de facture.
+  ## La limite : SYSCOHADA et comptabilité d'assurance
+  Le plan installé par la localisation ivoirienne d'Odoo est celui des entreprises ordinaires. Une société
+  d'assurance suit le plan du code CIMA, où la **classe 3** est réservée aux provisions techniques : on y
+  trouve, par exemple, un compte 3200 pour les primes émises par anticipation et 3201 pour les autres primes.
+
+  Trois conséquences, à cadrer **avant** le projet :
+  - le plan comptable est à construire ou à importer, avec l'expert-comptable ;
+  - le compte utilisé pour l'étalement, et la façon de présenter la variation dans le résultat, sont sa
+    décision ;
+  - le **courtier**, lui, n'est pas un assureur : il encaisse pour autrui et gagne des commissions. Il n'a pas
+    de primes à acquérir.
+  L'étalement d'Odoo peut donc servir de **calcul de contrôle** au prorata, même si la provision officielle
+  est passée par une écriture séparée.
+  ## Cas particuliers
+  - **Résiliation en cours d'année** : l'avoir recopie les dates de report de la facture. Remplacez-les par la
+    période restituée. Sinon, Odoo étale l'avoir depuis le premier mois du contrat, y compris sur des mois
+    déjà gagnés.
+  - **Prime mensuelle** : émise et acquise dans le même mois, elle ne crée pas de report.
+  - **Accessoires et coût de police** : acquis tout de suite ou étalés ? La question se pose à
+    l'expert-comptable, pas à l'éditeur.
+  - **Commission du courtier** : si la prime est étalée, faut-il étaler la charge aussi ? Même interlocuteur.
+  - **Prime émise et impayée** : le code prévoit une provision distincte pour annulation de primes. Ne la
+    mélangez pas avec celle-ci.
+  ## À vous de jouer
+  Une prime de 240 000 FCFA couvre du 16 novembre 2026 au 15 novembre 2027. Calculez la part acquise au 31
+  décembre 2026, en mois puis en jours. Ensuite, dites ce que vous répondez au directeur qui veut « la méthode
+  la plus avantageuse ».
+
+  La correction :
+  - En mois : un mois et demi sur douze, soit 240 000 × 1,5 ÷ 12 = 30 000 FCFA.
+  - En jours : 15 jours en novembre et 31 en décembre, soit 46 jours. 240 000 × 46 ÷ 365 = 30 247 FCFA, après
+    arrondi. Et avec **Mois complet**, Odoo compte tout novembre : 40 000 FCFA.
+  - Non acquise : 210 000 FCFA en mois, 209 753 en jours.
+  Au directeur, on répond que la méthode se choisit une fois, avec l'expert-comptable, et qu'elle reste la
+  même. Changer chaque année pour embellir le résultat enlève toute valeur à la comparaison.
+  ## Bonne pratique : un essai de bout en bout avant la reprise
+  Prenez cinq polices réelles rendues anonymes : une annuelle, une semestrielle, une mensuelle, une résiliée,
+  une à cheval sur deux exercices. Calculez-les à la main avec l'expert-comptable, puis dans Odoo. La raison :
+  cinq dossiers bien choisis révèlent les désaccords de méthode avant qu'ils ne touchent dix mille polices.
+  ## Erreur à éviter : confondre encaissement et prime acquise
+  Le tableau de bord additionne les paiements de décembre et les appelle « chiffre d'affaires ». Symptôme :
+  décembre et janvier, mois de renouvellement, semblent excellents, et l'été catastrophique. Correctif :
+  suivez trois chiffres séparés, l'encaissé, l'émis et l'acquis. Chacun répond à une question différente :
+  trésorerie, activité, résultat.
+  ## Au client : comment lui expliquer
+  « Une prime annuelle ressemble à un loyer payé d'avance. L'argent est en banque, mais vous devez encore neuf
+  mois de garantie. À la clôture, nous comptons ce qui est gagné et nous mettons le reste de côté. L'an
+  prochain, ce reste deviendra votre produit. »
+  ## À retenir
+  - Émise, encaissée, acquise : trois montants, trois usages.
+  - La part non acquise couvre la période après la clôture.
+  - Prime acquise = émise + provision d'ouverture - provision de clôture.
+  - Forfait de 36 % ou prorata : règle de l'article 334-10, à valider avec l'expert-comptable.
+  - Les produits constatés d'avance d'Odoo Enterprise étalent au prorata, si la facture porte ses dates.
+  - Le plan comptable d'un assureur n'est pas celui installé par défaut.
+questions:
+  - id: q1
+    enonce: "Une prime de 360 000 FCFA couvre du 1er octobre 2026 au 30 septembre 2027. Quelle part est acquise au 31 décembre 2026, en mois ?"
+    choix:
+      - "360 000 FCFA, elle est encaissée"
+      - "270 000 FCFA"
+      - "120 000 FCFA"
+      - "90 000 FCFA"
+    reponse: 3
+    explication: "Trois mois sur douze sont garantis à la clôture. Les 270 000 restants couvrent 2027."
+  - id: q2
+    enonce: "Primes émises : 80 000 000 FCFA. Provision d'ouverture : 20 000 000. Provision de clôture : 26 000 000. Quelle est la prime acquise ?"
+    choix:
+      - "74 000 000 FCFA"
+      - "86 000 000 FCFA"
+      - "80 000 000 FCFA"
+      - "54 000 000 FCFA"
+    reponse: 0
+    explication: "80 + 20 - 26 = 74 millions. La provision augmente : une part des émissions sera gagnée plus tard."
+  - id: q3
+    enonce: "Une facture de prime saisie à la main n'est pas étalée, alors que celles des abonnements le sont. Quelle est la cause la plus probable ?"
+    choix:
+      - "Le client n'a pas payé"
+      - "Le journal de banque est fermé"
+      - "La ligne de facture ne porte pas de Date de report"
+      - "La police n'est pas en vigueur"
+    reponse: 2
+    explication: "Une facture d'abonnement porte sa période facturée. À la main, il faut saisir le début et la fin."
+  - id: q4
+    enonce: "Le directeur veut calculer la sinistralité sur les primes émises, dans une société en forte croissance. Que lui dites-vous ?"
+    choix:
+      - "C'est la seule méthode possible"
+      - "Le taux sera flatté : on compare des sinistres de l'année à des primes qui couvrent aussi l'an prochain"
+      - "Le taux sera trop élevé"
+      - "Il faut prendre les primes encaissées"
+    reponse: 1
+    explication: "Les sinistres et les primes doivent couvrir la même période : on utilise les primes acquises."
+  - id: q5
+    enonce: "Un assureur installe Odoo avec la localisation ivoirienne et veut passer ses provisions techniques. Quelle est votre première action ?"
+    choix:
+      - "Utiliser le compte proposé par défaut"
+      - "Créer un compte de charge « Provisions »"
+      - "Désactiver les produits constatés d'avance"
+      - "Cadrer le plan comptable d'assurance avec l'expert-comptable"
+    reponse: 3
+    explication: "Le plan installé est celui des entreprises ordinaires. L'assurance a ses propres comptes et ses propres règles."

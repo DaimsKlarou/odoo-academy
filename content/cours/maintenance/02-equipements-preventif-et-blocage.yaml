@@ -1,0 +1,157 @@
+id: maintenance-02
+module: maintenance
+niveau: debutant
+cible: Jr
+ordre: 2
+titre: "Équipements, équipes, préventif et blocage d'un poste"
+duree_minutes: 25
+xp: 40
+lab: maintenance-deb-1
+contenu: |
+  ## Le besoin : l'atelier répare toujours dans l'urgence
+  Plasturgie Ébène, à Yopougon, fabrique des seaux et des bassines. Trois presses à injecter tournent toute la
+  semaine. On les entretient « quand on y pense ». En février, la presse 1 est tombée en panne un jour de
+  grosse commande. Le même jour, un ordre de fabrication était prévu sur une autre presse, que le prestataire
+  venait de démonter.
+
+  Le directeur vous demande trois choses. Savoir quelles machines il possède. Programmer l'entretien à
+  l'avance. Empêcher la production de compter sur une machine arrêtée.
+
+  Les deux premières se règlent avec Maintenance, une application Community. La troisième relie la maintenance
+  aux postes de travail de la fabrication : ce lien est une fonction **Enterprise**.
+  ## Le calcul : le préventif coûte moins que la panne
+  Prenez les chiffres de la presse 1. L'an dernier, elle a connu 4 pannes de 9 heures en moyenne. Soit 4 × 9 =
+  36 heures d'arrêt, jamais au bon moment.
+
+  Un entretien de 2 heures par mois représente 12 × 2 = 24 heures par an, à des dates choisies.
+
+  Le préventif ne supprime pas toutes les pannes. Ne promettez donc pas « 36 heures gagnées ». Dites plutôt :
+  « Nous choisissons 24 heures d'arrêt pour réduire les 36 heures subies, puis nous mesurons le résultat. »
+  ## Le mécanisme : la fiche transmet ses valeurs
+  La **catégorie** regroupe les machines de même famille : presses, compresseurs, véhicules. Elle peut avoir
+  un responsable.
+
+  L'**équipe de maintenance** regroupe les techniciens. Une base neuve a une équipe, « Maintenance interne ».
+
+  L'**équipement** porte le reste. Quand une demande est créée depuis l'écran, Odoo reprend l'équipe et le
+  technicien de la fiche. Une fiche bien remplie fait donc gagner du temps à chaque panne.
+
+  Le **poste de travail** est autre chose. C'est l'endroit où la fabrication planifie ses opérations. Une
+  machine peut être installée à un poste. Un poste peut en compter plusieurs.
+  ## Le geste : enregistrer les machines
+  1. Ouvrez **Maintenance › Configuration › Equipes de maintenance** et créez l'équipe « Presses », avec ses
+     membres.
+  2. Ouvrez **Maintenance › Configuration › Catégories d'équipement** et créez « Presses à injecter ».
+  3. Ouvrez **Maintenance › Équipement**. Quand la fabrication est installée avec le lien Enterprise,
+     choisissez **Machines & Outils**.
+  4. Cliquez sur **Nouveau**. Saisissez le nom, la catégorie, l'équipe de maintenance, le technicien et, s'il
+     existe, le poste de travail.
+  5. Dans l'onglet **Informations sur le produit**, saisissez le **Numéro de série unique**, la **Date
+     d'effet** et la fin de garantie.
+  Le numéro de série doit être unique : Odoo refuse deux équipements avec le même. La **Date d'effet** est la
+  mise en service. Elle sert à calculer le temps moyen entre deux pannes, donc ne laissez pas la date du jour
+  par défaut.
+  ## Le geste : programmer le préventif
+  1. Ouvrez **Maintenance › Maintenance › Demandes de maintenance**, puis **Nouveau**.
+  2. Nommez la demande « Presse 1 : entretien mensuel » et choisissez l'équipement.
+  3. Choisissez le type **Préventive**.
+  4. Saisissez la **Date planifiée** et la **Fin planifiée**.
+  5. Cochez **Récurrente** et indiquez **1 mois**. Laissez la répétition sans fin, ou donnez une date limite.
+  6. Ajoutez la liste des gestes dans l'onglet **Instructions** : un texte ou un PDF.
+  Odoo ne crée pas douze demandes d'un coup. Il crée la suivante quand vous terminez la précédente.
+  L'entretien prévu le 2 novembre et terminé le 5 donne le suivant au 2 décembre : Odoo part de la date
+  planifiée, pas de la date de fin.
+  ## Le geste : bloquer un poste de travail (Enterprise)
+  1. Créez une demande et, dans **Pour**, choisissez **Poste de travail** au lieu d'Équipement.
+  2. Choisissez le poste, par exemple « Injection ».
+  3. Saisissez la date planifiée et la fin planifiée.
+  4. Cochez **Bloquer le poste de travail**.
+  Le créneau devient indisponible. Nous avons fait l'essai : avec un arrêt de 8 h à 12 h et une pause d'une
+  heure, un ordre lancé pour 8 h se planifie à 13 h.
+
+  Trois limites à connaître. La case n'apparaît que pour une demande faite au nom du poste. Sans date
+  planifiée, rien n'est bloqué. Et si un ordre de travail est déjà planifié sur le créneau, Odoo refuse : «
+  Les ordres de fabrication sont déjà planifiés pour ce créneau horaire. » Il faut d'abord déplacer cet ordre
+  avec le responsable de production.
+  ## À vous de jouer
+  Un prestataire change une pompe sur la presse 3 le jeudi, de 8 h à 14 h. La presse 3 est seule au poste «
+  Injection 3 ». Un collègue a créé une demande corrective pour l'équipement « Presse 3 », datée du jeudi à 8
+  h. La production peut-elle encore planifier un ordre à 9 h ?
+
+  La correction : oui, et c'est le problème. La demande vise l'équipement, donc elle ne bloque rien. Il faut
+  une demande dont le champ **Pour** est **Poste de travail**, avec « Injection 3 », le créneau de 8 h à 14 h
+  et la case de blocage cochée. Le type est plutôt **Préventive** : l'opération est programmée, la presse
+  n'est pas en panne.
+  ## Bonne pratique : commencer petit et tenir le rythme
+  Commencez par les cinq machines qui arrêtent l'usine quand elles s'arrêtent. Reprenez les intervalles du
+  constructeur ou du technicien, jamais une valeur que vous auriez inventée.
+
+  Quand un blocage finit plus tôt que prévu, corrigez la **Fin planifiée** avant de terminer la demande.
+  Passer la demande à « Réparé » ne libère pas le reste du créneau.
+  ## Erreur à éviter : annuler un entretien pour sauter un mois
+  Le technicien est absent et le client clique sur **Annuler**. La demande disparaît, et la série avec elle :
+  aucun entretien ne sera plus créé. Pour sauter une date, déplacez la **Date planifiée** ; la suivante en
+  tiendra compte.
+
+  Le bouton **Rouvrir la demande** permet de revenir en arrière. Vérifiez alors que la case **Récurrente** est
+  toujours cochée.
+  ## Au client : comment lui expliquer
+  Dites-lui : « Chaque machine a sa carte d'identité. L'entretien revient tout seul, à condition de terminer
+  la demande précédente. Et quand le poste est arrêté, la fabrication le voit et planifie après. »
+
+  Prévenez-le aussi : « Si personne ne termine les demandes, plus rien n'avance. Le préventif demande cinq
+  minutes de discipline après chaque passage. »
+  ## À retenir
+  - Équipements, équipes et préventif sont en Community. Le blocage d'un poste demande le lien Enterprise avec
+    la fabrication.
+  - La fiche de l'équipement donne l'équipe et le technicien aux demandes.
+  - La date d'effet est la mise en service : elle compte dans les calculs.
+  - Une demande récurrente crée la suivante quand elle est terminée, à partir de la date planifiée.
+  - Seule une demande faite pour un poste de travail, avec des dates, peut le bloquer.
+  - Annuler une demande récurrente arrête la série.
+questions:
+  - id: q1
+    enonce: "Un entretien mensuel était prévu le 2 novembre. Vous le terminez le 5 novembre. Pour quand Odoo prépare-t-il le suivant ?"
+    choix:
+      - "Le 2 décembre"
+      - "Le 5 décembre"
+      - "Le 1er décembre"
+      - "Aucune date : il faut le créer à la main"
+    reponse: 0
+    explication: "La prochaine date se calcule depuis la date planifiée, pas depuis la date de fin réelle."
+  - id: q2
+    enonce: "Une intervention est créée pour l'équipement « Presse 2 ». La fabrication planifie quand même un ordre au même moment. Pourquoi ?"
+    choix:
+      - "L'intervention n'a pas trois étoiles"
+      - "L'équipement n'a pas de numéro de série"
+      - "La demande est à l'étape « Nouvelle demande »"
+      - "Seule une demande faite pour le poste de travail peut le bloquer"
+    reponse: 3
+    explication: "Le blocage n'existe que si le champ « Pour » indique « Poste de travail », avec un créneau et la case cochée."
+  - id: q3
+    enonce: "Odoo refuse de bloquer un poste : « Les ordres de fabrication sont déjà planifiés pour ce créneau horaire. » Que faites-vous ?"
+    choix:
+      - "Vous supprimez les ordres de fabrication"
+      - "Vous voyez avec la production comment déplacer l'ordre, puis vous bloquez"
+      - "Vous créez la demande sans date"
+      - "Vous archivez le poste de travail"
+    reponse: 1
+    explication: "Odoo protège le travail déjà planifié. Il faut d'abord libérer le créneau, avec le responsable de production."
+  - id: q4
+    enonce: "Le client a cliqué sur « Annuler » pour sauter l'entretien d'août. En septembre, rien n'apparaît. Quelle est la cause ?"
+    choix:
+      - "Odoo attend le mois suivant pour rattraper"
+      - "La catégorie de l'équipement a été vidée"
+      - "L'annulation a arrêté la répétition"
+      - "Le technicien n'a pas validé la demande d'août"
+    reponse: 2
+    explication: "Annuler arrête la série. Pour sauter une date, on déplace la date planifiée."
+  - id: q5
+    enonce: "Vous saisissez une machine en service depuis 2023. Que mettez-vous dans la date d'effet ?"
+    choix:
+      - "La date du jour, proposée par Odoo"
+      - "La date de fin de garantie"
+      - "La date de la dernière panne"
+      - "La date de mise en service, en 2023"
+    reponse: 3
+    explication: "Le temps moyen entre deux pannes part de la date d'effet. Avec la date du jour, le calcul est faux."

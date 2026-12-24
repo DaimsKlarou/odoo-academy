@@ -1,0 +1,176 @@
+id: contacts-08
+module: contacts
+niveau: intermediaire
+cible: Conf
+ordre: 8
+titre: "Qualité des données et dédoublonnage à grande échelle"
+duree_minutes: 30
+xp: 45
+lab: contacts-deb-1
+contenu: |
+  ## Le besoin : 4 200 fiches et plus personne n'y croit
+  Distribution Akwéni livre des épiceries dans tout Abidjan. En six ans, quatre équipes ont saisi des contacts
+  : le comptoir, les commerciaux, la comptabilité et le site web. La base compte 4 200 fiches. Un échantillon
+  de 200 fiches révèle 12 doublons, soit 6 %. Rapporté à la base : 4 200 × 6 % = 252 fiches en trop, environ.
+
+  Les effets sont concrets. Un client paie, mais sa relance part quand même, parce que la facture est sur
+  l'autre fiche. Un commercial annonce un encours faux.
+
+  Fusionner deux fiches à la main, vous savez le faire. En traiter 252 demande une méthode, un outil et des
+  règles écrites. C'est l'objet de ce chapitre.
+
+  ## Le mécanisme : nettoyer, détecter, fusionner, prévenir
+  Un nettoyage durable suit quatre temps, dans cet ordre :
+  1. **Normaliser** les champs : espaces en trop, téléphones écrits de dix façons.
+  2. **Détecter** les fiches qui se ressemblent.
+  3. **Fusionner** après un regard humain.
+  4. **Prévenir** les nouveaux doublons.
+  L'ordre compte. Tant que « Koné   Ali » et « Koné Ali » s'écrivent différemment, une comparaison exacte ne
+  les rapproche pas. Normalisez d'abord, vous détecterez mieux ensuite.
+
+  Deux chemins existent. En édition **Community**, on travaille avec la liste, l'export et la fusion manuelle.
+  En édition **Enterprise**, l'application **Nettoyage de données** ajoute des règles et des suggestions. Elle
+  n'est ouverte qu'aux administrateurs.
+
+  ## Normaliser les champs (Enterprise)
+  1. Ouvrez *Nettoyage de données › Configuration › Règles › Nettoyage des champs*.
+  2. Une règle **Contact** existe. Elle traite le nom, l'e-mail, le numéro fiscal et le téléphone.
+  3. Laissez le mode **Manuelle** : Odoo propose, vous décidez.
+  4. Ouvrez *Nettoyage de données › Nettoyage des champs* pour lire les propositions.
+  Chaque ligne montre la valeur actuelle et la valeur suggérée. Sur une base d'essai, « 0708091011 » devient «
+  +225 07 08 09 1011 » pour un contact de Côte d'Ivoire, et les espaces en trop disparaissent du nom et de
+  l'e-mail.
+
+  Le format du téléphone dépend du **pays** de la fiche. Remplissez les pays avant de lancer ce nettoyage.
+
+  ## Détecter les doublons (Enterprise)
+  1. Ouvrez *Nettoyage de données › Configuration › Règles › Déduplication*, puis la règle **Contact**.
+  2. Lisez son **domaine**. Par défaut, il ne garde que les fiches qui ne sont **pas** des sociétés.
+  3. Lisez les champs comparés : nom, e-mail, référence, numéro fiscal. Une **seule** égalité suffit pour
+     proposer un groupe.
+  4. Cliquez sur **Dédupliquer**, puis ouvrez les groupes trouvés.
+  Le point 2 surprend tous les débutants. Dans notre essai, deux sociétés strictement homonymes n'étaient
+  **pas** proposées. Après avoir vidé le domaine, elles sont apparues. Pour un distributeur dont les clients
+  sont des sociétés, ce réglage est donc le premier à revoir.
+
+  La comparaison peut ignorer les accents et les majuscules. Cette option s'appuie sur une extension de la
+  base de données. Si elle manque, un message le signale : c'est un travail d'administrateur système.
+
+  ## Lire le pourcentage de similitude sans se tromper
+  Chaque groupe affiche un **pourcentage de similitude**. Il mesure la part des champs identiques entre les
+  fiches, pas la probabilité qu'il s'agisse du même client.
+
+  Exemple relevé : deux sociétés au même nom, avec des e-mails différents, affichent **93 %**. Pourtant, il
+  peut s'agir de deux épiceries homonymes, à Abobo et à Port-Bouët. Presque tous leurs autres champs sont
+  vides, donc identiques : cela gonfle le score.
+
+  Conséquence : n'activez pas le mode **Automatique** sur les contacts tant que vous n'avez pas lu plusieurs
+  dizaines de groupes. Le **Seuil de similitude** par défaut, 75 %, aurait fusionné ces deux épiceries.
+
+  ## Fusionner : la limite de trois
+  Pour les contacts, Odoo refuse de fusionner plus de **trois** fiches à la fois, même depuis l'outil de
+  déduplication. Un groupe de cinq se traite donc en deux passages :
+  - premier passage : la fiche principale et deux autres, 5 - 2 = 3 fiches restantes ;
+  - second passage : les trois dernières, 3 - 2 = 1 fiche.
+  Dans le groupe, **Est principal** désigne la fiche qui reste. Odoo propose la plus ancienne. Vérifiez
+  qu'elle porte les bonnes conditions. Un groupe qui n'est pas un doublon se classe avec **Ignorer**.
+
+  La fusion est **définitive**. Faites une sauvegarde avant chaque campagne, et notez son heure.
+
+  ## Travailler sans Enterprise
+  1. Exportez la liste des contacts avec l'identifiant externe, le nom, l'e-mail, le téléphone et le numéro
+     fiscal.
+  2. Dans un tableur, mettez en minuscules, retirez les espaces, gardez les huit derniers chiffres du
+     téléphone.
+  3. Repérez les valeurs répétées.
+  4. Faites valider la liste par le métier.
+  5. Fusionnez depuis la liste, avec *Actions › Fusionner*, trois fiches au maximum.
+  Le principe est le même : la machine rapproche, l'humain décide.
+
+  ## Les cas à arbitrer
+  - **Même numéro fiscal, deux points de vente** : pas un doublon. Créez une société et deux adresses.
+  - **Même e-mail, deux personnes** : une boîte partagée. Gardez les deux fiches.
+  - **Deux fiches de sociétés différentes du groupe** : par défaut, la détection reste à l'intérieur de chaque
+    société. L'option **Inter-sociétés** élargit. Lisez « Droits sur les contacts, adresses privées,
+    multi-société » avant de l'activer.
+  - **Deux fiches liées chacune à un utilisateur** : Odoo refuse la fusion. Réglez d'abord la question des
+    comptes utilisateurs.
+
+  ## À vous de jouer
+  Distribution Akwéni vous donne une journée. Vous estimez 252 doublons, avec 3 minutes par décision. Est-ce
+  réaliste, et par où commencez-vous ?
+
+  La correction : 252 × 3 = 756 minutes, soit 12 h 36. Une journée ne suffit pas. Proposez un ordre : d'abord
+  les fiches qui portent des **factures ouvertes**, car elles faussent les relances. Ensuite les clients
+  actifs de l'année. Le reste attendra. Annoncez aussi la sauvegarde, la règle de décision et la personne du
+  métier qui tranche.
+
+  ## Bonne pratique : mesurer avant et après
+  Comptez les fiches, les doublons sur un échantillon, les fiches sans pays et sans téléphone. Refaites la
+  mesure un mois plus tard. Sans chiffre, le nettoyage est une corvée ; avec un chiffre, c'est un résultat.
+
+  ## Erreur à éviter : nettoyer sans fermer le robinet
+  Symptôme : six mois après, les doublons sont revenus. Personne n'a changé la façon de saisir. Montrez aux
+  équipes le bandeau « Doublons potentiels » de la fiche, imposez une recherche avant toute création, et
+  revoyez les imports. Le nettoyage traite le stock, la règle traite le flux. Nommez enfin un responsable du
+  fichier : sans propriétaire, une donnée se dégrade toujours.
+
+  ## Au client : comment lui expliquer
+  « L'outil repère les fiches qui se ressemblent, mais il ne connaît pas vos clients. Deux boutiques peuvent
+  porter le même nom. Nous vous demanderons donc de valider les cas douteux. La fusion ne s'annule pas : nous
+  sauvegardons avant, nous avançons par lots, et nous commençons par les clients qui ont des factures
+  ouvertes. »
+
+  ## À retenir
+  - Normaliser, détecter, fusionner, prévenir : dans cet ordre.
+  - La règle Contact par défaut écarte les sociétés.
+  - Une seule valeur commune suffit à former un groupe.
+  - La similitude compte des champs identiques, vides compris.
+  - Trois contacts au maximum par fusion, et sans retour.
+  - L'application Nettoyage de données demande l'édition Enterprise.
+questions:
+  - id: q1
+    enonce: "La déduplication ne propose aucune société, alors que vous voyez des homonymes. Quelle est la première chose à vérifier ?"
+    choix:
+      - "Le nombre d'utilisateurs connectés"
+      - "Le domaine de la règle Contact, qui écarte les sociétés par défaut"
+      - "La langue de la base"
+      - "La taille du disque"
+    reponse: 1
+    explication: "La règle livrée ne garde que les fiches qui ne sont pas des sociétés. Il faut adapter le domaine."
+  - id: q2
+    enonce: "Un groupe affiche 93 % de similitude. Que concluez-vous ?"
+    choix:
+      - "C'est le même client à 93 %"
+      - "Il faut fusionner sans regarder"
+      - "93 % des fiches de la base sont propres"
+      - "93 % des champs comparés sont identiques, il reste à vérifier"
+    reponse: 3
+    explication: "Des champs vides des deux côtés comptent comme identiques. Le score oriente le regard, il ne décide pas."
+  - id: q3
+    enonce: "Vous devez réunir cinq fiches du même contact. Comment procédez-vous ?"
+    choix:
+      - "En deux passages : trois fiches, puis les trois restantes"
+      - "En un seul passage, avec le mode automatique"
+      - "C'est impossible au-delà de trois"
+      - "En supprimant trois fiches à la main"
+    reponse: 0
+    explication: "Chaque fusion accepte trois fiches et en retire deux : 5, puis 3, puis 1."
+  - id: q4
+    enonce: "Pourquoi normaliser les champs avant de chercher les doublons ?"
+    choix:
+      - "Pour libérer de la place"
+      - "Parce qu'Odoo l'exige avant toute fusion"
+      - "Parce que des écritures différentes d'une même valeur ne se rapprochent pas"
+      - "Pour supprimer les contacts sans e-mail"
+    reponse: 2
+    explication: "Une comparaison exacte distingue deux noms qui ne diffèrent que par des espaces. Normaliser améliore la détection."
+  - id: q5
+    enonce: "Deux fiches partagent le même numéro fiscal, l'une à Abobo, l'autre à Koumassi. Le client confirme deux points de vente. Que faites-vous ?"
+    choix:
+      - "Vous fusionnez les deux fiches"
+      - "Vous supprimez le numéro fiscal de l'une"
+      - "Vous créez une société avec deux adresses rattachées"
+      - "Vous archivez la plus récente"
+    reponse: 2
+    explication: "C'est une seule entreprise avec deux lieux. La bonne structure est une société et des adresses, pas deux clients."

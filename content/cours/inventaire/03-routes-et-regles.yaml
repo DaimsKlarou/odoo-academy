@@ -1,6 +1,7 @@
 id: inventaire-03
 module: inventaire
 niveau: debutant
+cible: Jr
 ordre: 3
 titre: Routes et règles de stock
 duree_minutes: 30

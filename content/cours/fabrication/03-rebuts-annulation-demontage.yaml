@@ -1,6 +1,7 @@
 id: fabrication-03
 module: fabrication
 niveau: debutant
+cible: Jr
 ordre: 3
 titre: Rebuts, annulation, déconstruction et coût de revient
 duree_minutes: 18
@@ -8,8 +9,8 @@ xp: 30
 lab: fabrication-deb-1
 contenu: |
   ## Le rebut en fabrication
-  Depuis l'ordre de fabrication, le bouton **Rebut** déclare un composant ou un produit fini perdu (planche
-  fendue, table rayée). Le mouvement va vers l'emplacement virtuel *Rebut* et reste lié à l'ordre. Le coût
+  Depuis l'ordre de fabrication, le menu **Actions › Rebut** déclare un composant ou un produit fini perdu (planche
+  fendue, table rayée). Le mouvement va vers un emplacement virtuel de pertes et reste lié à l'ordre. Le coût
   du rebut est connu, et l'analyse des rebuts montre les postes ou composants problématiques.
 
   ## Annuler un ordre de fabrication
@@ -61,7 +62,7 @@ questions:
   - id: q3
     enonce: Une planche se fend pendant la production. Quelle action laisse une trace exploitable ?
     choix:
-      - Le bouton Rebut de l'ordre de fabrication
+      - Le menu Actions › Rebut de l'ordre de fabrication
       - Modifier la nomenclature
       - Attendre l'inventaire
       - Annuler l'ordre

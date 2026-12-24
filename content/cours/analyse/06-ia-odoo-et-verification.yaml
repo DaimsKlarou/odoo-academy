@@ -1,0 +1,178 @@
+id: analyse-06
+module: analyse
+niveau: avance
+cible: RSI
+ordre: 6
+titre: "Utiliser l'IA d'Odoo et vérifier ce qu'elle dit"
+duree_minutes: 35
+xp: 50
+lab: analyse-ava-2
+contenu: |
+  ## Le besoin : une réponse en dix secondes, mais laquelle ?
+  Bandama Agri Matériel vend des pompes et des motoculteurs. Le directeur a découvert l'assistant d'Odoo. Il a
+  demandé : « Combien nos clients nous doivent-ils ? » Réponse immédiate : 84 500 000 FCFA. Sa comptable
+  annonce 79 300 000. Il vous appelle : « Qui se trompe ? »
+
+  L'assistant fait gagner du temps. Il écrit bien, il est disponible, il a l'air sûr de lui. C'est le danger :
+  un texte bien écrit paraît vrai. Votre rôle est double. Vous organisez l'usage de l'outil, et vous apprenez
+  à chacun à **recouper** avant de décider.
+  ## Le mécanisme : un modèle externe qui interroge vos données
+  L'IA d'Odoo 19 est une fonction **Enterprise**. Elle ne « connaît » pas votre entreprise. Voici ce qui se
+  passe quand on pose une question à l'agent chargé des recherches :
+  - Odoo envoie la question à un modèle de langage, chez un fournisseur externe ;
+  - le modèle demande à Odoo de chercher ou de regrouper des enregistrements ;
+  - Odoo exécute la recherche **avec les droits de l'utilisateur** et renvoie le résultat au modèle ;
+  - le modèle rédige la réponse.
+  Le calcul du total peut donc être juste et la réponse fausse, si le modèle a choisi le mauvais filtre. C'est
+  l'erreur la moins visible, car le nombre lui-même est bien calculé.
+  ## Où la trouver, et comment elle se règle
+  - L'icône *Demander à l'IA*, dans la barre du haut, ouvre une conversation.
+  - La palette de commandes (Ctrl + K) propose *Demander à l'IA* quand aucune commande ne correspond au texte
+    saisi.
+  - Dans un champ de texte riche, la commande *IA* rédige ou transforme un passage.
+  - L'application *IA*, si elle est installée, montre les *Agents* : leur modèle, leurs instructions, leurs
+    sources.
+  Dans la version étudiée, deux fournisseurs sont prévus : OpenAI et Google. Un administrateur peut fournir la
+  clé de l'entreprise dans les paramètres. Sans clé, un message indique qu'aucune clé API n'est définie pour
+  le fournisseur. Selon l'hébergement, une clé peut déjà être en place : à vérifier avec l'hébergeur.
+  ## Quelles données partent, et où ?
+  C'est la première question à poser, avant la qualité des réponses. En lisant le code de la version 19, on
+  constate que ces éléments peuvent être transmis au fournisseur :
+  - la question, et les derniers messages de la conversation ;
+  - le nom, la fonction, l'e-mail et le téléphone de l'utilisateur ;
+  - les résultats des recherches, donc de vraies données de l'entreprise ;
+  - depuis une fiche ouverte : le contenu de la fiche et les messages de son fil de discussion.
+  Ouvrir l'assistant sur la fiche d'un employé ou d'un client n'est donc pas un geste neutre. Le lieu de
+  traitement, la durée de conservation et la réutilisation dépendent du fournisseur, du contrat et du compte
+  utilisé. **Ces points se vérifient avec le client et un juriste**, avant l'ouverture aux équipes. Ne
+  promettez rien de mémoire.
+
+  Proposez une règle courte à la direction. Extrait :
+
+  « 1. Aucune donnée d'employé et aucun dossier sensible d'un client dans l'assistant. 2. Aucun chiffre issu
+  de l'assistant ne sort de l'entreprise sans recoupement, signé par une fonction. 3. Un texte rédigé avec
+  l'assistant est relu en entier par son auteur. 4. Les doutes et les erreurs sont signalés au responsable du
+  système d'information. »
+
+  La règle désigne aussi qui peut modifier les agents. Leurs instructions et leurs sources changent les
+  réponses de tout le monde.
+  ## Ce que l'assistant fait bien, et moins bien
+  Confiez-lui volontiers :
+  - un premier jet de courrier ou de compte rendu ;
+  - la reformulation d'un paragraphe trop long ;
+  - une recherche simple, dont vous vérifiez le résultat ;
+  - une liste d'hypothèses à tester.
+  Restez prudent avec :
+  - un total destiné à la direction ou à la banque ;
+  - une cause : il propose ce qui est plausible, pas ce qui est démontré ;
+  - une règle fiscale ou sociale, à valider avec l'expert-comptable ou le juriste ;
+  - tout ce qui concerne une personne.
+  Un détail à connaître : l'agent de recherche a pour consigne de ne pas montrer ses erreurs et de ne pas
+  parler en termes techniques. Il ne dira donc pas toujours quel filtre il a utilisé. À vous de le demander.
+
+  Le meilleur usage au début d'une analyse : « Donne dix raisons possibles d'un retard de paiement. » Il
+  propose vite et large. Vous testez ensuite chaque piste avec vos données.
+  ## Bonne pratique : une question qui fixe la définition
+  Une question vague laisse le modèle choisir la définition. Comparez :
+  - « Combien nos clients nous doivent-ils ? » Brouillons compris ? Avoirs déduits ? À quelle date ?
+  - « Donne le total du montant dû des factures clients comptabilisées, avoirs exclus, datées du 1er janvier
+    au 30 juin 2026. Indique les critères utilisés et le nombre de factures. »
+  La seconde question contient la mesure, le statut, le type et la période. Elle demande aussi le **nombre de
+  documents** : c'est votre meilleur point de contrôle.
+  ## Recouper un chiffre, pas à pas
+  1. Notez le chiffre, la question posée et l'heure.
+  2. Écrivez la définition attendue : statut, type de document, période, taxes.
+  3. Ouvrez l'écran Odoo correspondant, ici *Comptabilité › Clients › Factures*, et posez les mêmes filtres.
+  4. Affichez la colonne *Montant dû*, puis comparez le total **et** le nombre de lignes.
+  5. En cas d'écart, regroupez par statut, puis par mois, pour trouver le groupe qui diffère.
+  6. Comparez avec une source indépendante, par exemple l'*Échéancier clients*.
+  7. Écrivez la conclusion : confirmé, corrigé ou rejeté, avec la raison.
+  Comptez cinq minutes. C'est le prix d'un chiffre que l'on peut signer.
+  ## Exemple chiffré : d'où viennent les 5 200 000 d'écart ?
+  L'assistant dit 84 500 000, la comptable 79 300 000. L'écart est de 5 200 000 FCFA. Le recoupement donne :
+  - 1 500 000 FCFA de factures encore en **brouillon**, comptées par l'assistant ;
+  - 3 700 000 FCFA d'un paiement reçu mais **non rapproché** de sa facture, que la comptable avait déduit ;
+  - contrôle : 84 500 000 − 1 500 000 − 3 700 000 = 79 300 000.
+  La comptable avait raison. L'assistant avait mal choisi le filtre, et la base contenait un oubli. Le
+  recoupement a donc trouvé deux choses : une réponse à corriger et une donnée à corriger.
+  ## Corriger la donnée avant de recalculer
+  Le modèle lit ce qui est écrit, y compris les défauts. Deux défauts reviennent souvent.
+
+  Un **paiement non rapproché** : la facture reste ouverte alors que l'argent est arrivé. Ouvrez la facture.
+  Sous les totaux, la zone *Crédits en circulation* montre le paiement disponible. Vérifiez le client et le
+  montant, puis cliquez sur *Ajouter*. La facture passe en paiement ou en payé, et le total des créances
+  baisse.
+
+  Un **champ rempli pour passer l'écran** : « à voir », « xxx », « 0000 ». Un filtre « champ non défini » ne
+  le trouve pas. Regroupez par ce champ, ou parcourez ses valeurs, avant de compter les fiches incomplètes. Et
+  n'inventez jamais la valeur manquante : comptez-la comme manquante.
+  ## À vous de jouer
+  L'assistant affirme : « Les particuliers sont la cause principale de vos retards : ils ont 62 % des factures
+  ouvertes. » Dans Odoo, 150 factures sont ouvertes, pour 38 000 000 FCFA. Parmi elles, 93 sont à des
+  particuliers, pour 1 900 000 FCFA. Que répondez-vous au directeur ?
+
+  La correction : 93 ÷ 150 = 62 %, le chiffre est exact. En valeur, les particuliers pèsent 1,9 ÷ 38 = 5 %. La
+  conclusion est donc fausse : le nombre de factures ne dit rien de la trésorerie. De plus, une part élevée
+  n'est pas une cause. Vous écrivez : « Chiffre confirmé, conclusion rejetée. L'enjeu est dans les 95 %
+  restants. »
+  ## Erreur à éviter : lui demander de se vérifier lui-même
+  « Es-tu sûr ? » n'est pas un contrôle. Symptôme : il s'excuse et donne un autre chiffre, ou confirme le
+  premier avec assurance. Correctif : la vérification passe par un autre chemin, un écran Odoo ou un document,
+  jamais par la même conversation.
+  ## Au client : comment lui expliquer
+  « L'assistant est un collègue rapide qui n'a jamais visité votre entreprise. Il peut préparer un courrier ou
+  trouver une liste. Mais un chiffre qui sort d'ici doit être vérifié dans Odoo, par quelqu'un qui le signe.
+  Et avant de l'ouvrir à tous, voyons avec votre juriste quelles données peuvent lui être confiées. »
+  ## À retenir
+  - L'IA d'Odoo est une fonction Enterprise qui s'appuie sur un fournisseur externe.
+  - La recherche suit les droits de l'utilisateur, mais ses résultats partent chez le fournisseur.
+  - Les données transmises et leur conservation se vérifient avec le client et un juriste.
+  - Une bonne question précise statut, type, période, et demande le nombre de documents.
+  - On recoupe par un autre chemin, en comparant le total et le nombre.
+  - Un chiffre exact peut porter une conclusion fausse.
+questions:
+  - id: q1
+    enonce: "L'assistant donne un total de créances différent de celui de la comptable. Quelle est votre première démarche ?"
+    choix:
+      - "Lui demander s'il est sûr"
+      - "Prendre la moyenne des deux"
+      - "Écrire la définition, poser les mêmes filtres dans Odoo, puis comparer total et nombre de factures"
+      - "Choisir le chiffre de la comptable sans vérifier"
+    reponse: 2
+    explication: "L'écart vient presque toujours d'une définition ou d'un défaut de données. Le nombre de documents aide à le localiser."
+  - id: q2
+    enonce: "Un utilisateur ouvre l'assistant depuis la fiche d'un employé. Quel est le risque ?"
+    choix:
+      - "Le contenu de la fiche et ses messages peuvent être transmis au fournisseur d'IA"
+      - "Aucun, tout reste dans la base Odoo"
+      - "La fiche est supprimée"
+      - "L'employé reçoit un e-mail automatique"
+    reponse: 0
+    explication: "Le contexte de la fiche accompagne la question. Ce que le fournisseur en fait se vérifie avec le client et un juriste."
+  - id: q3
+    enonce: "Vous cherchez les factures sans numéro de dossier. Le filtre « non défini » en trouve 20. Que vérifiez-vous encore ?"
+    choix:
+      - "Rien, le filtre est exact"
+      - "La couleur des lignes"
+      - "Le nom du modèle d'IA"
+      - "Les valeurs de remplissage, comme « à voir » ou « xxx »"
+    reponse: 3
+    explication: "Un champ rempli par un faux texte est défini pour Odoo, mais vide pour l'entreprise."
+  - id: q4
+    enonce: "L'assistant annonce : « 62 % des factures ouvertes sont à des particuliers, ils causent donc vos retards. » Le nombre est exact. Que concluez-vous ?"
+    choix:
+      - "La cause est démontrée"
+      - "Le chiffre est confirmé, mais la conclusion est à vérifier en valeur et avec une preuve"
+      - "L'assistant a inventé le chiffre"
+      - "Il faut cesser de vendre aux particuliers"
+    reponse: 1
+    explication: "Une part en nombre ne dit rien du montant, et une part élevée n'est pas une cause."
+  - id: q5
+    enonce: "Quelle question a le plus de chances d'obtenir une réponse contrôlable ?"
+    choix:
+      - "Combien nous doit-on ?"
+      - "Fais le point sur les clients"
+      - "Total du montant dû des factures clients comptabilisées du 1er janvier au 30 juin 2026, avec les critères et le nombre de factures"
+      - "Nos clients paient-ils bien ?"
+    reponse: 2
+    explication: "Statut, type et période sont fixés, et le nombre de factures permet le recoupement."

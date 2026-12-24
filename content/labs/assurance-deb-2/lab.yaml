@@ -1,0 +1,36 @@
+id: assurance-deb-2
+module: assurance
+niveau: debutant
+cible: Jr
+titre: Mettre en vente un produit auto et un produit santé, avec leurs échéanciers
+xp: 450
+profil: assurance
+versions: [19]
+
+ticket:
+  client: Assurances de la Lagune
+  commune: Plateau
+  interlocuteur: M. Fulgence Adou, responsable des produits
+  priorite: P2
+  sla_minutes: 75
+  message: |
+    Bonjour,
+    La direction lance deux produits. Notre produit « Habitation Sérénité » est déjà en service : prenez-le comme exemple, sans y toucher.
+    1. « Auto Liberté ». Prime de 240 000 FCFA si le client paie une fois par an, ou de 126 000 FCFA par semestre.
+    - Responsabilité civile : prise en charge totale, sans franchise ni plafond.
+    - Bris de glace : prise en charge totale, 25 000 FCFA à la charge du client à chaque sinistre, 300 000 FCFA au plus.
+    - Vol : 80 % pris en charge, franchise de 100 000 FCFA, 6 000 000 FCFA au plus.
+    2. « Santé Famille ». Prime de 45 000 FCFA par mois, ou de 132 000 FCFA par trimestre.
+    - Consultation : le client garde 20 % à sa charge, 500 000 FCFA au plus, rien pendant les 30 premiers jours.
+    - Optique : le client garde 30 % à sa charge, 100 000 FCFA au plus, rien pendant les 90 premiers jours.
+    - Hospitalisation : 90 % pris en charge, 3 000 000 FCFA au plus, garantie dès le premier jour.
+    - Conditions à recopier sur le produit : « Plafonds par assuré et par année de contrat. »
+    Chaque produit a son article facturé, renouvelé automatiquement. Les prix ci-dessus sont ceux que le client paie : pour l'instant, ne mettez aucune taxe sur ces articles, notre comptable validera la taxe plus tard.
+    3. Premier client intéressé : Coursiers du Golfe, pour un seul véhicule en Auto Liberté, payé par semestre. Préparez le devis sans le confirmer. Créez aussi sa police POL-AUTO-2001, encore au stade de la proposition et reliée à ce devis : effet le 1er janvier 2027, échéance le 31 décembre 2027, véhicule estimé à 8 500 000 FCFA, prime annuelle égale à la somme des deux semestres.
+
+objectifs:
+  - Créer les périodicités qui manquent, au semestre et au trimestre
+  - Créer un article récurrent par produit, avec ses deux prix et sans taxe
+  - Créer les deux produits d'assurance et leurs six garanties
+  - Préparer le devis semestriel de Coursiers du Golfe, sans le confirmer
+  - Créer sa police au stade de la proposition, reliée au devis

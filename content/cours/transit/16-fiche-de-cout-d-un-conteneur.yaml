@@ -1,0 +1,181 @@
+id: transit-16
+module: transit
+niveau: intermediaire
+cible: Dev
+ordre: 16
+titre: "Fiche de coût d'un conteneur : répartir les frais et produire un PDF"
+duree_minutes: 35
+xp: 50
+lab: transit-int-3
+contenu: |
+  ## Le besoin : deux conteneurs, une seule facture
+  Importations Kapokier reçoit deux conteneurs sous le même connaissement : un 20 pieds de robinets, un 40
+  pieds de carrelage. Le fret arrive sur une seule facture. Le directeur demande : « Combien m'a coûté le 20
+  pieds ? »
+
+  L'assistante divise tout par deux. Le petit conteneur paraît hors de prix, et le grand devient une affaire.
+
+  On vous demande une fiche par conteneur, imprimable, avec l'estimé et le réel côte à côte. Il y a deux
+  travaux distincts : un calcul juste, puis un document propre. Ne les mélangez pas.
+  ## Le mécanisme : trois couches séparées
+  1. **Le calcul** : une méthode Python du conteneur rend des lignes et des totaux.
+  2. **Le pont** : un petit modèle abstrait donne ces lignes au rapport.
+  3. **Le document** : un modèle QWeb les met en page, sans rien calculer.
+  Cette séparation a une raison pratique. La fiche servira aussi dans un écran, dans un export, peut-être dans
+  un tableau de bord. Si le calcul est caché dans le PDF, il faudra l'écrire une seconde fois, et les deux
+  finiront par diverger.
+
+  Cette fiche est un document de gestion. Elle ne remplace pas les coûts d'approche d'Odoo, qui peuvent
+  modifier la valeur du stock. Sur un article au prix standard, eux n'ont aucun effet : la fiche et la valeur
+  du stock divergent alors, et il faut le dire. Le chapitre sur la répartition des coûts d'approche traite ce
+  sujet.
+  ## Frais propres et frais communs
+  Chaque ligne de frais porte un conteneur, ou aucun :
+  - avec un conteneur, le frais est **propre** : des surestaries, une réparation, une livraison ;
+  - sans conteneur, il est **commun** : le fret, les honoraires. On le répartit.
+  La clé de répartition se choisit avec le client. Nous prenons ici l'**EVP** : 1 pour un 20 pieds, 2 pour un
+  40 pieds. Le poids ou le volume sont d'autres clés possibles. Attention : Odoo arrondit par défaut le volume
+  à 2 décimales. Un petit article de 0,004 m³ devient 0,00 et ne porterait plus aucun frais. Certains frais,
+  comme un forfait de dossier, se partageraient mieux à parts égales.
+
+  Écrivez la clé sur la fiche imprimée. Un chiffre réparti sans sa règle sera contesté.
+  ## Répartir au franc près
+  Un frais de 100 000 FCFA se partage entre 3 EVP. Un tiers fait 33 333,33. Or le franc CFA n'a pas de
+  centimes. Si l'on arrondit chaque part, 33 333 et 66 667 tombent juste, mais ce n'est pas toujours le cas.
+
+  La règle sûre : arrondir toutes les parts sauf la dernière, qui prend le reste.
+  1. `conteneurs = self.dossier_id.conteneur_ids.sorted("id")`
+  2. `total = sum(EVP[c.type_conteneur] for c in conteneurs)`
+  3. `parts = {c: self.currency_id.round(montant * EVP[c.type_conteneur] / total) for c in conteneurs[:-1]}`
+  4. `parts[conteneurs[-1]] = montant - sum(parts.values())`
+  Le tri par identifiant est important. Sans ordre fixe, le franc restant pourrait changer de conteneur d'une
+  impression à l'autre.
+  ## Exemple chiffré : le dossier complet
+  Frais réels communs : fret 4 500 000, manutention 900 000, honoraires 300 000, scanner 100 000. Total commun
+  : 5 800 000 FCFA. Le 20 pieds porte en plus 170 000 de surestaries. Montants fictifs.
+  - 20 pieds, 1 EVP sur 3 : 1 500 000 + 300 000 + 100 000 + 33 333 + 170 000 = **2 103 333**.
+  - 40 pieds, 2 EVP sur 3 : 3 000 000 + 600 000 + 200 000 + 66 667 = **3 866 667**.
+  Contrôle : 2 103 333 + 3 866 667 = 5 970 000, soit 5 800 000 + 170 000. Notre module d'essai rend exactement
+  ces montants.
+
+  Par EVP, le petit coûte 2 103 333 et le grand 1 933 333. L'écart vient des surestaries. Une division par
+  deux aurait donné 2 985 000 à chacun, et une mauvaise décision.
+  ## Le pont : préparer les données du rapport
+  Odoo cherche un modèle abstrait nommé `report.` suivi du nom complet du rapport :
+  1. `_name = "report.mon_module.fiche_cout"`
+  2. `def _get_report_values(self, docids, data=None):`
+  3. `docs = self.env["transit.conteneur"].browse(docids)`
+  4. `return {"docs": docs, "fiches": {doc.id: doc._fiche_cout() for doc in docs}}`
+  Le nom doit correspondre lettre pour lettre. Sinon, Odoo n'affiche aucune erreur sur le modèle : il utilise
+  ses valeurs par défaut, et votre variable `fiches` n'existe pas dans le document.
+
+  Ce modèle est exécuté avec les droits de la personne qui imprime. Ne contournez pas ces droits avec `sudo()`
+  : la fiche montrerait des dossiers que l'agent ne doit pas voir.
+  ## Le document QWeb
+  Un modèle parcourt les conteneurs, un autre dessine une fiche. La mise en page de la société vient de
+  `web.external_layout` : logo, adresse, pied de page.
+  - la boucle : `t-foreach="fiches[doc.id]['lignes']" t-as="ligne"`
+  - le libellé : `t-out="ligne['libelle']"`
+  - le montant : `t-out="ligne['reel']"` avec `t-options="{'widget': 'monetary', 'display_currency':
+    doc.currency_id}"`
+  Le composant monétaire écrit « 1 500 000 CFA », avec les séparateurs de la langue et sans décimales.
+  N'assemblez jamais un montant à la main.
+
+  Pour un champ du document, préférez `t-field` : `t-field="doc.name"`. Pour une valeur calculée, utilisez
+  `t-out`. Les deux protègent des caractères spéciaux saisis par un utilisateur.
+  ## Déclarer le rapport
+  Un enregistrement `ir.actions.report` relie le tout :
+  1. `model` : `transit.conteneur`, et `report_type` : `qweb-pdf`.
+  2. `report_name` : le nom complet du modèle QWeb.
+  3. `print_report_name` : `"Fiche de coût - %s" % object.name`, le nom du fichier.
+  4. `binding_model_id` : le modèle du conteneur. Le rapport apparaît alors dans son menu d'impression.
+  Notre essai a produit, avec un simple utilisateur interne, un PDF de deux pages pour deux conteneurs. Chaque
+  conteneur commence sa propre page, car chacun appelle la mise en page de la société.
+  ## Mettre au point, et montrer ce qui manque
+  Le PDF passe par deux étapes : Odoo fabrique du HTML, puis un programme, wkhtmltopdf, le transforme.
+  Cherchez l'erreur dans la bonne étape :
+  - un montant faux : testez `_fiche_cout()` seule, sans rapport ;
+  - un texte manquant : affichez le HTML, avec `_render_qweb_html(nom, ids)` ;
+  - un logo absent ou des styles perdus : c'est souvent l'adresse du serveur, vue depuis le programme qui
+    fabrique le PDF.
+  Testez une fiche de trente lignes, un nom de client très long et un conteneur sans aucun frais. Le document
+  idéal de la démonstration n'existe pas chez le client.
+
+  Une fiche avec un réel à zéro peut dire « gratuit » ou « facture pas encore reçue ». Le lecteur choisira la
+  bonne nouvelle.
+
+  Ajoutez un état au frais, ou laissez la case vide tant que la facture n'est pas là. Écrivez aussi « Fiche
+  provisoire » en haut du document si une facture manque. C'est une ligne de QWeb, et elle évite bien des
+  malentendus.
+  ## À vous de jouer
+  Un dossier compte un 20 pieds, créé en premier, et trois 40 pieds. Les frais communs valent 1 000 000 FCFA,
+  la clé est l'EVP. Quelle est la part de chacun, au franc près ? Le troisième 40 pieds a aussi 80 000 de
+  détention. Quel est son coût ?
+
+  La correction : 1 + 3 × 2 = 7 EVP. Le 20 pieds reçoit 142 857. Les deux premiers 40 pieds reçoivent 285 714
+  chacun. Le dernier prend le reste : 1 000 000 - 142 857 - 2 × 285 714 = **285 715**. Avec sa détention, il
+  coûte **365 715 FCFA**. La somme des parts fait exactement 1 000 000.
+  ## Bonne pratique : un test sur la somme
+  Écrivez un test qui additionne les fiches de tous les conteneurs et compare au total des frais. Essayez avec
+  un, deux, trois et sept conteneurs. La raison : les erreurs d'arrondi n'apparaissent que sur certains
+  nombres, jamais sur votre premier exemple.
+  ## Erreur à éviter : calculer dans le modèle QWeb
+  Une addition ajoutée dans le document semble plus rapide. Symptôme : le PDF annonce 5 969 999, l'écran 5 970
+  000, et le comptable ne croit plus aucun des deux. Correctif : le document affiche, la méthode calcule, le
+  test vérifie.
+  ## Au client : comment lui expliquer
+  « Chaque conteneur a sa fiche. Ce qui lui appartient lui est compté en entier. Le reste est partagé selon sa
+  taille, et la règle est écrite sur le document. Si vous additionnez les fiches, vous retrouvez le total du
+  dossier, au franc près. »
+  ## À retenir
+  - Calcul, préparation, mise en page : trois couches séparées.
+  - Un frais est propre à un conteneur ou commun à tous.
+  - Le dernier conteneur prend le reste, dans un ordre fixe.
+  - Le nom du modèle abstrait suit exactement celui du rapport.
+  - Un frais non reçu se signale ; il ne vaut pas zéro.
+questions:
+  - id: q1
+    enonce: "Un dossier compte deux 20 pieds et un 40 pieds. Les frais communs valent 2 000 000 FCFA, partagés par EVP. Que porte le 40 pieds ?"
+    choix:
+      - "666 667 FCFA"
+      - "1 000 000 FCFA"
+      - "500 000 FCFA"
+      - "1 333 333 FCFA"
+    reponse: 1
+    explication: "Il y a 1 + 1 + 2 = 4 EVP. Le 40 pieds en compte 2, soit la moitié."
+  - id: q2
+    enonce: "La somme des fiches dépasse le total du dossier d'un franc. Quelle correction ?"
+    choix:
+      - "Afficher des centimes"
+      - "Ajouter une ligne « divers »"
+      - "Changer la clé de répartition"
+      - "Donner le reste au dernier conteneur au lieu d'arrondir sa part"
+    reponse: 3
+    explication: "Arrondir chaque part peut créer un écart. Le dernier conteneur reçoit le total moins les autres parts."
+  - id: q3
+    enonce: "Le PDF s'imprime, mais la variable préparée en Python n'existe pas dans le document. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Le nom du modèle abstrait, identique à celui du rapport"
+      - "La couleur du logo"
+      - "Le format du papier"
+      - "Le nombre de conteneurs"
+    reponse: 0
+    explication: "Si le nom diffère, Odoo n'appelle pas votre méthode et utilise ses valeurs par défaut."
+  - id: q4
+    enonce: "Un montant est faux dans le PDF. Par où commencez-vous ?"
+    choix:
+      - "Par wkhtmltopdf"
+      - "Par la mise en page de la société"
+      - "Par la méthode de calcul, testée seule"
+      - "Par les droits d'accès"
+    reponse: 2
+    explication: "Le document ne fait qu'afficher. Une valeur fausse vient du calcul ou des données."
+  - id: q5
+    enonce: "La facture du transporteur n'est pas encore arrivée. Que doit montrer la fiche ?"
+    choix:
+      - "Un transport à 0"
+      - "Le montant du dernier dossier"
+      - "Rien, la ligne disparaît"
+      - "Une ligne en attente et la mention « provisoire »"
+    reponse: 3
+    explication: "Un zéro se lit comme un frais nul. Il faut distinguer « gratuit » de « pas encore connu »."

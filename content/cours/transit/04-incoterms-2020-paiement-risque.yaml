@@ -1,0 +1,170 @@
+id: transit-04
+module: transit
+niveau: debutant
+cible: Jr
+ordre: 4
+titre: "Incoterms 2020 : qui paie, et où passe le risque"
+duree_minutes: 25
+xp: 40
+lab: transit-deb-2
+contenu: |
+  ## Le besoin : deux offres impossibles à comparer
+  Électroménager de la Baie, à Marcory, reçoit deux offres pour les mêmes climatiseurs. La première : 40 000
+  EUR *FOB*. La seconde : 43 500 EUR *CIF Abidjan*. Le gérant veut prendre la moins chère. Laquelle est-ce ?
+
+  On ne peut pas répondre sans savoir ce que chaque prix contient. C'est le rôle de l'**incoterm** : trois
+  lettres et un lieu, qui disent qui organise quoi, qui paie quoi et à partir d'où l'acheteur supporte le
+  risque.
+
+  Les Incoterms sont des règles publiées par la Chambre de commerce internationale, l'ICC, qui en détient la
+  marque. Ce chapitre les résume avec nos mots. Pour rédiger un contrat, on se reporte au texte de l'ICC. Le
+  côté vendeur est traité dans « Vente à l'export : incoterm, devise, documents » ; ici, vous êtes l'acheteur.
+  ## Le mécanisme : deux questions à ne pas mélanger
+  - **Jusqu'où le vendeur paie-t-il le transport ?**
+  - **À quel endroit le risque passe-t-il à l'acheteur ?** Après ce point, si la marchandise est perdue ou
+    abîmée, c'est l'acheteur qui supporte la perte.
+  Pour beaucoup de règles, la réponse est la même. Pour quatre d'entre elles, **non** : CPT, CIP, CFR et CIF.
+  Le vendeur paie jusqu'à destination, mais le risque est passé dès le départ. C'est la source de presque tous
+  les malentendus.
+
+  Un incoterm ne dit pas tout. Il ne fixe ni le prix, ni la date de paiement, ni le moment où l'on devient
+  propriétaire. Ces points s'écrivent dans le contrat, et sont à faire valider par un juriste.
+  ## Les sept règles pour tous les transports
+  - **EXW**, à l'usine : le vendeur met la marchandise à disposition chez lui. L'acheteur fait tout le reste.
+  - **FCA**, franco transporteur : le vendeur dédouane à l'export et remet la marchandise au transporteur
+    choisi par l'acheteur.
+  - **CPT**, port payé jusqu'à : le vendeur paie le transport, mais le risque passe à la remise au premier
+    transporteur.
+  - **CIP** : comme CPT, avec une assurance payée par le vendeur. L'édition 2020 demande une couverture
+    étendue.
+  - **DAP**, rendu au lieu de destination : le vendeur livre sur place, prêt à décharger.
+  - **DPU**, rendu déchargé : comme DAP, et le vendeur décharge.
+  - **DDP**, rendu droits acquittés : le vendeur s'occupe aussi de l'importation et paie les droits.
+  ## Les quatre règles du transport maritime
+  - **FAS** : le vendeur dépose la marchandise le long du navire.
+  - **FOB** : le vendeur la fait charger à bord. Le risque passe une fois qu'elle est à bord.
+  - **CFR** : le vendeur paie en plus le fret jusqu'au port d'arrivée. Le risque, lui, passe toujours à bord,
+    **au départ**.
+  - **CIF** : comme CFR, avec une assurance payée par le vendeur. La couverture minimale est réduite :
+    demandez le certificat et lisez-le.
+  Un conteneur est en général remis au terminal, plusieurs jours avant d'être chargé. L'ICC conseille donc
+  plutôt FCA, CPT ou CIP pour les conteneurs. Sur le terrain, vous verrez pourtant beaucoup de FOB et de CIF.
+  Signalez-le, sans bloquer la commande.
+  ## Le lieu et l'édition : deux précisions obligatoires
+  « FOB » tout seul ne veut rien dire. **FOB Valence** désigne le port de chargement. **CIF Abidjan** désigne
+  le port d'arrivée. Pour DAP, on nomme une adresse : « DAP, entrepôt de Marcory ».
+
+  On ajoute l'édition : « FOB port de Valence, Incoterms 2020 ». L'édition 2010 connaissait une règle DAT, que
+  la version 2020 a remplacée par DPU. Une offre qui parle encore de DAT date d'une ancienne édition :
+  demandez au fournisseur laquelle il applique.
+  ## Dans Odoo : où le saisir
+  Odoo 19 fournit les onze règles de l'édition 2020, avec leur code et un libellé français, par exemple *[FOB]
+  FRANCO À BORD DU NAVIRE*. Les libellés n'indiquent pas l'édition. Dans une base reprise ou importée,
+  d'autres codes ont pu être ajoutés : contrôlez la liste.
+  1. Ouvrez la demande de prix, onglet **Autres informations**.
+  2. Choisissez l'**Incoterm**.
+  3. Remplissez **Lieu Incoterm** : « Port de Valence, Incoterms 2020 ». C'est un texte libre, idéal pour
+     porter l'édition.
+  4. Imprimez : le code et le lieu figurent sur le document envoyé au fournisseur.
+  À la facturation, Odoo recopie les deux sur la facture fournisseur. Le réglage **Incoterm par défaut** des
+  paramètres de la comptabilité concerne les factures. Il ne remplit pas vos demandes de prix.
+
+  La liste des règles se trouve dans **Comptabilité › Configuration › Facturation › Incoterms**, visible en
+  mode développeur seulement.
+  ## Ce qu'Odoo ne fait pas
+  L'incoterm d'une commande est une **information**. Il ne déclenche aucun calcul : choisir CIF n'ajoute ni
+  fret, ni assurance, et choisir FOB ne vous rappelle pas qu'il faut réserver un navire. Il ne change pas non
+  plus la date à laquelle le stock entre.
+
+  C'est à vous d'en tirer les conséquences. En FOB, prévoyez une ligne de fret et une d'assurance dans les
+  coûts d'approche. En CIF, elles sont déjà dans le prix : les ajouter une seconde fois gonflerait le coût.
+  ## Exemple chiffré : départager les deux offres
+  On ramène les deux offres au **même point** : marchandise arrivée au port d'Abidjan, assurée. Taux : 1 EUR =
+  655,957 FCFA.
+
+  Offre A, FOB à 40 000 EUR :
+  - Marchandise : 40 000 × 655,957 = 26 238 280 FCFA.
+  - Fret, selon devis : 2 000 000 FCFA.
+  - Assurance, selon devis : 130 000 FCFA.
+  - **Total : 28 368 280 FCFA.**
+  Offre B, CIF Abidjan à 43 500 EUR : 43 500 × 655,957 = **28 534 130 FCFA**, fret et assurance compris.
+
+  L'offre A revient 165 850 FCFA moins cher. L'écart est faible. Il faut alors regarder le reste : qui sait
+  négocier le fret, quelle assurance est la meilleure, qui suivra le dossier. Dans les deux cas, déchargement,
+  droits et livraison à Marcory restent à ajouter.
+  ## À vous de jouer
+  Électroménager de la Baie a acheté en **CFR Abidjan**. Pendant la traversée, une tempête abîme un conteneur.
+  Le gérant appelle : « Le fournisseur a payé le transport jusqu'ici, c'est donc son problème. » A-t-il raison
+  ? Et qu'auriez-vous vérifié à la commande ?
+
+  La correction : en principe, non. En CFR, le vendeur paie le fret, mais le risque est passé à bord, **au
+  départ**. La perte est donc pour l'acheteur. Et CFR n'inclut **aucune assurance** : il fallait en prendre
+  une avant le départ. Le recours contre le transporteur est à faire valider par un juriste.
+  ## Bonne pratique : comparer au même endroit
+  Avant de comparer des prix, écrivez le point d'arrivée commun : « rendu au port d'Abidjan » ou « rendu dans
+  notre dépôt ». Ajoutez à chaque offre ce qui lui manque pour y arriver. Demandez les devis de fret **avant**
+  de choisir, et gardez-les avec la commande.
+  ## Erreur à éviter : laisser le lieu vide
+  La commande indique FOB, sans lieu. Le fournisseur charge dans un port plus lointain, moins cher pour lui,
+  et votre devis de fret ne vaut plus rien. Personne n'a menti : le lieu n'était écrit nulle part.
+
+  **Correctif** : incoterm, lieu et édition se saisissent ensemble. Ajoutez ce contrôle à votre relecture
+  avant de confirmer une commande.
+  ## Au client : comment lui expliquer
+  « Ces trois lettres disent deux choses : jusqu'où votre fournisseur paie, et à partir d'où un accident est
+  pour vous. Ce n'est pas toujours le même endroit. En CIF, par exemple, il paie jusqu'à Abidjan, mais le
+  risque est pour vous dès le chargement. Nous allons donc comparer les offres rendues au même endroit, et
+  vérifier l'assurance avant le départ. »
+  ## À retenir
+  - Un incoterm répond à deux questions : qui paie jusqu'où, et où passe le risque.
+  - En CPT, CIP, CFR et CIF, le vendeur paie jusqu'à destination, mais le risque passe au départ.
+  - FAS, FOB, CFR et CIF sont réservés au transport par eau.
+  - Règle, lieu et édition s'écrivent ensemble : « FOB port de Valence, Incoterms 2020 ».
+  - Dans Odoo, l'incoterm informe ; il ne calcule ni fret, ni assurance.
+  - On compare deux offres au même point d'arrivée.
+questions:
+  - id: q1
+    enonce: "En CIF Abidjan, la marchandise est abîmée en mer. À quel moment le risque était-il passé à l'acheteur ?"
+    choix:
+      - "À l'arrivée au port d'Abidjan"
+      - "Au paiement de la facture"
+      - "Une fois la marchandise à bord, au port de départ"
+      - "À la livraison dans son dépôt"
+    reponse: 2
+    explication: "En CIF, le vendeur paie fret et assurance jusqu'à Abidjan, mais le risque passe au chargement."
+  - id: q2
+    enonce: "Offre A : 10 000 EUR FOB. Offre B : 10 800 EUR CIF. Fret et assurance de l'offre A coûteraient 600 EUR. Laquelle est la moins chère, rendue au port d'arrivée ?"
+    choix:
+      - "L'offre A, à 10 600 EUR"
+      - "L'offre B, car le transport est offert"
+      - "Elles sont égales"
+      - "L'offre A, à 10 000 EUR"
+    reponse: 0
+    explication: "On ajoute à l'offre FOB ce qui lui manque : 10 000 + 600 = 10 600 EUR, contre 10 800."
+  - id: q3
+    enonce: "Vous choisissez FOB sur une demande de prix Odoo. Que fait le logiciel ?"
+    choix:
+      - "Il ajoute une ligne de fret"
+      - "Il change la date d'entrée en stock"
+      - "Il calcule l'assurance"
+      - "Il enregistre l'information et l'imprime sur le document"
+    reponse: 3
+    explication: "L'incoterm est informatif. C'est à vous de prévoir le fret et l'assurance."
+  - id: q4
+    enonce: "Une offre mentionne « DAT, terminal d'Abidjan ». Que faites-vous ?"
+    choix:
+      - "Vous choisissez DDP, c'est équivalent"
+      - "Vous demandez au fournisseur quelle édition il applique"
+      - "Vous refusez l'offre"
+      - "Vous saisissez CIF, le lieu est le même"
+    reponse: 1
+    explication: "DAT appartient à l'édition 2010. L'édition 2020 l'a remplacé par DPU : il faut clarifier avant de signer."
+  - id: q5
+    enonce: "Où écrit-on « Port de Valence, Incoterms 2020 » sur une demande de prix ?"
+    choix:
+      - "Dans la référence fournisseur"
+      - "Dans la description du premier article"
+      - "Dans la fiche du port"
+      - "Dans le champ Lieu Incoterm, onglet Autres informations"
+    reponse: 3
+    explication: "Le lieu est un texte libre, voisin du champ Incoterm. Il s'imprime et il est repris sur la facture."

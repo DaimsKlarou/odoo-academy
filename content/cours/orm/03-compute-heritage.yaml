@@ -1,6 +1,7 @@
 id: orm-03
 module: orm
 niveau: intermediaire
+cible: Dev
 ordre: 3
 titre: "Champs calculés, onchange et héritage de modèles"
 duree_minutes: 20

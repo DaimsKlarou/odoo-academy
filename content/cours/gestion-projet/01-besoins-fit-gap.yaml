@@ -1,6 +1,7 @@
 id: gestion-projet-01
 module: gestion-projet
 niveau: debutant
+cible: Conf
 ordre: 1
 titre: Recueil des besoins, ateliers et fit-gap
 duree_minutes: 15

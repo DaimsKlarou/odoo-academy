@@ -1,6 +1,7 @@
 id: contacts-03
 module: contacts
 niveau: debutant
+cible: Stg
 ordre: 3
 titre: Importer des contacts et utiliser les identifiants externes
 duree_minutes: 15

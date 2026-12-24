@@ -1,0 +1,186 @@
+id: logistique-12
+module: logistique
+niveau: avance
+cible: Exp
+ordre: 12
+titre: "Gros volumes : garder des mouvements de stock rapides"
+duree_minutes: 35
+xp: 50
+lab: logistique-int-2
+contenu: |
+  ## Le besoin : à dix-huit heures, tout ralentit
+  Dépôt Central Palmyre expédie 4 000 commandes par jour. À dix-huit heures, l'équipe valide tout en même
+  temps. Les écrans tournent, des erreurs de concurrence apparaissent, et quelqu'un propose « un plus gros
+  serveur ».
+
+  Un serveur plus puissant masque parfois le problème pendant six mois. Votre métier d'expert est de mesurer,
+  de trouver l'endroit exact, puis de changer une seule chose à la fois.
+
+  Tous les chiffres de ce chapitre viennent de notre base d'essai : petite, sans autre utilisateur. Retenez
+  les rapports entre eux, pas les secondes.
+  ## Le mécanisme : trois tables à surveiller
+  - `stock_move` : ce qui doit bouger, une ligne par article et par transfert ;
+  - `stock_move_line` : ce qui bouge en détail, par lot, colis et emplacement ;
+  - `stock_quant` : ce qui est présent, une ligne par article, emplacement, lot, colis et propriétaire.
+  Les deux premières grandissent sans fin. La troisième reste petite, mais tout le monde y écrit : chaque
+  réservation et chaque validation modifie des quants. C'est là que les utilisateurs se croisent.
+
+  La question « pourquoi est-ce lent ? » se divise donc en trois : trop de requêtes, des requêtes trop
+  lourdes, ou des utilisateurs qui s'attendent.
+  ## Mesurer d'abord
+  Dans un script d'essai, comptez les requêtes et le temps autour d'une action :
+  1. `env.flush_all(); env.invalidate_all()`
+  2. `avant, debut = env.cr.sql_log_count, time.time()`
+  3. l'action à mesurer, puis `env.flush_all()`
+  4. `print(env.cr.sql_log_count - avant, time.time() - debut)`
+  Le premier `flush_all` évite de mesurer un travail resté en attente. Le `invalidate_all` vide le cache,
+  sinon la seconde mesure profite de la première.
+
+  Travaillez sur une copie de la production, anonymisée. Une base de démonstration a dix articles : tout y est
+  rapide, même le mauvais code.
+  ## Exemple chiffré : cent transferts de trois lignes
+  - Créer 100 transferts un par un : 1 281 requêtes, 3,3 secondes.
+  - Les créer en une fois, avec une liste de valeurs : 328 requêtes, 0,9 seconde.
+  Même résultat, presque quatre fois moins de requêtes. L'import d'une boutique en ligne qui crée ses
+  commandes en boucle perd là l'essentiel de son temps.
+  - Valider 100 transferts un par un : 2 940 requêtes, 3,7 secondes.
+  - Les valider ensemble : 984 requêtes, 4,1 secondes.
+  Trois fois moins de requêtes, et pourtant aucun gain de temps. Les requêtes groupées étaient plus lourdes,
+  et la base est sur la même machine. Avec une base distante, chaque aller-retour coûte davantage et le
+  groupement redevient intéressant. Voilà pourquoi on mesure les **deux** chiffres, chez le client.
+  ## Lire en une seule question
+  Pour les sorties de vingt articles, une boucle avec `search` a demandé 43 requêtes. Un regroupement en a
+  demandé une :
+  - `env["stock.move"]._read_group([("product_id", "in", articles.ids), ("state", "=", "done")],
+    ["product_id"], ["quantity:sum"])`
+  Le stock disponible suit la même règle. Lire `qty_available` sur un ensemble de vingt articles : 8 requêtes.
+  Le lire article par article, cache vidé à chaque fois : 140 requêtes. Parcourez donc l'ensemble d'origine,
+  au lieu de refaire un `browse` à chaque tour.
+
+  Cherchez ces boucles dans vos propres modules avant d'accuser Odoo. Un champ calculé sans regroupement,
+  affiché dans une liste de 80 lignes, suffit à ralentir tout un service.
+  ## Le prix de la traçabilité fine
+  Réserver 500 unités d'un article sans lot : 55 requêtes. Réserver la même quantité sur un article réparti en
+  1 000 lots de 5 unités : 360 requêtes, et 100 lignes de détail à préparer, imprimer et scanner.
+
+  Le nombre de lots est une décision d'organisation. Un lot par palette ou un lot par carton ne coûte pas la
+  même chose. Posez la question avant de coder : quelle finesse le rappel d'un produit exige-t-il vraiment ?
+
+  De même, une réservation à la confirmation bloque des quants des jours à l'avance. Sur le type d'opération,
+  on peut réserver à la main ou quelques jours avant la date planifiée.
+  ## Quand deux personnes prennent le même article
+  Odoo a choisi de ne pas faire attendre. Si le quant est déjà verrouillé par une autre transaction, il crée
+  une seconde ligne.
+
+  Notre essai : 100 unités, deux transactions simultanées qui retirent 10 et 5. La seconde a fini en deux
+  centièmes de seconde. La table contenait alors deux quants, **90 et -5**. Leur somme, 85, est exacte. La
+  tâche de nettoyage `_quant_tasks` les a ensuite fusionnés en un seul quant de 85.
+
+  Deux conséquences. Un quant négatif isolé n'est pas forcément une erreur : additionnez avant de corriger. Et
+  un rapport SQL qui lit une seule ligne de quant est faux : il faut toujours sommer.
+
+  Autre essai : 85 unités en stock, deux transactions ouvertes en même temps, chacune réserve 60. Les deux
+  transferts se sont déclarés disponibles, alors que 120 unités n'existent pas. Chaque transaction voyait le
+  stock d'avant l'autre.
+
+  Le cas est rare, mais il arrive aux heures de pointe, sur l'article en promotion. On le réduit en évitant
+  les réservations massives simultanées : une seule tâche réserve, à heures fixes. Et l'on prévoit la réponse
+  humaine : qui est servi en premier ?
+
+  Le planificateur d'Odoo, lui, réserve par paquets de 1 000 mouvements et valide sa transaction entre deux
+  paquets.
+  ## Traiter par paquets, avec une reprise
+  Valider 4 000 transferts dans une seule transaction est dangereux : une erreur au dernier annule tout. On
+  confie le travail à une action planifiée :
+  1. `pickings = self.search(domaine, limit=lot, order="scheduled_date, id").try_lock_for_update()`
+  2. on essaie le paquet entier dans un `with self.env.cr.savepoint():`
+  3. si une `UserError` survient, on reprend le paquet un par un, chacun dans son point de reprise, et l'on
+     note le message sur le transfert fautif
+  4. `self.env["ir.cron"]._commit_progress(len(pickings), remaining=self.search_count(domaine))`
+  La dernière ligne enregistre le travail du paquet et annonce ce qui reste. Dans notre essai, 120 transferts,
+  dont un sans numéro de lot, ont donné 119 transferts validés et un seul en attente, avec son message.
+
+  Le domaine exclut les transferts déjà en erreur. Sinon, le même échec revient à chaque passage et bloque la
+  file.
+  ## Index et historique : avec prudence
+  Un index accélère une recherche et ralentit chaque écriture. `stock_move` en a déjà beaucoup, dont un sur
+  l'article, les emplacements, la société et l'état. N'en ajoutez un que si une requête précise, mesurée avec
+  `EXPLAIN (ANALYZE, BUFFERS)`, en a besoin. Dans un modèle : `_mon_index = models.Index("(champ_a,
+  champ_b)")`.
+
+  Ne supprimez jamais de mouvements en base pour gagner de la place. Ils portent la traçabilité et, selon le
+  réglage, la valeur du stock. Limitez plutôt les périodes par défaut des rapports : personne ne lit huit ans
+  de mouvements d'un coup.
+  ## À vous de jouer
+  Un client doit valider 6 000 transferts chaque soir. Un paquet de 200 prend 9 secondes. Combien de paquets,
+  et combien de temps ? Une erreur touche un transfert du paquet 12 : que se passe-t-il sans, puis avec la
+  reprise ? Le client veut lancer trois tâches en parallèle : que répondez-vous ?
+
+  La correction : 6 000 / 200 = 30 paquets, soit 270 secondes, ou **4 min 30**. Dans une transaction unique,
+  tout est perdu. Avec les paquets, les 11 premiers sont acquis, le douzième est repris un par un, et 5 999
+  transferts passent. Pour le parallèle : 4 min 30 suffisent. Trois tâches se disputeraient les mêmes quants.
+  On ne complique que si la mesure l'exige.
+  ## Bonne pratique : un budget de requêtes dans les tests
+  Dans un test, `with self.assertQueryCount(40):` fait échouer la construction si votre méthode dépasse 40
+  requêtes. La raison : une lenteur naît souvent d'une petite modification que personne ne relit six mois plus
+  tard.
+  ## Erreur à éviter : écrire dans `stock_quant` en SQL
+  Pour aller vite, un développeur corrige les quantités par une requête directe. Symptôme : le stock affiché
+  ne correspond plus à l'historique des mouvements, et personne ne sait pourquoi. Correctif : un ajustement
+  d'inventaire, qui crée un mouvement, un auteur et une date.
+  ## Au client : comment lui expliquer
+  « Nous avons chronométré votre soirée. Le serveur n'est pas en cause : le programme posait la même question
+  des milliers de fois. Nous la posons une seule fois, par paquets. Si une commande bloque, les autres
+  partent, et vous voyez laquelle. »
+  ## À retenir
+  - On compte les requêtes et le temps, sur une copie de la vraie base.
+  - Créer et lire par ensembles réduit fortement les allers-retours.
+  - Moins de requêtes ne garantit pas moins de temps : on mesure les deux.
+  - Des quants peuvent être dédoublés un moment : on lit toujours leur somme.
+  - Un traitement long se coupe en paquets, avec reprise et message d'erreur.
+questions:
+  - id: q1
+    enonce: "Un rapport lit deux quants du même article au même endroit : 90 et -5. Que concluez-vous ?"
+    choix:
+      - "La base est corrompue"
+      - "Il faut supprimer la ligne négative"
+      - "Le stock est de 85 ; les lignes seront fusionnées"
+      - "Le stock est de 90"
+    reponse: 2
+    explication: "Deux transactions simultanées ont évité de s'attendre. La somme est juste et la tâche de nettoyage fusionne les lignes."
+  - id: q2
+    enonce: "Votre méthode passe de 2 940 à 984 requêtes, mais dure aussi longtemps. Que faites-vous ?"
+    choix:
+      - "Vous mesurez aussi le temps chez le client, avec sa base distante"
+      - "Vous annoncez un gain de trois fois"
+      - "Vous revenez à la boucle sans autre essai"
+      - "Vous ajoutez dix index"
+    reponse: 0
+    explication: "Le nombre de requêtes et le temps sont deux mesures. L'effet dépend de la distance entre Odoo et la base."
+  - id: q3
+    enonce: "Une action planifiée échoue chaque nuit sur le même transfert, et rien d'autre ne passe. Quelle correction ?"
+    choix:
+      - "Augmenter la mémoire"
+      - "Supprimer le transfert en base"
+      - "Lancer l'action deux fois"
+      - "Isoler chaque échec, noter le message et l'exclure du prochain passage"
+    reponse: 3
+    explication: "Un point de reprise limite l'échec à un transfert, et le domaine évite de le reprendre sans fin."
+  - id: q4
+    enonce: "Une boutique en ligne crée 5 000 commandes la nuit, une par une. Quelle est la première piste ?"
+    choix:
+      - "Un index sur le nom du client"
+      - "La création par listes de valeurs, en paquets"
+      - "La suppression des anciens mouvements"
+      - "L'arrêt de la réservation"
+    reponse: 1
+    explication: "Dans notre essai, créer en une fois divise presque par quatre le nombre de requêtes."
+  - id: q5
+    enonce: "Un client veut un numéro de lot par carton au lieu d'un par palette. Que lui dites-vous ?"
+    choix:
+      - "C'est sans effet sur Odoo"
+      - "C'est impossible"
+      - "C'est possible, mais les lignes à réserver et à scanner se multiplient"
+      - "Il faut d'abord changer de serveur"
+    reponse: 2
+    explication: "Chaque lot ajoute des quants et des lignes de détail. La finesse doit répondre à un besoin de traçabilité."

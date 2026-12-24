@@ -1,5 +1,6 @@
 module: conges
 niveau: debutant
+cible: Jr
 questions:
 - id: t01
   enonce: Quel modèle représente une demande de congé ?
@@ -110,6 +111,7 @@ questions:
   reponse: 0
   explication: Pas de solde préalable, pièce jointe demandée.
 - id: t13
+  cible: Conf
   enonce: Où analyser les congés pris par département ?
   choix:
   - Comptabilité
@@ -119,6 +121,7 @@ questions:
   reponse: 3
   explication: Tableau croisé et export.
 - id: t14
+  cible: Conf
   enonce: Les congés validés alimentent la paie via…
   choix:
   - Les factures
@@ -146,6 +149,7 @@ questions:
   reponse: 0
   explication: Avant approbation, l'employé peut la retirer.
 - id: t17
+  cible: Conf
   enonce: Qui crée les allocations pour toute la société ?
   choix:
   - Chaque employé

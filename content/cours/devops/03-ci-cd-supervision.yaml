@@ -1,6 +1,7 @@
 id: devops-03
 module: devops
 niveau: avance
+cible: DevOps
 ordre: 3
 titre: CI/CD, supervision, Odoo.sh et Kubernetes
 duree_minutes: 20

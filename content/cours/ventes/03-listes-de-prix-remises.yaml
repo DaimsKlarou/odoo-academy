@@ -1,6 +1,7 @@
 id: ventes-03
 module: ventes
 niveau: debutant
+cible: Jr
 ordre: 3
 titre: Listes de prix et remises
 duree_minutes: 25
@@ -54,7 +55,7 @@ contenu: |
   Sur la fiche client, onglet **Ventes & Achats**, le champ **Liste de prix** donne la liste du client. À la
   création d'un devis, Odoo copie celle du client. Le champ **Liste de prix** du devis reste modifiable tant
   que la commande n'est pas confirmée. La liste de prix a aussi une devise : changer de liste peut changer la
-  devise du devis (leçon 8).
+  devise du devis (leçon « Droits, marges et multi-devises »).
 
   Si on change la liste de prix d'un devis qui contient déjà des lignes, Odoo ne recalcule rien tout seul.
   Un bouton **Mettre à jour les prix** apparaît, avec une confirmation, et ajoute un message dans le suivi de

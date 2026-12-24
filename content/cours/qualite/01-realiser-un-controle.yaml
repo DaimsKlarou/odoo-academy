@@ -1,0 +1,160 @@
+id: qualite-01
+module: qualite
+niveau: debutant
+cible: Stg
+ordre: 1
+titre: "Réaliser un contrôle et signaler un défaut"
+duree_minutes: 20
+xp: 30
+lab: qualite-deb-1
+contenu: |
+  ## Le besoin : des boîtes bosselées dans le stock
+  La Conserverie Assinie Mer, à Vridi, met du thon en boîte. Un camion livre 2 400 boîtes vides. Le magasinier
+  les range et part déjeuner. L'après-midi, la machine se bloque : 120 boîtes sont bosselées. Qui les a vues à
+  l'arrivée ? Personne ne sait.
+
+  Vous assistez le magasinier. Votre rôle est d'exécuter le contrôle prévu, de donner un résultat honnête et
+  de signaler le défaut. Vous ne décidez pas des contrôles à faire : ils sont préparés par le responsable
+  qualité.
+
+  L'application Qualité est une application **Enterprise**. Elle n'existe pas dans Odoo Community.
+  ## Le mécanisme : un point crée des contrôles
+  Le **point de contrôle** est la règle : « à chaque réception de boîtes vides, vérifier l'aspect ». Le
+  responsable la crée une fois.
+
+  Le **contrôle qualité** est l'application de cette règle à une opération précise : la réception de ce matin.
+  Odoo le crée tout seul quand l'opération est confirmée. Il est d'abord **À faire**, puis il devient
+  **Réussite** ou **Échec**.
+
+  L'**alerte qualité** raconte un problème à traiter. Un contrôle répond à une question. Une alerte demande
+  une action.
+
+  Tant qu'un contrôle reste à faire, Odoo refuse de valider l'opération : « Vous devez toujours effectuer les
+  contrôles qualité ! »
+  ## Le geste : faire le contrôle d'une réception
+  1. Ouvrez **Inventaire** et cherchez la réception.
+  2. Vérifiez les quantités avec le bon de livraison.
+  3. Cliquez sur le bouton **Contrôles qualité**.
+  4. Lisez les consignes, puis regardez vraiment la marchandise.
+  5. Répondez : **Réussite** ou **Échec**. Si le contrôle demande une valeur, saisissez-la : Odoo la compare
+     aux limites.
+  6. Quand tous les contrôles sont faits, cliquez sur **Valider**.
+  Vous retrouvez aussi tous les contrôles dans **Qualité › Contrôle qualité › Contrôles qualité**. En
+  fabrication, le même bouton existe sur l'ordre de fabrication. Ce menu est pratique le matin : il montre ce
+  qui reste à faire, toutes opérations confondues.
+  ## Le cas chiffré : 120 boîtes sur 2 400
+  Le contrôle des boîtes est fait **par quantité**. Il accepte donc un résultat partiel. Vous comptez 120
+  boîtes bosselées.
+
+  Vous cliquez sur **Échec**. Une fenêtre demande la **Quantité en échec** et l'**Emplacement de
+  défaillance**. Vous saisissez 120 et vous choisissez « Quarantaine », puis **Confirmer**.
+
+  Odoo sépare la réception : 2 400 − 120 = 2 280 boîtes vont au stock, et 120 vont en Quarantaine. Le taux de
+  défaut de cet arrivage est 120 ÷ 2 400 = 5 %.
+
+  L'emplacement de défaillance n'est proposé que si le responsable l'a prévu. Sans lui, la marchandise refusée
+  suit le chemin normal et entre au stock, même avec un contrôle en échec.
+  ## Un échec n'arrête pas tout
+  C'est le point qui surprend le plus. Odoo bloque une opération quand un contrôle **n'est pas fait**. Il ne
+  la bloque pas quand un contrôle est **en échec**.
+
+  Après un échec, vous pouvez donc encore valider. C'est à vous de vérifier où va la marchandise, et de
+  prévenir. Le logiciel garde la trace. Il ne remplace pas votre vigilance.
+
+  Après chaque échec, posez-vous trois questions. La marchandise refusée est-elle physiquement mise à part, et
+  pas seulement dans Odoo ? Porte-t-elle une étiquette que l'équipe du soir comprendra ? Le responsable est-il
+  prévenu ? Un carton refusé qui reste au milieu du quai finira dans l'atelier.
+  ## Le geste : signaler le défaut
+  1. Ouvrez le contrôle en échec.
+  2. Cliquez sur **Créer une alerte**. L'alerte garde le lien avec le contrôle, le produit et le transfert.
+  3. Donnez un titre clair : « Boîtes vides bosselées, arrivage du lundi ».
+  4. Dans l'onglet **Description**, écrivez les faits et joignez une photo au fil de discussion.
+  5. Laissez le responsable choisir la cause et les actions, sauf consigne contraire.
+  Vous pouvez aussi créer une alerte sans contrôle, avec le bouton **Alerte qualité** du transfert. C'est
+  utile quand vous voyez un défaut que personne n'avait prévu de chercher. Une palette mouillée ou une odeur
+  inhabituelle, par exemple, méritent une alerte, même si votre consigne parlait seulement de bosses.
+  ## À vous de jouer
+  Une réception contient 800 couvercles. Le contrôle est par quantité, avec la Quarantaine prévue. Vous
+  trouvez 24 couvercles rayés. Votre collègue vous dit : « Mets Réussite, 24 sur 800, ce n'est rien. » Que
+  faites-vous ?
+
+  La correction : vous choisissez **Échec** et vous saisissez 24. Odoo envoie 800 − 24 = 776 couvercles au
+  stock et 24 en Quarantaine. Le taux est 24 ÷ 800 = 3 %. Est-ce acceptable ? Ce n'est pas à vous de le dire :
+  le responsable qualité décide avec le bon chiffre. Une fausse réussite l'aurait privé de l'information, et
+  les 24 couvercles seraient partis à l'atelier.
+  ## Bonne pratique : contrôler avant de valider
+  Passez par le bouton **Contrôles qualité** avant de cliquer sur **Valider**. Le résultat est le même pour un
+  contrôle réussi. Mais pour un échec partiel, le chemin est plus simple : les deux quantités sont traitées
+  dans la même réception.
+
+  Si vous validez d'abord, Odoo ouvre les contrôles, puis peut vous proposer un **reliquat** pour la quantité
+  refusée. Ne cliquez pas au hasard. Lisez la question ou demandez à votre responsable.
+
+  Notez aussi ce que vous avez observé dans la note du contrôle. « 24 rayures sur la face imprimée » aide plus
+  que « mauvais ». Celui qui lira votre note demain n'aura peut-être plus la marchandise sous les yeux.
+  ## Erreur à éviter : répondre « Réussite » pour avancer
+  Le camion attend et le chauffeur s'impatiente. On clique sur **Réussite** sans regarder. Le contrôle est
+  vert, mais il ment. Le jour où un client se plaint, le dossier dira que tout allait bien.
+
+  Un résultat déjà enregistré ne se corrige pas librement : changer une réussite en échec est réservé au
+  responsable qualité. Si vous vous êtes trompé, dites-le tout de suite.
+  ## Au client : comment lui expliquer
+  Dites-lui : « Votre responsable écrit la règle une fois. Ensuite, Odoo pose la question à chaque arrivage.
+  La personne répond, et la réponse est gardée avec son nom et sa date. »
+
+  Ajoutez : « Si quelque chose ne va pas, une alerte est ouverte. Elle ne cherche pas un coupable, elle suit
+  un problème jusqu'à sa solution. » Si l'équipe craint que le contrôle la ralentisse, faites l'essai avec
+  elle sur une vraie livraison, montre en main. Deux minutes bien mesurées rassurent plus qu'un discours.
+  ## À retenir
+  - Qualité est une application Enterprise.
+  - Le point de contrôle est la règle. Le contrôle est son application à une opération.
+  - Un contrôle non fait bloque la validation. Un contrôle en échec ne la bloque pas.
+  - L'emplacement de défaillance met la marchandise refusée à part, s'il a été prévu.
+  - Une alerte créée depuis le contrôle garde le lien avec le produit et le transfert.
+  - Un résultat se donne après avoir regardé, jamais avant.
+questions:
+  - id: q1
+    enonce: "Odoo refuse de valider une réception : « Vous devez toujours effectuer les contrôles qualité ! » Que faites-vous ?"
+    choix:
+      - "Vous supprimez la réception et la saisissez à nouveau"
+      - "Vous répondez « Réussite » partout pour débloquer"
+      - "Vous ouvrez les contrôles à faire et vous contrôlez la marchandise"
+      - "Vous demandez la suppression du point de contrôle"
+    reponse: 2
+    explication: "Le message signale un contrôle à faire. On contrôle vraiment, puis on valide."
+  - id: q2
+    enonce: "Vous recevez 500 sacs et 40 sont déchirés. Le contrôle est par quantité, avec un emplacement de défaillance. Que se passe-t-il si vous saisissez 40 en échec ?"
+    choix:
+      - "460 sacs vont au stock et 40 vont à l'emplacement de défaillance"
+      - "Les 500 sacs sont refusés"
+      - "Les 500 sacs vont au stock avec une note"
+      - "La réception est annulée"
+    reponse: 0
+    explication: "Le contrôle par quantité accepte un échec partiel : 500 − 40 = 460."
+  - id: q3
+    enonce: "Un contrôle est en échec. Le magasinier vous dit : « C'est bon, Odoo bloquera la réception. » Que répondez-vous ?"
+    choix:
+      - "C'est exact, plus rien ne bouge"
+      - "C'est exact, mais seulement pendant 24 heures"
+      - "C'est faux : un échec supprime la réception"
+      - "C'est faux : un échec n'empêche pas de valider, il faut vérifier où va la marchandise"
+    reponse: 3
+    explication: "Seul un contrôle non fait bloque. Après un échec, la validation reste possible."
+  - id: q4
+    enonce: "Vous remarquez un défaut qu'aucun contrôle ne prévoyait. Quel est le bon geste ?"
+    choix:
+      - "Ne rien faire, puisque aucun contrôle n'existe"
+      - "Créer une alerte qualité depuis le transfert"
+      - "Mettre en échec un autre contrôle"
+      - "Modifier vous-même la règle de contrôle"
+    reponse: 1
+    explication: "Une alerte peut être créée sans contrôle. Le responsable verra s'il faut ajouter une règle."
+  - id: q5
+    enonce: "Vous avez cliqué sur « Réussite » par erreur. Que faites-vous ?"
+    choix:
+      - "Vous attendez la prochaine réception"
+      - "Vous validez vite, avant que quelqu'un le voie"
+      - "Vous prévenez le responsable qualité, qui peut corriger le résultat"
+      - "Vous créez une nouvelle réception"
+    reponse: 2
+    explication: "Changer un résultat enregistré est réservé au responsable qualité. L'erreur se signale tout de suite."

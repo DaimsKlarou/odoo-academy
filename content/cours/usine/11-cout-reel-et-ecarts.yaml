@@ -1,0 +1,162 @@
+id: usine-11
+module: usine
+niveau: intermediaire
+cible: Conf
+ordre: 11
+titre: "Coût de revient réel et analyse des écarts"
+duree_minutes: 30
+xp: 45
+lab: usine-int-2
+contenu: |
+  ## Le besoin : « pourquoi ce lot a-t-il coûté plus cher ? »
+  Toitures de l'Horizon fabrique des bacs en acier. Le devis compte 4 800 FCFA par bac. En fin de mois, un
+  ordre ressort à 5 536 FCFA. Le directeur accuse le prix de l'acier, le chef d'atelier accuse la machine,
+  l'acheteur accuse les chutes. Tous ont un peu raison, mais dans quelle proportion ?
+
+  Analyser un écart, c'est remplacer « c'est plus cher » par « 132 500 FCFA viennent du prix, 180 000 de la
+  quantité, 48 000 du temps ». Alors seulement on sait à qui parler.
+  ## Le mécanisme : comment Odoo calcule le coût d'un ordre
+  À la clôture, Odoo additionne :
+  - la valeur des composants **réellement consommés**, à leur coût du moment ;
+  - le temps **enregistré** sur chaque opération, multiplié par le coût horaire du poste ;
+  - le coût des employés qui ont pointé, avec l'*Atelier* (Enterprise).
+  Il retire la part des sous-produits, puis divise par la quantité produite. Si personne n'a enregistré de
+  temps, il prend la durée prévue : l'écart de temps est alors toujours nul, et c'est faux.
+
+  Tout dépend de la **Méthode de coût** de la catégorie du produit fini. En *Coût moyen (AVCO)*, ce résultat
+  entre en stock et modifie le coût de l'article. En *Prix standard*, l'article garde son coût fixe : l'ordre
+  affiche un écart, mais la fiche ne bouge jamais. Une base ivoirienne neuve est réglée en prix standard.
+  ## Où lire les chiffres
+  - Sur l'ordre, le bouton **Vue d'ensemble** : le *Coût réel*, ligne par ligne, composants puis opérations.
+    Le filtre d'affichage ajoute le *Coût de la nomenclature*. C'est l'écran de l'enquête.
+  - *Fabrication › Analyse › Analyse de la production* (Enterprise) : le coût par unité de tous les ordres,
+    dans le temps. C'est l'écran de l'alerte.
+  - La fiche de l'article : son **Coût** actuel, moyenne du stock présent.
+  Trois chiffres, trois questions. Le coût de l'ordre concerne un lot. Le coût de la fiche mélange plusieurs
+  lots.
+  ## Découper l'écart en quatre causes
+  On compare le réel au prévu **pour la quantité produite**, pas pour la quantité demandée.
+  1. **Écart de prix** = (prix réel - prix prévu) × quantité réelle.
+  2. **Écart de quantité** = (quantité réelle - quantité prévue) × prix prévu.
+  3. **Écart de temps** = (heures réelles - heures prévues) × taux horaire prévu.
+  4. **Écart de taux** = (taux réel - taux prévu) × heures réelles.
+  La somme des quatre doit redonner l'écart total. Si ce n'est pas le cas, il manque une cause. Ce contrôle
+  vaut mieux que toutes les discussions.
+  ## Exemple chiffré : l'ordre de 500 bacs
+  Prévu pour 500 bacs : 2 500 kg d'acier à 900 FCFA et 5 heures de profileuse à 30 000 FCFA. Soit 2 250 000 +
+  150 000 = 2 400 000, ou 4 800 par bac.
+
+  Réel : 490 bacs, 2 650 kg à 950 FCFA, 6,5 heures à 30 000 FCFA. Soit 2 517 500 + 195 000 = 2 712 500 FCFA,
+  ou **5 536** par bac.
+
+  Prévu pour 490 bacs : 2 450 kg et 4,9 heures, soit 490 × 4 800 = 2 352 000. Écart total : 360 500 FCFA.
+  - prix : 50 × 2 650 = 132 500 ;
+  - quantité : 200 × 900 = 180 000 ;
+  - temps : 1,6 × 30 000 = 48 000 ;
+  - taux : 0.
+  Contrôle : 132 500 + 180 000 + 48 000 = 360 500. La première cause est la quantité, pas le prix de l'acier.
+  ## Un coût qui double : la méthode d'enquête
+  Un écart de 15 % s'analyse. Un coût qui **double** est presque toujours une erreur de saisie. Prenez un
+  ordre normal et l'ordre suspect, côte à côte :
+  1. **Quantités produites** : l'ordre a-t-il produit ce qu'on croit ?
+  2. **Consommations par unité** : une ligne a-t-elle été multipliée par 10 ? Une unité a-t-elle changé,
+     gramme contre kilo ?
+  3. **Coût unitaire des composants** : un achat saisi au mauvais prix ?
+  4. **Temps** : une opération de 2 heures en affiche-t-elle 26 ? C'est un chronomètre oublié.
+  5. **Taux horaires** : changés, et par qui ? Le fil de discussion du poste garde la trace.
+  Chiffrez chaque piste avant de corriger. Deux erreurs peuvent se cumuler, et une hausse réelle peut se
+  cacher derrière elles. Ne corrigez jamais une hausse justifiée pour retrouver l'ancien coût.
+  ## Corriger, dans le bon ordre
+  1. **La nomenclature** d'abord, si elle est fausse : le prochain ordre serait faux aussi.
+  2. **Le temps de l'ordre** : onglet *Ordres de travail*, colonne **Durée réelle**, ou l'onglet **Suivi des
+     temps** de l'opération. La correction reste possible sur un ordre terminé.
+  3. **Le stock du composant**, si la consommation saisie n'a pas eu lieu : comptage, puis *Inventaire ›
+     Opérations › Ajustements › Inventaire physique*.
+  4. **Le coût de l'article**, en dernier : sur sa fiche, **Calculer le prix depuis la nomenclature**.
+  L'étape 4 est la plus oubliée. Nous l'avons vérifié : après la clôture, corriger le temps change le rapport
+  d'analyse, mais **ni la valeur du stock, ni le coût de la fiche**. Le bouton additionne la nomenclature et
+  les durées prévues aux coûts actuels. S'il reste du stock et que des écritures ont été passées, prévenez le
+  comptable avant de cliquer.
+  ## Les pièges des rapports
+  - **Rebuts** : un composant déclaré par le menu *Actions › Rebut* n'entre pas dans le coût de l'ordre. Lisez aussi
+    la liste des rebuts.
+  - **Deux employés en même temps** : le coût de l'ordre compte l'heure de machine une fois, l'*Analyse de la
+    production* la compte deux fois. Dans notre essai, 2 450 FCFA d'un côté et 3 650 de l'autre. Pour un
+    ordre, croyez la **Vue d'ensemble**.
+  - **Coût de la nomenclature** dans la *Vue d'ensemble* : il vaut pour la quantité **demandée**, aux prix
+    d'aujourd'hui. Il ne remplace pas votre calcul du prévu.
+  - **Coûts « attendus »** de l'*Analyse de la production* : ils ne sont fiables que si la nomenclature est
+    écrite pour une unité. Avec une nomenclature pour 100, le temps est compté pour chaque pièce.
+  ## À vous de jouer
+  Un ordre de 100 pots de peinture coûte d'habitude 400 000 FCFA. Le dernier affiche 912 000. Vous relevez :
+  résine à 1 100 au lieu de 1 000 FCFA (facture exacte, 200 kg) ; pigment 13 kg au lieu de 1,3 à 20 000 FCFA ;
+  mélange 19,2 heures au lieu de 2 à 15 000 FCFA. Chiffrez et classez.
+
+  La correction : résine, 100 × 200 = 20 000, **hausse justifiée**, à garder. Pigment, 11,7 × 20 000 = 234
+  000, **erreur de virgule**. Mélange, 17,2 × 15 000 = 258 000, **chronomètre oublié**. Contrôle : 20 000 +
+  234 000 + 258 000 = 512 000, soit tout l'écart. Le coût juste est de 420 000 FCFA, et non 400 000 : la
+  hausse de la résine reste.
+  ## Bonne pratique : une alerte à 10 %
+  Chaque semaine, ouvrez l'analyse et ne regardez que les ordres dont le coût s'écarte de plus de 10 % de
+  l'habitude. La raison : une erreur trouvée en une semaine touche un lot. Trouvée au bilan, elle touche les
+  prix de vente, le stock et la confiance.
+  ## Erreur à éviter : écraser le coût sur la fiche
+  Pour « réparer », un utilisateur tape l'ancien coût sur la fiche article. Symptôme : tout semble normal,
+  puis le coût double encore au prochain ordre. La nomenclature était toujours fausse. Correctif : la cause
+  d'abord, le coût ensuite.
+  ## Au client : comment lui expliquer
+  « Votre bac n'a pas coûté 736 FCFA de plus à cause de l'acier seul. Le prix explique 37 % de l'écart, les
+  chutes la moitié, la machine le reste. Vous pouvez négocier avec le fournisseur, mais votre première
+  économie est dans l'atelier. »
+  ## À retenir
+  - On compare au prévu recalculé pour la quantité réellement produite.
+  - Prix, quantité, temps, taux : la somme des écarts redonne l'écart total.
+  - Un coût qui double est d'abord une erreur de saisie à chercher.
+  - Corriger un temps après clôture ne corrige pas le coût de l'article.
+  - Une hausse justifiée se garde, même si elle dérange.
+questions:
+  - id: q1
+    enonce: "Un ordre a consommé 1 050 kg à 420 FCFA. Le prévu était de 1 000 kg à 400 FCFA. Quel est l'écart de quantité ?"
+    choix:
+      - "20 000 FCFA"
+      - "21 000 FCFA"
+      - "41 000 FCFA"
+      - "50 000 FCFA"
+    reponse: 0
+    explication: "50 kg de trop, au prix prévu de 400 FCFA. L'écart de prix, lui, est de 20 × 1 050 = 21 000 FCFA."
+  - id: q2
+    enonce: "Vous corrigez un chronomètre oublié sur un ordre terminé. Le coût de la fiche article ne change pas. Que faites-vous ?"
+    choix:
+      - "Vous annulez l'ordre"
+      - "Vous attendez la nuit"
+      - "Vous baissez le coût horaire du poste"
+      - "Vous relancez Calculer le prix depuis la nomenclature sur la fiche"
+    reponse: 3
+    explication: "La valeur d'entrée en stock est fixée à la clôture. Il faut remettre à jour le coût de l'article ensuite."
+  - id: q3
+    enonce: "Le coût d'un article ne bouge jamais, alors que ses ordres coûtent plus ou moins cher. Quelle est la cause la plus probable ?"
+    choix:
+      - "Les ordres ne sont pas clôturés"
+      - "Sa catégorie est en prix standard"
+      - "Le fournisseur est inactif"
+      - "La nomenclature est un kit"
+    reponse: 1
+    explication: "En prix standard, le coût de la fiche est fixe. Les écarts se lisent sur l'ordre, pas sur l'article."
+  - id: q4
+    enonce: "Le coût d'un produit a doublé. Le prix de la matière a augmenté de 8 %, facture à l'appui. Que faites-vous ?"
+    choix:
+      - "Vous expliquez tout par la matière"
+      - "Vous remettez l'ancien prix d'achat"
+      - "Vous gardez la hausse et cherchez une erreur de quantité, d'unité ou de temps"
+      - "Vous doublez le prix de vente"
+    reponse: 2
+    explication: "Une hausse de 8 % n'explique pas un doublement. Elle est vraie, mais une autre cause se cache derrière."
+  - id: q5
+    enonce: "Personne n'enregistre de temps sur les opérations. Que vaut l'écart de temps affiché ?"
+    choix:
+      - "Zéro, car Odoo reprend la durée prévue"
+      - "Le double du prévu"
+      - "La durée réelle estimée par la machine"
+      - "Une erreur bloque la clôture"
+    reponse: 0
+    explication: "Sans temps enregistré, Odoo prend la durée prévue. Un écart toujours nul est donc suspect."

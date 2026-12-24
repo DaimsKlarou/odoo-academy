@@ -1,0 +1,184 @@
+module: planification
+niveau: debutant
+cible: Jr
+questions:
+  - id: v01
+    cible: Stg
+    enonce: "Dans l'application Planification, qu'est-ce qu'un poste ouvert ?"
+    choix:
+      - "Un poste en retard"
+      - "Un poste sans heure de fin"
+      - "Un poste publié qui n'a encore personne"
+      - "Un poste réservé aux responsables"
+    reponse: 2
+    explication: "L'entreprise cherche quelqu'un pour ce poste. Un employé peut le prendre s'il lui convient."
+  - id: v01b
+    cible: Stg
+    enonce: "Quelle application demande la version Enterprise ?"
+    choix:
+      - "Planification"
+      - "Congés"
+      - "Employés"
+      - "Contacts"
+    reponse: 0
+    explication: "Planification est une application Enterprise. Les trois autres existent en Community."
+  - id: v01c
+    cible: Stg
+    enonce: "Une employée travaille cinq fois de 8 h à 17 h, avec une heure de pause non comptée. Combien d'heures planifiées lit-elle ?"
+    choix:
+      - "45 heures"
+      - "50 heures"
+      - "35 heures"
+      - "40 heures"
+    reponse: 3
+    explication: "5 × (9 − 1) = 40 heures. La pause de son horaire n'est pas comptée."
+  - id: v01d
+    cible: Stg
+    enonce: "À quoi sert le rôle indiqué sur un poste ?"
+    choix:
+      - "À fixer le salaire de la personne"
+      - "À dire ce que la personne fait pendant ce temps"
+      - "À choisir la couleur de l'écran"
+      - "À donner des droits dans Odoo"
+    reponse: 1
+    explication: "Le rôle nomme le travail attendu : accueil, conseil, supervision."
+  - id: v01e
+    cible: Stg
+    enonce: "Un congé est demandé, mais pas encore accepté. Que peut-on dire du poste publié ce jour-là ?"
+    choix:
+      - "Il est supprimé"
+      - "Il passe à un collègue"
+      - "Il existe toujours, et le responsable voit un avertissement"
+      - "Il devient un poste ouvert"
+    reponse: 2
+    explication: "La demande n'efface pas le poste. Le responsable est averti et décide."
+  - id: v01f
+    cible: Stg
+    enonce: "Que fait le bouton « Je le prends » ?"
+    choix:
+      - "Il demande un congé"
+      - "Il publie le planning"
+      - "Il propose un échange à un collègue"
+      - "Il vous attribue un poste ouvert"
+    reponse: 3
+    explication: "Le poste ouvert porte ensuite votre nom."
+  - id: v01g
+    cible: Stg
+    enonce: "Un employé affirme ne jamais recevoir le planning par e-mail. Que vérifiez-vous d'abord ?"
+    choix:
+      - "Son adresse e-mail professionnelle dans sa fiche"
+      - "Son numéro de téléphone personnel"
+      - "Le nombre de ses congés"
+      - "La couleur de son rôle"
+    reponse: 0
+    explication: "Sans adresse professionnelle, la personne est ignorée lors de l'envoi."
+  - id: v01h
+    cible: Stg
+    enonce: "Pourquoi décourager les photos du planning envoyées sur un groupe ?"
+    choix:
+      - "Elles prennent trop de place"
+      - "Elles ne changent pas quand le planning change"
+      - "Elles suppriment les postes publiés"
+      - "Elles empêchent la publication"
+    reponse: 1
+    explication: "Une copie vieillit tout de suite. « Mon planning » montre toujours la dernière version publiée."
+  - id: v02
+    cible: Jr
+    enonce: "Où sont indiquées les heures habituelles, proposées en un clic dans un nouveau poste ?"
+    choix:
+      - "Dans le rôle"
+      - "Dans la fiche de la société"
+      - "Dans le modèle de poste"
+      - "Dans la demande de congé"
+    reponse: 2
+    explication: "Le modèle garde les heures et le rôle. Il évite de les ressaisir."
+  - id: v02b
+    cible: Jr
+    enonce: "Quel type d'horaire convient à une équipe qui tourne entre le jour et la nuit ?"
+    choix:
+      - "Un horaire flexible, avec un nombre d'heures par jour et par semaine"
+      - "Un horaire fixe de 8 h à 17 h"
+      - "Aucun horaire"
+      - "L'horaire du responsable"
+    reponse: 0
+    explication: "L'horaire flexible fixe une quantité d'heures, sans imposer le moment."
+  - id: v02c
+    cible: Jr
+    enonce: "Un employé a un horaire de 8 h à 17 h, avec une pause de 12 h à 13 h. Combien d'heures compte un poste de 8 h à 17 h ?"
+    choix:
+      - "9 heures"
+      - "7 heures"
+      - "0 heure"
+      - "8 heures"
+    reponse: 3
+    explication: "La plage dure 9 heures. La pause d'une heure n'est pas comptée."
+  - id: v02d
+    cible: Jr
+    enonce: "Vous copiez la semaine précédente. Un agent est en congé la nouvelle semaine. Que devient son poste copié ?"
+    choix:
+      - "Il est supprimé"
+      - "Il est copié sans personne, comme poste ouvert"
+      - "Il est donné à son responsable"
+      - "Il annule le congé"
+    reponse: 1
+    explication: "Odoo garde le besoin et enlève la personne absente. Il reste à choisir un remplaçant."
+  - id: v02e
+    cible: Jr
+    enonce: "Que fait « Planifier automatiquement » ?"
+    choix:
+      - "Il publie la semaine et prévient les agents"
+      - "Il crée les congés manquants"
+      - "Il propose des personnes pour les postes ouverts, selon le rôle et la disponibilité"
+      - "Il calcule la paie du mois"
+    reponse: 2
+    explication: "Le résultat est une proposition à relire avant de publier."
+  - id: v02f
+    cible: Jr
+    enonce: "Un bureau d'études vous demande des plafonds d'heures par semaine. Quelle est la bonne démarche ?"
+    choix:
+      - "Prendre la valeur proposée par Odoo"
+      - "Reprendre celle d'un autre client"
+      - "Mettre 60 heures pour être tranquille"
+      - "Demander des valeurs validées par un juriste ou un spécialiste de la paie"
+    reponse: 3
+    explication: "Ces valeurs sont des paramètres. Le consultant les saisit, il ne les décide pas."
+  - id: v02g
+    cible: Jr
+    enonce: "Quelle liste contient de vrais rôles de planification ?"
+    choix:
+      - "Caissier, magasinier, chef de rayon"
+      - "Lundi, mardi, mercredi"
+      - "Koffi, Mariam, Awa"
+      - "Matin, après-midi, nuit"
+    reponse: 0
+    explication: "Un rôle nomme un métier. Les heures vont dans les modèles, les personnes dans les employés."
+  - id: v02h
+    cible: Jr
+    enonce: "Le planning est prêt et vérifié. Les agents ne voient toujours rien. Que manque-t-il ?"
+    choix:
+      - "Un nouveau modèle"
+      - "La publication"
+      - "Un horaire fixe"
+      - "Une copie de la semaine"
+    reponse: 1
+    explication: "Un poste en brouillon reste invisible pour l'employé."
+  - id: v03
+    cible: Conf
+    enonce: "Besoin : 3 personnes, 6 jours, 8 heures par jour. Capacité : 4 personnes à 36 heures, dont une absente toute la semaine. Quel est l'écart ?"
+    choix:
+      - "Aucun écart"
+      - "36 heures de trop"
+      - "36 heures manquantes"
+      - "144 heures manquantes"
+    reponse: 2
+    explication: "Besoin : 3 × 6 × 8 = 144 heures. Capacité : 3 × 36 = 108 heures. Il manque 36 heures."
+  - id: v03b
+    cible: Conf
+    enonce: "Une fiche d'employé est archivée après son départ. Que deviennent ses postes à venir ?"
+    choix:
+      - "Ils sont supprimés"
+      - "Ils deviennent des postes ouverts"
+      - "Ils passent à son responsable"
+      - "Ils restent à son nom"
+    reponse: 1
+    explication: "Le besoin est conservé, sans la personne. Il faut ensuite trouver des remplaçants."

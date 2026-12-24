@@ -1,0 +1,168 @@
+id: transit-12
+module: transit
+niveau: intermediaire
+cible: Conf
+ordre: 12
+titre: "Écarts de change sur une importation : quel cours entre dans le coût"
+duree_minutes: 30
+xp: 45
+lab: transit-int-2
+contenu: |
+  ## Le besoin : une plaque, quatre prix
+  La société Cuisines Pro du Zanzan commande 500 plaques de cuisson à 40 USD. Entre la commande et le
+  paiement, trois mois passent et le dollar bouge. L'acheteuse annonce 24 000 FCFA la plaque. Le magasin
+  affiche 24 200. La comptable parle de 24 400. La banque, elle, a débité l'équivalent de 24 800.
+
+  Qui a raison ? Tous. Chacun regarde le **cours d'une date différente**.
+
+  Le chapitre « Multi-devises et écarts de change » du module Comptabilité explique la dette et son règlement.
+  Ici, on répond à une autre question : lequel de ces cours fait le **coût du stock**, et où va le reste ?
+  ## Le mécanisme : un cours par étape
+  Pour un article au coût moyen ou en FIFO, Odoo 19 procède ainsi.
+  - **Commande** : le prix est noté en dollars. Rien n'entre en stock ni en comptabilité.
+  - **Réception** : la marchandise est valorisée au cours du **jour de la réception**. C'est une valeur
+    provisoire.
+  - **Facture fournisseur** : à la confirmation, Odoo recalcule la valeur de l'arrivage avec le cours de la
+    **facture**. C'est la valeur retenue.
+  - **Paiement** : la dette est soldée au cours du jour. La différence avec la facture part en écart de
+    change. Le stock **ne bouge plus**.
+  La phrase à retenir : le stock suit la facture, le change suit le paiement.
+  ## Exemple chiffré : suivre 20 000 dollars
+  Commande : 500 plaques à 40 USD, soit 20 000 USD.
+  - Commande, cours 600 : 12 000 000 FCFA attendus, soit 24 000 la plaque.
+  - Réception, cours 605 : stock à 12 100 000, soit 24 200 la plaque.
+  - Facture, cours 610 : stock à 12 200 000, soit 24 400 la plaque.
+  - Paiement, cours 620 : la banque débite 12 400 000.
+  L'écart de change est de 12 400 000 - 12 200 000 = 200 000 FCFA. Il va dans les pertes de change, pas dans
+  le stock.
+
+  Le coût de la plaque reste donc 24 400 FCFA. Pourtant, l'entreprise a sorti 24 800 FCFA par plaque. Ces 400
+  FCFA d'écart n'apparaissent dans aucune marge par article : il faut les montrer à la direction autrement.
+  ## Le fret aussi est en devise
+  La facture de fret est souvent en dollars, à une autre date. Prenons 1 500 USD, facturés quand le cours est
+  à 612 : 918 000 FCFA.
+
+  Le bouton **Créer des coûts logistiques** convertit le montant au cours de **cette** facture. Répartis sur
+  500 plaques, cela fait 1 836 FCFA l'unité. Le coût complet devient 24 400 + 1 836 = 26 236 FCFA.
+
+  Conséquence : une même importation mélange plusieurs cours, un par facture. C'est normal. N'essayez pas de
+  tout ramener à un cours unique pour « faire propre » : vos montants ne correspondraient plus aux pièces.
+  ## Pas à pas : vérifier les cours d'un arrivage
+  1. *Comptabilité › Configuration › Comptabilité › Devises*, puis le dollar : relevez les cours aux quatre
+     dates.
+  2. Ouvrez la facture fournisseur et lisez le taux utilisé.
+  3. Recalculez : montant en dollars x cours de la facture. Comparez avec la valeur de l'arrivage.
+  4. Pour chaque facture de fret ou d'assurance en devise, faites la même chose.
+  5. Ouvrez l'écriture de change du paiement : elle doit valoir le montant en dollars x (cours payé - cours
+     facturé).
+  Si l'étape 3 échoue, cherchez un cours manquant. Odoo prend alors le dernier cours connu, sans vous
+  prévenir.
+  ## Cas particuliers : ventes avant facture, acomptes
+  La marchandise arrive, on en livre une partie, puis la facture tombe avec un autre cours. Les plaques déjà
+  sorties ont été valorisées au cours de la réception. Le nouveau cours corrige l'arrivage, et donc le stock
+  restant. Il **ne réécrit pas** la valeur des livraisons passées.
+
+  Pour une petite variation, l'effet est faible. Pour 10 % sur un gros conteneur, il se voit dans la marge du
+  mois. La parade est simple : confirmer la facture du fournisseur dès l'arrivée, sans attendre la fin du
+  dossier.
+
+  **L'acompte.** Beaucoup de fournisseurs demandent 30 % à la commande. Cet acompte sort de la banque au cours
+  du jour : 6 000 USD à 600 font 3 600 000 FCFA.
+
+  Dans Odoo, c'est un paiement fournisseur en attente. Quand vous le rapprochez de la facture enregistrée à
+  610, les 6 000 USD valent 3 660 000 dans la dette. Odoo constate un gain de change de 60 000 FCFA.
+
+  Certaines règles comptables traitent l'acompte autrement et gardent son cours pour la part déjà payée. **À
+  valider avec l'expert-comptable** avant le premier acompte. Ne promettez pas au client un traitement que
+  vous n'avez pas essayé avec lui.
+  ## Et l'euro ?
+  Le franc CFA a une parité fixe avec l'euro : 655,957. Avec le bon cours dans Odoo, une facture en euros ne
+  crée pas d'écart de change.
+
+  Si vous en voyez un, ne l'acceptez pas. Il vient presque toujours d'un cours arrondi à 656 ou à 655, d'une
+  commission de la banque glissée dans le montant, ou d'un cours saisi à l'envers. Les commissions vont en
+  frais bancaires.
+
+  Le risque revient quand un fournisseur européen facture en dollars, ou quand le fret est en dollars. Lisez
+  la devise sur la pièce, pas le pays sur la fiche.
+  ## Arbitrer : quel cours pour fixer le prix de vente ?
+  La direction doit annoncer un prix avant de connaître le cours final. Trois choix sont possibles.
+  - **Le cours du jour de la commande** : simple, mais optimiste si le dollar monte.
+  - **Un cours prudent**, par exemple 3 % au-dessus : 600 x 1,03 = 618. Il protège la marge.
+  - **Une couverture** achetée à la banque : le cours est fixé d'avance, contre un coût. C'est une décision
+    financière, à voir avec la banque.
+  Votre rôle est de poser la question et de faire écrire la règle. Mettez ce cours prudent dans le calcul du
+  prix, **jamais** dans les cours d'Odoo : la comptabilité a besoin des vrais.
+  ## À vous de jouer
+  Une commande de 200 mixeurs vaut 10 000 USD. Cours : 598 à la réception, 604 à la facture, 596 au paiement.
+  Quel est le coût d'un mixeur en stock ? Quel est l'écart de change, et dans quel sens ?
+
+  La correction : le stock suit la facture, donc 10 000 x 604 = 6 040 000, soit 30 200 FCFA le mixeur. La
+  banque débite 5 960 000. L'écart est de 80 000 FCFA, et c'est un **gain**. Le coût du mixeur ne descend pas
+  pour autant.
+  ## Bonne pratique : un cours, un responsable, une source
+  Nommez une personne qui saisit les cours, à date fixe, d'après une source écrite. La raison : le cours de la
+  facture fixe la valeur du stock pour toujours, ou presque. Un oubli de deux semaines ne se voit pas à
+  l'écran, mais il se retrouve dans toutes les marges de l'arrivage.
+  ## Erreur à éviter : corriger le coût de l'article après le paiement
+  Un gestionnaire voit 24 800 FCFA à la banque et 24 400 en stock. Il change le coût à la main sur la fiche.
+  Symptôme : le stock augmente de 400 FCFA par plaque sans aucune pièce, et la perte de change est comptée
+  deux fois. Correctif : remettez la valeur calculée, et montrez l'écart dans le bilan du dossier, sur une
+  ligne « change ».
+  ## Au client : comment lui expliquer
+  « Votre plaque coûte 24 400 francs : c'est le cours du jour de la facture. Le dollar a ensuite monté, et
+  vous avez payé 200 000 francs de plus. Ce n'est pas la plaque qui est plus chère, c'est la monnaie. Nous
+  vous montrons les deux chiffres, séparément. »
+  ## À retenir
+  - Réception : valeur provisoire ; facture : valeur retenue ; paiement : écart de change.
+  - Le fret en devise se convertit au cours de sa propre facture.
+  - L'écart de change au paiement ne modifie jamais le coût du stock.
+  - Avec l'euro, un écart signale une erreur de cours ou des frais bancaires.
+  - Le cours prudent sert à fixer les prix, pas à tenir la comptabilité.
+  - Acomptes et comptes de change : à valider avec l'expert-comptable.
+questions:
+  - id: q1
+    enonce: "Réception à 605, facture à 610, paiement à 620. À quel cours l'arrivage est-il finalement valorisé dans Odoo ?"
+    choix:
+      - "605"
+      - "610"
+      - "620"
+      - "La moyenne des trois"
+    reponse: 1
+    explication: "La facture confirmée remplace la valeur provisoire de la réception. Le paiement n'agit que sur l'écart de change."
+  - id: q2
+    enonce: "Une facture de 20 000 USD est enregistrée à 610 et payée à 620. Que devient la différence ?"
+    choix:
+      - "Elle s'ajoute au coût des articles"
+      - "Elle réduit la dette du prochain achat"
+      - "Elle est ignorée"
+      - "200 000 FCFA de perte de change"
+    reponse: 3
+    explication: "20 000 x 10 = 200 000 FCFA. Le stock garde le cours de la facture."
+  - id: q3
+    enonce: "Une facture en euros crée un écart de change de 14 000 FCFA. Que pensez-vous ?"
+    choix:
+      - "C'est normal, toute devise bouge"
+      - "Il faut l'ajouter au stock"
+      - "Le cours saisi est faux, ou des frais bancaires sont mélangés"
+      - "L'euro a été dévalué"
+    reponse: 2
+    explication: "La parité est fixe. Un écart révèle un cours arrondi, inversé, ou une commission."
+  - id: q4
+    enonce: "Le dollar est à 600. La direction veut un cours prudent de 618 pour fixer ses prix. Où le mettez-vous ?"
+    choix:
+      - "Dans le calcul du prix de vente seulement"
+      - "Dans les cours de la devise, pour tous"
+      - "Sur la facture du fournisseur"
+      - "Dans le compte de pertes de change"
+    reponse: 0
+    explication: "La comptabilité doit garder les cours réels. Le cours prudent est un outil de décision commerciale."
+  - id: q5
+    enonce: "40 plaques ont été livrées avant la facture, dont le cours est plus élevé que celui de la réception. Que devient la valeur de ces livraisons ?"
+    choix:
+      - "Elle est recalculée au cours de la facture"
+      - "Elle ne change pas : seuls l'arrivage et le stock restant sont corrigés"
+      - "Elle passe à zéro"
+      - "Elle suit le cours du paiement"
+    reponse: 1
+    explication: "Odoo ne réécrit pas la valeur des sorties passées. D'où l'intérêt de confirmer vite la facture."
